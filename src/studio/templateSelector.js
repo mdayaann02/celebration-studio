@@ -4,14 +4,14 @@ import { TEMPLATES } from '../models/templateRegistry.js';
 import { renderStudioIcons } from './icons.js';
 
 export function renderTemplateSelector(container, activeTemplateId, onSelectTemplate, initialCategory = 'all') {
-  let activeFilter = initialCategory;
+  let activeFilter = initialCategory === 'museum' ? '3d' : initialCategory;
 
   const uniqueAll = Array.from(new Map(Object.values(TEMPLATES).map(t => [t.id, t])).values());
 
   const categories = [
     { id: 'all', icon: 'sparkles', label: `All (${uniqueAll.length})` },
     { id: 'wedding', icon: 'gem', label: 'Wedding' },
-    { id: 'museum', icon: 'landmark', label: '3D Museum' },
+    { id: '3d', icon: 'globe', label: '3D' },
     { id: 'romance', icon: 'heart', label: 'Romance' },
     { id: 'birthday', icon: 'cake', label: 'Birthday' },
     { id: 'sorry', icon: 'heart-crack', label: 'Apology' }
@@ -36,9 +36,10 @@ export function renderTemplateSelector(container, activeTemplateId, onSelectTemp
 
   function getTemplateCategories(tid) {
     if (tid === 'paigaam-bloom-birthday') return ['birthday', 'romance'];
+    if (tid === 'ever_tide') return ['3d', 'romance'];
     if (['wedding_invite', 'wedding', 'shubh_weds'].includes(tid)) return ['wedding'];
-    if (['our_museum'].includes(tid)) return ['museum'];
-    if (['long_romance', 'tree', 'blossom', 'bloom_reveal', 'kitten_wish', 'ever_tide'].includes(tid)) return ['romance'];
+    if (['our_museum'].includes(tid)) return ['3d'];
+    if (['long_romance', 'tree', 'blossom', 'bloom_reveal', 'kitten_wish'].includes(tid)) return ['romance'];
     if (['birthday', 'birthday_paigaam', 'paigaam'].includes(tid)) return ['birthday'];
     if (['sorry', 'kintsugi_apology', 'kitten_sorry'].includes(tid)) return ['sorry'];
     return ['all'];
@@ -155,8 +156,9 @@ export function renderTemplateSelector(container, activeTemplateId, onSelectTemp
 
   return {
     setCategory: (cat) => {
-      if (categories.some(c => c.id === cat)) {
-        activeFilter = cat;
+      const normalized = cat === 'museum' ? '3d' : cat;
+      if (categories.some(c => c.id === normalized)) {
+        activeFilter = normalized;
         render();
       }
     }
