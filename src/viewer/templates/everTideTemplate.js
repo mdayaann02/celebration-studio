@@ -1385,6 +1385,41 @@ export function renderEverTideTemplate(container, data = {}, isMakerReview = fal
           >
             Enter Sunset Island ✨
           </button>
+          <button
+            type="button"
+            id="etJoinFullscreenBtn"
+            class="et-act-btn"
+            style="width:100%;margin-top:10px;padding:9px 14px;font-size:12px;justify-content:center;"
+          >
+            ⛶ Go Fullscreen &amp; Landscape First
+          </button>
+        </div>
+      </div>
+
+      <!-- Landscape & Fullscreen Orientation Prompt Overlay (before entering) -->
+      <div class="museum-rotate-overlay" id="etRotateOverlay" style="display:none;">
+        <div class="rotate-backdrop"></div>
+        <div class="rotate-card">
+          <div class="rotate-phone-anim">
+            <div class="phone-device">
+              <div class="phone-notch"></div>
+              <div class="phone-screen">🌅</div>
+            </div>
+            <div class="rotate-arrow">↻</div>
+          </div>
+          <span class="rotate-badge">CINEMATIC WIDESCREEN EXPERIENCE</span>
+          <h2 class="rotate-title">Please Rotate Your Device</h2>
+          <p class="rotate-sub">
+            <strong>${islandTitle}</strong> is built to be experienced in landscape mode. Rotate your phone horizontally and go fullscreen for the true 3D sunset walk.
+          </p>
+          <div class="rotate-action-col">
+            <button type="button" class="btn-rotate-fullscreen" id="etBtnRotateFullscreen">
+              <span>⛶ Go Fullscreen &amp; Rotate</span>
+            </button>
+            <button type="button" class="btn-rotate-dismiss" id="etBtnRotateDismiss">
+              <span>Continue in portrait anyway</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1414,19 +1449,87 @@ export function renderEverTideTemplate(container, data = {}, isMakerReview = fal
     }
   });
 
-  // Fullscreen toggle
+  // Fullscreen & Landscape Orientation Prompt Handling
   const fsIcon = container.querySelector('#etFsIcon');
   const btnFullscreen = container.querySelector('#etBtnFullscreen');
+  const rotateOverlay = container.querySelector('#etRotateOverlay');
+  const btnRotateFullscreen = container.querySelector('#etBtnRotateFullscreen');
+  const btnRotateDismiss = container.querySelector('#etBtnRotateDismiss');
+  const btnJoinFullscreen = container.querySelector('#etJoinFullscreenBtn');
+  let userDismissedPortrait = false;
+
   const updateFsIcon = () => {
     fsIcon.textContent = (document.fullscreenElement || document.webkitFullscreenElement) ? '✕' : '⛶';
   };
+
+  const checkOrientationPrompt = () => {
+    if (!rotateOverlay) return;
+    if (
+      window.isCelebrationEditorMode ||
+      container.closest('.preview-frame-container') ||
+      container.closest('.studio-preview-pane') ||
+      container.closest('.studio-layout') ||
+      document.body.classList.contains('is-editor-mode')
+    ) {
+      rotateOverlay.style.display = 'none';
+      return;
+    }
+    const isPortrait = window.innerHeight > window.innerWidth;
+    if (isPortrait && !userDismissedPortrait) {
+      rotateOverlay.style.display = 'flex';
+      const card = rotateOverlay.querySelector('.rotate-card');
+      if (card) {
+        gsap.fromTo(
+          card,
+          { scale: 0.9, opacity: 0, y: 20 },
+          { scale: 1, opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' }
+        );
+      }
+    } else {
+      rotateOverlay.style.display = 'none';
+    }
+  };
+
+  const triggerFullscreenAndLandscape = async () => {
+    const docEl = document.documentElement;
+    try {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.mozRequestFullScreen || docEl.msRequestFullscreen;
+        if (req) await req.call(docEl);
+      }
+    } catch (_) {
+      // Ignore user-gesture or sandbox blocks
+    }
+    try {
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock('landscape').catch(() => {});
+      }
+    } catch (_) {
+      // Orientation lock optional on desktop browsers
+    }
+    userDismissedPortrait = true;
+    if (rotateOverlay) rotateOverlay.style.display = 'none';
+  };
+
+  btnRotateFullscreen?.addEventListener('click', triggerFullscreenAndLandscape);
+  btnJoinFullscreen?.addEventListener('click', triggerFullscreenAndLandscape);
+  btnRotateDismiss?.addEventListener('click', () => {
+    userDismissedPortrait = true;
+    if (rotateOverlay) rotateOverlay.style.display = 'none';
+  });
+
   btnFullscreen.addEventListener('click', () => {
     if (!document.fullscreenElement && !document.webkitFullscreenElement) {
       const el = document.documentElement;
-      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
       if (req) req.call(el).catch(() => {});
+      try {
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').catch(() => {});
+        }
+      } catch (_) {}
     } else {
-      const ex = document.exitFullscreen || document.webkitExitFullscreen;
+      const ex = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
       if (ex) ex.call(document).catch(() => {});
     }
   });
@@ -2841,12 +2944,21 @@ export function renderEverTideTemplate(container, data = {}, isMakerReview = fal
     camera.updateProjectionMatrix();
     renderer.setSize(nw, nh);
   };
+  const onOrientationChange = () => {
+    setTimeout(() => {
+      onResize();
+      checkOrientationPrompt();
+    }, 200);
+  };
   window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', onOrientationChange);
+  checkOrientationPrompt();
 
   container._cleanup = () => {
     cancelAnimationFrame(frameId);
     clearTimeout(tourTimer);
     window.removeEventListener('resize', onResize);
+    window.removeEventListener('orientationchange', onOrientationChange);
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);
     window.removeEventListener('mousemove', onMouseMove);
