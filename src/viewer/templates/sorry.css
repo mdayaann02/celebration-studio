@@ -19,16 +19,23 @@
   --sr-display: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
   --sr-sans: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
   --sr-hand: 'Caveat', 'Cormorant Garamond', cursive;
+  --sr-wash-1: rgba(110, 145, 185, 0.34);
+  --sr-wash-2: rgba(155, 165, 210, 0.28);
+  --sr-wash-3: rgba(196, 174, 198, 0.22);
 
   position: relative;
   width: 100%;
   min-height: 100dvh;
   background-color: var(--sr-bg);
+  background-image:
+    radial-gradient(85% 60% at 15% 10%, var(--sr-wash-1) 0%, transparent 65%),
+    radial-gradient(80% 55% at 88% 20%, var(--sr-wash-2) 0%, transparent 65%),
+    radial-gradient(90% 65% at 50% 90%, var(--sr-wash-3) 0%, transparent 70%);
   color: var(--sr-ink);
   font-family: var(--sr-sans);
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 1.15s cubic-bezier(0.22, 1, 0.36, 1), color 0.8s ease;
+  transition: background-color 1.25s cubic-bezier(0.22, 1, 0.36, 1), color 0.8s ease;
 }
 
 .sr-root * {
@@ -37,27 +44,96 @@
 
 /* Emotional Color Arc: Cool Rain (0) -> Soft Clearing (1) -> Warm Parchment (2) -> Sunrise Ivory (3-4) */
 .sr-root[data-warmth="1"] {
-  --sr-bg: #F3F2F0;
-  --sr-bg-alt: #EAE7E2;
-  --sr-paper: #FCFBF8;
+  --sr-bg: #EFF0F5;
+  --sr-bg-alt: #E6E5EE;
+  --sr-paper: #FCFBF9;
+  --sr-wash-1: rgba(138, 152, 206, 0.32);
+  --sr-wash-2: rgba(214, 176, 194, 0.30);
+  --sr-wash-3: rgba(235, 198, 174, 0.24);
 }
 .sr-root[data-warmth="2"] {
-  --sr-bg: #F8F4EC;
-  --sr-bg-alt: #F1E9DD;
-  --sr-paper: #FDF9F2;
+  --sr-bg: #F9F2EC;
+  --sr-bg-alt: #F2E6DA;
+  --sr-paper: #FDF9F3;
   --sr-border: rgba(140, 108, 74, 0.16);
+  --sr-wash-1: rgba(235, 160, 148, 0.34);
+  --sr-wash-2: rgba(242, 188, 130, 0.30);
+  --sr-wash-3: rgba(212, 128, 154, 0.24);
 }
 .sr-root[data-warmth="3"] {
-  --sr-bg: #FFF9F2;
-  --sr-bg-alt: #F9EFE4;
+  --sr-bg: #FFF7EE;
+  --sr-bg-alt: #FAEBDC;
   --sr-paper: #FFFDF9;
   --sr-border: rgba(197, 155, 95, 0.26);
+  --sr-wash-1: rgba(244, 174, 108, 0.36);
+  --sr-wash-2: rgba(226, 118, 144, 0.30);
+  --sr-wash-3: rgba(252, 211, 138, 0.34);
 }
 .sr-root[data-warmth="4"] {
-  --sr-bg: #FFF9F2;
-  --sr-bg-alt: #FCEEE6;
+  --sr-bg: #FFF8F0;
+  --sr-bg-alt: #FCEAE2;
   --sr-paper: #FFFFFF;
   --sr-border: rgba(200, 90, 114, 0.24);
+  --sr-wash-1: rgba(245, 158, 92, 0.38);
+  --sr-wash-2: rgba(220, 96, 132, 0.32);
+  --sr-wash-3: rgba(253, 216, 142, 0.40);
+}
+
+.sr-aurora-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.sr-aurora-orb {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  transition: background 1.25s ease;
+}
+.sr-aurora-orb--1 {
+  width: 74vw;
+  max-width: 680px;
+  aspect-ratio: 1;
+  top: -16%;
+  left: -14%;
+  background: radial-gradient(circle, var(--sr-wash-1) 0%, transparent 68%);
+  animation: srAurora1 22s ease-in-out infinite alternate;
+}
+.sr-aurora-orb--2 {
+  width: 76vw;
+  max-width: 720px;
+  aspect-ratio: 1;
+  top: 18%;
+  right: -18%;
+  background: radial-gradient(circle, var(--sr-wash-2) 0%, transparent 68%);
+  animation: srAurora2 26s ease-in-out infinite alternate;
+}
+.sr-aurora-orb--3 {
+  width: 68vw;
+  max-width: 640px;
+  aspect-ratio: 1;
+  bottom: -16%;
+  left: 16%;
+  background: radial-gradient(circle, var(--sr-wash-3) 0%, transparent 68%);
+  animation: srAurora3 20s ease-in-out infinite alternate;
+}
+@keyframes srAurora1 {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(12%, 10%, 0) scale(1.12); }
+}
+@keyframes srAurora2 {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-12%, 12%, 0) scale(1.08); }
+}
+@keyframes srAurora3 {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(10%, -10%, 0) scale(1.14); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sr-aurora-orb { animation: none !important; }
 }
 
 /* Paper grain & Ambient Rain/Motes Canvas */
@@ -340,13 +416,16 @@
 
 .sr-section {
   position: relative;
+  z-index: 3;
   width: 100%;
   padding: clamp(56px, 8vw, 96px) 18px;
 }
 
 .sr-section-alt {
-  background: var(--sr-bg-alt);
-  transition: background-color 1.15s ease;
+  background: color-mix(in srgb, var(--sr-bg-alt) 52%, transparent);
+  border-top: 1px solid var(--sr-border);
+  border-bottom: 1px solid var(--sr-border);
+  transition: background-color 1.25s ease;
 }
 
 .sr-wrap {

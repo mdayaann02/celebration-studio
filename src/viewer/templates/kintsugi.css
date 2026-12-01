@@ -15,28 +15,48 @@
   transition: background 1.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Act-level ambient gradient backdrop (also serves as graceful WebGL fallback) */
+/* Act-level ambient aurora gradient backdrop (rich cobalt -> twilight plum -> copper-rose -> molten amber dawn) */
 .ka-stage[data-act="0"] {
-  background: radial-gradient(120% 90% at 50% 15%, #151e2e 0%, #0a0f1a 72%);
+  background:
+    radial-gradient(85% 60% at 20% 18%, rgba(56, 118, 210, 0.26) 0%, transparent 65%),
+    radial-gradient(80% 55% at 85% 78%, rgba(124, 58, 237, 0.18) 0%, transparent 65%),
+    radial-gradient(120% 90% at 50% 15%, #162238 0%, #090e1a 74%);
 }
 .ka-stage[data-act="1"] {
-  background: radial-gradient(120% 90% at 50% 25%, #1c2233 0%, #0f1522 75%);
+  background:
+    radial-gradient(85% 60% at 18% 22%, rgba(99, 102, 241, 0.24) 0%, transparent 65%),
+    radial-gradient(80% 55% at 82% 72%, rgba(217, 119, 134, 0.18) 0%, transparent 65%),
+    radial-gradient(120% 90% at 50% 25%, #20263d 0%, #0d1222 76%);
 }
 .ka-stage[data-act="2"] {
-  background: radial-gradient(120% 90% at 50% 30%, #231e2c 0%, #121420 75%);
+  background:
+    radial-gradient(85% 60% at 22% 24%, rgba(168, 85, 247, 0.24) 0%, transparent 65%),
+    radial-gradient(80% 55% at 80% 72%, rgba(217, 155, 92, 0.22) 0%, transparent 65%),
+    radial-gradient(120% 90% at 50% 30%, #2a1e38 0%, #111320 76%);
 }
 .ka-stage[data-act="3"] {
-  background: radial-gradient(120% 90% at 50% 25%, #2b1f33 0%, #171422 78%);
+  background:
+    radial-gradient(85% 60% at 24% 20%, rgba(217, 70, 128, 0.24) 0%, transparent 65%),
+    radial-gradient(80% 55% at 78% 76%, rgba(245, 158, 11, 0.24) 0%, transparent 65%),
+    radial-gradient(120% 90% at 50% 25%, #342138 0%, #161322 78%);
 }
 .ka-stage[data-act="4"] {
-  background: radial-gradient(120% 90% at 50% 20%, #3a2628 0%, #1b1626 78%);
+  background:
+    radial-gradient(90% 65% at 50% 18%, rgba(245, 158, 11, 0.30) 0%, transparent 65%),
+    radial-gradient(80% 55% at 18% 82%, rgba(225, 90, 128, 0.26) 0%, transparent 65%),
+    radial-gradient(120% 90% at 50% 20%, #44272c 0%, #1a1526 78%);
 }
 
 .ka-stage.ka-dawn-talk[data-act="4"] {
-  background: radial-gradient(120% 90% at 50% 20%, #4b2e2b 0%, #241926 78%);
+  background:
+    radial-gradient(90% 65% at 50% 18%, rgba(251, 191, 36, 0.34) 0%, transparent 65%),
+    radial-gradient(80% 55% at 20% 80%, rgba(244, 63, 94, 0.26) 0%, transparent 65%),
+    radial-gradient(120% 90% at 50% 20%, #54312d 0%, #221826 78%);
 }
 .ka-stage.ka-dawn-time[data-act="4"] {
-  background: radial-gradient(120% 90% at 50% 20%, #241d30 0%, #12101c 80%);
+  background:
+    radial-gradient(85% 60% at 24% 20%, rgba(139, 92, 246, 0.24) 0%, transparent 65%),
+    radial-gradient(120% 90% at 50% 20%, #292038 0%, #110f1d 80%);
 }
 
 .ka-canvas {

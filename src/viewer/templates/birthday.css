@@ -27,10 +27,71 @@
   width: 100%;
   min-height: 100dvh;
   background-color: var(--bd-canvas);
+  background-image:
+    radial-gradient(85% 60% at 14% 8%, var(--bd-wash-1, rgba(244, 114, 182, 0.24)) 0%, transparent 65%),
+    radial-gradient(80% 55% at 88% 18%, var(--bd-wash-2, rgba(245, 194, 107, 0.24)) 0%, transparent 65%),
+    radial-gradient(90% 65% at 50% 92%, var(--bd-wash-3, rgba(167, 139, 250, 0.20)) 0%, transparent 70%);
   color: var(--bd-ink);
   font-family: var(--bd-font-body);
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.9s ease;
+}
+
+.bd-aurora-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.bd-aurora-orb {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+.bd-aurora-orb--1 {
+  width: 72vw;
+  max-width: 680px;
+  aspect-ratio: 1;
+  top: -18%;
+  left: -14%;
+  background: radial-gradient(circle, var(--bd-wash-1, rgba(244, 114, 182, 0.28)) 0%, transparent 68%);
+  animation: bdAurora1 22s ease-in-out infinite alternate;
+}
+.bd-aurora-orb--2 {
+  width: 76vw;
+  max-width: 720px;
+  aspect-ratio: 1;
+  top: 16%;
+  right: -18%;
+  background: radial-gradient(circle, var(--bd-wash-2, rgba(245, 194, 107, 0.28)) 0%, transparent 68%);
+  animation: bdAurora2 26s ease-in-out infinite alternate;
+}
+.bd-aurora-orb--3 {
+  width: 68vw;
+  max-width: 640px;
+  aspect-ratio: 1;
+  bottom: -16%;
+  left: 16%;
+  background: radial-gradient(circle, var(--bd-wash-3, rgba(167, 139, 250, 0.24)) 0%, transparent 68%);
+  animation: bdAurora3 20s ease-in-out infinite alternate;
+}
+@keyframes bdAurora1 {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(12%, 10%, 0) scale(1.12); }
+}
+@keyframes bdAurora2 {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-14%, 12%, 0) scale(1.09); }
+}
+@keyframes bdAurora3 {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(10%, -12%, 0) scale(1.14); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bd-aurora-orb { animation: none !important; }
 }
 
 .bd-root[data-dark-canvas="true"] {
@@ -466,11 +527,14 @@
 
 .bd-section {
   position: relative;
+  z-index: 3;
   width: 100%;
   padding: clamp(56px, 8vw, 96px) 18px;
 }
 .bd-section-alt {
-  background-color: var(--bd-alt);
+  background: color-mix(in srgb, var(--bd-alt) 52%, transparent);
+  border-top: 1px solid var(--bd-border);
+  border-bottom: 1px solid var(--bd-border);
 }
 .bd-wrap {
   width: 100%;

@@ -245,10 +245,18 @@ export function renderBirthdayTemplate(container, rawData = {}) {
         --bd-card-accent: ${esc(world.cardAccentText)};
         --bd-secondary: ${esc(world.secondary)};
         --bd-glow: ${esc(world.glow)};
+        --bd-wash-1: ${esc(world.wash1 || 'rgba(244, 114, 182, 0.26)')};
+        --bd-wash-2: ${esc(world.wash2 || 'rgba(245, 194, 107, 0.26)')};
+        --bd-wash-3: ${esc(world.wash3 || 'rgba(167, 139, 250, 0.22)')};
         --bd-font-display: ${fontDisplay};
         --bd-font-body: ${world.fontBody};
         --bd-font-script: ${world.fontScript};
       ">
+      <div class="bd-aurora-layer" aria-hidden="true">
+        <span class="bd-aurora-orb bd-aurora-orb--1"></span>
+        <span class="bd-aurora-orb bd-aurora-orb--2"></span>
+        <span class="bd-aurora-orb bd-aurora-orb--3"></span>
+      </div>
       <div class="bd-paper-grain" aria-hidden="true"></div>
       <canvas class="bd-particles-canvas" id="bdParticlesCanvas" aria-hidden="true"></canvas>
       <div class="bd-vortex-overlay" id="bdVortexOverlay" aria-hidden="true"></div>

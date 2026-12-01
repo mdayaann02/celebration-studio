@@ -665,18 +665,19 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
   const wedding3dHost = root.querySelector('#wedding3dHost');
   const weddingBackdrop = mountContinuous3DBackdrop(wedding3dHost, {
     alpha: true,
+    isDark: false,
     bgHex: 0xfbf4ea,
     fogHex: 0xfbf4ea,
-    fogDensity: 0.025,
+    fogDensity: 0.022,
     keyHex: 0xffe4b2,
-    fillHex: 0xa8615f,
-    particleHex: 0xe2b857,
-    accentHex: 0x55653f,
-    particleCount: 150,
-    particleSize: 0.34,
-    particleOpacity: 0.56,
-    orbRadius: 1.0,
-    orbOpacity: 0.12
+    fillHex: 0xc2384c,
+    particleHex: 0xd49b27,
+    accentHex: 0x4d6b3c,
+    particleCount: 165,
+    particleSize: 0.38,
+    particleOpacity: 0.74,
+    orbRadius: 3.4,
+    orbOpacity: 0.2
   });
 
   const weddingScrollTarget = scrollRoot || window;

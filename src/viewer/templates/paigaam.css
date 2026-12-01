@@ -86,12 +86,19 @@ body.bp {
   will-change: transform;
 }
 .bp-wash {
-  position: absolute; inset: 0;
+  position: absolute; inset: -8%;
   background:
-    radial-gradient(60% 45% at 12% 8%, var(--lavender) 0%, transparent 70%),
-    radial-gradient(55% 45% at 92% 96%, var(--peach) 0%, transparent 72%),
-    radial-gradient(70% 55% at 50% 48%, rgba(255, 255, 255, .62) 0%, transparent 70%);
-  opacity: .85;
+    radial-gradient(62% 48% at 14% 10%, color-mix(in srgb, var(--lavender) 75%, #c084fc) 0%, transparent 68%),
+    radial-gradient(58% 48% at 88% 88%, color-mix(in srgb, var(--peach) 72%, #f59e0b) 0%, transparent 70%),
+    radial-gradient(55% 45% at 86% 14%, color-mix(in srgb, var(--blush) 75%, var(--accent)) 0%, transparent 66%),
+    radial-gradient(70% 55% at 50% 48%, rgba(255, 252, 244, .68) 0%, transparent 70%);
+  opacity: .92;
+  will-change: transform;
+  animation: bpWashDrift 24s ease-in-out infinite alternate;
+}
+@keyframes bpWashDrift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(2.5%, -2.5%, 0) scale(1.04); }
 }
 .bp-grain {
   position: absolute; inset: 0; opacity: .28; mix-blend-mode: multiply;

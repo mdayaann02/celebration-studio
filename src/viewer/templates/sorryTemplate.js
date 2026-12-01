@@ -124,6 +124,11 @@ export function renderSorryTemplate(container, data = {}) {
 
   container.innerHTML = `
     <div class="sr-root" id="srRoot" data-warmth="0" data-prevent-swipe="true" style="--sr-rose: ${esc(customRose)};">
+      <div class="sr-aurora-layer" aria-hidden="true">
+        <span class="sr-aurora-orb sr-aurora-orb--1"></span>
+        <span class="sr-aurora-orb sr-aurora-orb--2"></span>
+        <span class="sr-aurora-orb sr-aurora-orb--3"></span>
+      </div>
       <div class="sr-paper-grain" aria-hidden="true"></div>
       <div class="sr-webgl-host" id="srWebglHost" aria-hidden="true"></div>
       <canvas class="sr-ambient-canvas" id="srAmbientCanvas" aria-hidden="true"></canvas>
@@ -520,19 +525,21 @@ export function renderSorryTemplate(container, data = {}) {
   }
   rafId = requestAnimationFrame(tickAmbient);
 
-  // Persistent continuous 3D depth backdrop (morphs from cool slate to warm rose/gold)
+  // Persistent continuous 3D depth backdrop (morphs from cool rain slate to warm sunrise rose/gold)
   const backdrop3d = mountContinuous3DBackdrop(container.querySelector('#srWebglHost'), {
     alpha: true,
+    isDark: false,
     bgHex: 0xeef1f4,
     fogHex: 0xeef1f4,
     keyHex: 0xcbd5e1,
-    fillHex: 0x8a9ba8,
-    particleHex: 0xfda4af,
-    accentHex: 0xc59b5f,
-    particleCount: 110,
-    particleSize: 0.24,
-    particleOpacity: 0.45,
-    orbOpacity: 0.08
+    fillHex: 0x5e82ad,
+    particleHex: 0x7b96b8,
+    accentHex: 0xb089c4,
+    particleCount: 150,
+    particleSize: 0.34,
+    particleOpacity: 0.72,
+    orbRadius: 3.4,
+    orbOpacity: 0.22
   });
 
   function setWarmth(level) {
@@ -540,9 +547,11 @@ export function renderSorryTemplate(container, data = {}) {
     rootEl?.setAttribute('data-warmth', String(warmthLevel));
     backdrop3d.setChapter(warmthLevel);
     if (warmthLevel >= 3) {
-      backdrop3d.setPalette({ keyHex: 0xffe6cc, fillHex: 0xc59b5f, particleHex: 0xc59b5f, accentHex: 0xc85a72 });
+      backdrop3d.setPalette({ bgHex: 0xfff7ee, keyHex: 0xffe4bd, fillHex: 0xe59a4c, particleHex: 0xd98a2b, accentHex: 0xc85a72 });
     } else if (warmthLevel >= 2) {
-      backdrop3d.setPalette({ keyHex: 0xf7e6dc, fillHex: 0xc85a72, particleHex: 0xfda4af });
+      backdrop3d.setPalette({ bgHex: 0xf9f2ec, keyHex: 0xf7e6dc, fillHex: 0xc85a72, particleHex: 0xda788f, accentHex: 0xe5a46c });
+    } else if (warmthLevel >= 1) {
+      backdrop3d.setPalette({ bgHex: 0xeff0f5, keyHex: 0xd8dce8, fillHex: 0x8f9cc4, particleHex: 0x9aa6c8, accentHex: 0xd495a8 });
     }
   }
 

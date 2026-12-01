@@ -357,11 +357,12 @@ export function createPaigaamThreeLayer(canvas, palette = {}) {
     prevTime = now;
     const t = now / 1000;
 
-    // Smooth camera parallax & screen depth morph
-    camera.position.x += (targetCamX - camera.position.x) * 0.05;
-    camera.position.y += (targetCamY - camera.position.y) * 0.05;
-    camera.position.z += (targetCamZ - camera.position.z) * 0.05;
-    keyLight.intensity += (targetKeyIntensity - keyLight.intensity) * 0.05;
+    // Smooth frame-rate-independent camera parallax & screen depth morph
+    const camDamp = isStill ? 1 : (1 - Math.exp(-4.8 * dt));
+    camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetCamX, camDamp);
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetCamY, camDamp);
+    camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetCamZ, camDamp);
+    keyLight.intensity = THREE.MathUtils.lerp(keyLight.intensity, targetKeyIntensity, camDamp);
     camera.lookAt(0, 0, 0);
 
     // Subtle warm flickering brass diyas

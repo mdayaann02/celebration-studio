@@ -3419,12 +3419,23 @@ html:not(.js) .foot__wish { display: none; }
 .wedding-site {
   position: relative;
 }
+.wedding-site::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    radial-gradient(75% 55% at 15% 15%, rgba(217, 155, 62, 0.22) 0%, transparent 65%),
+    radial-gradient(70% 55% at 88% 25%, rgba(184, 58, 76, 0.14) 0%, transparent 65%),
+    radial-gradient(80% 60% at 50% 90%, rgba(85, 101, 63, 0.16) 0%, transparent 70%);
+}
 .wedding-3d-host {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 2;
-  opacity: 0.86;
+  opacity: 0.92;
 }
 .wedding-site > main,
 .wedding-site > .intro {

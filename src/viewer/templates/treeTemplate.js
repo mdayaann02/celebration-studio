@@ -48,13 +48,70 @@ function ensureStyles() {
       position: relative;
       width: 100%;
       min-height: 100dvh;
-      background: linear-gradient(180deg, #FFF6EB 0%, #FCEAD6 45%, #F8DFC6 100%);
+      background-color: #FFF4E6;
+      background-image:
+        radial-gradient(85% 60% at 18% 12%, rgba(245, 158, 11, 0.30) 0%, transparent 65%),
+        radial-gradient(80% 55% at 86% 24%, rgba(236, 72, 108, 0.24) 0%, transparent 65%),
+        radial-gradient(90% 65% at 50% 92%, rgba(168, 85, 145, 0.18) 0%, transparent 70%),
+        linear-gradient(180deg, #FFF5E8 0%, #FCE5CC 52%, #F9D2B4 100%);
       color: var(--ghc-espresso);
       font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
       overflow-x: clip;
       -webkit-font-smoothing: antialiased;
     }
     .ghc-root * { box-sizing: border-box; }
+
+    .ghc-aurora-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .ghc-aurora-orb {
+      position: absolute;
+      border-radius: 50%;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+    }
+    .ghc-aurora-orb--1 {
+      width: 72vw;
+      max-width: 680px;
+      aspect-ratio: 1;
+      top: -16%;
+      left: -14%;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.34) 0%, transparent 68%);
+      animation: ghcSunDrift1 22s ease-in-out infinite alternate;
+    }
+    .ghc-aurora-orb--2 {
+      width: 74vw;
+      max-width: 700px;
+      aspect-ratio: 1;
+      top: 18%;
+      right: -18%;
+      background: radial-gradient(circle, rgba(225, 92, 72, 0.28) 0%, transparent 68%);
+      animation: ghcSunDrift2 26s ease-in-out infinite alternate;
+    }
+    .ghc-aurora-orb--3 {
+      width: 68vw;
+      max-width: 640px;
+      aspect-ratio: 1;
+      bottom: -14%;
+      left: 18%;
+      background: radial-gradient(circle, rgba(190, 90, 145, 0.22) 0%, transparent 68%);
+      animation: ghcSunDrift1 20s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes ghcSunDrift1 {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(12%, 10%, 0) scale(1.12); }
+    }
+    @keyframes ghcSunDrift2 {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(-14%, 12%, 0) scale(1.09); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ghc-aurora-orb { animation: none !important; }
+    }
 
     .ghc-webgl-host {
       position: fixed;
@@ -63,7 +120,7 @@ function ensureStyles() {
       height: 100%;
       z-index: 1;
       pointer-events: none;
-      opacity: 0.72;
+      opacity: 0.88;
     }
     .ghc-film-grain {
       position: fixed;
@@ -222,7 +279,9 @@ function ensureStyles() {
       padding: clamp(56px, 8vw, 96px) 18px;
     }
     .ghc-sec-alt {
-      background: rgba(249, 235, 220, 0.78);
+      background: rgba(255, 240, 224, 0.44);
+      border-top: 1px solid rgba(217, 119, 54, 0.14);
+      border-bottom: 1px solid rgba(217, 119, 54, 0.14);
     }
     .ghc-wrap {
       max-width: 920px;
@@ -363,6 +422,11 @@ export function renderTreeTemplate(container, data = {}) {
 
   container.innerHTML = `
     <div class="ghc-root" id="ghcRoot" data-prevent-swipe="true">
+      <div class="ghc-aurora-layer" aria-hidden="true">
+        <span class="ghc-aurora-orb ghc-aurora-orb--1"></span>
+        <span class="ghc-aurora-orb ghc-aurora-orb--2"></span>
+        <span class="ghc-aurora-orb ghc-aurora-orb--3"></span>
+      </div>
       <div class="ghc-webgl-host" id="ghcWebglHost" aria-hidden="true"></div>
       <div class="ghc-film-grain" aria-hidden="true"></div>
       <div class="ghc-letterbox ghc-letterbox--top" aria-hidden="true"></div>
@@ -486,16 +550,18 @@ export function renderTreeTemplate(container, data = {}) {
 
   const backdrop3d = mountContinuous3DBackdrop(container.querySelector('#ghcWebglHost'), {
     alpha: true,
-    bgHex: 0xfff6eb,
-    fogHex: 0xfff6eb,
+    isDark: false,
+    bgHex: 0xfff4e6,
+    fogHex: 0xfff4e6,
     keyHex: 0xffd2a6,
-    fillHex: 0xd97736,
-    particleHex: 0xfbbf24,
+    fillHex: 0xe11d48,
+    particleHex: 0xf59e0b,
     accentHex: 0xb84a27,
-    particleCount: 130,
-    particleSize: 0.3,
-    particleOpacity: 0.6,
-    orbOpacity: 0.14
+    particleCount: 165,
+    particleSize: 0.36,
+    particleOpacity: 0.8,
+    orbRadius: 3.6,
+    orbOpacity: 0.22
   });
 
   const scrollParent = findScrollParent(container);

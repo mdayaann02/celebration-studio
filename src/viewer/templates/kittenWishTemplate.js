@@ -8,7 +8,11 @@ const STYLE_ID = 'kitten-wish-scoped-styles';
 
 const BG_THEMES = {
   peach: {
-    bg: 'radial-gradient(circle at 50% 34%, #fff8f1 0%, #fff3e8 46%, #ffe2cc 100%)',
+    bg: 'radial-gradient(85% 65% at 16% 12%, rgba(251, 146, 60, 0.28) 0%, transparent 65%), radial-gradient(80% 60% at 86% 24%, rgba(251, 113, 133, 0.24) 0%, transparent 65%), radial-gradient(circle at 50% 34%, #fff9f3 0%, #ffe8d6 52%, #ffd0b0 100%)',
+    wash1: 'rgba(251, 146, 60, 0.30)',
+    wash2: 'rgba(251, 113, 133, 0.26)',
+    wash3: 'rgba(253, 224, 71, 0.24)',
+    particleColors: [0xfb7185, 0xfb923c, 0xfbbf24],
     shadowColor: 0xe6b89c,
     dioramaColor: 0xffe8d6,
     dioramaRim: 0xfdcbb0,
@@ -17,7 +21,11 @@ const BG_THEMES = {
     accentHeart: '#fb7185'
   },
   lavender: {
-    bg: 'radial-gradient(circle at 50% 42%, #ffffff 0%, #fdf8ff 58%, #f3e8ff 100%)',
+    bg: 'radial-gradient(85% 65% at 16% 12%, rgba(167, 139, 250, 0.30) 0%, transparent 65%), radial-gradient(80% 60% at 86% 24%, rgba(244, 114, 182, 0.24) 0%, transparent 65%), radial-gradient(circle at 50% 42%, #ffffff 0%, #f9f2ff 54%, #ebdcff 100%)',
+    wash1: 'rgba(167, 139, 250, 0.34)',
+    wash2: 'rgba(244, 114, 182, 0.26)',
+    wash3: 'rgba(196, 181, 253, 0.30)',
+    particleColors: [0xa78bfa, 0xf472b6, 0xfde047],
     shadowColor: 0xd8c8e8,
     dioramaColor: 0xf7ecff,
     dioramaRim: 0xe9d5ff,
@@ -26,7 +34,11 @@ const BG_THEMES = {
     accentHeart: '#a78bfa'
   },
   blush: {
-    bg: 'radial-gradient(circle at 50% 40%, #fff9fb 0%, #ffe4ec 56%, #fecdd3 100%)',
+    bg: 'radial-gradient(85% 65% at 16% 12%, rgba(244, 63, 94, 0.24) 0%, transparent 65%), radial-gradient(80% 60% at 86% 24%, rgba(251, 146, 60, 0.22) 0%, transparent 65%), radial-gradient(circle at 50% 40%, #fff9fb 0%, #ffe0ea 56%, #fec5d1 100%)',
+    wash1: 'rgba(244, 63, 94, 0.28)',
+    wash2: 'rgba(251, 191, 36, 0.22)',
+    wash3: 'rgba(244, 114, 182, 0.28)',
+    particleColors: [0xf43f5e, 0xfb7185, 0xfbbf24],
     shadowColor: 0xe8bfd0,
     dioramaColor: 0xffedf2,
     dioramaRim: 0xfecdd3,
@@ -35,7 +47,11 @@ const BG_THEMES = {
     accentHeart: '#f43f5e'
   },
   mint: {
-    bg: 'radial-gradient(circle at 50% 40%, #f7fffb 0%, #dcfce7 56%, #bbf7d0 100%)',
+    bg: 'radial-gradient(85% 65% at 16% 12%, rgba(16, 185, 129, 0.24) 0%, transparent 65%), radial-gradient(80% 60% at 86% 24%, rgba(56, 189, 248, 0.22) 0%, transparent 65%), radial-gradient(circle at 50% 40%, #f7fffb 0%, #d4fae5 56%, #a7f3d0 100%)',
+    wash1: 'rgba(16, 185, 129, 0.26)',
+    wash2: 'rgba(56, 189, 248, 0.22)',
+    wash3: 'rgba(250, 204, 21, 0.22)',
+    particleColors: [0x10b981, 0x38bdf8, 0xfbbf24],
     shadowColor: 0xb7dec8,
     dioramaColor: 0xecfdf5,
     dioramaRim: 0xa7f3d0,
@@ -74,6 +90,44 @@ function ensureStyles() {
       pointer-events: none;
       overflow: hidden;
       z-index: 1;
+    }
+
+    .kw-aurora-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .kw-aurora-orb {
+      position: absolute;
+      border-radius: 50%;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+    }
+    .kw-aurora-orb--1 {
+      width: 72vw;
+      max-width: 620px;
+      aspect-ratio: 1;
+      top: -16%;
+      left: -14%;
+      animation: kwOrb1 20s ease-in-out infinite alternate;
+    }
+    .kw-aurora-orb--2 {
+      width: 70vw;
+      max-width: 600px;
+      aspect-ratio: 1;
+      bottom: -14%;
+      right: -14%;
+      animation: kwOrb2 24s ease-in-out infinite alternate;
+    }
+    @keyframes kwOrb1 {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(12%, 10%, 0) scale(1.12); }
+    }
+    @keyframes kwOrb2 {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(-12%, -10%, 0) scale(1.1); }
     }
 
     .kw-ambient-float {
@@ -403,6 +457,10 @@ export function renderKittenWishTemplate(container, data = {}, isMakerReview = f
 
   container.innerHTML = `
     <div class="kw-root" style="background: ${bgTheme.bg};">
+      <div class="kw-aurora-layer" aria-hidden="true">
+        <span class="kw-aurora-orb kw-aurora-orb--1" style="background: radial-gradient(circle, ${bgTheme.wash1 || 'rgba(251,146,60,0.28)'} 0%, transparent 68%);"></span>
+        <span class="kw-aurora-orb kw-aurora-orb--2" style="background: radial-gradient(circle, ${bgTheme.wash2 || 'rgba(251,113,133,0.24)'} 0%, transparent 68%);"></span>
+      </div>
       <div class="kw-ambient-hearts" aria-hidden="true">
         <span class="kw-ambient-float" style="top:12%;left:10%;font-size:18px;color:${bgTheme.accentHeart};">♥</span>
         <span class="kw-ambient-float" style="top:20%;right:14%;font-size:14px;color:#fb923c;animation-delay:1s;">✦</span>
@@ -482,6 +540,36 @@ export function renderKittenWishTemplate(container, data = {}, isMakerReview = f
   groundShadow.scale.set(1.1, 0.45, 1);
   groundShadow.position.set(0, -0.585, 0);
   scene.add(groundShadow);
+
+  // Floating 3D Pastel Bokeh Shimmer around the diorama
+  const bokehCount = deviceTier === 'low' ? 32 : 64;
+  const bokehPos = new Float32Array(bokehCount * 3);
+  const bokehCol = new Float32Array(bokehCount * 3);
+  const bokehSeeds = new Float32Array(bokehCount * 2);
+  const pPalette = (bgTheme.particleColors || [0xfb7185, 0xfb923c, 0xfbbf24]).map((h) => new THREE.Color(h));
+  for (let i = 0; i < bokehCount; i++) {
+    bokehPos[i * 3] = (Math.random() - 0.5) * 6.5;
+    bokehPos[i * 3 + 1] = -0.4 + Math.random() * 3.4;
+    bokehPos[i * 3 + 2] = -2.2 + Math.random() * 2.4;
+    bokehSeeds[i * 2] = Math.random() * Math.PI * 2;
+    bokehSeeds[i * 2 + 1] = 0.18 + Math.random() * 0.28;
+    const c = pPalette[i % pPalette.length];
+    bokehCol[i * 3] = c.r;
+    bokehCol[i * 3 + 1] = c.g;
+    bokehCol[i * 3 + 2] = c.b;
+  }
+  const bokehGeo = new THREE.BufferGeometry();
+  bokehGeo.setAttribute('position', new THREE.BufferAttribute(bokehPos, 3));
+  bokehGeo.setAttribute('color', new THREE.BufferAttribute(bokehCol, 3));
+  const bokehMat = new THREE.PointsMaterial({
+    size: 0.14,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.65,
+    depthWrite: false
+  });
+  const bokehPoints = new THREE.Points(bokehGeo, bokehMat);
+  scene.add(bokehPoints);
 
   // Soft clay/felt PBR materials
   const furMat = new THREE.MeshStandardMaterial({ color: 0xfdf8f4, roughness: 0.94, metalness: 0.01 });
@@ -1042,9 +1130,25 @@ export function renderKittenWishTemplate(container, data = {}, isMakerReview = f
       desiredCamPos.set(0, 1.15, 6.0);
       desiredLook.set(0, 0.68, 0);
     }
-    camera.position.lerp(desiredCamPos, prefersReducedMotion ? 1 : 0.06);
-    camLookAt.lerp(desiredLook, prefersReducedMotion ? 1 : 0.08);
+    const camAlpha = prefersReducedMotion ? 1 : (1 - Math.exp(-4.6 * dt));
+    camera.position.lerp(desiredCamPos, camAlpha);
+    camLookAt.lerp(desiredLook, camAlpha);
     camera.lookAt(camLookAt);
+
+    if (!prefersReducedMotion) {
+      const bArr = bokehGeo.attributes.position.array;
+      for (let i = 0; i < bokehCount; i++) {
+        const ph = bokehSeeds[i * 2];
+        const spd = bokehSeeds[i * 2 + 1];
+        bArr[i * 3 + 1] += spd * dt;
+        bArr[i * 3] += Math.sin(t * 0.9 + ph) * 0.14 * dt;
+        if (bArr[i * 3 + 1] > 3.1) {
+          bArr[i * 3 + 1] = -0.5;
+          bArr[i * 3] = (Math.random() - 0.5) * 6.5;
+        }
+      }
+      bokehGeo.attributes.position.needsUpdate = true;
+    }
 
     // Animate 3D diorama props
     if (bobaCupGroup) {

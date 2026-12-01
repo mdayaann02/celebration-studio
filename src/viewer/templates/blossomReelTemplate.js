@@ -29,13 +29,71 @@ function ensureStyles() {
       width: 100%;
       min-height: 100dvh;
       overflow: hidden;
-      background: radial-gradient(120% 90% at 50% 20%, #241033 0%, #12091d 58%, #07040d 100%);
+      background-color: #10071B;
+      background-image:
+        radial-gradient(85% 65% at 20% 15%, rgba(236, 72, 153, 0.34) 0%, transparent 65%),
+        radial-gradient(80% 60% at 85% 25%, rgba(139, 92, 246, 0.36) 0%, transparent 65%),
+        radial-gradient(85% 65% at 50% 90%, rgba(245, 158, 11, 0.22) 0%, transparent 70%),
+        radial-gradient(120% 90% at 50% 20%, #2B1142 0%, #130821 58%, #07040D 100%);
       color: #FFF5F8;
       font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
-      transition: background 1s ease;
+      transition: background-color 1s ease;
     }
     .mvr-stage.is-dimmed {
-      background: radial-gradient(120% 90% at 50% 20%, #12081b 0%, #07040d 72%);
+      background-image:
+        radial-gradient(80% 60% at 50% 25%, rgba(190, 24, 93, 0.18) 0%, transparent 65%),
+        radial-gradient(120% 90% at 50% 20%, #140821 0%, #07040d 72%);
+    }
+    .mvr-aurora-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .mvr-aurora-orb {
+      position: absolute;
+      border-radius: 50%;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+    }
+    .mvr-aurora-orb--1 {
+      width: 78vw;
+      max-width: 640px;
+      aspect-ratio: 1;
+      top: -18%;
+      left: -18%;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.36) 0%, transparent 68%);
+      animation: mvrAurora1 20s ease-in-out infinite alternate;
+    }
+    .mvr-aurora-orb--2 {
+      width: 78vw;
+      max-width: 640px;
+      aspect-ratio: 1;
+      bottom: -16%;
+      right: -18%;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.36) 0%, transparent 68%);
+      animation: mvrAurora2 24s ease-in-out infinite alternate;
+    }
+    .mvr-aurora-orb--3 {
+      width: 62vw;
+      max-width: 520px;
+      aspect-ratio: 1;
+      top: 32%;
+      left: 25%;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.18) 0%, transparent 68%);
+      animation: mvrAurora1 18s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes mvrAurora1 {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(14%, 12%, 0) scale(1.14); }
+    }
+    @keyframes mvrAurora2 {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(-14%, -10%, 0) scale(1.12); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mvr-aurora-orb { animation: none !important; }
     }
     .mvr-webgl-host {
       position: absolute;
@@ -300,6 +358,11 @@ export function renderBlossomReelTemplate(container, data = {}, isMakerReview = 
 
   container.innerHTML = `
     <div class="mvr-stage" id="mvrStage" data-prevent-swipe="true">
+      <div class="mvr-aurora-layer" aria-hidden="true">
+        <span class="mvr-aurora-orb mvr-aurora-orb--1"></span>
+        <span class="mvr-aurora-orb mvr-aurora-orb--2"></span>
+        <span class="mvr-aurora-orb mvr-aurora-orb--3"></span>
+      </div>
       <div class="mvr-webgl-host" id="mvrWebglHost" aria-hidden="true"></div>
 
       <header class="mvr-topbar">
@@ -408,16 +471,28 @@ export function renderBlossomReelTemplate(container, data = {}, isMakerReview = 
 
   const backdrop3d = mountContinuous3DBackdrop(container.querySelector('#mvrWebglHost'), {
     alpha: true,
+    isDark: true,
     bgHex: 0x12091d,
     fogHex: 0x12091d,
     keyHex: 0xfbcfe8,
-    fillHex: 0xe11d48,
+    fillHex: 0xec4899,
     particleHex: 0xf472b6,
-    accentHex: 0xa855f7,
-    particleCount: 130,
-    particleSize: 0.28,
-    particleOpacity: 0.65
+    accentHex: 0x8b5cf6,
+    particleCount: 180,
+    particleSize: 0.34,
+    particleOpacity: 0.82,
+    orbRadius: 3.6,
+    orbOpacity: 0.24
   });
+
+  const scenePalettes = [
+    { keyHex: 0xfbcfe8, fillHex: 0xec4899, particleHex: 0xf472b6, accentHex: 0x8b5cf6 },
+    { keyHex: 0xe9d5ff, fillHex: 0xa855f7, particleHex: 0xf9a8d4, accentHex: 0xec4899 },
+    { keyHex: 0xfef3c7, fillHex: 0xf59e0b, particleHex: 0xfbcfe8, accentHex: 0xf43f5e },
+    { keyHex: 0xfbcfe8, fillHex: 0xf43f5e, particleHex: 0xfde047, accentHex: 0xa855f7 },
+    { keyHex: 0xddd6fe, fillHex: 0x8b5cf6, particleHex: 0xf472b6, accentHex: 0xf59e0b },
+    { keyHex: 0xfde68a, fillHex: 0xfb7185, particleHex: 0xfbcfe8, accentHex: 0xc084fc }
+  ];
 
   let current = 1;
   function goToScene(num) {
@@ -428,6 +503,7 @@ export function renderBlossomReelTemplate(container, data = {}, isMakerReview = 
     current = next;
     if (trackLabel) trackLabel.textContent = `Track 0${next} / 06`;
     backdrop3d.setChapter(next - 1);
+    backdrop3d.setPalette(scenePalettes[next - 1]);
     backdrop3d.triggerPulse(1.0);
 
     gsap.to(prevEl, {
