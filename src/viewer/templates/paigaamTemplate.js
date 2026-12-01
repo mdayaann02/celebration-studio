@@ -240,15 +240,6 @@ export function renderPaigaamTemplate(container, data = {}, isMakerReview = fals
         </button>
       </div>
 
-      <div class="bp-progress" aria-hidden="true">
-        <i data-p="question"></i>
-        <i data-p="letter"></i>
-        <i data-p="voice"></i>
-        <i data-p="song"></i>
-        <i data-p="scrapbook"></i>
-        <i data-p="finale"></i>
-      </div>
-
       <main class="bp-stage">
         <!-- 1. UNLOCK SCREEN -->
         <section class="bp-screen is-active bp-unlock" data-screen="unlock" aria-labelledby="bpUnlockTitle">
@@ -878,16 +869,6 @@ export function renderPaigaamTemplate(container, data = {}, isMakerReview = fals
   window.addEventListener('resize', onResizeWaves);
 
   // Screen Navigation & Lovable-style Transitions
-  const progressDots = root.querySelectorAll('.bp-progress i');
-  function setProgress(name) {
-    const idx = ORDER.indexOf(name);
-    progressDots.forEach(dot => {
-      const i = ORDER.indexOf(dot.getAttribute('data-p'));
-      dot.classList.toggle('is-done', i < idx);
-      dot.classList.toggle('is-on', i === idx);
-    });
-  }
-
   function go(name) {
     if (!screens[name] || name === current) return;
     const prev = current ? screens[current] : null;
@@ -904,7 +885,6 @@ export function renderPaigaamTemplate(container, data = {}, isMakerReview = fals
     next.classList.add('is-active');
     current = name;
     document.body.setAttribute('data-screen', name);
-    setProgress(name);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setTimeout(onResizeWaves, 60);
     if (hooks[name]?.enter) hooks[name].enter();

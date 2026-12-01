@@ -267,21 +267,33 @@ function ensureStyles() {
       cursor: pointer;
     }
 
-    /* Story Sections */
+    /* Multi-Page Dynamic Stages (No progress bar, forward-only) */
     .ghc-story {
       position: relative;
       z-index: 10;
-      display: none;
     }
-    .ghc-story.is-open { display: block; }
-
+    .ghc-page {
+      display: none;
+      width: 100%;
+      min-height: 100dvh;
+      padding: 84px 18px 48px;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .ghc-page.is-active-page {
+      display: flex;
+    }
+    .ghc-page-actions {
+      display: flex;
+      justify-content: center;
+      margin-top: 28px;
+    }
     .ghc-sec {
-      padding: clamp(56px, 8vw, 96px) 18px;
+      padding: 0;
     }
     .ghc-sec-alt {
-      background: rgba(255, 240, 224, 0.44);
-      border-top: 1px solid rgba(217, 119, 54, 0.14);
-      border-bottom: 1px solid rgba(217, 119, 54, 0.14);
+      background: transparent;
+      border: 0;
     }
     .ghc-wrap {
       max-width: 920px;
@@ -434,11 +446,11 @@ export function renderTreeTemplate(container, data = {}) {
 
       <div class="ghc-top-bar">
         <div id="ghcMusicMount"></div>
-        ${isEditorMode ? `<button type="button" class="ghc-btn-ghost" id="ghcToggleGate">👁️ Toggle Reel / Film</button>` : '<span></span>'}
+        <span></span>
       </div>
 
-      <!-- ACT I: 35MM GOLDEN HOUR SLATE -->
-      <section class="ghc-gate" id="ghcGate">
+      <!-- ACT I: 35MM GOLDEN HOUR SLATE (PAGE 0) -->
+      <section class="ghc-gate" id="ghcGate" data-ghc-page="0">
         <div class="ghc-slate">
           <div class="ghc-reel-stripe" aria-hidden="true"></div>
           <span class="ghc-eyebrow">35MM GOLDEN HOUR REEL • FOR ${esc(recipient)}</span>
@@ -451,10 +463,10 @@ export function renderTreeTemplate(container, data = {}) {
         </div>
       </section>
 
-      <!-- CONTINUOUS GOLDEN HOUR FILM -->
+      <!-- MULTI-PAGE GOLDEN HOUR FILM (NO PROGRESS BAR, FORWARD-ONLY) -->
       <main class="ghc-story" id="ghcStory">
-        <!-- SCENE 1: KINETIC ANAMORPHIC TITLE -->
-        <section class="ghc-sec">
+        <!-- PAGE 1: KINETIC ANAMORPHIC TITLE -->
+        <section class="ghc-sec ghc-page" data-ghc-page="1">
           <div class="ghc-wrap">
             <div class="ghc-cinema-frame">
               <span class="ghc-eyebrow" style="color:#F5D08A;">${esc(data.kEyebrow || 'make a wish…')}</span>
@@ -466,11 +478,14 @@ export function renderTreeTemplate(container, data = {}) {
               </div>
               <p style="font-size:14px; color:rgba(255,246,235,0.78); margin:8px 0 0;">${esc(data.wSub || "here's to a year that blooms")}</p>
             </div>
+            <div class="ghc-page-actions">
+              <button type="button" class="ghc-btn" data-ghc-next="2">Continue to Fireflies →</button>
+            </div>
           </div>
         </section>
 
-        <!-- SCENE 2: TAPPABLE FIREFLY NOTES -->
-        <section class="ghc-sec ghc-sec-alt">
+        <!-- PAGE 2: TAPPABLE FIREFLY NOTES -->
+        <section class="ghc-sec ghc-sec-alt ghc-page" data-ghc-page="2">
           <div class="ghc-wrap">
             <div class="ghc-head">
               <span class="ghc-eyebrow">${esc(data.loveHint || '✦ Tap the Fireflies ✦')}</span>
@@ -485,11 +500,14 @@ export function renderTreeTemplate(container, data = {}) {
                 </button>
               `).join('')}
             </div>
+            <div class="ghc-page-actions">
+              <button type="button" class="ghc-btn" data-ghc-next="3">Roll Memory Strip →</button>
+            </div>
           </div>
         </section>
 
-        <!-- SCENE 3: DOLLY-ZOOM 35MM FILM STRIP -->
-        <section class="ghc-sec">
+        <!-- PAGE 3: DOLLY-ZOOM 35MM FILM STRIP & REASONS -->
+        <section class="ghc-sec ghc-page" data-ghc-page="3">
           <div class="ghc-wrap">
             <div class="ghc-head">
               <span class="ghc-eyebrow">${esc(data.scrapbookEyebrow || 'a little scrapbook')}</span>
@@ -514,11 +532,14 @@ export function renderTreeTemplate(container, data = {}) {
                 </div>
               `).join('')}
             </div>
+            <div class="ghc-page-actions">
+              <button type="button" class="ghc-btn" data-ghc-next="4">Read Director's Note →</button>
+            </div>
           </div>
         </section>
 
-        <!-- SCENE 4: TYPEWRITER DIRECTOR'S LETTER & ENCORE -->
-        <section class="ghc-sec ghc-sec-alt">
+        <!-- PAGE 4: TYPEWRITER DIRECTOR'S LETTER & REPLAY -->
+        <section class="ghc-sec ghc-sec-alt ghc-page" data-ghc-page="4">
           <div class="ghc-wrap">
             <article class="ghc-letter-card">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid var(--ghc-border); padding-bottom:12px;">
@@ -539,7 +560,7 @@ export function renderTreeTemplate(container, data = {}) {
 
   const rootEl = container.querySelector('#ghcRoot');
   const gateEl = container.querySelector('#ghcGate');
-  const storyEl = container.querySelector('#ghcStory');
+  const pageEls = Array.from(container.querySelectorAll('[data-ghc-page]'));
   const musicMount = container.querySelector('#ghcMusicMount');
 
   initMusicPlayer(musicMount, {
@@ -591,46 +612,91 @@ export function renderTreeTemplate(container, data = {}) {
     }, 22);
   }
 
-  let isOpened = false;
-  function openFilm(instant = false) {
-    if (isOpened) return;
-    isOpened = true;
-    rootEl.classList.add('is-open');
-    backdrop3d.setChapter(1);
-    backdrop3d.triggerPulse(1.2);
+  let currentPageIdx = 0;
+  let isTransitioning = false;
+  const ghcPalettes = [
+    { keyHex: 0xffd2a6, fillHex: 0xe11d48, particleHex: 0xf59e0b, accentHex: 0xb84a27 },
+    { keyHex: 0xffdfb8, fillHex: 0xd97736, particleHex: 0xfbbf24, accentHex: 0xe11d48 },
+    { keyHex: 0xffe4c4, fillHex: 0xf59e0b, particleHex: 0xe11d48, accentHex: 0xb45309 },
+    { keyHex: 0xfde2e4, fillHex: 0xbe185d, particleHex: 0xf59e0b, accentHex: 0x9d174d },
+    { keyHex: 0xfff0db, fillHex: 0xd97706, particleHex: 0xf43f5e, accentHex: 0xc59b5f }
+  ];
+
+  function goToGhcPage(targetIdx, allowReplay = false) {
+    const nextIdx = Math.max(0, Math.min(4, Number(targetIdx)));
+    if (isTransitioning || nextIdx === currentPageIdx) return;
+    if (!allowReplay && nextIdx < currentPageIdx) return;
+    isTransitioning = true;
+
+    const prevEl = pageEls[currentPageIdx];
+    const nextEl = pageEls[nextIdx];
+    currentPageIdx = nextIdx;
+
+    if (nextIdx === 0) {
+      rootEl.classList.remove('is-open');
+      clearInterval(typeTimer);
+    } else {
+      rootEl.classList.add('is-open');
+    }
+
+    backdrop3d.setChapter(nextIdx);
+    backdrop3d.setPalette(ghcPalettes[nextIdx] || ghcPalettes[0]);
+    backdrop3d.triggerPulse(1.15);
+
+    const scrollTopNow = () => {
+      if (isWin) window.scrollTo({ top: 0 });
+      else scrollParent.scrollTop = 0;
+    };
+
+    gsap.to(prevEl, {
+      opacity: 0,
+      y: allowReplay ? 18 : -22,
+      scale: 0.96,
+      duration: 0.28,
+      ease: 'power2.in',
+      onComplete: () => {
+        if (prevEl === gateEl) gateEl.style.display = 'none';
+        else prevEl.classList.remove('is-active-page');
+        prevEl.style.opacity = '';
+        prevEl.style.transform = '';
+
+        if (nextEl === gateEl) gateEl.style.display = 'flex';
+        else nextEl.classList.add('is-active-page');
+
+        scrollTopNow();
+        gsap.fromTo(
+          nextEl,
+          { opacity: 0, y: allowReplay ? -16 : 30, scale: 1.02 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.5,
+            ease: 'power3.out',
+            onComplete: () => {
+              isTransitioning = false;
+              if (nextIdx === 4) startTypewriter();
+            }
+          }
+        );
+      }
+    });
+  }
+
+  function openFilm() {
+    if (currentPageIdx !== 0) return;
     const audioEl = musicMount?.querySelector('audio');
     if (audioEl && audioEl.paused && !isEditorMode) audioEl.play().catch(() => {});
     confetti({ particleCount: 45, spread: 70, origin: { y: 0.55 }, colors: ['#D97736', '#B84A27', '#F5D08A', '#FFF6EB'] });
-
-    const reveal = () => {
-      gateEl.style.display = 'none';
-      storyEl.classList.add('is-open');
-      if (isWin) window.scrollTo({ top: 0 });
-      else scrollParent.scrollTop = 0;
-      startTypewriter();
-      gsap.fromTo(storyEl, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.65, ease: 'power2.out' });
-    };
-    if (instant) reveal();
-    else setTimeout(reveal, 350);
+    goToGhcPage(1);
   }
 
-  function closeToGate() {
-    isOpened = false;
-    rootEl.classList.remove('is-open');
-    storyEl.classList.remove('is-open');
-    gateEl.style.display = 'flex';
-    backdrop3d.setChapter(0);
-    if (isWin) window.scrollTo({ top: 0, behavior: 'smooth' });
-    else scrollParent.scrollTop = 0;
-  }
-
-  container.querySelector('#ghcReelBtn')?.addEventListener('click', () => openFilm(false));
-  container.querySelector('#ghcStartBtn')?.addEventListener('click', () => openFilm(false));
-  container.querySelector('#ghcReplayBtn')?.addEventListener('click', closeToGate);
-  container.querySelector('#ghcToggleGate')?.addEventListener('click', () => {
-    if (isOpened) closeToGate();
-    else openFilm(true);
+  container.querySelector('#ghcReelBtn')?.addEventListener('click', openFilm);
+  container.querySelector('#ghcStartBtn')?.addEventListener('click', openFilm);
+  container.querySelectorAll('[data-ghc-next]').forEach((btn) => {
+    btn.addEventListener('click', () => goToGhcPage(Number(btn.getAttribute('data-ghc-next'))));
   });
+  container.querySelector('#ghcReplayBtn')?.addEventListener('click', () => goToGhcPage(0, true));
 
   container.querySelectorAll('[data-firefly-idx]').forEach((btn) => {
     btn.addEventListener('click', () => {

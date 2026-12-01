@@ -94,24 +94,8 @@ export function renderKintsugiApologyTemplate(root, rawData = {}, isMakerReview 
       <div class="ka-vignette" aria-hidden="true"></div>
 
       <header class="ka-topbar">
-        <div class="ka-act-pill" aria-label="Story progress">
-          <span id="kaActLabel">Act 1 · ${actNames[0]}</span>
-          <div class="ka-dots" role="tablist" aria-label="Chapters">
-            ${actNames
-              .map(
-                (name, i) => `
-              <button
-                type="button"
-                class="ka-dot ${i === 0 ? 'active' : ''}"
-                data-goto="${i}"
-                role="tab"
-                aria-selected="${i === 0 ? 'true' : 'false'}"
-                aria-label="Act ${i + 1}: ${name}"
-              ></button>
-            `
-              )
-              .join('')}
-          </div>
+        <div class="ka-act-pill">
+          <span id="kaActLabel">${actNames[0]}</span>
         </div>
 
         <button type="button" class="ka-audio-btn" id="kaAudioToggle" aria-pressed="false" aria-label="Toggle ambient sound">
@@ -267,18 +251,19 @@ export function renderKintsugiApologyTemplate(root, rawData = {}, isMakerReview 
               </div>
 
               <div class="ka-outcome-box" id="kaOutcomeBox" hidden></div>
+              <div style="margin-top:18px;">
+                <button type="button" class="ka-nav-btn" id="kaReplayBtn" style="margin:0 auto;">
+                  <span>↺ Replay Story</span>
+                </button>
+              </div>
             </div>
           </div>
         </section>
       </main>
 
-      <nav class="ka-bottom-nav" id="kaBottomNav" aria-label="Act navigation">
-        <button type="button" class="ka-nav-btn" id="kaPrevBtn" disabled>
-          <i data-lucide="chevron-left"></i>
-          <span>Back</span>
-        </button>
+      <nav class="ka-bottom-nav" id="kaBottomNav" aria-label="Chapter navigation" style="justify-content:center;">
         <button type="button" class="ka-nav-btn primary" id="kaNextBtn">
-          <span>Next</span>
+          <span>Continue</span>
           <i data-lucide="chevron-right"></i>
         </button>
       </nav>
@@ -294,10 +279,9 @@ export function renderKintsugiApologyTemplate(root, rawData = {}, isMakerReview 
   const stage = root.querySelector('#kaStage');
   const canvas = root.querySelector('#kaCanvas');
   const actLabel = root.querySelector('#kaActLabel');
-  const dots = Array.from(root.querySelectorAll('.ka-dot'));
   const panels = Array.from(root.querySelectorAll('.ka-act'));
-  const prevBtn = root.querySelector('#kaPrevBtn');
   const nextBtn = root.querySelector('#kaNextBtn');
+  const replayBtn = root.querySelector('#kaReplayBtn');
   const audioBtn = root.querySelector('#kaAudioToggle');
 
   const threeScene = createKintsugiThreeScene(canvas, data.accentMood);
@@ -337,25 +321,20 @@ export function renderKintsugiApologyTemplate(root, rawData = {}, isMakerReview 
     updateAudioUi();
   });
 
-  function goToAct(targetIdx) {
+  function goToAct(targetIdx, allowReplay = false) {
     const nextIdx = Math.max(0, Math.min(4, targetIdx));
     if (nextIdx === currentAct || isTransitioning) return;
+    if (!allowReplay && nextIdx < currentAct) return;
     isTransitioning = true;
 
     const prevPanel = panels[currentAct];
     const nextPanel = panels[nextIdx];
-    const direction = nextIdx > currentAct ? 1 : -1;
+    const direction = allowReplay ? -1 : 1;
 
     currentAct = nextIdx;
     stage.setAttribute('data-act', String(currentAct));
-    actLabel.textContent = `Act ${currentAct + 1} · ${actNames[currentAct]}`;
+    actLabel.textContent = actNames[currentAct];
 
-    dots.forEach((d, i) => {
-      d.classList.toggle('active', i === currentAct);
-      d.setAttribute('aria-selected', i === currentAct ? 'true' : 'false');
-    });
-
-    prevBtn.disabled = currentAct === 0;
     nextBtn.disabled = currentAct === 4;
     nextBtn.style.display = currentAct === 4 ? 'none' : 'inline-flex';
 
@@ -622,21 +601,20 @@ export function renderKintsugiApologyTemplate(root, rawData = {}, isMakerReview 
     `;
   });
 
-  // Navigation buttons & dot tabs
-  prevBtn.addEventListener('click', () => goToAct(currentAct - 1));
+  // Forward-only navigation + replay on final chapter
   nextBtn.addEventListener('click', () => {
     startAudioOnFirstGesture();
     goToAct(currentAct + 1);
   });
-  dots.forEach((d) => {
-    d.addEventListener('click', () => {
-      const idx = Number(d.getAttribute('data-goto'));
-      if (idx > 0) startAudioOnFirstGesture();
-      goToAct(idx);
-    });
+
+  replayBtn?.addEventListener('click', () => {
+    stage.classList.remove('ka-dawn-talk', 'ka-dawn-time');
+    if (choiceGroup) choiceGroup.style.display = '';
+    if (outcomeBox) outcomeBox.hidden = true;
+    goToAct(0, true);
   });
 
-  // Optional swipe & wheel progression (without interfering with letter scroll)
+  // Optional forward swipe & wheel progression (no backward movement)
   let touchStartX = 0;
   let touchStartY = 0;
   function onTouchStart(e) {
@@ -648,13 +626,9 @@ export function renderKintsugiApologyTemplate(root, rawData = {}, isMakerReview 
     if (e.changedTouches.length !== 1) return;
     const dx = e.changedTouches[0].clientX - touchStartX;
     const dy = e.changedTouches[0].clientY - touchStartY;
-    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      if (dx < 0 && currentAct < 4) {
-        startAudioOnFirstGesture();
-        goToAct(currentAct + 1);
-      } else if (dx > 0 && currentAct > 0) {
-        goToAct(currentAct - 1);
-      }
+    if (dx < -65 && Math.abs(dx) > Math.abs(dy) * 1.4 && currentAct < 4) {
+      startAudioOnFirstGesture();
+      goToAct(currentAct + 1);
     }
   }
   stage.addEventListener('touchstart', onTouchStart, { passive: true });
@@ -664,19 +638,14 @@ export function renderKintsugiApologyTemplate(root, rawData = {}, isMakerReview 
   function onWheel(e) {
     if (wheelLock || isTransitioning) return;
     if (currentAct === 2 && letterScroll.contains(e.target)) {
-      const atTop = letterScroll.scrollTop <= 0;
       const atBottom = letterScroll.scrollTop + letterScroll.clientHeight >= letterScroll.scrollHeight - 2;
-      if ((e.deltaY < 0 && !atTop) || (e.deltaY > 0 && !atBottom)) return;
+      if (e.deltaY > 0 && !atBottom) return;
     }
-    if (Math.abs(e.deltaY) > 42) {
+    if (e.deltaY > 42 && currentAct < 4) {
       wheelLock = true;
       setTimeout(() => { wheelLock = false; }, 700);
-      if (e.deltaY > 0 && currentAct < 4) {
-        startAudioOnFirstGesture();
-        goToAct(currentAct + 1);
-      } else if (e.deltaY < 0 && currentAct > 0) {
-        goToAct(currentAct - 1);
-      }
+      startAudioOnFirstGesture();
+      goToAct(currentAct + 1);
     }
   }
   stage.addEventListener('wheel', onWheel, { passive: true });

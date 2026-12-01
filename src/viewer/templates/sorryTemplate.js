@@ -133,16 +133,10 @@ export function renderSorryTemplate(container, data = {}) {
       <div class="sr-webgl-host" id="srWebglHost" aria-hidden="true"></div>
       <canvas class="sr-ambient-canvas" id="srAmbientCanvas" aria-hidden="true"></canvas>
 
-      ${isEditorMode ? `
-        <div class="sr-editor-bypass-wrap">
-          <button type="button" class="sr-editor-bypass-btn" id="srEditorToggleGate">👁️ Toggle Envelope / Keepsake</button>
-        </div>
-      ` : ''}
-
       <div class="sr-music-dock" id="srMusicMount"></div>
 
-      <!-- CHAPTER 1: THE SEALED LETTER (RAIN-WASHED OPENER) -->
-      <section class="sr-gate-layer" id="srGateLayer">
+      <!-- CHAPTER 1: THE SEALED LETTER (PAGE 0) -->
+      <section class="sr-gate-layer" id="srGateLayer" data-sr-page="0">
         <div class="sr-frosted-mist" id="srFrostedMist" aria-hidden="true"></div>
         <div class="sr-gate-card">
           <span class="sr-kicker">A Quiet Note • For ${esc(recipientName)}</span>
@@ -161,10 +155,10 @@ export function renderSorryTemplate(container, data = {}) {
         </div>
       </section>
 
-      <!-- REVEALED EDITORIAL KEEPSAKE JOURNEY -->
+      <!-- MULTI-PAGE EDITORIAL KEEPSAKE JOURNEY (FORWARD-ONLY, NO PROGRESS BAR) -->
       <main class="sr-story-layer" id="srStoryLayer">
-        <!-- CHAPTER 2: THE UNHURRIED CONFESSION -->
-        <section class="sr-letter-scroll-sec" id="srLetterScrollSec">
+        <!-- CHAPTER 2: THE UNHURRIED CONFESSION (PAGE 1) -->
+        <section class="sr-letter-scroll-sec sr-page" id="srLetterScrollSec" data-sr-page="1">
           <div class="sr-letter-sticky" id="srLetterSticky">
             <article class="sr-stationery">
               <div class="sr-stationery-top">
@@ -179,11 +173,14 @@ export function renderSorryTemplate(container, data = {}) {
                 <strong>${esc(senderName)}</strong>
               </div>
             </article>
+            <div class="sr-page-actions">
+              <button type="button" class="sr-cta-primary" data-sr-next="2">Continue →</button>
+            </div>
           </div>
         </section>
 
-        <!-- CHAPTER 3: BLOOMING ROSE & WARMING SKY -->
-        <section class="sr-section sr-section-alt" id="srKintsugiSec">
+        <!-- CHAPTER 3: BLOOMING ROSE & WARMING SKY (PAGE 2) -->
+        <section class="sr-section sr-section-alt sr-page" id="srKintsugiSec" data-sr-page="2">
           <div class="sr-wrap">
             <div class="sr-section-head">
               <span class="sr-chapter-tag">Clearing the Rain</span>
@@ -242,11 +239,14 @@ export function renderSorryTemplate(container, data = {}) {
                 `).join('')}
               </div>
             </div>
+            <div class="sr-page-actions">
+              <button type="button" class="sr-cta-primary" data-sr-next="3">Continue to Memories →</button>
+            </div>
           </div>
         </section>
 
-        <!-- CHAPTER 4: CHERISHED TAPED POLAROIDS -->
-        <section class="sr-section" id="srPolaroidsSec">
+        <!-- CHAPTER 4: CHERISHED TAPED POLAROIDS (PAGE 3) -->
+        <section class="sr-section sr-page" id="srPolaroidsSec" data-sr-page="3">
           <div class="sr-wrap">
             <div class="sr-section-head">
               <span class="sr-chapter-tag">Held Close</span>
@@ -270,12 +270,15 @@ export function renderSorryTemplate(container, data = {}) {
                 </div>
               `).join('')}
             </div>
+            <div class="sr-page-actions">
+              <button type="button" class="sr-cta-primary" data-sr-next="${includeVentRoom ? '4' : '5'}">Continue →</button>
+            </div>
           </div>
         </section>
 
         ${includeVentRoom ? `
-          <!-- CHAPTER 5: OPTIONAL PLAYFUL VENT ROOM -->
-          <section class="sr-section sr-section-alt" id="srVentSec">
+          <!-- CHAPTER 5: OPTIONAL PLAYFUL VENT ROOM (PAGE 4) -->
+          <section class="sr-section sr-section-alt sr-page" id="srVentSec" data-sr-page="4">
             <div class="sr-wrap">
               <div class="sr-section-head">
                 <span class="sr-chapter-tag">Optional Stress Relief</span>
@@ -306,12 +309,15 @@ export function renderSorryTemplate(container, data = {}) {
                   <button type="button" class="sr-arsenal-btn" data-fx="boing" data-emoji="🧸" data-label="BOOP!">🧸 Teddy</button>
                 </div>
               </div>
+              <div class="sr-page-actions">
+                <button type="button" class="sr-cta-primary" data-sr-next="5">Continue to Peace Treaty →</button>
+              </div>
             </div>
           </section>
         ` : ''}
 
-        <!-- CHAPTER 6: TEAR-OFF PEACE OFFERINGS & SIGNED TREATY -->
-        <section class="sr-section ${includeVentRoom ? '' : 'sr-section-alt'}" id="srTreatySec">
+        <!-- CHAPTER 6: TEAR-OFF PEACE OFFERINGS & SIGNED TREATY (FINAL PAGE) -->
+        <section class="sr-section sr-page" id="srTreatySec" data-sr-page="5">
           <div class="sr-wrap">
             <div class="sr-section-head">
               <span class="sr-chapter-tag">Peace Offerings</span>
@@ -375,9 +381,12 @@ export function renderSorryTemplate(container, data = {}) {
                 </p>
                 <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
                   <button type="button" class="sr-cta-primary" id="srSaveKeepsakeBtn">Save Peace Keepsake</button>
-                  <button type="button" class="sr-cta-secondary" id="srReplayBtn">↺ Return to Envelope</button>
+                  <button type="button" class="sr-cta-secondary" id="srReplayBtn">↺ Replay From Start</button>
                 </div>
               </div>
+            </div>
+            <div class="sr-page-actions">
+              <button type="button" class="sr-cta-secondary" id="srFinalReplayBtn">↺ Replay Keepsake</button>
             </div>
           </div>
         </section>
@@ -555,47 +564,124 @@ export function renderSorryTemplate(container, data = {}) {
     }
   }
 
-  // Scroll-illuminated letter setup
-  const letterSec = container.querySelector('#srLetterScrollSec');
-  const letterSticky = container.querySelector('#srLetterSticky');
+  // Letter illumination (auto-plays smoothly on Confession Page entry + stationery scroll + Illuminate All button)
+  const stationeryBox = container.querySelector('.sr-stationery');
   const wordEls = Array.from(container.querySelectorAll('.sr-word'));
   const scrollParent = findScrollParent(container);
   const isWindowScroll = scrollParent === window;
-
-  if (!isWindowScroll && letterSec && letterSticky) {
-    const ch = scrollParent.clientHeight || 640;
-    letterSec.style.height = `${ch * 1.95}px`;
-    letterSticky.style.height = `${ch}px`;
-  }
-
+  let letterAutoTimer = null;
   let letterForceLit = false;
-  function updateLetterIllumination() {
-    if (letterForceLit || !letterSec || !storyLayer.classList.contains('is-open')) return;
-    const rect = letterSec.getBoundingClientRect();
-    const vpH = isWindowScroll ? window.innerHeight : scrollParent.clientHeight;
-    const vpTop = isWindowScroll ? 0 : scrollParent.getBoundingClientRect().top;
-    const relTop = rect.top - vpTop;
-    const maxScroll = Math.max(1, rect.height - vpH);
-    const progress = Math.min(1, Math.max(0, (-relTop) / maxScroll));
-    const litCount = Math.max(8, Math.round(progress * wordEls.length));
-    wordEls.forEach((span, idx) => {
-      span.classList.toggle('lit', idx < litCount);
-    });
+
+  function playLetterIllumination() {
+    clearInterval(letterAutoTimer);
+    if (letterForceLit) {
+      wordEls.forEach((w) => w.classList.add('lit'));
+      return;
+    }
+    let idx = 0;
+    const step = Math.max(1, Math.ceil(wordEls.length / 42));
+    letterAutoTimer = setInterval(() => {
+      if (letterForceLit) {
+        clearInterval(letterAutoTimer);
+        return;
+      }
+      idx = Math.min(wordEls.length, idx + step);
+      for (let i = 0; i < idx; i++) wordEls[i]?.classList.add('lit');
+      if (idx >= wordEls.length) clearInterval(letterAutoTimer);
+    }, 45);
   }
 
-  const scrollTarget = isWindowScroll ? window : scrollParent;
-  scrollTarget.addEventListener('scroll', updateLetterIllumination, { passive: true });
-  if (!isWindowScroll) window.addEventListener('scroll', updateLetterIllumination, { passive: true });
+  stationeryBox?.addEventListener('scroll', () => {
+    if (letterForceLit || !stationeryBox) return;
+    const maxS = Math.max(1, stationeryBox.scrollHeight - stationeryBox.clientHeight);
+    const p = Math.min(1, Math.max(0.25, stationeryBox.scrollTop / maxS));
+    const litCount = Math.round(p * wordEls.length);
+    wordEls.forEach((w, i) => { if (i < litCount) w.classList.add('lit'); });
+  }, { passive: true });
 
   container.querySelector('#srRevealLetterBtn')?.addEventListener('click', () => {
     letterForceLit = true;
+    clearInterval(letterAutoTimer);
     wordEls.forEach((w) => w.classList.add('lit'));
     playFx('chime');
   });
 
+  // Dynamic Multi-Page Controller (No Progress Bar, Forward-Only, Replay at Last)
+  const srPages = Array.from(container.querySelectorAll('[data-sr-page]'));
+  let currentSrPage = 0;
+  let srTransitioning = false;
+
+  function getSrPageEl(pageNum) {
+    return srPages.find((el) => Number(el.getAttribute('data-sr-page')) === Number(pageNum)) || null;
+  }
+
+  function goToSrPage(targetNum, allowReplay = false) {
+    const nextNum = Number(targetNum);
+    const nextEl = getSrPageEl(nextNum);
+    const prevEl = getSrPageEl(currentSrPage);
+    if (!nextEl || srTransitioning || nextNum === currentSrPage) return;
+    if (!allowReplay && nextNum < currentSrPage) return;
+
+    srTransitioning = true;
+    currentSrPage = nextNum;
+
+    if (nextNum === 0) {
+      warmthLevel = 0;
+      rootEl?.setAttribute('data-warmth', '0');
+      backdrop3d.setChapter(0);
+      backdrop3d.setPalette({ bgHex: 0xeef1f4, keyHex: 0xcbd5e1, fillHex: 0x5e82ad, particleHex: 0x7b96b8, accentHex: 0xb089c4 });
+      frostedMist?.classList.remove('cleared');
+      envelope?.classList.remove('is-opening');
+    } else {
+      setWarmth(Math.min(4, Math.max(warmthLevel, nextNum === 5 ? 4 : Math.min(3, nextNum))));
+      backdrop3d.triggerPulse(1.1);
+    }
+
+    const scrollTopNow = () => {
+      if (isWindowScroll) window.scrollTo({ top: 0 });
+      else scrollParent.scrollTop = 0;
+    };
+
+    gsap.to(prevEl, {
+      opacity: 0,
+      y: allowReplay ? 18 : -22,
+      scale: 0.96,
+      duration: 0.28,
+      ease: 'power2.in',
+      onComplete: () => {
+        if (prevEl === gateLayer) gateLayer.style.display = 'none';
+        else prevEl.classList.remove('is-active-page');
+        prevEl.style.opacity = '';
+        prevEl.style.transform = '';
+
+        if (nextEl === gateLayer) gateLayer.style.display = 'flex';
+        else nextEl.classList.add('is-active-page');
+
+        scrollTopNow();
+        if (nextNum === 1) playLetterIllumination();
+        if (nextNum === 5) resizeSigCanvas();
+
+        gsap.fromTo(
+          nextEl,
+          { opacity: 0, y: allowReplay ? -16 : 30, scale: 1.02 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.5,
+            ease: 'power3.out',
+            onComplete: () => {
+              srTransitioning = false;
+            }
+          }
+        );
+      }
+    });
+  }
+
   // Chapter 1: Open Sealed Letter (Wax Seal click, mist wipe, or fallback button)
   let isOpened = false;
-  function openKeepsake(instant = false) {
+  function openKeepsake() {
     if (isOpened) return;
     isOpened = true;
     playFx('chime');
@@ -607,36 +693,17 @@ export function renderSorryTemplate(container, data = {}) {
     if (audioEl && audioEl.paused && !isEditorMode) {
       audioEl.play().catch(() => {});
     }
-
-    const reveal = () => {
-      gateLayer.style.display = 'none';
-      storyLayer.classList.add('is-open');
-      if (isWindowScroll) window.scrollTo({ top: 0 });
-      else scrollParent.scrollTop = 0;
-      updateLetterIllumination();
-      resizeSigCanvas();
-      gsap.fromTo(storyLayer, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.65, ease: 'power2.out' });
-    };
-
-    if (instant) {
-      reveal();
-    } else {
-      setTimeout(reveal, 520);
-    }
+    setTimeout(() => goToSrPage(1), 420);
   }
 
-  function closeToGate() {
-    isOpened = false;
-    warmthLevel = 0;
-    rootEl?.setAttribute('data-warmth', '0');
-    frostedMist?.classList.remove('cleared');
-    envelope?.classList.remove('is-opening');
-    storyLayer.classList.remove('is-open');
-    gateLayer.style.display = 'flex';
-  }
-
-  container.querySelector('#srWaxSeal')?.addEventListener('click', () => openKeepsake(false));
-  container.querySelector('#srBreakSealBtn')?.addEventListener('click', () => openKeepsake(false));
+  container.querySelector('#srWaxSeal')?.addEventListener('click', openKeepsake);
+  container.querySelector('#srBreakSealBtn')?.addEventListener('click', openKeepsake);
+  container.querySelectorAll('[data-sr-next]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      playFx('chime');
+      goToSrPage(Number(btn.getAttribute('data-sr-next')));
+    });
+  });
 
   // Wipe mist gesture on envelope
   let mistWipeDistance = 0;
@@ -644,13 +711,8 @@ export function renderSorryTemplate(container, data = {}) {
     if (e.buttons === 0 && e.pointerType === 'mouse') return;
     mistWipeDistance += Math.abs(e.movementX || 4) + Math.abs(e.movementY || 4);
     if (mistWipeDistance > 90 && !isOpened) {
-      openKeepsake(false);
+      openKeepsake();
     }
-  });
-
-  container.querySelector('#srEditorToggleGate')?.addEventListener('click', () => {
-    if (isOpened) closeToGate();
-    else openKeepsake(true);
   });
 
   // Chapter 3: Botanical Blooming Rose & Warming Sky
@@ -889,18 +951,24 @@ export function renderSorryTemplate(container, data = {}) {
     } catch {}
   });
 
-  container.querySelector('#srReplayBtn')?.addEventListener('click', () => {
-    closeToGate();
-    if (isWindowScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
-    else scrollParent.scrollTop = 0;
-  });
+  function resetSorryReplay() {
+    isOpened = false;
+    mistWipeDistance = 0;
+    letterForceLit = false;
+    clearInterval(letterAutoTimer);
+    wordEls.forEach((w) => w.classList.remove('lit'));
+    if (sealedBanner) sealedBanner.style.display = 'none';
+    if (sealTreatyBtn) sealTreatyBtn.textContent = '🕊️ Seal Our Peace Treaty';
+    goToSrPage(0, true);
+  }
+  container.querySelector('#srReplayBtn')?.addEventListener('click', resetSorryReplay);
+  container.querySelector('#srFinalReplayBtn')?.addEventListener('click', resetSorryReplay);
 
   const cleanup = () => {
+    clearInterval(letterAutoTimer);
     if (rafId) cancelAnimationFrame(rafId);
     backdrop3d.destroy();
     window.removeEventListener('resize', resizeAmbient);
-    scrollTarget.removeEventListener('scroll', updateLetterIllumination);
-    if (!isWindowScroll) window.removeEventListener('scroll', updateLetterIllumination);
     if (audioCtx && audioCtx.state !== 'closed') {
       audioCtx.close().catch(() => {});
       audioCtx = null;

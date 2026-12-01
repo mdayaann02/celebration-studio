@@ -366,7 +366,7 @@ export function renderBlossomReelTemplate(container, data = {}, isMakerReview = 
       <div class="mvr-webgl-host" id="mvrWebglHost" aria-hidden="true"></div>
 
       <header class="mvr-topbar">
-        <span class="mvr-chapter-pill" id="mvrTrackLabel">Track 01 / 06</span>
+        <span class="mvr-chapter-pill" id="mvrTrackLabel">Side A • Prelude</span>
         <div id="mvrMusicMount"></div>
       </header>
 
@@ -494,6 +494,15 @@ export function renderBlossomReelTemplate(container, data = {}, isMakerReview = 
     { keyHex: 0xfde68a, fillHex: 0xfb7185, particleHex: 0xfbcfe8, accentHex: 0xc084fc }
   ];
 
+  const sceneTitles = [
+    'Side A • Prelude',
+    'Velvet Lock',
+    'Sweet Note',
+    'Make a Wish',
+    'Polaroid Reel',
+    'Side B • Finale'
+  ];
+
   let current = 1;
   function goToScene(num) {
     const next = Math.max(1, Math.min(6, Number(num)));
@@ -501,7 +510,7 @@ export function renderBlossomReelTemplate(container, data = {}, isMakerReview = 
     const prevEl = scenes[current - 1];
     const nextEl = scenes[next - 1];
     current = next;
-    if (trackLabel) trackLabel.textContent = `Track 0${next} / 06`;
+    if (trackLabel) trackLabel.textContent = sceneTitles[next - 1] || 'Midnight Vinyl';
     backdrop3d.setChapter(next - 1);
     backdrop3d.setPalette(scenePalettes[next - 1]);
     backdrop3d.triggerPulse(1.0);

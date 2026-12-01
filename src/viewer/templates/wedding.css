@@ -598,7 +598,11 @@ button { font: inherit; color: inherit; }
   opacity: 1;
   pointer-events: auto;
   transform: translate(-50%, 0);
-  transition-delay: 3.4s;
+  transition-delay: 0.6s;
+}
+.preview-frame-container .intro.is-ended .scroll-cue,
+.is-editor-mode .intro.is-ended .scroll-cue {
+  transition-delay: 0s;
 }
 
 .scroll-cue i {
@@ -3447,5 +3451,52 @@ html:not(.js) .foot__wish { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .wedding-3d-host { opacity: 0.45; }
+}
+
+/* Multi-Page Dynamic Gatefold (Forward-only, zero progress bar) */
+.wedding-site .wd-page {
+  display: none !important;
+  min-height: 100dvh;
+}
+.wedding-site .wd-page.is-active-page {
+  display: block !important;
+}
+.wedding-site .wd-page--flex.is-active-page {
+  display: flex !important;
+  flex-direction: column;
+}
+.wd-page-actions {
+  display: flex;
+  justify-content: center;
+  padding: 26px 18px 46px;
+  position: relative;
+  z-index: 5;
+}
+.wd-next-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 28px;
+  min-height: 46px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--gold);
+  background: linear-gradient(135deg, var(--sage-900) 0%, #2c3623 100%);
+  color: #fbf4ea;
+  font-family: var(--caps);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 12px 26px -10px rgba(63, 74, 51, 0.45);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+.wd-next-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+.wd-next-btn--light {
+  background: rgba(251, 244, 234, 0.94);
+  color: var(--sage-900);
 }
 

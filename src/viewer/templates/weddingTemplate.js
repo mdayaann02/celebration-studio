@@ -1,6 +1,7 @@
 // src/viewer/templates/weddingTemplate.js - Exact ShubhWeds Template-6 (Vihaan & Anaya)
 // Matches https://shubhweds.in/demo/template-6/ pixel-for-pixel
 
+import gsap from 'gsap';
 import './wedding.css';
 import { mountContinuous3DBackdrop } from '../shared/continuousBackdrop.js';
 
@@ -171,14 +172,8 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
         </symbol>
       </svg>
 
-      <!-- 1. Opening Film & Doors ============================================= -->
-      <header class="intro ${isEditorMode ? 'is-ended is-still' : ''}" id="weddingIntro">
-        ${isEditorMode ? `
-          <button class="editor-door-toggle" id="btnEditorDoorToggle" type="button" title="Test doors opening animation">
-            <span>🚪</span> <span>Replay Doors</span>
-          </button>
-        ` : ''}
-
+      <!-- 1. Opening Film & Doors (PAGE 0) ===================================== -->
+      <header class="intro ${isEditorMode ? 'is-ended is-still' : ''}" id="weddingIntro" data-wd-page="0">
         <div class="intro__backdrop" aria-hidden="true">
           <i class="intro__bg intro__bg--cover"></i>
           <i class="intro__bg intro__bg--end"></i>
@@ -224,10 +219,10 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
 
         <button class="film__skip" id="filmSkipBtn" type="button">Skip intro</button>
 
-        <a class="scroll-cue" id="scrollCueBtn" href="#invitation">
-          <span>Scroll</span>
+        <button class="scroll-cue" id="scrollCueBtn" type="button" style="background:none;border:0;cursor:pointer;">
+          <span>Open</span>
           <i aria-hidden="true"></i>
-        </a>
+        </button>
       </header>
 
       <!-- Background audio & toggle button -->
@@ -246,6 +241,8 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
       </button>
 
       <main>
+        <!-- PAGE 1: Sacred Invitation Arch + Save the Date ==================== -->
+        <div class="wd-page" data-wd-page="1">
         <!-- 2. Sacred Invitation Arch ========================================= -->
         <section class="invitation" id="invitation">
           <div class="invitation__stage">
@@ -336,7 +333,13 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
             Save the Date
           </a>
         </section>
+          <div class="wd-page-actions">
+            <button type="button" class="wd-next-btn" data-wd-next="2">Explore Celebrations →</button>
+          </div>
+        </div>
 
+        <!-- PAGE 2: Functions & Ceremonies =================================== -->
+        <div class="wd-page" data-wd-page="2">
         <!-- 4. Functions & Ceremonies ======================================== -->
         <section class="functions" id="functions" aria-labelledby="functions-title">
           <header class="functions__head reveal is-visible">
@@ -426,7 +429,13 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
             `).join('')}
           </div>
         </section>
+          <div class="wd-page-actions">
+            <button type="button" class="wd-next-btn" data-wd-next="3">Countdown &amp; Moments →</button>
+          </div>
+        </div>
 
+        <!-- PAGE 3: Countdown & Moments Gallery ============================== -->
+        <div class="wd-page" data-wd-page="3">
         <!-- 5. Counting Down Plaque ========================================== -->
         <section class="countdown" id="countdown" aria-labelledby="countdown-title">
           <header class="countdown__head reveal is-visible">
@@ -503,7 +512,13 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
             </div>
           </div>
         </section>
+          <div class="wd-page-actions">
+            <button type="button" class="wd-next-btn" data-wd-next="4">Continue to RSVP →</button>
+          </div>
+        </div>
 
+        <!-- PAGE 4: RSVP ===================================================== -->
+        <div class="wd-page" data-wd-page="4">
         <!-- 7. RSVP ========================================================== -->
         <section class="rsvp" id="rsvp" aria-labelledby="rsvp-title">
           <header class="rsvp__head reveal is-visible">
@@ -567,7 +582,13 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
             </div>
           </div>
         </section>
+          <div class="wd-page-actions">
+            <button type="button" class="wd-next-btn" data-wd-next="5">Continue to Blessings →</button>
+          </div>
+        </div>
 
+        <!-- PAGE 5: Thank You & Walkway (FINAL PAGE) ========================= -->
+        <div class="wd-page" data-wd-page="5">
         <!-- 8. Thank You (Garden Terrace & Falling Petals) ===================== -->
         <section class="thanks" id="thanks" aria-labelledby="thanks-title">
           <div class="thanks__scene" aria-hidden="true">
@@ -629,8 +650,12 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
           </p>
           <p class="foot__credit">A little piece of forever, crafted by <a href="https://shubhweds.in" target="_blank" rel="noopener">ShubhWeds</a>.</p>
 
+          <div class="wd-page-actions" style="padding-top:14px; padding-bottom:16px;">
+            <button type="button" class="wd-next-btn wd-next-btn--light" id="btnWeddingReplay">↺ Replay Invitation</button>
+          </div>
           <div class="foot__flight" id="footFlight" aria-hidden="true"></div>
         </footer>
+        </div>
       </main>
 
       <!-- Fullscreen Lightbox Modal -->
@@ -877,47 +902,107 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
   filmPlayBtn.addEventListener('click', openDoors);
   if (filmCover) filmCover.addEventListener('click', openDoors);
 
-  filmSkipBtn.addEventListener('click', () => {
-    onFilmEnded();
-    if (!isEditorMode && !isMusicPlaying) toggleMusic(true);
-    const inv = root.querySelector('#invitation');
-    if (inv) inv.scrollIntoView({ behavior: 'smooth' });
-  });
+  const wdPages = Array.from(root.querySelectorAll('[data-wd-page]'));
+  const scrollCueBtn = root.querySelector('#scrollCueBtn');
+  let currentWdPage = 0;
+  let wdTransitioning = false;
 
-  if (btnEditorDoorToggle) {
-    btnEditorDoorToggle.addEventListener('click', () => {
-      if (filmState === 'ended' || introEl.classList.contains('is-ended')) {
-        filmState = 'idle';
-        introEl.classList.remove('is-ended', 'is-still', 'is-opening', 'is-playing', 'is-waiting');
-        if (filmCover) {
-          filmCover.style.display = '';
-          filmCover.style.opacity = '';
-          filmCover.style.visibility = '';
-        }
-        if (filmEnd) {
-          filmEnd.style.opacity = '';
-        }
-        if (filmPlayBtn) {
-          filmPlayBtn.style.display = '';
-          filmPlayBtn.style.opacity = '';
-          filmPlayBtn.style.pointerEvents = '';
-        }
-        if (filmSkipBtn) {
-          filmSkipBtn.style.display = '';
-        }
-        if (filmVideo) {
-          try {
-            filmVideo.pause();
-            filmVideo.currentTime = 0;
-          } catch (e) {}
-        }
-        btnEditorDoorToggle.innerHTML = '<span>▶️</span> <span>Play Doors</span>';
-      } else {
-        openDoors();
-        btnEditorDoorToggle.innerHTML = '<span>🚪</span> <span>Replay Doors</span>';
+  const wdStagePalettes = [
+    { keyHex: 0xffe4b2, fillHex: 0x55653f, particleHex: 0xe2b857, accentHex: 0x8e9c7b },
+    { keyHex: 0xffd79e, fillHex: 0xb83b4d, particleHex: 0xf2c14e, accentHex: 0xa8615f },
+    { keyHex: 0xffe6bd, fillHex: 0xc98a4a, particleHex: 0xf7d888, accentHex: 0xa98450 },
+    { keyHex: 0xffedd1, fillHex: 0xd46b7e, particleHex: 0xf9d89c, accentHex: 0xcdb17e },
+    { keyHex: 0xffe0b2, fillHex: 0xb83b4d, particleHex: 0xf2c14e, accentHex: 0x55653f },
+    { keyHex: 0xffedd1, fillHex: 0xd46b7e, particleHex: 0xf9d89c, accentHex: 0xcdb17e }
+  ];
+
+  function getWdPageEl(num) {
+    return wdPages.find((el) => Number(el.getAttribute('data-wd-page')) === Number(num)) || null;
+  }
+
+  function goToWdPage(targetNum, allowReplay = false) {
+    const nextNum = Number(targetNum);
+    const nextEl = getWdPageEl(nextNum);
+    const prevEl = getWdPageEl(currentWdPage);
+    if (!nextEl || wdTransitioning || nextNum === currentWdPage) return;
+    if (!allowReplay && nextNum < currentWdPage) return;
+
+    wdTransitioning = true;
+    currentWdPage = nextNum;
+
+    weddingBackdrop?.setChapter(nextNum, {
+      x: nextNum % 2 === 0 ? 0.35 : -0.35,
+      y: 0.3 + nextNum * 0.1,
+      z: 11.8 - nextNum * 0.45,
+      lookY: 0.1
+    });
+    weddingBackdrop?.setPalette(wdStagePalettes[nextNum] || wdStagePalettes[0]);
+    weddingBackdrop?.triggerPulse(1.1);
+
+    gsap.to(prevEl, {
+      opacity: 0,
+      y: allowReplay ? 18 : -22,
+      scale: 0.96,
+      duration: 0.28,
+      ease: 'power2.in',
+      onComplete: () => {
+        if (prevEl === introEl) introEl.style.display = 'none';
+        else prevEl.classList.remove('is-active-page');
+        prevEl.style.opacity = '';
+        prevEl.style.transform = '';
+
+        if (nextEl === introEl) introEl.style.display = '';
+        else nextEl.classList.add('is-active-page');
+
+        if (scrollRoot) scrollRoot.scrollTop = 0;
+        else window.scrollTo({ top: 0 });
+        if (nextNum === 5) updateThanksHeight();
+
+        gsap.fromTo(
+          nextEl,
+          { opacity: 0, y: allowReplay ? -16 : 30, scale: 1.02 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.5,
+            ease: 'power3.out',
+            onComplete: () => {
+              wdTransitioning = false;
+            }
+          }
+        );
       }
     });
   }
+
+  scrollCueBtn?.addEventListener('click', () => {
+    if (!isEditorMode && !isMusicPlaying) toggleMusic(true);
+    goToWdPage(1);
+  });
+
+  root.querySelectorAll('[data-wd-next]').forEach((btn) => {
+    btn.addEventListener('click', () => goToWdPage(Number(btn.getAttribute('data-wd-next'))));
+  });
+
+  filmSkipBtn.addEventListener('click', () => {
+    onFilmEnded();
+    if (!isEditorMode && !isMusicPlaying) toggleMusic(true);
+    goToWdPage(1);
+  });
+
+  root.querySelector('#btnWeddingReplay')?.addEventListener('click', () => {
+    if (!isEditorMode) {
+      filmState = 'idle';
+      introEl.classList.remove('is-ended', 'is-still', 'is-opening', 'is-playing', 'is-waiting');
+      if (filmCover) { filmCover.style.display = ''; filmCover.style.opacity = ''; filmCover.style.visibility = ''; }
+      if (filmEnd) filmEnd.style.opacity = '';
+      if (filmPlayBtn) { filmPlayBtn.style.display = ''; filmPlayBtn.style.opacity = ''; filmPlayBtn.style.pointerEvents = ''; }
+      if (filmSkipBtn) filmSkipBtn.style.display = '';
+      if (filmVideo) { try { filmVideo.pause(); filmVideo.currentTime = 0; } catch (e) {} }
+    }
+    goToWdPage(0, true);
+  });
 
   // Initial setup per mode
   if (isEditorMode) {

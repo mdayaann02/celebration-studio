@@ -3,6 +3,7 @@
 // Preserves all saved data fields, countdown lock, Studio preview modes, Spotify/YouTube/MP3,
 // and layers Accent Color + Font Mood cleanly over the active relationship world.
 
+import gsap from 'gsap';
 import confetti from 'canvas-confetti';
 import './birthday.css';
 import { getRelationshipTheme, GentleBirthdaySynth } from './birthdayThemes.js';
@@ -266,13 +267,11 @@ export function renderBirthdayTemplate(container, rawData = {}) {
           <span class="bd-vinyl-disc" id="bdVinylDisc">🎵</span>
           <span id="bdVinylLabel">${esc(tracks[0]?.title || 'Birthday Song')}</span>
         </button>
-        ${isEditorMode ? `
-          <button type="button" class="bd-editor-bypass-btn" id="bdEditorToggleGate">👁️ Toggle Opener / Story</button>
-        ` : '<span></span>'}
+        <span></span>
       </div>
 
-      <!-- ACT I: RELATIONSHIP-SPECIFIC TACTILE OPENER -->
-      <section class="bd-gate-layer" id="bdGateLayer">
+      <!-- ACT I: RELATIONSHIP-SPECIFIC TACTILE OPENER (PAGE 0) -->
+      <section class="bd-gate-layer" id="bdGateLayer" data-bd-page="0">
         <div class="bd-opener-shell" id="bdOpenerShell">
           <span class="bd-kicker">${esc(theme.label)} Edition • ${esc(world.name)}</span>
           <h1 class="bd-opener-title">For ${esc(recipientName)}</h1>
@@ -281,10 +280,10 @@ export function renderBirthdayTemplate(container, rawData = {}) {
         </div>
       </section>
 
-      <!-- REVEALED MULTI-ACT EXPERIENCE (ACTS II–V) -->
+      <!-- MULTI-PAGE DYNAMIC CELEBRATION (FORWARD-ONLY, NO PROGRESS BAR) -->
       <main class="bd-story-layer" id="bdStoryLayer">
-        <!-- ACT II: INTERACTIVE HERO KEEPSAKE & WISH CAKE / TREE -->
-        <section class="bd-section" id="bdActHero">
+        <!-- PAGE 1: INTERACTIVE HERO KEEPSAKE & WISH CAKE / TREE -->
+        <section class="bd-section bd-page" id="bdActHero" data-bd-page="1">
           <div class="bd-wrap">
             <div class="bd-hero-grid">
               <div>
@@ -314,11 +313,14 @@ export function renderBirthdayTemplate(container, rawData = {}) {
                 </div>
               </div>
             </div>
+            <div class="bd-page-actions">
+              <button type="button" class="bd-btn-primary" data-bd-next="2">Continue to Appreciation →</button>
+            </div>
           </div>
         </section>
 
-        <!-- ACT III: APPRECIATION ACCORDION & SCROLL-REVEAL LETTER -->
-        <section class="bd-section bd-section-alt" id="bdActAppreciation">
+        <!-- PAGE 2: APPRECIATION ACCORDION -->
+        <section class="bd-section bd-section-alt bd-page" id="bdActAppreciation" data-bd-page="2">
           <div class="bd-wrap">
             <div class="bd-sec-head">
               <span class="bd-kicker">Appreciation</span>
@@ -339,11 +341,14 @@ export function renderBirthdayTemplate(container, rawData = {}) {
                 </div>
               `).join('')}
             </div>
+            <div class="bd-page-actions">
+              <button type="button" class="bd-btn-primary" data-bd-next="3">Read Birthday Letter →</button>
+            </div>
           </div>
         </section>
 
-        <!-- SCROLL-ILLUMINATED BIRTHDAY LETTER -->
-        <section class="bd-letter-scroll-sec" id="bdLetterScrollSec">
+        <!-- PAGE 3: DYNAMIC BIRTHDAY LETTER -->
+        <section class="bd-letter-scroll-sec bd-page" id="bdLetterScrollSec" data-bd-page="3">
           <div class="bd-letter-sticky" id="bdLetterSticky">
             <article class="bd-letter-paper">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-bottom:12px; margin-bottom:16px; border-bottom:1px solid var(--bd-border);">
@@ -358,11 +363,14 @@ export function renderBirthdayTemplate(container, rawData = {}) {
                 <strong>${esc(senderName)}</strong>
               </div>
             </article>
+            <div class="bd-page-actions">
+              <button type="button" class="bd-btn-primary" data-bd-next="4">Memories &amp; Soundtrack →</button>
+            </div>
           </div>
         </section>
 
-        <!-- ACT IV: EDITORIAL POLAROID WALL, MILESTONES & SOUNDTRACK -->
-        <section class="bd-section bd-section-alt" id="bdActMemories">
+        <!-- PAGE 4: EDITORIAL POLAROID WALL, MILESTONES & SOUNDTRACK -->
+        <section class="bd-section bd-section-alt bd-page" id="bdActMemories" data-bd-page="4">
           <div class="bd-wrap">
             <div class="bd-sec-head">
               <span class="bd-kicker">${esc(theme.acts.act5Chapter)}</span>
@@ -440,11 +448,14 @@ export function renderBirthdayTemplate(container, rawData = {}) {
                 <button type="button" class="bd-btn-secondary" id="bdNextTrack">Next ⏭</button>
               </div>
             </div>
+            <div class="bd-page-actions">
+              <button type="button" class="bd-btn-primary" data-bd-next="5">Continue to Final Chapter →</button>
+            </div>
           </div>
         </section>
 
-        <!-- ACT V: KEEPSAKE PACT & FINALE WISH RELEASE -->
-        <section class="bd-section" id="bdActFinale">
+        <!-- PAGE 5: KEEPSAKE PACT & FINALE WISH RELEASE (FINAL PAGE) -->
+        <section class="bd-section bd-page" id="bdActFinale" data-bd-page="5">
           <div class="bd-wrap">
             <div class="bd-pact-card">
               <span class="bd-kicker">${esc(theme.acts.act8Chapter)}</span>
@@ -632,43 +643,110 @@ export function renderBirthdayTemplate(container, rawData = {}) {
   container.querySelector('#bdPrevTrack')?.addEventListener('click', () => loadAndPlayTrack(currentTrackIdx - 1, true));
   container.querySelector('#bdNextTrack')?.addEventListener('click', () => loadAndPlayTrack(currentTrackIdx + 1, true));
 
-  // Scroll-Reveal Letter
-  const letterSec = container.querySelector('#bdLetterScrollSec');
-  const letterSticky = container.querySelector('#bdLetterSticky');
+  // Dynamic Letter Illumination (auto-plays on letter page entry + stationery scroll + Illuminate All button)
+  const letterPaper = container.querySelector('.bd-letter-paper');
   const wordEls = Array.from(container.querySelectorAll('.bd-letter-word'));
   const scrollParent = findScrollParent(container);
   const isWindowScroll = scrollParent === window;
-
-  if (!isWindowScroll && letterSec && letterSticky) {
-    const ch = scrollParent.clientHeight || 640;
-    letterSec.style.height = `${ch * 1.95}px`;
-    letterSticky.style.height = `${ch}px`;
-  }
-
+  let letterAutoTimer = null;
   let letterForceLit = false;
-  function updateLetterScroll() {
-    if (letterForceLit || !letterSec || !isOpened) return;
-    const rect = letterSec.getBoundingClientRect();
-    const vpH = isWindowScroll ? window.innerHeight : scrollParent.clientHeight;
-    const vpTop = isWindowScroll ? 0 : scrollParent.getBoundingClientRect().top;
-    const relTop = rect.top - vpTop;
-    const maxScroll = Math.max(1, rect.height - vpH);
-    const progress = Math.min(1, Math.max(0, -relTop / maxScroll));
-    const litCount = Math.max(8, Math.round(progress * wordEls.length));
-    wordEls.forEach((span, idx) => span.classList.toggle('lit', idx < litCount));
+
+  function playBdLetterIllumination() {
+    clearInterval(letterAutoTimer);
+    if (letterForceLit) {
+      wordEls.forEach((w) => w.classList.add('lit'));
+      return;
+    }
+    let idx = 0;
+    const step = Math.max(1, Math.ceil(wordEls.length / 40));
+    letterAutoTimer = setInterval(() => {
+      if (letterForceLit) {
+        clearInterval(letterAutoTimer);
+        return;
+      }
+      idx = Math.min(wordEls.length, idx + step);
+      for (let i = 0; i < idx; i++) wordEls[i]?.classList.add('lit');
+      if (idx >= wordEls.length) clearInterval(letterAutoTimer);
+    }, 45);
   }
-  const scrollTarget = isWindowScroll ? window : scrollParent;
-  scrollTarget.addEventListener('scroll', updateLetterScroll, { passive: true });
-  if (!isWindowScroll) window.addEventListener('scroll', updateLetterScroll, { passive: true });
+
+  letterPaper?.addEventListener('scroll', () => {
+    if (letterForceLit || !letterPaper) return;
+    const maxS = Math.max(1, letterPaper.scrollHeight - letterPaper.clientHeight);
+    const p = Math.min(1, Math.max(0.25, letterPaper.scrollTop / maxS));
+    const litCount = Math.round(p * wordEls.length);
+    wordEls.forEach((w, i) => { if (i < litCount) w.classList.add('lit'); });
+  }, { passive: true });
 
   container.querySelector('#bdIlluminateLetterBtn')?.addEventListener('click', () => {
     letterForceLit = true;
+    clearInterval(letterAutoTimer);
     wordEls.forEach((w) => w.classList.add('lit'));
     synth.playSpark();
   });
 
+  // Dynamic Multi-Page Controller (No Progress Bar, Forward-Only, Replay at Last)
+  const bdPages = Array.from(container.querySelectorAll('[data-bd-page]'));
+  let currentBdPage = 0;
+  let bdTransitioning = false;
+
+  function getBdPageEl(num) {
+    return bdPages.find((el) => Number(el.getAttribute('data-bd-page')) === Number(num)) || null;
+  }
+
+  function goToBdPage(targetNum, allowReplay = false) {
+    const nextNum = Number(targetNum);
+    const nextEl = getBdPageEl(nextNum);
+    const prevEl = getBdPageEl(currentBdPage);
+    if (!nextEl || bdTransitioning || nextNum === currentBdPage) return;
+    if (!allowReplay && nextNum < currentBdPage) return;
+
+    bdTransitioning = true;
+    currentBdPage = nextNum;
+
+    const scrollTopNow = () => {
+      if (isWindowScroll) window.scrollTo({ top: 0 });
+      else scrollParent.scrollTop = 0;
+    };
+
+    gsap.to(prevEl, {
+      opacity: 0,
+      y: allowReplay ? 18 : -22,
+      scale: 0.96,
+      duration: 0.28,
+      ease: 'power2.in',
+      onComplete: () => {
+        if (prevEl === gateLayer) gateLayer.style.display = 'none';
+        else prevEl.classList.remove('is-active-page');
+        prevEl.style.opacity = '';
+        prevEl.style.transform = '';
+
+        if (nextEl === gateLayer) gateLayer.style.display = 'flex';
+        else nextEl.classList.add('is-active-page');
+
+        scrollTopNow();
+        if (nextNum === 3) playBdLetterIllumination();
+
+        gsap.fromTo(
+          nextEl,
+          { opacity: 0, y: allowReplay ? -16 : 30, scale: 1.02 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.5,
+            ease: 'power3.out',
+            onComplete: () => {
+              bdTransitioning = false;
+            }
+          }
+        );
+      }
+    });
+  }
+
   // Act I -> Reveal Experience
-  function openExperience(instant = false) {
+  function openExperience() {
     if (isOpened) return;
     isOpened = true;
     synth.playChime();
@@ -676,33 +754,26 @@ export function renderBirthdayTemplate(container, rawData = {}) {
     container.querySelector('#bdSatinBox')?.classList.add('is-unwrapped');
     container.querySelector('#bdOpenerTrigger')?.classList.add('is-open');
     confetti({ particleCount: 55, spread: 75, origin: { y: 0.55 }, colors: [primaryColor, accentColor, '#FFFFFF'] });
-
-    const showStory = () => {
-      gateLayer.style.display = 'none';
-      storyLayer.classList.add('is-open');
-      if (isWindowScroll) window.scrollTo({ top: 0 });
-      else scrollParent.scrollTop = 0;
-      updateLetterScroll();
-    };
-    if (instant) showStory();
-    else setTimeout(showStory, 420);
+    setTimeout(() => goToBdPage(1), 400);
   }
 
   function resetToOpener() {
     isOpened = false;
-    storyLayer.classList.remove('is-open');
-    gateLayer.style.display = 'flex';
+    letterForceLit = false;
+    clearInterval(letterAutoTimer);
+    wordEls.forEach((w) => w.classList.remove('lit'));
     container.querySelector('#bdSatinBox')?.classList.remove('is-unwrapped');
     container.querySelector('#bdOpenerTrigger')?.classList.remove('is-open');
-    if (isWindowScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
-    else scrollParent.scrollTop = 0;
+    goToBdPage(0, true);
   }
 
-  container.querySelector('#bdOpenerTrigger')?.addEventListener('click', () => openExperience(false));
-  container.querySelector('#bdOpenerFallback')?.addEventListener('click', () => openExperience(false));
-  container.querySelector('#bdEditorToggleGate')?.addEventListener('click', () => {
-    if (isOpened) resetToOpener();
-    else openExperience(true);
+  container.querySelector('#bdOpenerTrigger')?.addEventListener('click', openExperience);
+  container.querySelector('#bdOpenerFallback')?.addEventListener('click', openExperience);
+  container.querySelectorAll('[data-bd-next]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      synth.playSpark();
+      goToBdPage(Number(btn.getAttribute('data-bd-next')));
+    });
   });
 
   // Film strip pull gesture (Male Friend)
@@ -898,10 +969,9 @@ export function renderBirthdayTemplate(container, rawData = {}) {
   container.querySelector('#bdReplayBtn')?.addEventListener('click', resetToOpener);
 
   const cleanup = () => {
+    clearInterval(letterAutoTimer);
     if (rafId) cancelAnimationFrame(rafId);
     window.removeEventListener('resize', resizeParticles);
-    scrollTarget.removeEventListener('scroll', updateLetterScroll);
-    if (!isWindowScroll) window.removeEventListener('scroll', updateLetterScroll);
     if (audioEl) { audioEl.pause(); audioEl = null; }
     synth.destroy();
   };

@@ -925,6 +925,7 @@ export function renderKittenWishTemplate(container, data = {}, isMakerReview = f
   function renderUI() {
     const showStage = ['walking', 'offering', 'question', 'sad', 'celebrate'].includes(stage);
     stageEl.style.display = showStage ? 'flex' : 'none';
+    if (replayBtn) replayBtn.style.display = stage === 'final' ? 'inline-flex' : 'none';
     canvasMount.classList.toggle('is-offering', stage === 'offering');
     cardSlot.innerHTML = '';
 
@@ -1046,9 +1047,19 @@ export function renderKittenWishTemplate(container, data = {}, isMakerReview = f
           </h2>
           <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;line-height:1.52;color:#475569;margin:0 0 14px;max-width:270px;">${esc(yesSubtitle)}</p>
           ${couponText ? `<div class="kw-coupon-pill">${esc(couponText)}</div>` : ''}
-          <p style="font-family:'Caveat',cursive;font-size:22px;color:#e11d48;margin:14px 0 0;">See you soon, ${esc(recipient)} ♡</p>
+          <p style="font-family:'Caveat',cursive;font-size:22px;color:#e11d48;margin:14px 0 16px;">See you soon, ${esc(recipient)} ♡</p>
+          <button type="button" id="kwFinalReplayBtn" class="kw-btn-purple">↺ Replay From Start</button>
         </div>
       `;
+      cardSlot.querySelector('#kwFinalReplayBtn')?.addEventListener('click', () => {
+        noCount = 0;
+        petCount = 0;
+        isGiftOpened = false;
+        walkX = -2.6;
+        walkDone = false;
+        stage = 'walking';
+        renderUI();
+      });
     }
   }
 

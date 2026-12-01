@@ -518,23 +518,39 @@
 .bd-story-layer {
   position: relative;
   z-index: 10;
-  display: none;
   width: 100%;
 }
-.bd-story-layer.is-open {
-  display: block;
+
+.bd-page {
+  display: none;
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  min-height: 100dvh;
+  padding: 80px 18px 48px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.bd-page.is-active-page {
+  display: flex;
+}
+.bd-page-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 28px;
 }
 
 .bd-section {
   position: relative;
   z-index: 3;
   width: 100%;
-  padding: clamp(56px, 8vw, 96px) 18px;
 }
 .bd-section-alt {
-  background: color-mix(in srgb, var(--bd-alt) 52%, transparent);
-  border-top: 1px solid var(--bd-border);
-  border-bottom: 1px solid var(--bd-border);
+  background: transparent;
+  border: 0;
 }
 .bd-wrap {
   width: 100%;
@@ -729,21 +745,17 @@
   margin: 0;
 }
 
-/* Scroll-Reveal Birthday Letter */
+/* Dynamic Birthday Letter Page */
 .bd-letter-scroll-sec {
   position: relative;
-  height: 195vh;
   width: 100%;
 }
 .bd-letter-sticky {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100dvh;
+  width: 100%;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 64px 18px 28px;
 }
 .bd-letter-paper {
   width: 100%;
