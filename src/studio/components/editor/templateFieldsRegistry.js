@@ -10,7 +10,7 @@ import {
   blossomEditor,
   bloomRevealEditor
 } from './templates/romanceEditors.js';
-import { birthdayEditor, paigaamEditor } from './templates/birthdayEditors.js';
+import { birthdayEditor, paigaamEditor, paigaamBloomEditor } from './templates/birthdayEditors.js';
 import { sorryEditor, kintsugiEditor, kittenEditor } from './templates/apologyEditors.js';
 import { museumEditor, everTideEditor, weddingEditor } from './templates/worldAndWeddingEditors.js';
 
@@ -21,6 +21,7 @@ const TEMPLATE_EDITORS = {
   bloom_reveal: bloomRevealEditor,
   birthday: birthdayEditor,
   birthday_paigaam: paigaamEditor,
+  'paigaam-bloom-birthday': paigaamBloomEditor,
   sorry: sorryEditor,
   kintsugi_apology: kintsugiEditor,
   kitten_wish: kittenEditor,

@@ -613,3 +613,83 @@ export const paigaamEditor = {
     }
   }
 };
+
+export const paigaamBloomEditor = {
+  render(specificBox, data) {
+    const reasons = Array.isArray(data.reasons) && data.reasons.length
+      ? data.reasons.join('\n')
+      : 'The effortless warmth you bring into every ordinary room the second you smile.\nHow your laughter turns heavy days into stories we never want to stop retelling.\nYour quiet courage, kindness, and the gentle way you remember every small detail.\nThe unmistakable feeling of coming home whenever my hand finds yours.';
+    const promises = Array.isArray(data.promises) && data.promises.length
+      ? data.promises.join('\n')
+      : 'Always listen closely to your unspoken thoughts.\nProtect your peace and celebrate your smallest victories.\nNever stop courting you with little surprises and handwritten notes.\nWalk beside you through every birthday season to come.';
+    const pols = (Array.isArray(data.polaroids) && data.polaroids.length > 0)
+      ? data.polaroids
+      : (Array.isArray(data.photos) ? data.photos : []).map((url, idx) => ({
+          image: typeof url === 'string' ? url : (url?.url || url?.image || ''),
+          title: (url && url.caption) || `Memory 0${idx + 1}`,
+          note: (url && url.note) || ''
+        }));
+
+    specificBox.innerHTML = `
+      <div class="section-title">🌹 Paigaam Bloom · 12-Act 3D Romance Birthday</div>
+      <div class="editor-grid-2">
+        <div class="form-group">
+          <label class="form-label">4-Digit Locket Passcode</label>
+          <input type="text" maxlength="4" class="form-input" id="edPbbPasscode" value="${escapeAttr(data.passcode || '1402')}" placeholder="1402" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Heart Garden Headline (Act IV)</label>
+          <input type="text" class="form-input" id="edPbbHeroTitle" value="${escapeAttr(data.heroTitle || `Happy Birthday, ${data.recipientName || 'My Love'}`)}" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Birthday Paigaam Letter (Act VII Cotton Paper)</label>
+        <textarea rows="5" class="form-textarea" id="edPbbLetterText" placeholder="Leave blank for poetic birthday default...">${escapeText(data.letterText || '')}</textarea>
+      </div>
+
+      <div class="editor-grid-2">
+        <div class="form-group">
+          <label class="form-label">Reasons I Cherish You (One per line, Act VI)</label>
+          <textarea rows="4" class="form-textarea" id="edPbbReasons">${escapeText(reasons)}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Firefly Bridge Promises (One per line, Act IX)</label>
+          <textarea rows="4" class="form-textarea" id="edPbbPromises">${escapeText(promises)}</textarea>
+        </div>
+      </div>
+
+      ${renderGenPolaroidsBlock('pbb', '3D Polaroid Orbit & Scrapbook Photos (Act VIII)', pols)}
+    `;
+  },
+
+  bind() {},
+
+  extract(container, updated) {
+    const code = container.querySelector('#edPbbPasscode');
+    if (code) updated.passcode = code.value.replace(/\D/g, '').slice(0, 4) || '1402';
+
+    const hero = container.querySelector('#edPbbHeroTitle');
+    if (hero) updated.heroTitle = hero.value;
+
+    const letter = container.querySelector('#edPbbLetterText');
+    if (letter) updated.letterText = letter.value;
+
+    const reasons = container.querySelector('#edPbbReasons');
+    if (reasons) updated.reasons = reasons.value.split('\n').map((s) => s.trim()).filter(Boolean);
+
+    const promises = container.querySelector('#edPbbPromises');
+    if (promises) updated.promises = promises.value.split('\n').map((s) => s.trim()).filter(Boolean);
+
+    const pols = extractGenPols(container, 'pbb');
+    if (pols.length > 0) {
+      updated.polaroids = pols.map((p) => ({
+        url: p.image,
+        image: p.image,
+        caption: p.title,
+        title: p.title,
+        note: p.note
+      }));
+    }
+  }
+};

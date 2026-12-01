@@ -888,6 +888,46 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
       whatsappNumber: "",
       accentMood: "Midnight Rain"
     }
+  },
+
+  "paigaam-bloom-birthday": {
+    id: "paigaam-bloom-birthday",
+    name: "Paigaam Bloom · 3D Realistic Romance Birthday",
+    badge: "12-Act 3D Romance",
+    icon: "🌹",
+    description: "Twelve continuous Three.js PBR acts — rose-gold passcode locket, 28-petal damask rose bloom, Cupid's bow & arrow, starfield milestones, cotton-paper Paigaam letter, 3D Polaroid orbit, moonlight firefly bridge, sky lanterns, birthday cake blowout, and sealed devotion treaty.",
+    defaultTheme: {
+      primary: "#d96b86",
+      bgGradient: "linear-gradient(155deg, #2d0c19 0%, #5e1529 52%, #190915 100%)",
+      accent: "#e7c891"
+    },
+    defaultData: {
+      recipientName: "My Love",
+      senderName: "Always Yours",
+      passcode: "1402",
+      heroTitle: "Happy Birthday, My Love",
+      letterText: "",
+      reasons: [
+        "The effortless warmth you bring into every ordinary room the second you smile.",
+        "How your laughter turns heavy days into stories we never want to stop retelling.",
+        "Your quiet courage, kindness, and the gentle way you remember every small detail.",
+        "The unmistakable feeling of coming home whenever my hand finds yours."
+      ],
+      milestones: [
+        { star: "Polaris - First Spark", note: "The exact evening everything shifted from ordinary conversation into quiet magic." },
+        { star: "Lyra - Shared Laughter", note: "Hours lost talking under late lights when neither of us wanted the night to end." },
+        { star: "Vega - Unspoken Trust", note: "Knowing we can sit in comfortable silence and still understand everything." },
+        { star: "Altair - Every Season", note: "Standing side by side through calm mornings, storms, and every milestone since." },
+        { star: "Sirius - Today and Beyond", note: "Celebrating your birthday tonight and every chapter waiting ahead of us." }
+      ],
+      promises: [
+        "Always listen closely to your unspoken thoughts.",
+        "Protect your peace and celebrate your smallest victories.",
+        "Never stop courting you with little surprises and handwritten notes.",
+        "Walk beside you through every birthday season to come."
+      ],
+      polaroids: []
+    }
   }
 };
 

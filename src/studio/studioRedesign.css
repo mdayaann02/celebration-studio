@@ -443,6 +443,21 @@
   background: var(--bg-subtle) !important;
   border: 1px solid var(--border-subtle) !important;
   box-shadow: none !important;
+  overflow: hidden;
+  padding: 2px;
+  font-size: 18px;
+  line-height: 1;
+}
+.template-selector-wrap .tmpl-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
 }
 .template-selector-wrap .tmpl-title {
   color: var(--text-primary) !important;

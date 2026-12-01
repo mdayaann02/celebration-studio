@@ -30,23 +30,25 @@ export function renderTemplateSelector(container, activeTemplateId, onSelectTemp
     wedding_invite: [{ icon: 'gem', label: 'Countdown + .ICS' }, { icon: 'calendar', label: 'RSVP & Events' }],
     kitten_wish: [{ icon: 'mail', label: '3D Kitten Letter' }, { icon: 'sparkles', label: 'Yes/No Story' }],
     kitten_sorry: [{ icon: 'heart-crack', label: 'Comedy Sorry' }, { icon: 'sparkles', label: 'Peach 3D Kitten' }],
-    ever_tide: [{ icon: 'globe', label: '3D Island' }, { icon: 'sparkles', label: 'Sky Banner' }]
+    ever_tide: [{ icon: 'globe', label: '3D Island' }, { icon: 'sparkles', label: 'Sky Banner' }],
+    'paigaam-bloom-birthday': [{ icon: 'sparkles', label: '12-Act WebGL' }, { icon: 'flower-2', label: 'Paigaam Bloom' }]
   };
 
-  function getTemplateCategory(tid) {
-    if (['wedding_invite', 'wedding', 'shubh_weds'].includes(tid)) return 'wedding';
-    if (['our_museum'].includes(tid)) return 'museum';
-    if (['long_romance', 'tree', 'blossom', 'bloom_reveal', 'kitten_wish', 'ever_tide'].includes(tid)) return 'romance';
-    if (['birthday', 'birthday_paigaam', 'paigaam'].includes(tid)) return 'birthday';
-    if (['sorry', 'kintsugi_apology', 'kitten_sorry'].includes(tid)) return 'sorry';
-    return 'all';
+  function getTemplateCategories(tid) {
+    if (tid === 'paigaam-bloom-birthday') return ['birthday', 'romance'];
+    if (['wedding_invite', 'wedding', 'shubh_weds'].includes(tid)) return ['wedding'];
+    if (['our_museum'].includes(tid)) return ['museum'];
+    if (['long_romance', 'tree', 'blossom', 'bloom_reveal', 'kitten_wish', 'ever_tide'].includes(tid)) return ['romance'];
+    if (['birthday', 'birthday_paigaam', 'paigaam'].includes(tid)) return ['birthday'];
+    if (['sorry', 'kintsugi_apology', 'kitten_sorry'].includes(tid)) return ['sorry'];
+    return ['all'];
   }
 
   function render() {
     const uniqueTemplates = Array.from(new Map(Object.values(TEMPLATES).map(t => [t.id, t])).values());
     const list = uniqueTemplates.filter(t => {
       if (activeFilter === 'all') return true;
-      return getTemplateCategory(t.id) === activeFilter;
+      return getTemplateCategories(t.id).includes(activeFilter);
     });
 
     container.innerHTML = `

@@ -126,6 +126,14 @@ const TEMPLATE_LOADERS = {
       render: mod.renderTreeTemplate,
       showBanner: true
     };
+  },
+  'paigaam-bloom-birthday': async () => {
+    const mod = await import('./templates/paigaamBloomBirthdayTemplate.js');
+    return {
+      render: mod.renderPaigaamBloomBirthdayTemplate,
+      showBanner: true,
+      skipPlayfulSuite: true
+    };
   }
 };
 
