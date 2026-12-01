@@ -2,6 +2,7 @@
 // Matches https://shubhweds.in/demo/template-6/ pixel-for-pixel
 
 import './wedding.css';
+import { mountContinuous3DBackdrop } from '../shared/continuousBackdrop.js';
 
 export function renderWeddingTemplate(container, data = {}, isMakerReview = false) {
   // Teardown previous instance if any
@@ -149,6 +150,7 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
   // Build template markup matching ShubhWeds template-6 exact DOM
   container.innerHTML = `
     <div class="wedding-site js ${isEditorMode ? 'is-ready' : ''}">
+      <div class="wedding-3d-host" id="wedding3dHost" aria-hidden="true"></div>
       <!-- SVG Sprite -->
       <svg width="0" height="0" class="sprite" style="position:absolute; width:0; height:0; overflow:hidden;" aria-hidden="true">
         <symbol id="heart" viewBox="0 0 100 90">
@@ -659,6 +661,55 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
   let isMusicPlaying = false;
   let filmState = isEditorMode ? 'ended' : 'idle';
 
+  // Continuous 3D Palace Courtyard atmosphere (antique gold motes, crimson/rose warmth & smooth camera glide)
+  const wedding3dHost = root.querySelector('#wedding3dHost');
+  const weddingBackdrop = mountContinuous3DBackdrop(wedding3dHost, {
+    alpha: true,
+    bgHex: 0xfbf4ea,
+    fogHex: 0xfbf4ea,
+    fogDensity: 0.025,
+    keyHex: 0xffe4b2,
+    fillHex: 0xa8615f,
+    particleHex: 0xe2b857,
+    accentHex: 0x55653f,
+    particleCount: 150,
+    particleSize: 0.34,
+    particleOpacity: 0.56,
+    orbRadius: 1.0,
+    orbOpacity: 0.12
+  });
+
+  const weddingScrollTarget = scrollRoot || window;
+  let lastWeddingStage = -1;
+  const onWeddingBackdropScroll = () => {
+    const docEl = scrollRoot || document.documentElement;
+    const scrollTop = scrollRoot ? scrollRoot.scrollTop : (window.scrollY || docEl.scrollTop || 0);
+    const maxScroll = Math.max(1, docEl.scrollHeight - (scrollRoot ? scrollRoot.clientHeight : window.innerHeight));
+    const norm = Math.max(0, Math.min(1, scrollTop / maxScroll));
+    weddingBackdrop.setScrollProgress(norm);
+
+    const stageIdx = norm < 0.25 ? 0 : norm < 0.5 ? 1 : norm < 0.78 ? 2 : 3;
+    if (stageIdx !== lastWeddingStage) {
+      lastWeddingStage = stageIdx;
+      const stages = [
+        { keyHex: 0xffe4b2, fillHex: 0x55653f, particleHex: 0xe2b857, accentHex: 0x8e9c7b }, // Palace Emerald & Gold Courtyard
+        { keyHex: 0xffd79e, fillHex: 0xb83b4d, particleHex: 0xf2c14e, accentHex: 0xa8615f }, // Royal Sangeet Crimson & Brass
+        { keyHex: 0xffe6bd, fillHex: 0xc98a4a, particleHex: 0xf7d888, accentHex: 0xa98450 }, // Antique Gold Plaque & Album
+        { keyHex: 0xffedd1, fillHex: 0xd46b7e, particleHex: 0xf9d89c, accentHex: 0xcdb17e }  // Sunlit Rose Garden Blessing
+      ];
+      const pal = stages[stageIdx];
+      weddingBackdrop.setChapter(stageIdx, {
+        x: stageIdx % 2 === 0 ? 0.35 : -0.35,
+        y: 0.3 + stageIdx * 0.12,
+        z: 11.8 - stageIdx * 0.6,
+        lookY: 0.1
+      });
+      weddingBackdrop.setPalette(pal);
+    }
+  };
+  weddingScrollTarget.addEventListener('scroll', onWeddingBackdropScroll, { passive: true });
+  onWeddingBackdropScroll();
+
   // Ensure root html has .js for album & wish sections
   document.documentElement.classList.add('js');
 
@@ -770,6 +821,8 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
     filmState = 'opening';
     introEl.classList.remove('is-ended', 'is-still');
     introEl.classList.add('is-opening', 'is-waiting');
+    weddingBackdrop?.triggerPulse(1.1);
+    weddingBackdrop?.setChapter(1, { x: 0, y: 0.45, z: 10.6, lookY: 0.15 });
     if (navigator.vibrate) navigator.vibrate(25);
 
     if (!isEditorMode) {
@@ -1416,6 +1469,8 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
     clearInterval(cdInterval);
     if (galleryTimer) clearInterval(galleryTimer);
     if (blessingTimer) clearTimeout(blessingTimer);
+    weddingScrollTarget.removeEventListener('scroll', onWeddingBackdropScroll);
+    weddingBackdrop?.destroy();
     if (musicAudio) {
       musicAudio.pause();
       musicAudio.src = '';

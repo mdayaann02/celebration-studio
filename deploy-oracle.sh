@@ -34,10 +34,10 @@ echo "Building project..."
 npm install
 npm run build
 
-# 5. Start / Restart server with PM2
+# 5. Start / Restart server with PM2 using ecosystem.config.cjs
 echo "Starting Celebration Studio with PM2..."
 pm2 stop celebration-studio 2>/dev/null || true
-pm2 start server/index.js --name "celebration-studio" -i max
+pm2 start ecosystem.config.cjs --update-env
 pm2 save
 pm2 startup systemd -u $USER --hp $HOME 2>/dev/null || true
 

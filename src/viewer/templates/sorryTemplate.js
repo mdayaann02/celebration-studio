@@ -1,22 +1,15 @@
-// src/viewer/templates/sorryTemplate.js — Flagship 3D Moonlit Sanctuary Apology Experience
-// Matching Our Museum & Long Romance craft:
-// - Real-time Three.js Moonlit Sanctuary (full moon + halo, rippling reflective water, lantern arch,
-//   3D Kintsugi rose-gold beating heart, chapter camera choreography, rising sky lanterns)
-// - 7 Zero-scroll GSAP-animated chapters with keyboard & button navigation
-// - Wax-sealed illuminated confession letter with golden ember sparks
-// - Tactile Vent Room with animated flying props, floating impact popups, 3D camera shake & mood warming
-// - Constellation of Reasons & ignitable 3D Promise Lanterns
-// - 3D Flip Polaroids with html2canvas keepsake card download
-// - Official Drawable Peace Treaty Signature Canvas + Wax Stamp + Claimable Penances & Coupons
-// - Hold-to-Heal 3D Lantern Release Finale + Official Peace Certificate PNG download
+// src/viewer/templates/sorryTemplate.js
+// Editorial "Rain to Warmth" Keepsake for Heartfelt Apology ('sorry')
+// Preserves all saved data fields with safe defaults, 60fps Canvas rain/motes,
+// scroll-illuminated confession, interactive Kintsugi ceramic heart, taped 3D flip polaroids,
+// optional Vent Room (default OFF), tear-off peace coupons, and signed Peace Treaty.
 
 import gsap from 'gsap';
 import confetti from 'canvas-confetti';
 import html2canvas from 'html2canvas';
 import { initMusicPlayer } from '../../components/musicPlayer.js';
-import { createSorryThreeScene } from './sorryThreeScene.js';
-
-const STYLE_ID = 'sorry-midnight-rose-styles';
+import { mountContinuous3DBackdrop } from '../shared/continuousBackdrop.js';
+import './sorry.css';
 
 function esc(str) {
   return String(str ?? '')
@@ -27,511 +20,46 @@ function esc(str) {
     .replace(/'/g, '&#39;');
 }
 
-function ensureStyles() {
-  if (document.getElementById(STYLE_ID)) return;
-  const style = document.createElement('style');
-  style.id = STYLE_ID;
-  style.textContent = `
-    .smr-stage {
-      position: relative;
-      width: 100%;
-      height: 100dvh;
-      min-height: 100vh;
-      overflow: hidden;
-      background: radial-gradient(125% 95% at 50% 10%, #161c3d 0%, #0b0f24 55%, #050712 100%);
-      color: #f8f5ff;
-      font-family: 'Nunito', 'Inter', system-ui, -apple-system, sans-serif;
-      transition: background 1.2s ease;
+function findScrollParent(el) {
+  let cur = el ? el.parentElement : null;
+  while (cur && cur !== document.body && cur !== document.documentElement) {
+    const ovY = window.getComputedStyle(cur).overflowY;
+    if (ovY === 'auto' || ovY === 'scroll') {
+      return cur;
     }
-    .smr-stage.healed {
-      background: radial-gradient(125% 95% at 50% 10%, #34193f 0%, #1d1130 55%, #0a0818 100%);
-    }
-    .smr-webgl {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
-    }
-    .smr-aurora {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background:
-        radial-gradient(circle at 22% 24%, rgba(251, 113, 133, 0.14), transparent 46%),
-        radial-gradient(circle at 78% 76%, rgba(245, 208, 138, 0.12), transparent 50%);
-    }
-    .smr-topbar {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      z-index: 30;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      pointer-events: none;
-    }
-    .smr-topbar > * { pointer-events: auto; }
-    .smr-dots {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: rgba(11, 15, 36, 0.76);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(251, 113, 133, 0.28);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-    }
-    .smr-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      border: none;
-      padding: 0;
-      background: rgba(255, 255, 255, 0.25);
-      cursor: pointer;
-      transition: all 0.28s ease;
-    }
-    .smr-dot.active {
-      width: 24px;
-      background: linear-gradient(90deg, #fb7185, #f5d08a);
-      box-shadow: 0 0 10px rgba(251, 113, 133, 0.65);
-    }
-    .smr-pages {
-      position: relative;
-      z-index: 10;
-      width: 100%;
-      height: 100%;
-    }
-    .smr-page {
-      position: absolute;
-      inset: 0;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 68px 16px 28px;
-      box-sizing: border-box;
-      overflow-y: auto;
-      scrollbar-width: none;
-    }
-    .smr-page::-webkit-scrollbar { display: none; }
-    .smr-page.active { display: flex; }
-    .smr-inner {
-      width: 100%;
-      max-width: 840px;
-      margin: auto;
-      text-align: center;
-    }
-    .smr-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 1.8px;
-      text-transform: uppercase;
-      color: #fda4af;
-      padding: 5px 14px;
-      border-radius: 999px;
-      background: rgba(251, 113, 133, 0.14);
-      border: 1px solid rgba(251, 113, 133, 0.34);
-      margin-bottom: 12px;
-    }
-    .smr-h1 {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: clamp(2.15rem, 5.5vw, 3.85rem);
-      font-weight: 800;
-      line-height: 1.08;
-      margin: 0 0 12px;
-      background: linear-gradient(135deg, #ffffff 0%, #fda4af 52%, #f5d08a 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .smr-h2 {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: clamp(1.45rem, 3.8vw, 2.25rem);
-      font-weight: 800;
-      margin: 0 0 8px;
-      color: #fff;
-    }
-    .smr-sub {
-      font-size: clamp(0.92rem, 2vw, 1.06rem);
-      color: rgba(236, 232, 255, 0.82);
-      line-height: 1.62;
-      max-width: 580px;
-      margin: 0 auto;
-    }
-    .smr-glass {
-      background: rgba(13, 17, 40, 0.74);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(251, 113, 133, 0.24);
-      border-radius: 24px;
-      padding: clamp(18px, 3vw, 28px);
-      box-shadow: 0 22px 54px rgba(3, 5, 16, 0.62);
-    }
-    .smr-nav-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      margin-top: 18px;
-      flex-wrap: wrap;
-    }
-    .smr-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 12px 24px;
-      border-radius: 999px;
-      border: 1px solid rgba(253, 164, 175, 0.45);
-      background: linear-gradient(135deg, #f43f5e, #ec4899);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 10px 26px rgba(244, 63, 94, 0.38);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .smr-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(244, 63, 94, 0.52); }
-    .smr-btn-ghost {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 11px 18px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .smr-btn-ghost:hover { background: rgba(255, 255, 255, 0.14); }
-
-    /* Page 1: Interactive Lantern Seal */
-    .smr-moon-orb {
-      width: 112px;
-      height: 112px;
-      margin: 0 auto 20px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #fff7ed 0%, #fda4af 45%, #be185d 100%);
-      box-shadow: 0 0 40px rgba(251, 113, 133, 0.58), 0 0 85px rgba(245, 208, 138, 0.28);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 46px;
-      cursor: pointer;
-      animation: smrFloat 3.4s ease-in-out infinite;
-    }
-    @keyframes smrFloat {
-      0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-8px) scale(1.04); }
-    }
-
-    /* Page 2: Animated Confession Letter */
-    .smr-seal {
-      width: 58px;
-      height: 58px;
-      margin: -46px auto 14px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #fb7185, #be123c);
-      border: 2px solid rgba(255, 228, 230, 0.7);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
-      cursor: pointer;
-      box-shadow: 0 10px 26px rgba(190, 18, 60, 0.58);
-      transition: transform 0.35s ease, background 0.35s ease;
-    }
-    .smr-seal.open {
-      transform: scale(0.92) rotate(16deg);
-      background: radial-gradient(circle at 35% 35%, #fde68a, #d97706);
-    }
-    .smr-word {
-      display: inline-block;
-      margin-right: 0.26em;
-      opacity: 0.14;
-      transform: translateY(4px);
-      transition: opacity 0.35s ease, transform 0.35s ease;
-    }
-    .smr-word.lit {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* Page 3: Venting Room */
-    .smr-meter {
-      width: 100%;
-      height: 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      overflow: hidden;
-      margin: 8px 0 14px;
-    }
-    .smr-meter-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #34d399, #f5d08a, #fb7185);
-      transition: width 0.3s ease;
-    }
-    .smr-target-wrap {
-      position: relative;
-      width: 185px;
-      height: 185px;
-      margin: 0 auto 10px;
-    }
-    .smr-target {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      border-radius: 22px;
-      overflow: hidden;
-      border: 2.5px solid rgba(251, 113, 133, 0.58);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
-      cursor: crosshair;
-    }
-    .smr-target img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .smr-decal-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-    .smr-decal { position: absolute; font-size: 28px; transform: translate(-50%, -50%); }
-    .smr-hit-float {
-      position: absolute;
-      font-size: 13px;
-      font-weight: 900;
-      color: #fde68a;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.85);
-      pointer-events: none;
-      z-index: 5;
-    }
-    .smr-arsenal {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .smr-arsenal-btn {
-      padding: 8px 13px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s ease, transform 0.1s ease;
-    }
-    .smr-arsenal-btn:hover { background: rgba(251, 113, 133, 0.28); transform: translateY(-1px); }
-
-    /* Page 4 & 6 Grids */
-    .smr-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
-      gap: 12px;
-      margin-top: 14px;
-      text-align: left;
-    }
-    .smr-pill-card {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(251, 113, 133, 0.24);
-      border-radius: 16px;
-      padding: 13px 15px;
-      cursor: pointer;
-      transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
-    }
-    .smr-pill-card:hover { transform: translateY(-2px); border-color: rgba(245, 208, 138, 0.6); }
-    .smr-pill-card.lit {
-      background: rgba(245, 208, 138, 0.14);
-      border-color: rgba(245, 208, 138, 0.65);
-    }
-
-    /* Page 5: Flip Polaroids */
-    .smr-pol-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 16px;
-      margin-top: 16px;
-    }
-    .smr-pol { perspective: 900px; cursor: pointer; }
-    .smr-pol-inner {
-      position: relative;
-      width: 100%;
-      height: 245px;
-      transform-style: preserve-3d;
-      transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
-    }
-    .smr-pol.flipped .smr-pol-inner { transform: rotateY(180deg); }
-    .smr-pol-face {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      border-radius: 14px;
-      padding: 10px 10px 14px;
-      background: #fff8fa;
-      color: #1f172b;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
-      display: flex;
-      flex-direction: column;
-    }
-    .smr-pol-front img { width: 100%; height: 175px; object-fit: cover; border-radius: 8px; }
-    .smr-pol-back {
-      transform: rotateY(180deg);
-      background: linear-gradient(150deg, #fff1f5, #fce7f3);
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 18px;
-    }
-
-    /* Page 6: Penances & Drawable Signature Pad */
-    .smr-check {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 11px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      cursor: pointer;
-      font-size: 12.5px;
-    }
-    .smr-check.claimed {
-      background: rgba(52, 211, 153, 0.16);
-      border-color: rgba(52, 211, 153, 0.45);
-    }
-    .smr-sig-wrap {
-      position: relative;
-      border-radius: 14px;
-      background: rgba(255, 248, 250, 0.96);
-      border: 1.5px dashed rgba(245, 208, 138, 0.75);
-      height: 92px;
-      margin: 10px 0;
-      overflow: hidden;
-    }
-    .smr-sig-canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      touch-action: none;
-      cursor: crosshair;
-    }
-    .smr-sig-hint {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: rgba(159, 18, 57, 0.45);
-      pointer-events: none;
-    }
-
-    /* Page 7: Hold-to-Heal */
-    .smr-hold-btn {
-      position: relative;
-      width: min(300px, 90%);
-      height: 58px;
-      margin: 18px auto 0;
-      border-radius: 999px;
-      border: 1.5px solid rgba(245, 208, 138, 0.65);
-      background: rgba(18, 22, 48, 0.92);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      touch-action: none;
-    }
-    .smr-hold-fill {
-      position: absolute;
-      inset: 0;
-      width: 0%;
-      background: linear-gradient(90deg, #f43f5e, #f5d08a);
-      z-index: 0;
-    }
-  `;
-  document.head.appendChild(style);
+    cur = cur.parentElement;
+  }
+  return window;
 }
 
-export function renderSorryTemplate(container, data = {}, isMakerReview = false) {
+// 8 rose petal layers around the botanical rose center (mapped to reasons + promises)
+const ROSE_PETAL_PATHS = [
+  { d: 'M100 114 C72 88 74 44 100 32 C126 44 128 88 100 114 Z', rot: '-14deg', fill: 'url(#srPetalRose1)' },
+  { d: 'M100 114 C64 96 52 54 78 36 C104 44 114 82 100 114 Z', rot: '18deg', fill: 'url(#srPetalRose2)' },
+  { d: 'M100 114 C136 96 148 54 122 36 C96 44 86 82 100 114 Z', rot: '-18deg', fill: 'url(#srPetalRose2)' },
+  { d: 'M100 114 C54 106 38 72 62 52 C88 54 104 86 100 114 Z', rot: '22deg', fill: 'url(#srPetalRose1)' },
+  { d: 'M100 114 C146 106 162 72 138 52 C112 54 96 86 100 114 Z', rot: '-22deg', fill: 'url(#srPetalRose1)' },
+  { d: 'M100 114 C62 126 44 102 64 78 C86 76 102 96 100 114 Z', rot: '16deg', fill: 'url(#srPetalGold)' },
+  { d: 'M100 114 C138 126 156 102 136 78 C114 76 98 96 100 114 Z', rot: '-16deg', fill: 'url(#srPetalGold)' },
+  { d: 'M100 116 C82 96 84 62 100 54 C116 62 118 96 100 116 Z', rot: '10deg', fill: 'url(#srPetalRose1)' }
+];
+
+const POLAROID_TILTS = [-3, 2.5, -2, 3, -1.5, 2];
+
+export function renderSorryTemplate(container, data = {}) {
   if (container._cleanup) {
-    try { container._cleanup(); } catch (e) {}
-  }
-  ensureStyles();
-
-  // Shared AudioContext to prevent hitting browser context limits
-  let sharedCtx = null;
-  function playSound(type) {
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      if (!sharedCtx) sharedCtx = new AudioCtx();
-      if (sharedCtx.state === 'suspended') sharedCtx.resume();
-      const ctx = sharedCtx;
-      const now = ctx.currentTime;
-
-      if (type === 'chime') {
-        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.05);
-          gain.gain.setValueAtTime(0.11, now + idx * 0.05);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.3);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + idx * 0.05);
-          osc.stop(now + idx * 0.05 + 0.34);
-        });
-      } else if (type === 'punch' || type === 'splat' || type === 'whack' || type === 'boing') {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = type === 'whack' ? 'sawtooth' : 'triangle';
-        osc.frequency.setValueAtTime(type === 'punch' ? 140 : 360, now);
-        osc.frequency.exponentialRampToValueAtTime(type === 'boing' ? 420 : 60, now + 0.18);
-        gain.gain.setValueAtTime(0.28, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.22);
-      } else if (type === 'victory') {
-        [392, 523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.07);
-          gain.gain.setValueAtTime(0.14, now + idx * 0.07);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.5);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + idx * 0.07);
-          osc.stop(now + idx * 0.07 + 0.55);
-        });
-      }
-    } catch {}
+    try { container._cleanup(); } catch {}
   }
 
   const recipientName = data.recipientName || 'My Dearest';
   const senderName = data.senderName || 'Sincerely Yours';
   const heroTitle = data.heroTitle || "I'm Really Sorry";
-  const heroSubtitle = data.heroSubtitle || "The night feels quiet and incomplete whenever you're hurt 🥺";
+  const heroSubtitle = data.heroSubtitle || 'Even the quietest rain eventually clears into morning warmth.';
   const apologyMessage =
     data.apologyMessage ||
     "I know I messed up, and seeing you upset hurts me more than anything. My intention was never to make you feel hurt or unheard. You mean everything to me, and I take full accountability. I promise to listen with an open heart, protect your peace above my pride, and cherish you better every single day.";
   const creatorPhoto = data.creatorPhoto || '/images/always_you.jpg';
+  const includeVentRoom = Boolean(data.includeVentRoom);
 
   const reasonsToForgive = (Array.isArray(data.reasonsToForgive) && data.reasonsToForgive.length > 0)
     ? data.reasonsToForgive
@@ -539,7 +67,7 @@ export function renderSorryTemplate(container, data = {}, isMakerReview = false)
         'Because our bond is bigger and more precious than any silly mistake.',
         'Because I am genuinely learning and committed to being better for you.',
         'Because life is too short to let misunderstandings steal our joy.',
-        'Because your smile is my favorite thing in the universe, and I miss it.',
+        'Because your smile is my favorite thing in the universe, and I miss it.'
       ];
 
   const promises = (Array.isArray(data.promises) && data.promises.length > 0)
@@ -547,8 +75,13 @@ export function renderSorryTemplate(container, data = {}, isMakerReview = false)
     : [
         'To listen first and understand before reacting.',
         'To never take your patience and love for granted.',
-        'To communicate openly with gentleness and honesty.',
+        'To communicate openly with gentleness and honesty.'
       ];
+
+  const kintsugiItems = [
+    ...reasonsToForgive.map((text, idx) => ({ kind: 'Why We Matter', num: idx + 1, text })),
+    ...promises.map((text, idx) => ({ kind: 'Sacred Promise', num: idx + 1, text }))
+  ];
 
   const penances = (Array.isArray(data.penances) && data.penances.length > 0)
     ? data.penances
@@ -556,7 +89,7 @@ export function renderSorryTemplate(container, data = {}, isMakerReview = false)
         'Buy your favorite Iced Boba / Treat right now 🧋',
         '30-minute soothing massage whenever you ask 💆‍♀️',
         'Order whatever food you are craving tonight, my treat 🍕',
-        'Watch 3 chick flicks / K-dramas with zero groaning 🍿',
+        'Watch 3 chick flicks / K-dramas with zero groaning 🍿'
       ];
 
   const treatyClauses = (Array.isArray(data.treatyClauses) && data.treatyClauses.length > 0)
@@ -565,7 +98,7 @@ export function renderSorryTemplate(container, data = {}, isMakerReview = false)
         'Party A is officially declared 100% Right in all past, present, and future disputes.',
         'Party B must deliver hugs, forehead kisses, and warm comfort upon demand.',
         'Permanent hoodie and jacket theft rights are granted with zero retaliation.',
-        'No going to sleep angry ever again — dessert & comfort come first.',
+        'No going to sleep angry ever again — dessert & comfort come first.'
       ];
 
   const polaroids = (Array.isArray(data.polaroids) && data.polaroids.length > 0)
@@ -573,7 +106,7 @@ export function renderSorryTemplate(container, data = {}, isMakerReview = false)
     : [
         { image: '/images/sunset.jpg', caption: 'Our sunset walk... I miss your laugh 🌅', note: 'The peace I feel next to you is unmatched. I promise to protect it forever.' },
         { image: '/images/always_you.jpg', caption: 'You are my safest home 🫶', note: 'One smile from you puts my whole chaotic world back together.' },
-        { image: '/images/pretty.jpg', caption: 'Forever the one I adore ✨', note: 'You deserve the softest, purest love in this universe.' },
+        { image: '/images/pretty.jpg', caption: 'Forever the one I adore ✨', note: 'You deserve the softest, purest love in this universe.' }
       ];
 
   const coupons = (Array.isArray(data.coupons) && data.coupons.length > 0)
@@ -582,403 +115,677 @@ export function renderSorryTemplate(container, data = {}, isMakerReview = false)
         { icon: '🎟️', title: 'Get Out of Jail Free', desc: 'Win any future argument instantly with zero rebuttal!' },
         { icon: '🍫', title: 'Midnight Craving Pass', desc: 'Redeemable 24/7 for chocolates, snacks, or boba.' },
         { icon: '🧸', title: 'Unlimited Bear Hugs', desc: 'Non-expiring voucher for long, tight, comforting hugs.' },
-        { icon: '👑', title: 'Queen For A Day', desc: 'Your every cute wish is my command for 24 hours.' },
+        { icon: '👑', title: 'Queen For A Day', desc: 'Your every cute wish is my command for 24 hours.' }
       ];
 
+  const customRose = data.primaryColor && data.primaryColor !== '#d4235c' ? data.primaryColor : '#C85A72';
   const letterWords = apologyMessage.trim().split(/\s+/);
+  const isEditorMode = Boolean(window.isCelebrationEditorMode);
 
   container.innerHTML = `
-    <div class="smr-stage" id="smrStage" data-prevent-swipe="true">
-      <div class="smr-webgl" id="smrWebgl"></div>
-      <div class="smr-aurora"></div>
+    <div class="sr-root" id="srRoot" data-warmth="0" data-prevent-swipe="true" style="--sr-rose: ${esc(customRose)};">
+      <div class="sr-paper-grain" aria-hidden="true"></div>
+      <div class="sr-webgl-host" id="srWebglHost" aria-hidden="true"></div>
+      <canvas class="sr-ambient-canvas" id="srAmbientCanvas" aria-hidden="true"></canvas>
 
-      <header class="smr-topbar">
-        <div class="smr-dots" id="smrDots">
-          ${[1, 2, 3, 4, 5, 6, 7].map((n) => `<button type="button" class="smr-dot ${n === 1 ? 'active' : ''}" data-go="${n}" title="Chapter ${n}"></button>`).join('')}
+      ${isEditorMode ? `
+        <div class="sr-editor-bypass-wrap">
+          <button type="button" class="sr-editor-bypass-btn" id="srEditorToggleGate">👁️ Toggle Envelope / Keepsake</button>
         </div>
-        <div id="smrMusicMount"></div>
-      </header>
+      ` : ''}
 
-      <div class="smr-pages">
-        <!-- PAGE 1: MOONLIT SANCTUARY GATEWAY -->
-        <section class="smr-page active" data-page="1">
-          <div class="smr-inner">
-            <div class="smr-moon-orb" id="smrMoonOrb" role="button" tabindex="0" title="Tap to awaken the sanctuary">🌹</div>
-            <span class="smr-eyebrow">CHAPTER 1 OF 7 • MOONLIT SANCTUARY</span>
-            <h1 class="smr-h1">${esc(heroTitle)}</h1>
-            <p class="smr-sub">${esc(heroSubtitle)}</p>
-            <div class="smr-nav-row">
-              <button type="button" class="smr-btn" data-go="2">Step Inside ❯</button>
-            </div>
+      <div class="sr-music-dock" id="srMusicMount"></div>
+
+      <!-- CHAPTER 1: THE SEALED LETTER (RAIN-WASHED OPENER) -->
+      <section class="sr-gate-layer" id="srGateLayer">
+        <div class="sr-frosted-mist" id="srFrostedMist" aria-hidden="true"></div>
+        <div class="sr-gate-card">
+          <span class="sr-kicker">A Quiet Note • For ${esc(recipientName)}</span>
+          <h1 class="sr-hero-title">${esc(heroTitle)}</h1>
+          <p class="sr-hero-sub">${esc(heroSubtitle)}</p>
+
+          <div class="sr-envelope" id="srEnvelope">
+            <div class="sr-envelope-flap"></div>
+            <button type="button" class="sr-wax-seal" id="srWaxSeal" aria-label="Break the wax seal and open letter">🕊️</button>
+            <div class="sr-envelope-to">For ${esc(recipientName)}</div>
+            <div class="sr-envelope-from">Written with sincerity by ${esc(senderName)}</div>
+            <button type="button" class="sr-cta-primary" id="srBreakSealBtn">
+              <span>Break Wax Seal &amp; Read</span>
+            </button>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- PAGE 2: WAX-SEALED ILLUMINATED CONFESSION -->
-        <section class="smr-page" data-page="2">
-          <div class="smr-inner">
-            <div class="smr-glass" style="margin-top:26px;text-align:left;">
-              <div class="smr-seal" id="smrSeal" role="button" tabindex="0" title="Tap to unseal & illuminate">🕊️</div>
-              <span class="smr-eyebrow">CHAPTER 2 OF 7 • SINCERE CONFESSION</span>
-              <div style="font-family:'Playfair Display',Georgia,serif;font-size:20px;font-weight:700;color:#f5d08a;margin-bottom:10px;">
-                Dearest ${esc(recipientName)},
+      <!-- REVEALED EDITORIAL KEEPSAKE JOURNEY -->
+      <main class="sr-story-layer" id="srStoryLayer">
+        <!-- CHAPTER 2: THE UNHURRIED CONFESSION -->
+        <section class="sr-letter-scroll-sec" id="srLetterScrollSec">
+          <div class="sr-letter-sticky" id="srLetterSticky">
+            <article class="sr-stationery">
+              <div class="sr-stationery-top">
+                <div class="sr-salutation">Dearest ${esc(recipientName)},</div>
+                <button type="button" class="sr-cta-secondary" id="srRevealLetterBtn">Illuminate All</button>
               </div>
-              <p id="smrLetterBody" style="font-size:clamp(0.95rem,2vw,1.1rem);line-height:1.75;margin:0 0 16px;">
-                ${letterWords.map((w) => `<span class="smr-word">${esc(w)}</span>`).join(' ')}
+              <p class="sr-letter-words" id="srLetterWords">
+                ${letterWords.map((w) => `<span class="sr-word">${esc(w)}</span>`).join('')}
               </p>
-              <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.12);padding-top:12px;">
-                <span style="font-size:12px;color:rgba(255,255,255,0.7);">Always yours,</span>
-                <strong style="color:#fda4af;">${esc(senderName)} 🫶</strong>
+              <div class="sr-signoff">
+                <span>Always sincerely,</span>
+                <strong>${esc(senderName)}</strong>
               </div>
-            </div>
-            <div class="smr-nav-row">
-              <button type="button" class="smr-btn-ghost" data-go="1">❮ Back</button>
-              <button type="button" class="smr-btn" data-go="3">Enter Vent Room ❯</button>
-            </div>
+            </article>
           </div>
         </section>
 
-        <!-- PAGE 3: TACTILE VENTING ROOM -->
-        <section class="smr-page" data-page="3">
-          <div class="smr-inner">
-            <span class="smr-eyebrow">CHAPTER 3 OF 7 • LET IT ALL OUT</span>
-            <h2 class="smr-h2">Take Your Anger Out On Me 🥊</h2>
-            <div class="smr-glass" style="margin-top:12px;">
-              <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;">
-                <span>🔥 ANGER LEVEL</span>
-                <span id="smrAngerVal" style="color:#fda4af;">100% FURIOUS</span>
-              </div>
-              <div class="smr-meter"><div class="smr-meter-fill" id="smrAngerFill" style="width:100%;"></div></div>
-              <div class="smr-target-wrap" id="smrTargetWrap">
-                <div class="smr-target" id="smrTarget" title="Tap anywhere or use weapons below">
-                  <img src="${esc(creatorPhoto)}" alt="${esc(senderName)}" onerror="this.src='/images/always_you.jpg'" />
-                  <div class="smr-decal-layer" id="smrDecals"></div>
-                </div>
-              </div>
-              <div id="smrVentQuote" style="font-size:12.5px;font-style:italic;color:#f5d08a;margin-bottom:8px;">
-                "I'm right here listening... throw whatever you want 🥺"
-              </div>
-              <button type="button" class="smr-btn-ghost" id="smrWipe" style="padding:5px 12px;font-size:11px;">🧻 Wipe Clean</button>
-              <div class="smr-arsenal">
-                <button type="button" class="smr-arsenal-btn" data-fx="punch" data-emoji="💥" data-label="BONK!">🥊 Punch</button>
-                <button type="button" class="smr-arsenal-btn" data-fx="splat" data-emoji="🍅" data-label="SPLAT!">🍅 Tomato</button>
-                <button type="button" class="smr-arsenal-btn" data-fx="whack" data-emoji="🩴" data-label="WHACK!">🩴 Chappal</button>
-                <button type="button" class="smr-arsenal-btn" data-fx="splat" data-emoji="🧋" data-label="SPLASH!">🧋 Boba</button>
-                <button type="button" class="smr-arsenal-btn" data-fx="boing" data-emoji="🧸" data-label="BOOP!">🧸 Teddy</button>
-              </div>
+        <!-- CHAPTER 3: BLOOMING ROSE & WARMING SKY -->
+        <section class="sr-section sr-section-alt" id="srKintsugiSec">
+          <div class="sr-wrap">
+            <div class="sr-section-head">
+              <span class="sr-chapter-tag">Clearing the Rain</span>
+              <h2 class="sr-h2">Opening Every Petal With Care</h2>
+              <p class="sr-lead">Tap each promise or reminder below to unfurl a rose petal and bring morning sunlight back into the sky.</p>
             </div>
-            <div class="smr-nav-row">
-              <button type="button" class="smr-btn-ghost" data-go="2">❮ Back</button>
-              <button type="button" class="smr-btn" data-go="4">My Promises ❯</button>
-            </div>
-          </div>
-        </section>
 
-        <!-- PAGE 4: REASONS & IGNITABLE PROMISE LANTERNS -->
-        <section class="smr-page" data-page="4">
-          <div class="smr-inner">
-            <span class="smr-eyebrow">CHAPTER 4 OF 7 • ACCOUNTABILITY</span>
-            <h2 class="smr-h2">Why Us &amp; Sacred Promises</h2>
-            <p class="smr-sub" style="font-size:13px;">Tap any card to light a floating lantern in the 3D sky above ✨</p>
-            <div class="smr-grid-2">
-              ${reasonsToForgive.map((r, i) => `
-                <div class="smr-pill-card smr-ignitable">
-                  <div style="font-size:10px;font-weight:800;letter-spacing:1.2px;color:#f5d08a;margin-bottom:4px;">WHY WE MATTER • 0${i + 1}</div>
-                  <p style="margin:0;font-size:13px;line-height:1.5;">${esc(r)}</p>
-                </div>
-              `).join('')}
-            </div>
-            <div class="smr-glass" style="margin-top:14px;text-align:left;padding:16px 20px;">
-              <div style="font-size:11px;font-weight:800;letter-spacing:1.2px;color:#fda4af;margin-bottom:8px;">🛡️ MY SACRED PROMISES</div>
-              ${promises.map((p) => `<div style="font-size:13px;line-height:1.55;margin-bottom:5px;">✦ ${esc(p)}</div>`).join('')}
-            </div>
-            <div class="smr-nav-row">
-              <button type="button" class="smr-btn-ghost" data-go="3">❮ Back</button>
-              <button type="button" class="smr-btn" data-go="5">Our Memories ❯</button>
-            </div>
-          </div>
-        </section>
+            <div class="sr-kintsugi-layout">
+              <div class="sr-heart-stage">
+                <svg class="sr-kintsugi-svg" id="srKintsugiHeart" viewBox="0 0 200 190" role="button" tabindex="0" aria-label="Tap to bloom a rose petal">
+                  <defs>
+                    <radialGradient id="srRoseHalo" cx="50%" cy="48%" r="50%">
+                      <stop offset="0%" stop-color="#FCE7EA" />
+                      <stop offset="65%" stop-color="#FAF2E6" stop-opacity="0.4" />
+                      <stop offset="100%" stop-color="transparent" />
+                    </radialGradient>
+                    <linearGradient id="srPetalRose1" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#F6B8C5" />
+                      <stop offset="55%" stop-color="#D9748A" />
+                      <stop offset="100%" stop-color="#A63D55" />
+                    </linearGradient>
+                    <linearGradient id="srPetalRose2" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#FCE1E7" />
+                      <stop offset="55%" stop-color="#E496A8" />
+                      <stop offset="100%" stop-color="#C85A72" />
+                    </linearGradient>
+                    <linearGradient id="srPetalGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#FFF2DC" />
+                      <stop offset="55%" stop-color="#E8C68D" />
+                      <stop offset="100%" stop-color="#C59B5F" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="100" cy="94" r="78" fill="url(#srRoseHalo)" />
+                  <path d="M100 116 C99 138 99 156 100 174" stroke="#5F7A61" stroke-width="4" stroke-linecap="round" fill="none" />
+                  <path d="M100 144 C84 134 72 138 72 148 C80 154 92 152 100 144 Z" fill="#6E8B70" />
+                  <path d="M100 152 C116 142 128 146 128 156 C120 162 108 160 100 152 Z" fill="#5F7A61" />
+                  ${kintsugiItems.map((_, idx) => {
+                    const p = ROSE_PETAL_PATHS[idx % ROSE_PETAL_PATHS.length];
+                    return `<path class="sr-rose-petal" data-crack-idx="${idx}" style="--closed-rot:${p.rot};" d="${p.d}" fill="${p.fill}" stroke="rgba(255,255,255,0.55)" stroke-width="1" />`;
+                  }).join('')}
+                  <circle cx="100" cy="86" r="10" fill="#E5C585" stroke="#FFF9F2" stroke-width="2" />
+                </svg>
+                <div class="sr-mend-status" id="srMendStatus">0 of ${kintsugiItems.length} petals bloomed</div>
+                <button type="button" class="sr-cta-secondary" id="srMendAllBtn">🌹 Bloom All Petals</button>
+              </div>
 
-        <!-- PAGE 5: 3D FLIP POLAROIDS + KEEPSAKE -->
-        <section class="smr-page" data-page="5">
-          <div class="smr-inner">
-            <span class="smr-eyebrow">CHAPTER 5 OF 7 • CHERISHED MEMORIES</span>
-            <h2 class="smr-h2">Tap Any Photo to Flip 💌</h2>
-            <div class="smr-pol-grid" id="smrPolGrid">
-              ${polaroids.map((p) => `
-                <div class="smr-pol">
-                  <div class="smr-pol-inner">
-                    <div class="smr-pol-face smr-pol-front">
-                      <img src="${esc(p.image || '/images/sunset.jpg')}" alt="" onerror="this.src='/images/sunset.jpg'" />
-                      <div style="margin-top:8px;font-size:12px;font-weight:800;">${esc(p.caption || 'Always You 🫶')}</div>
+              <div class="sr-mend-cards" id="srMendCards">
+                ${kintsugiItems.map((item, idx) => `
+                  <button type="button" class="sr-mend-card" data-mend-idx="${idx}">
+                    <div>
+                      <div class="sr-mend-badge">${esc(item.kind)} • 0${item.num}</div>
+                      <p class="sr-mend-text">${esc(item.text)}</p>
                     </div>
-                    <div class="smr-pol-face smr-pol-back">
-                      <div style="font-size:22px;margin-bottom:8px;">💌</div>
-                      <p style="font-size:13px;line-height:1.5;margin:0;font-weight:700;">${esc(p.note || p.caption || 'You mean everything to me.')}</p>
+                    <span class="sr-mend-seal" aria-hidden="true">✦</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CHAPTER 4: CHERISHED TAPED POLAROIDS -->
+        <section class="sr-section" id="srPolaroidsSec">
+          <div class="sr-wrap">
+            <div class="sr-section-head">
+              <span class="sr-chapter-tag">Held Close</span>
+              <h2 class="sr-h2">Moments I Never Take For Granted</h2>
+              <p class="sr-lead">Tap any taped polaroid to turn it over and read the note written on the back.</p>
+            </div>
+            <div class="sr-pol-grid">
+              ${polaroids.map((p, idx) => `
+                <div class="sr-pol" style="--pol-tilt: ${POLAROID_TILTS[idx % POLAROID_TILTS.length]}deg;" tabindex="0" role="button" aria-label="Flip memory photo ${idx + 1}">
+                  <div class="sr-pol-tape" aria-hidden="true"></div>
+                  <div class="sr-pol-inner">
+                    <div class="sr-pol-face sr-pol-front">
+                      <img src="${esc(p.image || '/images/sunset.jpg')}" alt="${esc(p.caption || 'Memory')}" onerror="this.src='/images/sunset.jpg'" loading="lazy" />
+                      <div class="sr-pol-caption">${esc(p.caption || 'Always You 🫶')}</div>
+                    </div>
+                    <div class="sr-pol-face sr-pol-back">
+                      <div style="font-size:22px; margin-bottom:10px;">💌</div>
+                      <p>${esc(p.note || p.caption || 'You mean everything to me.')}</p>
                     </div>
                   </div>
                 </div>
               `).join('')}
             </div>
-            <div class="smr-nav-row">
-              <button type="button" class="smr-btn-ghost" data-go="4">❮ Back</button>
-              <button type="button" class="smr-btn" data-go="6">Peace Treaty ❯</button>
-            </div>
           </div>
         </section>
 
-        <!-- PAGE 6: PENANCES, DRAWABLE PEACE TREATY & COUPONS -->
-        <section class="smr-page" data-page="6">
-          <div class="smr-inner">
-            <span class="smr-eyebrow">CHAPTER 6 OF 7 • PEACE TREATY</span>
-            <h2 class="smr-h2">Claim Penances &amp; Sign Treaty</h2>
-            <div class="smr-grid-2">
-              <div class="smr-glass" style="padding:16px;">
-                <div style="font-size:12px;font-weight:800;color:#f5d08a;margin-bottom:8px;">🧋 TAP TO CLAIM PENANCES</div>
-                <div style="display:flex;flex-direction:column;gap:6px;">
-                  ${penances.map((pen) => `<div class="smr-check"><span class="smr-chk">⬜</span><span>${esc(pen)}</span></div>`).join('')}
-                </div>
-                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
-                  ${coupons.map((cp) => `<button type="button" class="smr-arsenal-btn smr-coupon-btn" title="${esc(cp.desc || '')}">${esc(cp.icon || '🎟️')} ${esc(cp.title)}</button>`).join('')}
-                </div>
+        ${includeVentRoom ? `
+          <!-- CHAPTER 5: OPTIONAL PLAYFUL VENT ROOM -->
+          <section class="sr-section sr-section-alt" id="srVentSec">
+            <div class="sr-wrap">
+              <div class="sr-section-head">
+                <span class="sr-chapter-tag">Optional Stress Relief</span>
+                <h2 class="sr-h2">Need to Vent First? Go Right Ahead</h2>
+                <p class="sr-lead">Tap the photo or choose a playful prop until you feel a little lighter.</p>
               </div>
-              <div class="smr-glass" style="padding:16px;">
-                <div style="font-size:12px;font-weight:800;color:#fda4af;margin-bottom:8px;">📜 OFFICIAL PEACE TREATY</div>
-                ${treatyClauses.slice(0, 4).map((c, i) => `<div style="font-size:12px;line-height:1.45;margin-bottom:5px;"><strong>${i + 1}.</strong> ${esc(c)}</div>`).join('')}
-                <div class="smr-sig-wrap">
-                  <canvas class="smr-sig-canvas" id="smrSigCanvas"></canvas>
-                  <div class="smr-sig-hint" id="smrSigHint">✍️ Draw your signature here</div>
+              <div class="sr-vent-card">
+                <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:var(--sr-muted);">
+                  <span>FRUSTRATION METER</span>
+                  <span id="srAngerVal" style="color:var(--sr-rose);">100%</span>
                 </div>
-                <div style="display:flex;gap:8px;">
-                  <button type="button" class="smr-btn-ghost" id="smrSigClear" style="padding:8px 12px;font-size:12px;">Clear</button>
-                  <button type="button" class="smr-btn" id="smrTreatyBtn" style="flex:1;justify-content:center;padding:9px 14px;font-size:13px;">✍️ Affix Peace Seal</button>
+                <div class="sr-meter"><div class="sr-meter-fill" id="srAngerFill" style="width:100%;"></div></div>
+                <div class="sr-target-wrap" id="srTargetWrap">
+                  <div class="sr-target" id="srTarget" title="Tap to vent">
+                    <img src="${esc(creatorPhoto)}" alt="${esc(senderName)}" onerror="this.src='/images/always_you.jpg'" />
+                    <div class="sr-decal-layer" id="srDecals"></div>
+                  </div>
+                </div>
+                <div id="srVentQuote" style="font-family:var(--sr-serif); font-style:italic; font-size:1.05rem; color:var(--sr-muted); margin-bottom:10px;">
+                  "I'm right here listening... let it out."
+                </div>
+                <button type="button" class="sr-cta-secondary" id="srWipe" style="padding:6px 14px; min-height:34px; font-size:11.5px;">🧻 Wipe Clean</button>
+                <div class="sr-arsenal">
+                  <button type="button" class="sr-arsenal-btn" data-fx="punch" data-emoji="💥" data-label="BONK!">🥊 Punch</button>
+                  <button type="button" class="sr-arsenal-btn" data-fx="splat" data-emoji="🍅" data-label="SPLAT!">🍅 Tomato</button>
+                  <button type="button" class="sr-arsenal-btn" data-fx="whack" data-emoji="🩴" data-label="WHACK!">🩴 Chappal</button>
+                  <button type="button" class="sr-arsenal-btn" data-fx="splat" data-emoji="🧋" data-label="SPLASH!">🧋 Boba</button>
+                  <button type="button" class="sr-arsenal-btn" data-fx="boing" data-emoji="🧸" data-label="BOOP!">🧸 Teddy</button>
                 </div>
               </div>
             </div>
-            <div class="smr-nav-row">
-              <button type="button" class="smr-btn-ghost" data-go="5">❮ Back</button>
-              <button type="button" class="smr-btn" data-go="7">Lantern Finale ❯</button>
-            </div>
-          </div>
-        </section>
+          </section>
+        ` : ''}
 
-        <!-- PAGE 7: HOLD-TO-HEAL 3D LANTERN RELEASE FINALE -->
-        <section class="smr-page" data-page="7">
-          <div class="smr-inner">
-            <div class="smr-glass" id="smrHealCard">
-              <span class="smr-eyebrow">CHAPTER 7 OF 7 • THE OLIVE BRANCH</span>
-              <h2 class="smr-h2">Will You Let Me Make It Right?</h2>
-              <p class="smr-sub">Hold for 2 seconds to release the 3D rose lanterns across the moonlit water and seal our peace.</p>
-              <button type="button" class="smr-hold-btn" id="smrHoldBtn">
-                <div class="smr-hold-fill" id="smrHoldFill"></div>
-                <span style="position:relative;z-index:1;" id="smrHoldLabel">🕊️ Hold 2s to Forgive &amp; Heal</span>
-              </button>
-              <div id="smrHealedBox" style="display:none;margin-top:18px;">
-                <div style="font-size:38px;margin-bottom:6px;">🌹✨🕊️💖</div>
-                <h3 style="font-size:21px;font-weight:800;color:#f5d08a;margin:0 0 8px;">Thank You, ${esc(recipientName)}</h3>
-                <p style="font-size:13.5px;color:rgba(255,240,250,0.88);margin:0 0 14px;">Our sky is glowing again. Signed with love by ${esc(senderName)} — I promise to cherish your heart gently every day.</p>
-                <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-                  <button type="button" class="smr-btn" id="smrCertBtn">📸 Save Peace Certificate</button>
-                  <button type="button" class="smr-btn-ghost" data-go="1">↺ Replay Journey</button>
+        <!-- CHAPTER 6: TEAR-OFF PEACE OFFERINGS & SIGNED TREATY -->
+        <section class="sr-section ${includeVentRoom ? '' : 'sr-section-alt'}" id="srTreatySec">
+          <div class="sr-wrap">
+            <div class="sr-section-head">
+              <span class="sr-chapter-tag">Peace Offerings</span>
+              <h2 class="sr-h2">Tear-Off Coupons &amp; Peace Treaty</h2>
+              <p class="sr-lead">Tap any perforated offering to stamp it claimed, then sign our treaty whenever your heart feels ready.</p>
+            </div>
+
+            <div class="sr-coupons-grid">
+              ${penances.map((pen) => `
+                <button type="button" class="sr-coupon">
+                  <span class="sr-coupon-text">${esc(pen)}</span>
+                  <span class="sr-coupon-stamp">Claim</span>
+                </button>
+              `).join('')}
+            </div>
+
+            ${coupons.length > 0 ? `
+              <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-bottom:28px;">
+                ${coupons.map((cp) => `
+                  <button type="button" class="sr-arsenal-btn sr-bonus-coupon" title="${esc(cp.desc || '')}">
+                    ${esc(cp.icon || '🎟️')} ${esc(cp.title)}
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <div class="sr-treaty-parchment" id="srTreatyCard">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+                <span style="font-size:11px; font-weight:800; letter-spacing:0.16em; text-transform:uppercase; color:var(--sr-rose);">Official Peace Treaty</span>
+                <span style="font-size:12px; color:#566370;">Between ${esc(recipientName)} &amp; ${esc(senderName)}</span>
+              </div>
+              <h3 style="font-family:var(--sr-display); font-size:1.5rem; margin:0 0 14px; color:#2B343D;">A Gentle Pact Moving Forward</h3>
+
+              ${treatyClauses.map((c, i) => `
+                <div class="sr-treaty-clause">
+                  <strong style="color:var(--sr-gold);">${i + 1}.</strong>
+                  <span>${esc(c)}</span>
+                </div>
+              `).join('')}
+
+              <div class="sr-sig-wrap">
+                <canvas class="sr-sig-canvas" id="srSigCanvas"></canvas>
+                <div class="sr-sig-hint" id="srSigHint">Sign softly here in ink (or tap Sign &amp; Seal below)</div>
+              </div>
+
+              <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+                <div style="display:flex; gap:8px;">
+                  <button type="button" class="sr-cta-secondary" id="srSigClear">Clear</button>
+                  <button type="button" class="sr-cta-secondary" id="srQuickSign">✍️ Quick Sign</button>
+                </div>
+                <button type="button" class="sr-cta-primary" id="srSealTreatyBtn">🕊️ Seal Our Peace Treaty</button>
+              </div>
+
+              <div class="sr-sealed-banner" id="srSealedBanner" style="display:none;">
+                <div style="font-size:28px; margin-bottom:6px;">🕊️✨🌹</div>
+                <div style="font-family:var(--sr-display); font-size:1.35rem; font-weight:700; color:#2B343D; margin-bottom:6px;">
+                  Peace Sealed With Warmth
+                </div>
+                <p style="font-family:var(--sr-serif); font-style:italic; font-size:1.08rem; color:#566370; margin:0 0 14px;">
+                  Thank you for your grace, ${esc(recipientName)}. The rain has cleared — ${esc(senderName)} is always in your corner.
+                </p>
+                <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                  <button type="button" class="sr-cta-primary" id="srSaveKeepsakeBtn">Save Peace Keepsake</button>
+                  <button type="button" class="sr-cta-secondary" id="srReplayBtn">↺ Return to Envelope</button>
                 </div>
               </div>
             </div>
-            <div class="smr-nav-row">
-              <button type="button" class="smr-btn-ghost" data-go="6">❮ Back</button>
-            </div>
           </div>
         </section>
-      </div>
+      </main>
     </div>
   `;
 
+  const rootEl = container.querySelector('#srRoot');
+  const gateLayer = container.querySelector('#srGateLayer');
+  const storyLayer = container.querySelector('#srStoryLayer');
+  const envelope = container.querySelector('#srEnvelope');
+  const frostedMist = container.querySelector('#srFrostedMist');
+  const musicMount = container.querySelector('#srMusicMount');
+
   // Music Player
-  const musicMount = container.querySelector('#smrMusicMount');
   initMusicPlayer(musicMount, {
     src: data.audioSrc || '/audio/alfaaz.mp3',
     title: data.audioTitle || 'Alfaaz - Hamza Malik & Zain Zohaib',
-    subtitle: data.audioSubtitle || "I'M SO SORRY",
+    subtitle: data.audioSubtitle || "I'M SO SORRY"
   });
 
-  // 3D Moonlit Sanctuary Scene
-  const threeCtrl = createSorryThreeScene(container.querySelector('#smrWebgl'));
-
-  // Page Transitions
-  let currentPage = 1;
-  const pages = Array.from(container.querySelectorAll('.smr-page'));
-  const dots = Array.from(container.querySelectorAll('.smr-dot'));
-  const wordEls = Array.from(container.querySelectorAll('.smr-word'));
-  let letterInterval = null;
-
-  function animateLetterWords() {
-    clearInterval(letterInterval);
-    wordEls.forEach((w) => w.classList.remove('lit'));
-    let idx = 0;
-    letterInterval = setInterval(() => {
-      if (idx < wordEls.length) {
-        wordEls[idx].classList.add('lit');
-        idx++;
+  // Shared Web Audio chime/vent SFX
+  let audioCtx = null;
+  function playFx(kind = 'chime') {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      if (kind === 'chime' || kind === 'victory') {
+        const freqs = kind === 'victory' ? [440, 554.37, 659.25, 880] : [523.25, 659.25, 783.99];
+        freqs.forEach((f, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + i * 0.06);
+          gain.gain.setValueAtTime(0.08, now + i * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.06 + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.06);
+          osc.stop(now + i * 0.06 + 0.5);
+        });
       } else {
-        clearInterval(letterInterval);
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = kind === 'whack' ? 'sawtooth' : 'triangle';
+        osc.frequency.setValueAtTime(kind === 'punch' ? 140 : 320, now);
+        osc.frequency.exponentialRampToValueAtTime(kind === 'boing' ? 400 : 65, now + 0.16);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
       }
-    }, 52);
+    } catch {}
   }
 
-  function goToPage(nextNum) {
-    const n = Math.max(1, Math.min(7, Number(nextNum)));
-    if (n === currentPage) return;
-    const dir = n > currentPage ? 1 : -1;
-    const prevEl = pages[currentPage - 1];
-    const nextEl = pages[n - 1];
-    currentPage = n;
+  // Lightweight 60fps Canvas: Cool Raindrops -> Warm Golden Light Motes
+  const ambientCanvas = container.querySelector('#srAmbientCanvas');
+  const ctx = ambientCanvas?.getContext('2d');
+  let warmthLevel = 0;
+  let rafId = null;
+  const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-    dots.forEach((d, idx) => d.classList.toggle('active', idx + 1 === n));
-    threeCtrl.setChapter(n);
+  const drops = Array.from({ length: 42 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    len: 10 + Math.random() * 16,
+    speed: 0.45 + Math.random() * 0.55,
+    alpha: 0.14 + Math.random() * 0.2
+  }));
 
-    gsap.killTweensOf(prevEl);
-    gsap.killTweensOf(nextEl);
-    gsap.to(prevEl, {
-      opacity: 0,
-      scale: 0.95,
-      x: -dir * 38,
-      duration: 0.3,
-      ease: 'power2.in',
-      onComplete: () => {
-        prevEl.classList.remove('active');
-        prevEl.style.display = 'none';
-      },
-    });
+  const motes = Array.from({ length: 34 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: 1.5 + Math.random() * 3.2,
+    vy: 0.08 + Math.random() * 0.16,
+    vx: (Math.random() - 0.5) * 0.08,
+    phase: Math.random() * Math.PI * 2,
+    alpha: 0.2 + Math.random() * 0.45
+  }));
 
-    nextEl.style.display = 'flex';
-    nextEl.classList.add('active');
-    nextEl.scrollTop = 0;
-    gsap.fromTo(
-      nextEl,
-      { opacity: 0, scale: 1.04, x: dir * 44 },
-      { opacity: 1, scale: 1, x: 0, duration: 0.48, ease: 'power3.out' }
-    );
+  function resizeAmbient() {
+    if (!ambientCanvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = ambientCanvas.clientWidth || window.innerWidth;
+    const h = ambientCanvas.clientHeight || window.innerHeight;
+    ambientCanvas.width = Math.max(1, Math.floor(w * dpr));
+    ambientCanvas.height = Math.max(1, Math.floor(h * dpr));
+    ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeAmbient();
+  window.addEventListener('resize', resizeAmbient);
 
-    if (n === 2) animateLetterWords();
-    if (n === 6) resizeSigCanvas();
+  let lastTime = performance.now();
+  function tickAmbient(now) {
+    rafId = requestAnimationFrame(tickAmbient);
+    if (!ctx || !ambientCanvas) return;
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    const w = ambientCanvas.clientWidth || window.innerWidth;
+    const h = ambientCanvas.clientHeight || window.innerHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    // Rain fades out as warmth increases
+    const rainOpacity = Math.max(0, 1 - warmthLevel * 0.45);
+    if (rainOpacity > 0.05) {
+      ctx.strokeStyle = 'rgba(138, 155, 168, 0.48)';
+      ctx.lineWidth = 1.1;
+      for (const d of drops) {
+        if (!prefersReducedMotion) {
+          d.y += d.speed * dt;
+          d.x -= d.speed * 0.12 * dt;
+          if (d.y > 1.05) { d.y = -0.05; d.x = Math.random(); }
+          if (d.x < -0.05) d.x = 1.05;
+        }
+        ctx.globalAlpha = d.alpha * rainOpacity;
+        ctx.beginPath();
+        ctx.moveTo(d.x * w, d.y * h);
+        ctx.lineTo(d.x * w - 3, d.y * h + d.len);
+        ctx.stroke();
+      }
+    }
+
+    // Warm golden light motes emerge as warmth grows
+    const moteOpacity = Math.min(1, warmthLevel * 0.35);
+    if (moteOpacity > 0.05) {
+      for (const m of motes) {
+        if (!prefersReducedMotion) {
+          m.y -= m.vy * dt;
+          m.x += Math.sin(now * 0.001 + m.phase) * 0.02 * dt + m.vx * dt;
+          if (m.y < -0.05) { m.y = 1.05; m.x = Math.random(); }
+        }
+        ctx.globalAlpha = m.alpha * moteOpacity;
+        ctx.fillStyle = m.phase > 3.1 ? '#C85A72' : '#C59B5F';
+        ctx.beginPath();
+        ctx.arc(m.x * w, m.y * h, m.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  rafId = requestAnimationFrame(tickAmbient);
+
+  // Persistent continuous 3D depth backdrop (morphs from cool slate to warm rose/gold)
+  const backdrop3d = mountContinuous3DBackdrop(container.querySelector('#srWebglHost'), {
+    alpha: true,
+    bgHex: 0xeef1f4,
+    fogHex: 0xeef1f4,
+    keyHex: 0xcbd5e1,
+    fillHex: 0x8a9ba8,
+    particleHex: 0xfda4af,
+    accentHex: 0xc59b5f,
+    particleCount: 110,
+    particleSize: 0.24,
+    particleOpacity: 0.45,
+    orbOpacity: 0.08
+  });
+
+  function setWarmth(level) {
+    warmthLevel = Math.max(warmthLevel, Math.min(4, level));
+    rootEl?.setAttribute('data-warmth', String(warmthLevel));
+    backdrop3d.setChapter(warmthLevel);
+    if (warmthLevel >= 3) {
+      backdrop3d.setPalette({ keyHex: 0xffe6cc, fillHex: 0xc59b5f, particleHex: 0xc59b5f, accentHex: 0xc85a72 });
+    } else if (warmthLevel >= 2) {
+      backdrop3d.setPalette({ keyHex: 0xf7e6dc, fillHex: 0xc85a72, particleHex: 0xfda4af });
+    }
   }
 
-  container.querySelectorAll('[data-go]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      playSound('chime');
-      goToPage(btn.getAttribute('data-go'));
-    });
-  });
+  // Scroll-illuminated letter setup
+  const letterSec = container.querySelector('#srLetterScrollSec');
+  const letterSticky = container.querySelector('#srLetterSticky');
+  const wordEls = Array.from(container.querySelectorAll('.sr-word'));
+  const scrollParent = findScrollParent(container);
+  const isWindowScroll = scrollParent === window;
 
-  // Page 1 Moonlit Orb
-  container.querySelector('#smrMoonOrb')?.addEventListener('click', () => {
-    playSound('chime');
-    threeCtrl.triggerBurst(0xf5d08a, false);
-    gsap.fromTo('#smrMoonOrb', { scale: 0.85 }, { scale: 1.08, duration: 0.4, ease: 'back.out(2)' });
-    const audioEl = musicMount.querySelector('audio');
-    if (audioEl && audioEl.paused && !window.isCelebrationEditorMode) audioEl.play().catch(() => {});
-  });
-
-  // Page 2 Seal
-  const seal = container.querySelector('#smrSeal');
-  seal?.addEventListener('click', () => {
-    seal.classList.add('open');
-    playSound('chime');
-    threeCtrl.triggerBurst(0xfda4af, false);
-    animateLetterWords();
-  });
-
-  // Page 3 Venting Room with animated hit popups + 3D burst + camera shake
-  let anger = 100;
-  const angerVal = container.querySelector('#smrAngerVal');
-  const angerFill = container.querySelector('#smrAngerFill');
-  const decals = container.querySelector('#smrDecals');
-  const target = container.querySelector('#smrTarget');
-  const targetWrap = container.querySelector('#smrTargetWrap');
-  const ventQuote = container.querySelector('#smrVentQuote');
-  const quotes = [
-    '"Okay I deserved that 🥺"',
-    '"Still sorry, still yours 💖"',
-    '"Feeling lighter yet? 🫶"',
-    '"Take all the time you need 🕊️"',
-  ];
-
-  function applyVentHit(emoji, fx, label) {
-    playSound(fx);
-    anger = Math.max(0, anger - 16);
-    angerFill.style.width = `${anger}%`;
-    angerVal.textContent = anger === 0 ? '0% CALM & HEALED 🕊️' : `${anger}% FURIOUS`;
-    threeCtrl.setWarmth((100 - anger) / 100);
-    threeCtrl.triggerBurst(anger === 0 ? 0xf5d08a : 0xfb7185, true);
-
-    const d = document.createElement('span');
-    d.className = 'smr-decal';
-    d.textContent = emoji;
-    d.style.left = `${18 + Math.random() * 64}%`;
-    d.style.top = `${18 + Math.random() * 64}%`;
-    decals.appendChild(d);
-
-    const pop = document.createElement('div');
-    pop.className = 'smr-hit-float';
-    pop.textContent = label || '-16% ANGER';
-    pop.style.left = `${30 + Math.random() * 40}%`;
-    pop.style.top = '15%';
-    targetWrap.appendChild(pop);
-    gsap.to(pop, { y: -42, opacity: 0, duration: 0.75, ease: 'power2.out', onComplete: () => pop.remove() });
-
-    gsap.fromTo(target, { x: -9, rotation: -3.5 }, { x: 0, rotation: 0, duration: 0.34, ease: 'elastic.out(1, 0.32)' });
-    ventQuote.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+  if (!isWindowScroll && letterSec && letterSticky) {
+    const ch = scrollParent.clientHeight || 640;
+    letterSec.style.height = `${ch * 1.95}px`;
+    letterSticky.style.height = `${ch}px`;
   }
 
-  container.querySelectorAll('.smr-arsenal-btn[data-fx]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      applyVentHit(btn.getAttribute('data-emoji'), btn.getAttribute('data-fx'), btn.getAttribute('data-label'));
+  let letterForceLit = false;
+  function updateLetterIllumination() {
+    if (letterForceLit || !letterSec || !storyLayer.classList.contains('is-open')) return;
+    const rect = letterSec.getBoundingClientRect();
+    const vpH = isWindowScroll ? window.innerHeight : scrollParent.clientHeight;
+    const vpTop = isWindowScroll ? 0 : scrollParent.getBoundingClientRect().top;
+    const relTop = rect.top - vpTop;
+    const maxScroll = Math.max(1, rect.height - vpH);
+    const progress = Math.min(1, Math.max(0, (-relTop) / maxScroll));
+    const litCount = Math.max(8, Math.round(progress * wordEls.length));
+    wordEls.forEach((span, idx) => {
+      span.classList.toggle('lit', idx < litCount);
     });
-  });
-  target?.addEventListener('click', () => applyVentHit('💥', 'punch', 'BONK!'));
-  container.querySelector('#smrWipe')?.addEventListener('click', () => {
-    decals.innerHTML = '';
-    playSound('chime');
+  }
+
+  const scrollTarget = isWindowScroll ? window : scrollParent;
+  scrollTarget.addEventListener('scroll', updateLetterIllumination, { passive: true });
+  if (!isWindowScroll) window.addEventListener('scroll', updateLetterIllumination, { passive: true });
+
+  container.querySelector('#srRevealLetterBtn')?.addEventListener('click', () => {
+    letterForceLit = true;
+    wordEls.forEach((w) => w.classList.add('lit'));
+    playFx('chime');
   });
 
-  // Page 4 Ignitable Reason Lanterns
-  container.querySelectorAll('.smr-ignitable').forEach((card) => {
+  // Chapter 1: Open Sealed Letter (Wax Seal click, mist wipe, or fallback button)
+  let isOpened = false;
+  function openKeepsake(instant = false) {
+    if (isOpened) return;
+    isOpened = true;
+    playFx('chime');
+    setWarmth(1);
+    frostedMist?.classList.add('cleared');
+    envelope?.classList.add('is-opening');
+
+    const audioEl = musicMount?.querySelector('audio');
+    if (audioEl && audioEl.paused && !isEditorMode) {
+      audioEl.play().catch(() => {});
+    }
+
+    const reveal = () => {
+      gateLayer.style.display = 'none';
+      storyLayer.classList.add('is-open');
+      if (isWindowScroll) window.scrollTo({ top: 0 });
+      else scrollParent.scrollTop = 0;
+      updateLetterIllumination();
+      resizeSigCanvas();
+      gsap.fromTo(storyLayer, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.65, ease: 'power2.out' });
+    };
+
+    if (instant) {
+      reveal();
+    } else {
+      setTimeout(reveal, 520);
+    }
+  }
+
+  function closeToGate() {
+    isOpened = false;
+    warmthLevel = 0;
+    rootEl?.setAttribute('data-warmth', '0');
+    frostedMist?.classList.remove('cleared');
+    envelope?.classList.remove('is-opening');
+    storyLayer.classList.remove('is-open');
+    gateLayer.style.display = 'flex';
+  }
+
+  container.querySelector('#srWaxSeal')?.addEventListener('click', () => openKeepsake(false));
+  container.querySelector('#srBreakSealBtn')?.addEventListener('click', () => openKeepsake(false));
+
+  // Wipe mist gesture on envelope
+  let mistWipeDistance = 0;
+  envelope?.addEventListener('pointermove', (e) => {
+    if (e.buttons === 0 && e.pointerType === 'mouse') return;
+    mistWipeDistance += Math.abs(e.movementX || 4) + Math.abs(e.movementY || 4);
+    if (mistWipeDistance > 90 && !isOpened) {
+      openKeepsake(false);
+    }
+  });
+
+  container.querySelector('#srEditorToggleGate')?.addEventListener('click', () => {
+    if (isOpened) closeToGate();
+    else openKeepsake(true);
+  });
+
+  // Chapter 3: Botanical Blooming Rose & Warming Sky
+  const mendedSet = new Set();
+  const mendCards = Array.from(container.querySelectorAll('.sr-mend-card'));
+  const rosePetals = Array.from(container.querySelectorAll('.sr-rose-petal'));
+  const mendStatusEl = container.querySelector('#srMendStatus');
+
+  function mendIndex(idx) {
+    if (idx < 0 || idx >= kintsugiItems.length || mendedSet.has(idx)) return;
+    mendedSet.add(idx);
+    mendCards[idx]?.classList.add('mended');
+    rosePetals[idx]?.classList.add('is-bloomed');
+    playFx('chime');
+    backdrop3d.triggerPulse(1.1);
+
+    const count = mendedSet.size;
+    if (mendStatusEl) {
+      mendStatusEl.textContent = count === kintsugiItems.length
+        ? 'The rose is in full bloom 🌹'
+        : `${count} of ${kintsugiItems.length} petals bloomed`;
+    }
+
+    const ratio = count / Math.max(1, kintsugiItems.length);
+    if (ratio >= 0.75) setWarmth(3);
+    else if (ratio >= 0.25) setWarmth(2);
+
+    // Extra warm motes burst
+    motes.forEach((m) => { m.alpha = Math.min(0.85, m.alpha + 0.12); });
+  }
+
+  mendCards.forEach((card) => {
     card.addEventListener('click', () => {
-      if (!card.classList.contains('lit')) {
-        card.classList.add('lit');
-        threeCtrl.spawnLantern(2, true);
-        threeCtrl.triggerBurst(0xf5d08a, false);
-        playSound('chime');
+      mendIndex(Number(card.getAttribute('data-mend-idx')));
+    });
+  });
+
+  container.querySelector('#srKintsugiHeart')?.addEventListener('click', () => {
+    const nextIdx = kintsugiItems.findIndex((_, i) => !mendedSet.has(i));
+    if (nextIdx !== -1) mendIndex(nextIdx);
+  });
+
+  container.querySelector('#srMendAllBtn')?.addEventListener('click', () => {
+    kintsugiItems.forEach((_, idx) => {
+      setTimeout(() => mendIndex(idx), idx * 120);
+    });
+  });
+
+  // Chapter 4: Taped Flip Polaroids
+  container.querySelectorAll('.sr-pol').forEach((pol) => {
+    pol.addEventListener('click', () => {
+      pol.classList.toggle('flipped');
+      playFx('chime');
+    });
+    pol.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        pol.classList.toggle('flipped');
+        playFx('chime');
       }
     });
   });
 
-  // Page 5 Flip Polaroids
-  container.querySelectorAll('.smr-pol').forEach((p) => {
-    p.addEventListener('click', () => {
-      p.classList.toggle('flipped');
-      playSound('chime');
+  // Chapter 5: Optional Playful Vent Room
+  if (includeVentRoom) {
+    let anger = 100;
+    const angerVal = container.querySelector('#srAngerVal');
+    const angerFill = container.querySelector('#srAngerFill');
+    const decals = container.querySelector('#srDecals');
+    const target = container.querySelector('#srTarget');
+    const targetWrap = container.querySelector('#srTargetWrap');
+    const ventQuote = container.querySelector('#srVentQuote');
+    const quotes = [
+      '"Okay, I deserved that 🥺"',
+      '"Still sorry, still right here."',
+      '"Feeling a little lighter?"',
+      '"Take all the time you need 🕊️"'
+    ];
+
+    function applyVentHit(emoji, fx, label) {
+      playFx(fx);
+      anger = Math.max(0, anger - 16);
+      if (angerFill) angerFill.style.width = `${anger}%`;
+      if (angerVal) angerVal.textContent = anger === 0 ? '0% CALM 🕊️' : `${anger}%`;
+
+      if (decals) {
+        const d = document.createElement('span');
+        d.className = 'sr-decal';
+        d.textContent = emoji;
+        d.style.left = `${18 + Math.random() * 64}%`;
+        d.style.top = `${18 + Math.random() * 64}%`;
+        decals.appendChild(d);
+      }
+
+      if (targetWrap) {
+        const pop = document.createElement('div');
+        pop.className = 'sr-hit-float';
+        pop.textContent = label || '-16%';
+        pop.style.left = `${30 + Math.random() * 38}%`;
+        pop.style.top = '12%';
+        targetWrap.appendChild(pop);
+        gsap.to(pop, { y: -38, opacity: 0, duration: 0.7, ease: 'power2.out', onComplete: () => pop.remove() });
+      }
+      if (target) {
+        gsap.fromTo(target, { x: -8, rotation: -3 }, { x: 0, rotation: 0, duration: 0.34, ease: 'elastic.out(1, 0.35)' });
+      }
+      if (ventQuote) ventQuote.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+    }
+
+    container.querySelectorAll('.sr-arsenal-btn[data-fx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyVentHit(btn.getAttribute('data-emoji'), btn.getAttribute('data-fx'), btn.getAttribute('data-label'));
+      });
+    });
+    target?.addEventListener('click', () => applyVentHit('💥', 'punch', 'BONK!'));
+    container.querySelector('#srWipe')?.addEventListener('click', () => {
+      if (decals) decals.innerHTML = '';
+      playFx('chime');
+    });
+  }
+
+  // Chapter 6: Tear-off Coupons & Peace Treaty
+  container.querySelectorAll('.sr-coupon').forEach((coupon) => {
+    coupon.addEventListener('click', () => {
+      const isClaimed = coupon.classList.toggle('claimed');
+      const stamp = coupon.querySelector('.sr-coupon-stamp');
+      if (stamp) stamp.textContent = isClaimed ? 'CLAIMED ✓' : 'Claim';
+      playFx('chime');
     });
   });
 
-  // Page 6 Penances, Coupons & Drawable Peace Treaty Signature Pad
-  container.querySelectorAll('.smr-check').forEach((c) => {
-    c.addEventListener('click', () => {
-      const ok = c.classList.toggle('claimed');
-      c.querySelector('.smr-chk').textContent = ok ? '✅' : '⬜';
-      playSound('chime');
-    });
-  });
-  container.querySelectorAll('.smr-coupon-btn').forEach((b) => {
+  container.querySelectorAll('.sr-bonus-coupon').forEach((b) => {
     b.addEventListener('click', () => {
-      b.style.borderColor = '#34d399';
-      b.style.background = 'rgba(52,211,153,0.22)';
-      playSound('chime');
+      b.style.borderColor = '#C59B5F';
+      b.style.background = '#FDF5E8';
+      playFx('chime');
     });
   });
 
-  const sigCanvas = container.querySelector('#smrSigCanvas');
-  const sigHint = container.querySelector('#smrSigHint');
+  const sigCanvas = container.querySelector('#srSigCanvas');
+  const sigHint = container.querySelector('#srSigHint');
   let sigCtx = null;
   let drawingSig = false;
+  let hasSigned = false;
 
   function resizeSigCanvas() {
     if (!sigCanvas) return;
@@ -987,26 +794,27 @@ export function renderSorryTemplate(container, data = {}, isMakerReview = false)
       sigCanvas.width = rect.width;
       sigCanvas.height = rect.height;
       sigCtx = sigCanvas.getContext('2d');
-      sigCtx.strokeStyle = '#9f1239';
-      sigCtx.lineWidth = 2.5;
-      sigCtx.lineCap = 'round';
-      sigCtx.lineJoin = 'round';
+      if (sigCtx) {
+        sigCtx.strokeStyle = '#96344B';
+        sigCtx.lineWidth = 2.4;
+        sigCtx.lineCap = 'round';
+        sigCtx.lineJoin = 'round';
+      }
     }
   }
-  resizeSigCanvas();
 
   function getSigPos(e) {
     const r = sigCanvas.getBoundingClientRect();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-    return { x: clientX - r.left, y: clientY - r.top };
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
   }
 
   sigCanvas?.addEventListener('pointerdown', (e) => {
     if (!sigCtx) resizeSigCanvas();
     if (!sigCtx) return;
     drawingSig = true;
+    hasSigned = true;
     if (sigHint) sigHint.style.opacity = '0';
+    sigCanvas.setPointerCapture?.(e.pointerId);
     const pt = getSigPos(e);
     sigCtx.beginPath();
     sigCtx.moveTo(pt.x, pt.y);
@@ -1021,82 +829,74 @@ export function renderSorryTemplate(container, data = {}, isMakerReview = false)
   sigCanvas?.addEventListener('pointerup', stopSig);
   sigCanvas?.addEventListener('pointercancel', stopSig);
 
-  container.querySelector('#smrSigClear')?.addEventListener('click', () => {
-    if (sigCtx && sigCanvas) sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
-    if (sigHint) sigHint.style.opacity = '1';
-  });
-
-  const treatyBtn = container.querySelector('#smrTreatyBtn');
-  treatyBtn?.addEventListener('click', () => {
-    treatyBtn.textContent = `🕊️ Sealed by ${recipientName} & ${senderName} ✓`;
-    treatyBtn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
-    playSound('victory');
-    threeCtrl.spawnLantern(3, true);
-    confetti({ particleCount: 55, spread: 70, origin: { y: 0.7 } });
-  });
-
-  // Page 7 Hold-to-Heal
-  const stage = container.querySelector('#smrStage');
-  const holdBtn = container.querySelector('#smrHoldBtn');
-  const holdFill = container.querySelector('#smrHoldFill');
-  const holdLabel = container.querySelector('#smrHoldLabel');
-  const healedBox = container.querySelector('#smrHealedBox');
-  let holdTimer = null;
-  let holdStart = 0;
-  let isHealed = false;
-
-  function completeHeal() {
-    if (isHealed) return;
-    isHealed = true;
-    stage.classList.add('healed');
-    holdBtn.style.display = 'none';
-    healedBox.style.display = 'block';
-    playSound('victory');
-    threeCtrl.setHealed();
-    confetti({ particleCount: 80, angle: 60, spread: 70, origin: { x: 0, y: 0.8 } });
-    confetti({ particleCount: 80, angle: 120, spread: 70, origin: { x: 1, y: 0.8 } });
+  function drawFlourishSig() {
+    if (!sigCtx) resizeSigCanvas();
+    if (!sigCtx || !sigCanvas) return;
+    hasSigned = true;
+    if (sigHint) sigHint.style.opacity = '0';
+    const w = sigCanvas.width || 300;
+    const h = sigCanvas.height || 100;
+    sigCtx.beginPath();
+    sigCtx.moveTo(w * 0.22, h * 0.65);
+    sigCtx.bezierCurveTo(w * 0.35, h * 0.25, w * 0.55, h * 0.85, w * 0.78, h * 0.42);
+    sigCtx.stroke();
   }
 
-  const startHold = (e) => {
-    if (isHealed) return;
-    e.preventDefault();
-    holdStart = performance.now();
-    holdLabel.textContent = '✨ Keep holding...';
-    clearInterval(holdTimer);
-    holdTimer = setInterval(() => {
-      const pct = Math.min(100, ((performance.now() - holdStart) / 1800) * 100);
-      holdFill.style.width = `${pct}%`;
-      if (pct >= 100) { clearInterval(holdTimer); completeHeal(); }
-    }, 30);
-  };
-  const cancelHold = () => {
-    if (isHealed) return;
-    clearInterval(holdTimer);
-    holdFill.style.width = '0%';
-    holdLabel.textContent = '🕊️ Hold 2s to Forgive & Heal';
-  };
-  holdBtn?.addEventListener('pointerdown', startHold);
-  holdBtn?.addEventListener('pointerup', cancelHold);
-  holdBtn?.addEventListener('pointerleave', cancelHold);
-  holdBtn?.addEventListener('pointercancel', cancelHold);
+  container.querySelector('#srSigClear')?.addEventListener('click', () => {
+    if (sigCtx && sigCanvas) sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+    hasSigned = false;
+    if (sigHint) sigHint.style.opacity = '1';
+  });
+  container.querySelector('#srQuickSign')?.addEventListener('click', () => {
+    drawFlourishSig();
+    playFx('chime');
+  });
 
-  container.querySelector('#smrCertBtn')?.addEventListener('click', async () => {
+  const sealTreatyBtn = container.querySelector('#srSealTreatyBtn');
+  const sealedBanner = container.querySelector('#srSealedBanner');
+  sealTreatyBtn?.addEventListener('click', () => {
+    if (!hasSigned) drawFlourishSig();
+    setWarmth(4);
+    playFx('victory');
+    sealTreatyBtn.textContent = `🕊️ Sealed by ${recipientName} & ${senderName}`;
+    if (sealedBanner) sealedBanner.style.display = 'block';
+    confetti({
+      particleCount: 65,
+      spread: 75,
+      origin: { y: 0.7 },
+      colors: ['#C85A72', '#C59B5F', '#F7D8C4', '#FFFFFF']
+    });
+  });
+
+  container.querySelector('#srSaveKeepsakeBtn')?.addEventListener('click', async () => {
     try {
-      const canvas = await html2canvas(container.querySelector('#smrHealCard'), { backgroundColor: '#0d1026', scale: 2 });
+      const card = container.querySelector('#srTreatyCard');
+      if (!card) return;
+      const canvas = await html2canvas(card, { backgroundColor: '#FFF9F2', scale: 2 });
       const link = document.createElement('a');
-      link.download = `peace-certificate-${recipientName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
+      link.download = `peace-keepsake-${recipientName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
     } catch {}
   });
 
-  container._cleanup = () => {
-    clearInterval(letterInterval);
-    clearInterval(holdTimer);
-    threeCtrl.destroy();
-    if (sharedCtx && sharedCtx.state !== 'closed') {
-      sharedCtx.close().catch(() => {});
-      sharedCtx = null;
+  container.querySelector('#srReplayBtn')?.addEventListener('click', () => {
+    closeToGate();
+    if (isWindowScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+    else scrollParent.scrollTop = 0;
+  });
+
+  const cleanup = () => {
+    if (rafId) cancelAnimationFrame(rafId);
+    backdrop3d.destroy();
+    window.removeEventListener('resize', resizeAmbient);
+    scrollTarget.removeEventListener('scroll', updateLetterIllumination);
+    if (!isWindowScroll) window.removeEventListener('scroll', updateLetterIllumination);
+    if (audioCtx && audioCtx.state !== 'closed') {
+      audioCtx.close().catch(() => {});
+      audioCtx = null;
     }
   };
+  container._cleanup = cleanup;
+  return cleanup;
 }

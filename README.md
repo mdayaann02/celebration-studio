@@ -1,100 +1,72 @@
-# 🎂 Interactive Birthday Celebration Website
+# ✨ Celebration Studio
 
-A bespoke, responsive, and fully editable birthday celebration website inspired by the video showcase.
-
----
-
-## 🌟 Key Features
-
-1. **🎵 Floating Ambient Music Player Bar**
-   - Floating top pill with rotating vinyl album art.
-   - Track title ("Sweety's Song"), playlist label, play/pause controls, time indicator, and interactive scrubber.
-   - Plays the authentic song extracted from the video (`/audio/song.mp3`).
-
-2. **🏮 Lantern Night Sky & 3D Milestone Number ("15")**
-   - Romantic night gradient with gently ascending, glowing paper lanterns.
-   - Dimensional 3D typography for milestone age ("15") with perspective depth and pulsating glow.
-   - Romantic headings and smooth scroll-to-explore indicator.
-
-3. **🎢 3D Looping Photo Rollercoaster Ribbon**
-   - Smooth 3D figure-8 / loop-de-loop ribbon carrying photographic memories.
-   - Interactive touch/mouse drag to glide smoothly along the ribbon of photos with depth sorting.
-
-4. **📸 Polaroid Memory Wall & Secret Note Modals**
-   - Realistically textured polaroid cards with natural rotations and red heart pins.
-   - Animated fluttering butterflies.
-   - Captions: *Baddie 😎*, *Always You 🫶*, *Pretty ✨*, *Beautiful 🌸*, *Dream Girl 💫*, *Queen 👑*.
-   - Clicking **any** polaroid opens a sleek romantic note card modal (e.g. *"Is butterfly ki tarah meri har khushi ka raasta bhi aakhir tum tak hi aakar rukta hai, Sweety. 🫶"*).
-
-5. **📖 Landscape Editorial & Vogue Flipbook**
-   - "VOGUE SWEETY SPECIAL BIRTHDAY ISSUE" cover style.
-   - Auto-Flip toggle (`▶ AUTO FLIP`), rotate 16:9 view, page flip curl animations, and previous/next page controls.
-   - Chapter 01: *"Things About Sweety - Get to know my sweetest girl & the love of my life"*.
-   - 12 Numbered Adorable Reasons / Traits with elegant editorial layout.
-   - "Film & Share" button with confetti burst!
-
-6. **✨ Scratch-To-Reveal Birthday Card**
-   - Interactive canvas-based scratch-off golden foil.
-   - Rub with finger or mouse cursor to reveal: *"Wishing you the best day - Happy Birthday Sweety"*.
-   - Automatically cleans foil and triggers a celebratory confetti blast when scratched > 40%!
-
-7. **🎫 Interactive 3D Swinging VIP Lanyard Pass**
-   - Hanging neck lanyard ribbon with metallic clasp.
-   - 3D physics-like tilting and swinging card following cursor or touch movement.
-   - Displays recipient name, badge photo, barcode, and "Unlimited Love & Happiness" access tier.
-
-8. **📱 Interactive iPhone 16 Pro Chat Simulator**
-   - Realistic iPhone frame with Dynamic Island and status bar (7:25 PM, 5G, 100%).
-   - Contact header: *Sweety ❤️ (iMessage • online now)*.
-   - Preloaded heartfelt chat messages (*"Happppyeeee birthday Sweety ❤️"*, *"ik last bday pr ek problem hogyi thi isliye ye wala bilkul special banaya! 🎁✨"*).
-   - Interactive input bar: type any message and press Send to see real-time chat bubbles and automatic sweet replies!
-
-9. **🛠️ Visual Template Customizer Drawer (`✨ Customize Template`)**
-   - Sticky button in the bottom right corner.
-   - Slide-over panel with categorized tabs: **General**, **Polaroids**, **Editorial**, **Scratch Card**, **VIP Pass**, **Chat**.
-   - Customize recipient name, age, audio source, captions, photos, quotes, and notes.
-   - **Save & Apply**: persists to `localStorage` and re-renders live without page reload.
-   - **Copy Share Link**: encodes your customized configuration into a shareable URL hash (`#data=...`) so anyone opening the link sees your custom setup immediately!
-   - **Reset**: easily revert back to initial defaults anytime.
+A modular, full-stack interactive celebration website builder and 3D keepsake studio supporting **13 interactive themes** across Weddings, Birthdays, Romance, Virtual 3D Museums, and Heartfelt Apologies.
 
 ---
 
-## 🚀 Running Locally
+## 🌟 Highlights
+
+- **13 Lazy-Loaded Celebration Themes**: Royal Wedding Invitation (`wedding_invite`), Ever Tide 3D Island (`ever_tide`), Our Museum 3D Gallery (`our_museum`), Relationship-Adaptive Birthday Studio (`birthday`), Long Romance Masterpiece (`long_romance`), Cupid & Blossom Tree (`tree`), Blossom Romance Reel (`blossom`), Bloom Reveal (`bloom_reveal`), Birthday Paigaam (`birthday_paigaam`), Kitten Wish (`kitten_wish`), Comedy Sorry Kitten (`kitten_sorry`), Midnight Rose 3D Apology (`sorry`), and After the Rain · Kintsugi (`kintsugi_apology`).
+- **Studio Workstation**: Live multi-viewport preview (9:16 mobile, tablet, desktop), sortable photo cards, audio preset & MP3 uploads, YouTube playlist scraper, dark/light neumorphic theme, and guided creator onboarding.
+- **Zero-Friction Sharing**: Permanent `/s/:slug` short links backed by Express storage + automatic LZString URL hash fallback for offline/serverless resilience + WhatsApp-ready share messages.
+- **Real-Time 3D Multiplayer**: WebSocket (`/ws`) + BroadcastChannel + HTTP polling fallback for `our_museum` and `ever_tide`.
+
+---
+
+## 📁 Project Layout
+
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the full folder layout, state management design, and scaling roadmap.
+
+- `config/serverEnv.js` — Server & proxy environment configuration
+- `shared/templateAliases.js` — Shared canonical template ID resolution
+- `src/config/` — Client env config & constants
+- `src/state/studioStore.js` — Centralized reactive pub/sub state management
+- `src/services/` — Business logic (uploads, image compression, persistence, sharing, error handling, YouTube client)
+- `src/studio/` — Modular Studio Editor UI components
+- `src/viewer/` — Code-split recipient viewer & templates
+- `server/` — Modular Express + WebSocket backend (`routes/`, `services/`, `middleware/`, `ws/`)
+- `api/` — Vercel serverless proxy adapters using shared `api/_lib/`
+- `functions/` — Cloudflare Pages edge proxy adapters
+
+---
+
+## ⚙️ Configuration
+
+Copy `.env.example` to `.env` and adjust any values for your environment:
 
 ```bash
-cd ~/birthday-website
-npm run dev
+cp .env.example .env
 ```
 
-Visit `http://localhost:5173` on your browser.
+Key variables:
+- `PORT` (default `3000`)
+- `BACKEND_ORIGIN` (upstream backend URL used by Vercel/Cloudflare proxies)
+- `PUBLIC_VERCEL_URL` / `PUBLIC_CLOUD_ORIGIN` (canonical share link bases)
+- `MAX_UPLOAD_MB` / `RATE_LIMIT_MAX_REQUESTS` (upload and API scaling controls)
+- `VITE_PUBLIC_SITE_URL` / `VITE_WS_FALLBACK_URL` (client overrides)
 
 ---
 
-## 🌐 Deploy to Vercel
+## 🚀 Development & Build
 
-### Option 1: Temporary Live Link (Ready Now)
-- **Live Preview URL**: `https://express-magenta-m8z9nbu.tmp.now`
-- **Claim & Keep Permanently**: [Claim Deployment](https://vercel.com/claim-deployment?code=57f8f21e-c5c2-4166-ad81-6fe421c2c85b)
+```bash
+# Install dependencies
+npm install
 
-### Option 2: Deploy to your own Vercel Account
-1. Login to Vercel via CLI:
-   ```bash
-   npx vercel login
-   ```
-2. Deploy directly:
-   ```bash
-   npx vercel --prod
-   ```
-   Or if you have a Vercel Token:
-   ```bash
-   npx vercel --prod --token <YOUR_VERCEL_TOKEN>
-   ```
+# Run Vite frontend dev server (proxies /api, /uploads, /ws to localhost:3000)
+npm run dev
 
-### Option 3: Push to GitHub & Import in Vercel
-1. Create a repository on GitHub.
-2. Push your code:
-   ```bash
-   git remote add origin https://github.com/<username>/<repo-name>.git
-   git push -u origin main
-   ```
-3. Go to [vercel.com/new](https://vercel.com/new) and select the repository to deploy automatically with zero configuration.
+# Run Express + WebSocket backend
+npm start
+
+# Production build (with automatic vendor & per-template code splitting)
+npm run build
+```
+
+## 🌐 Production Process Management
+
+Start the stateful Express + WebSocket backend with PM2:
+
+```bash
+pm2 start ecosystem.config.cjs
+```

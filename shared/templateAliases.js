@@ -1,0 +1,27 @@
+/**
+ * @file shared/templateAliases.js
+ * @description Canonical template ID resolution shared across client router, storage, and studio UI.
+ */
+
+export const TEMPLATE_ALIASES = Object.freeze({
+  wedding: 'wedding_invite',
+  shubh_weds: 'wedding_invite',
+  paigaam: 'birthday_paigaam'
+});
+
+export const DEFAULT_TEMPLATE_ID = 'wedding_invite';
+export const FALLBACK_TEMPLATE_ID = 'blossom';
+
+/**
+ * Resolves legacy or alias template IDs to their canonical registry key.
+ * @param {string | null | undefined} templateId
+ * @param {string} [fallback=DEFAULT_TEMPLATE_ID]
+ * @returns {string}
+ */
+export function resolveTemplateId(templateId, fallback = DEFAULT_TEMPLATE_ID) {
+  if (!templateId || typeof templateId !== 'string') {
+    return fallback;
+  }
+  const normalized = templateId.trim();
+  return TEMPLATE_ALIASES[normalized] || normalized;
+}

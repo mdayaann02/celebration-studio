@@ -1,37 +1,20 @@
-// api/upload-chunk.js - Vercel Serverless Function to proxy chunked uploads to Oracle VM
+/**
+ * @file api/upload-chunk.js
+ * @description Vercel Serverless Function proxying chunked media uploads to backend storage.
+ */
+
+import { handleCorsAndMethod } from './_lib/cors.js';
+import { proxyStreamToBackend } from './_lib/proxy.js';
+
 export const config = {
   api: {
-    bodyParser: false,
-  },
+    bodyParser: false
+  }
 };
 
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Requested-With');
-
-  if (req.method === 'OPTIONS') {
-    return res.status(200).end();
+  if (handleCorsAndMethod(req, res, { methods: ['POST', 'OPTIONS'], extraHeaders: ['X-Requested-With'] })) {
+    return;
   }
-
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: "Method not allowed" });
-  }
-
-  try {
-    const upstreamRes = await fetch('http://155.248.255.29:3000/api/upload-chunk', {
-      method: 'POST',
-      headers: {
-        'content-type': req.headers['content-type'] || '',
-        ...(req.headers['content-length'] ? { 'content-length': req.headers['content-length'] } : {})
-      },
-      body: req,
-      duplex: 'half'
-    });
-
-    const data = await upstreamRes.json();
-    return res.status(upstreamRes.status).json(data);
-  } catch (err) {
-    return res.status(502).json({ error: "Failed to forward chunk to backend server", details: err.message });
-  }
+  return proxyStreamToBackend(req, res, '/api/upload-chunk', 'Failed to forward chunk to backend server');
 }

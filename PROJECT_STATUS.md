@@ -1,6 +1,6 @@
 # Celebration Studio — Project Status & Handover Documentation
 
-**Last Updated:** November 25, 2026
+**Last Updated:** November 28, 2026
 
 ---
 
@@ -45,6 +45,17 @@
 ### 4. Mobile Text Clipping Fix
 - **File:** `src/style.css`
 - Improved editor responsive padding and font clipping on mobile displays.
+
+### 5. Clean Architecture, Modularization & Scaling Refactor — **COMPLETED**
+- **Dead Code Removed:** Deleted 19 unreachable legacy template/component files (`src/config.js`, `src/utils/reactBitsEffects.js`, 8 unused components, 9 superseded templates) and removed dead template branches from the studio editor.
+- **Centralized Env & Config:** Added `.env.example`, `config/serverEnv.js`, `src/config/env.js`, `src/config/constants.js`, and `shared/templateAliases.js`.
+- **Business Logic & State Separation:**
+  - `src/state/studioStore.js` — reactive pub/sub store for active template, data, theme, viewport, mobile tab, and toasts.
+  - `src/services/` — `errorService.js`, `imageOptimizer.js`, `mediaUploadService.js`, `sitePersistenceService.js`, `shareService.js`, `youtubeClientService.js`.
+- **Modularized Studio & Editor UI:** Split `visualEditor.js` and `builderApp.js` into focused UI modules under `src/studio/components/` and `src/studio/components/editor/`.
+- **Lazy Code Splitting (`vite.config.js` + `src/viewer/viewerApp.js`):** Dynamic `import()` per template and vendor manual chunks (`vendor-three`, `vendor-motion`, `vendor-ui`, `vendor-core`).
+- **Backend & Proxy Modularization:** Split `server/index.js` into `server/routes/`, `server/services/` (`siteRepository.js` atomic writes + cache, `uploadService.js` streaming chunk assembly + TTL cleanup, `youtubeService.js`, `museumRealtimeService.js`), `server/middleware/errorHandler.js` (rate limiting + centralized errors), `server/ws/museumSocketServer.js`, and shared Vercel proxy helpers under `api/_lib/`.
+- **Documentation:** Added `docs/ARCHITECTURE.md` and updated `README.md` + `ecosystem.config.cjs`.
 
 ---
 

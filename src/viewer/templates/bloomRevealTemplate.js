@@ -137,8 +137,8 @@ export function renderBloomRevealTemplate(container, data = {}, isMakerReview = 
       
       <!-- Editor Mode Subtle Action Pill (Only in Studio Workspace) -->
       ${isEditorMode ? `
-        <div style="position: fixed; top: 14px; right: 14px; z-index: 1000; display: flex; gap: 8px;">
-          <button type="button" id="bloomEditorBypassBtn" style="background: rgba(54, 15, 90, 0.85); color: #fff; border: 1px solid rgba(255,255,255,0.4); border-radius: 9999px; padding: 4px 12px; font-size: 11px; font-family: system-ui, sans-serif; cursor: pointer; backdrop-filter: blur(8px);">
+        <div class="bloom-editor-bypass-wrap">
+          <button type="button" id="bloomEditorBypassBtn" style="background: rgba(54, 15, 90, 0.88); color: #fff; border: 1px solid rgba(255,255,255,0.4); border-radius: 9999px; padding: 5px 12px; font-size: 11px; font-family: system-ui, sans-serif; cursor: pointer; backdrop-filter: blur(8px); box-shadow: 0 4px 14px rgba(54, 15, 90, 0.25);">
             👁️ Toggle Gate / Unlocked
           </button>
         </div>
@@ -277,7 +277,7 @@ export function renderBloomRevealTemplate(container, data = {}, isMakerReview = 
                 style="background: linear-gradient(180deg, #fdfaf3 0%, #f8f1e4 100%); padding: clamp(2rem, 5vw, 4rem) clamp(1.5rem, 5vw, 3.5rem); box-shadow: 0 30px 60px -20px rgba(54,15,90,0.35), 0 12px 24px -12px rgba(54,15,90,0.25), inset 0 0 40px rgba(180,150,90,0.08); border: 1px solid rgba(180,150,90,0.18);">
                 <p class="text-center" style="font-family: 'Caveat', cursive; color: #360f5a; font-size: clamp(1.2rem, 2.4vw, 1.9rem); line-height: 1.7; letter-spacing: 0.01em;">
                   ${words.map((word, i) => `
-                    <span class="bloom-letter-word" data-w="${i}" style="opacity: 0.08; display: inline-block; margin-right: 0.35em; transition: opacity 0.25s ease;">${word}</span>
+                    <span class="bloom-letter-word" data-w="${i}" style="opacity: 0.42; display: inline-block; margin-right: 0.35em; transition: opacity 0.25s ease;">${word}</span>
                   `).join('')}
                 </p>
               </div>
@@ -319,6 +319,24 @@ export function renderBloomRevealTemplate(container, data = {}, isMakerReview = 
       </div>
 
       <style>
+        .bloom-editor-bypass-wrap {
+          position: fixed;
+          top: max(14px, calc(env(safe-area-inset-top, 0px) + 10px));
+          right: 14px;
+          z-index: 1000;
+          display: flex;
+          gap: 8px;
+        }
+        .preview-frame-container.preview-viewport-mobile .bloom-editor-bypass-wrap {
+          top: 42px;
+          right: 12px;
+        }
+        @media (max-width: 900px) {
+          .preview-frame-container .bloom-editor-bypass-wrap {
+            top: max(42px, calc(env(safe-area-inset-top, 0px) + 14px));
+            right: 12px;
+          }
+        }
         @keyframes shake {
           0%, 100% { transform: translateX(0); }
           20% { transform: translateX(-10px); }
@@ -621,7 +639,7 @@ export function renderBloomRevealTemplate(container, data = {}, isMakerReview = 
       const illuminatedCount = Math.round(normalized * totalWords);
 
       wordSpans.forEach((span, i) => {
-        span.style.opacity = i < illuminatedCount ? '1' : '0.08';
+        span.style.opacity = i < illuminatedCount ? '1' : '0.42';
       });
     }
 

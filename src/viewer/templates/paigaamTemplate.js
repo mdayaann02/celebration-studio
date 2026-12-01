@@ -894,6 +894,8 @@ export function renderPaigaamTemplate(container, data = {}, isMakerReview = fals
     const next = screens[name];
     if (current && hooks[current]?.leave) hooks[current].leave();
 
+    threeLayer?.setScreen?.(name);
+
     if (prev) {
       prev.classList.remove('is-active');
       prev.classList.add('is-leaving');

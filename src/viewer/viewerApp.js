@@ -1,5 +1,11 @@
-// src/viewer/viewerApp.js - Recipient Experience Orchestrator (100% Clean Viewer)
+/**
+ * @file src/viewer/viewerApp.js
+ * @description Recipient experience orchestrator with lazy template code-splitting,
+ * countdown lock gate, playful micro-interaction suite, and graceful error recovery.
+ */
 
+import { resolveTemplateId } from '../../shared/templateAliases.js';
+import { reportError } from '../services/errorService.js';
 import { checkCountdownLock, renderCountdownGate } from './countdownGate.js';
 import { initInteractiveSparkles } from './sparkleEffect.js';
 import { initCardTilt } from './cardTilt.js';
@@ -7,227 +13,268 @@ import { initSwipeNavigation } from './swipeNavigation.js';
 import { initDoubleTapHearts } from './doubleTapHearts.js';
 import { initPlayfulDock } from './playfulDock.js';
 
-import { renderTreeTemplate } from './templates/treeTemplate.js';
-import { renderBlossomTemplate } from './templates/blossomTemplate.js';
-import { renderBlossomReelTemplate } from './templates/blossomReelTemplate.js';
-import { renderBloomRevealTemplate } from './templates/bloomRevealTemplate.js';
-import { renderBirthdayTemplate } from './templates/birthdayTemplate.js';
-import { renderSorryTemplate } from './templates/sorryTemplate.js';
-import { renderMuseumTemplate } from './templates/museumTemplate.js';
-import { renderPaigaamTemplate } from './templates/paigaamTemplate.js';
-import { renderWeddingTemplate } from './templates/weddingTemplate.js';
-import { renderKittenWishTemplate } from './templates/kittenWishTemplate.js';
-import { renderEverTideTemplate } from './templates/everTideTemplate.js';
-import { renderKintsugiApologyTemplate } from './templates/kintsugiApologyTemplate.js';
+/**
+ * Lazy-loaded template registry for automatic Vite chunk splitting.
+ * Each loader returns `{ render, fullHeight?, skipPlayfulSuite?, museumCleanup?, passTemplateMode? }`.
+ */
+const TEMPLATE_LOADERS = {
+  ever_tide: async () => {
+    const mod = await import('./templates/everTideTemplate.js');
+    return {
+      render: mod.renderEverTideTemplate,
+      containerStyle: 'width:100%; height:100vh; overflow:hidden;',
+      skipPlayfulSuite: true
+    };
+  },
+  kitten_wish: async () => {
+    const mod = await import('./templates/kittenWishTemplate.js');
+    return {
+      render: mod.renderKittenWishTemplate,
+      containerStyle: 'width:100%; min-height:100dvh;',
+      skipPlayfulSuite: true
+    };
+  },
+  kitten_sorry: async () => {
+    const mod = await import('./templates/kittenWishTemplate.js');
+    return {
+      render: (root, data, isMakerReview) =>
+        mod.renderKittenWishTemplate(root, { ...data, mode: 'sorry', templateId: 'kitten_sorry' }, isMakerReview),
+      containerStyle: 'width:100%; min-height:100dvh;',
+      skipPlayfulSuite: true
+    };
+  },
+  wedding_invite: async () => {
+    const mod = await import('./templates/weddingTemplate.js');
+    return {
+      render: mod.renderWeddingTemplate,
+      containerStyle: 'width:100%; min-height:100vh;',
+      skipPlayfulSuite: true
+    };
+  },
+  birthday_paigaam: async () => {
+    const mod = await import('./templates/paigaamTemplate.js');
+    return {
+      render: mod.renderPaigaamTemplate,
+      containerStyle: 'width:100%; min-height:100vh;',
+      skipPlayfulSuite: true
+    };
+  },
+  bloom_reveal: async () => {
+    const mod = await import('./templates/bloomRevealTemplate.js');
+    return {
+      render: mod.renderBloomRevealTemplate,
+      containerStyle: 'width:100%; min-height:100vh;',
+      skipPlayfulSuite: true
+    };
+  },
+  our_museum: async () => {
+    const mod = await import('./templates/museumTemplate.js');
+    return {
+      render: mod.renderMuseumTemplate,
+      containerStyle: 'width:100%; height:100vh; overflow:hidden;',
+      bannerStyle: 'position:fixed; top:0; left:0; width:100%; z-index:999999;',
+      bannerLabel: 'You are viewing the 3D Museum.',
+      showBanner: true,
+      museumCleanup: true,
+      skipPlayfulSuite: true
+    };
+  },
+  kintsugi_apology: async () => {
+    const mod = await import('./templates/kintsugiApologyTemplate.js');
+    return {
+      render: mod.renderKintsugiApologyTemplate,
+      containerStyle: 'width:100%; height:100dvh; overflow:hidden;',
+      showBanner: true,
+      skipPlayfulSuite: true
+    };
+  },
+  sorry: async () => {
+    const mod = await import('./templates/sorryTemplate.js');
+    return {
+      render: mod.renderSorryTemplate,
+      containerStyle: 'width:100%; min-height:100vh;',
+      showBanner: true,
+      skipPlayfulSuite: true
+    };
+  },
+  birthday: async () => {
+    const mod = await import('./templates/birthdayTemplate.js');
+    return {
+      render: mod.renderBirthdayTemplate,
+      containerStyle: 'width:100%; min-height:100dvh;',
+      showBanner: true,
+      skipPlayfulSuite: true
+    };
+  },
+  long_romance: async () => {
+    const mod = await import('./templates/blossomTemplate.js');
+    return {
+      render: mod.renderBlossomTemplate,
+      showBanner: true
+    };
+  },
+  blossom: async () => {
+    const mod = await import('./templates/blossomReelTemplate.js');
+    return {
+      render: mod.renderBlossomReelTemplate,
+      showBanner: true
+    };
+  },
+  tree: async () => {
+    const mod = await import('./templates/treeTemplate.js');
+    return {
+      render: mod.renderTreeTemplate,
+      showBanner: true
+    };
+  }
+};
 
 function cleanupContainer(container) {
   if (!container) return;
   if (container._cleanup) {
-    try { container._cleanup(); } catch (e) {}
+    try { container._cleanup(); } catch { /* ignore */ }
     container._cleanup = null;
   }
   if (container._museumCleanup) {
-    try { container._museumCleanup(); } catch (e) {}
+    try { container._museumCleanup(); } catch { /* ignore */ }
     container._museumCleanup = null;
   }
   const existingDock = document.getElementById('playfulReactionDock');
   if (existingDock) existingDock.remove();
 }
 
-export function renderViewerApp(container, templateId, data, isMakerReviewParam = false) {
+function renderTemplateErrorFallback(container, templateId, err) {
+  if (!container) return;
+  container.innerHTML = `
+    <div style="min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center; background:#0f172a; color:#f8fafc; font-family:system-ui, -apple-system, sans-serif;">
+      <div style="font-size:44px; margin-bottom:12px;">✨</div>
+      <h2 style="margin:0 0 8px; font-size:20px; font-weight:800;">Unable to load this celebration theme</h2>
+      <p style="margin:0 0 18px; max-width:360px; font-size:13.5px; color:#cbd5e1; line-height:1.5;">
+        Theme "${templateId}" encountered a loading issue (${err?.message || 'Unknown error'}).
+      </p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+        <button type="button" id="btnRetryViewer" style="padding:10px 18px; border-radius:10px; border:none; background:#f43f5e; color:#fff; font-weight:700; cursor:pointer;">Retry</button>
+        <a href="/" style="padding:10px 18px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); color:#fff; text-decoration:none; font-weight:700;">Open Studio</a>
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * Renders the recipient viewer experience inside `container`.
+ * @param {HTMLElement} container
+ * @param {string} templateId
+ * @param {object} data
+ * @param {boolean} [isMakerReviewParam=false]
+ * @returns {Promise<void>}
+ */
+export async function renderViewerApp(container, templateId, data, isMakerReviewParam = false) {
+  if (!container) return;
+
+  const canonicalId = resolveTemplateId(templateId, 'birthday');
+
   if (data?.primaryColor) {
     container.style.setProperty('--primary', data.primaryColor);
-    container.style.setProperty('--primary-light', data.primaryColor + 'aa');
+    container.style.setProperty('--primary-light', `${data.primaryColor}aa`);
   }
+
   initInteractiveSparkles();
-  const lockStatus = checkCountdownLock(data);
+  const lockStatus = checkCountdownLock(data || {});
   const isMakerReview = isMakerReviewParam || lockStatus.isMakerReview || false;
 
-  // Persistent floating "Back to Editor" pill when opened as standalone Recipient View from studio
-  const isStandaloneViewer = typeof window !== 'undefined' && !window.isCelebrationEditorMode && !container.closest('.studio-preview-pane') && !container.closest('#landingPreviewMount');
+  const isStandaloneViewer =
+    typeof window !== 'undefined' &&
+    !window.isCelebrationEditorMode &&
+    !container.closest('.studio-preview-pane') &&
+    !container.closest('#landingPreviewMount');
+
   const existingBackPill = document.getElementById('floatingBackToEditorPill');
   if (existingBackPill) existingBackPill.remove();
+
   if (isStandaloneViewer && isMakerReview) {
     const backPill = document.createElement('a');
     backPill.id = 'floatingBackToEditorPill';
-    backPill.href = `/?template=${encodeURIComponent(templateId)}&edit=true`;
+    backPill.href = `/?template=${encodeURIComponent(canonicalId)}&edit=true`;
     backPill.className = 'floating-creator-back-pill';
     backPill.innerHTML = '<span>← Back to Editor</span>';
     document.body.appendChild(backPill);
   }
 
   if (lockStatus.isLocked && !isMakerReview) {
-    // Show countdown lock gate
     cleanupContainer(container);
     renderCountdownGate(container, data, (unlockedReview) => {
-      renderUnlockedWebsite(container, templateId, data, unlockedReview);
+      renderUnlockedWebsite(container, canonicalId, data, unlockedReview);
     });
   } else {
-    // Render full site directly
-    renderUnlockedWebsite(container, templateId, data, isMakerReview);
+    await renderUnlockedWebsite(container, canonicalId, data, isMakerReview);
   }
 }
 
-function renderUnlockedWebsite(container, templateId, data, isMakerReview) {
+async function renderUnlockedWebsite(container, templateId, data, isMakerReview) {
   cleanupContainer(container);
 
+  const renderNonce = `${Date.now()}_${Math.random()}`;
+  container._activeRenderNonce = renderNonce;
+
   const editHref = `/?template=${encodeURIComponent(templateId)}&edit=true`;
-  const renderReviewBanner = (label = 'You are viewing the unlocked website.') => isMakerReview ? `
-    <div class="maker-review-banner" id="makerReviewBanner">
-      <div class="maker-banner-content">
-        <span>👁️ <strong>Creator Preview Active:</strong> ${label}</span>
-        <a href="${editHref}" class="btn-banner-edit">✏️ Studio Editor</a>
-      </div>
-    </div>
-  ` : '';
-
-  if (templateId === 'ever_tide') {
-    container.innerHTML = '<div id="templateRoot" style="width:100%; height:100vh; overflow:hidden;"></div>';
-    const root = container.querySelector('#templateRoot');
-    renderEverTideTemplate(root, data, isMakerReview);
-    container._cleanup = () => {
-      if (root && root._cleanup) root._cleanup();
-    };
-    return;
-  }
-
-  if (templateId === 'kitten_wish' || templateId === 'kitten_sorry') {
-    container.innerHTML = '<div id="templateRoot" style="width:100%; min-height:100dvh;"></div>';
-    const root = container.querySelector('#templateRoot');
-    const payload = templateId === 'kitten_sorry' ? { ...data, mode: 'sorry', templateId: 'kitten_sorry' } : data;
-    renderKittenWishTemplate(root, payload, isMakerReview);
-    container._cleanup = () => {
-      if (root && root._cleanup) root._cleanup();
-    };
-    return;
-  }
-
-  if (templateId === 'wedding_invite' || templateId === 'wedding' || templateId === 'shubh_weds') {
-    container.innerHTML = '<div id="templateRoot" style="width:100%; min-height:100vh;"></div>';
-    const root = container.querySelector('#templateRoot');
-    renderWeddingTemplate(root, data, isMakerReview);
-    container._cleanup = () => {
-      if (root && root._cleanup) root._cleanup();
-    };
-    return;
-  }
-
-  if (templateId === 'birthday_paigaam' || templateId === 'paigaam') {
-    container.innerHTML = '<div id="templateRoot" style="width:100%; min-height:100vh;"></div>';
-    const root = container.querySelector('#templateRoot');
-    renderPaigaamTemplate(root, data, isMakerReview);
-    container._cleanup = () => {
-      if (root && root._cleanup) root._cleanup();
-    };
-    return;
-  }
-
-  if (templateId === 'bloom_reveal') {
-    container.innerHTML = '<div id="templateRoot" style="width:100%; min-height:100vh;"></div>';
-    const root = container.querySelector('#templateRoot');
-    const cleanup = renderBloomRevealTemplate(root, data, isMakerReview);
-    container._cleanup = () => {
-      if (typeof cleanup === 'function') cleanup();
-    };
-    return;
-  }
-
-  if (templateId === 'our_museum') {
-    container.innerHTML = `
-      ${isMakerReview ? `
-        <div class="maker-review-banner" id="makerReviewBanner" style="position:fixed; top:0; left:0; width:100%; z-index:999999;">
+  const renderReviewBanner = (label = 'You are viewing the unlocked website.', extraStyle = '') =>
+    isMakerReview
+      ? `
+        <div class="maker-review-banner" id="makerReviewBanner" ${extraStyle ? `style="${extraStyle}"` : ''}>
           <div class="maker-banner-content">
-            <span>👁️ <strong>Creator Preview Active:</strong> You are viewing the 3D Museum.</span>
+            <span>👁️ <strong>Creator Preview Active:</strong> ${label}</span>
             <a href="${editHref}" class="btn-banner-edit">✏️ Studio Editor</a>
           </div>
         </div>
-      ` : ''}
-      <div id="templateRoot" style="width:100%; height:100vh; overflow:hidden;"></div>
-    `;
-    const root = container.querySelector('#templateRoot');
-    renderMuseumTemplate(root, data, isMakerReview);
-    container._museumCleanup = () => {
-      if (root && root._museumCleanup) root._museumCleanup();
-    };
-    return;
-  }
+      `
+      : '';
 
-  if (templateId === 'kintsugi_apology') {
-    container.innerHTML = `
-      ${renderReviewBanner()}
-      <div id="templateRoot" style="width:100%; height:100dvh; overflow:hidden;"></div>
-    `;
-    const root = container.querySelector('#templateRoot');
-    renderKintsugiApologyTemplate(root, data, isMakerReview);
-    container._cleanup = () => {
-      if (root && root._cleanup) root._cleanup();
-    };
-    return;
-  }
+  const loader = TEMPLATE_LOADERS[templateId] || TEMPLATE_LOADERS.birthday;
 
-  if (templateId === 'sorry') {
-    container.innerHTML = `
-      ${renderReviewBanner()}
-      <div id="templateRoot" style="width:100%; min-height:100vh;"></div>
-    `;
-    const root = container.querySelector('#templateRoot');
-    renderSorryTemplate(root, data, isMakerReview);
-    container._cleanup = () => {
-      if (root && root._cleanup) root._cleanup();
-    };
-    return;
-  }
-
-  if (templateId === 'birthday') {
-    container.innerHTML = `
-      ${renderReviewBanner()}
-      <div id="templateRoot" style="width:100%; min-height:100dvh;"></div>
-    `;
-    const root = container.querySelector('#templateRoot');
-    const cleanup = renderBirthdayTemplate(root, data, isMakerReview);
-    container._cleanup = () => {
-      if (typeof cleanup === 'function') cleanup();
-      if (root && root._cleanup) root._cleanup();
-    };
-    return;
-  }
-
-  container.innerHTML = `
-    ${renderReviewBanner()}
-    <div id="templateRoot"></div>
-  `;
-
-  const root = container.querySelector('#templateRoot');
-  let tmplCleanup = null;
-
-  switch (templateId) {
-    case 'long_romance':
-      tmplCleanup = renderBlossomTemplate(root, data, isMakerReview);
-      break;
-    case 'blossom':
-      tmplCleanup = renderBlossomReelTemplate(root, data, isMakerReview);
-      break;
-    case 'tree':
-      tmplCleanup = renderTreeTemplate(root, data, isMakerReview);
-      break;
-    case 'birthday':
-    default:
-      tmplCleanup = renderBirthdayTemplate(root, data);
-      break;
-  }
-
-  container._cleanup = () => {
-    if (typeof tmplCleanup === 'function') tmplCleanup();
-    if (root && root._cleanup) root._cleanup();
-  };
-
-  // Initialize Playful Micro-Interactions & Tactile Suite across all templates
   try {
-    initPlayfulDock(container, data);
-    initCardTilt(root);
-    initSwipeNavigation(root);
-    initDoubleTapHearts(root);
+    const descriptor = await loader();
+    // Bail out if another render superseded this async load
+    if (container._activeRenderNonce !== renderNonce) return;
+
+    const bannerHtml = descriptor.showBanner
+      ? renderReviewBanner(descriptor.bannerLabel, descriptor.bannerStyle || '')
+      : '';
+
+    const styleAttr = descriptor.containerStyle ? ` style="${descriptor.containerStyle}"` : '';
+    container.innerHTML = `
+      ${bannerHtml}
+      <div id="templateRoot"${styleAttr}></div>
+    `;
+
+    const root = container.querySelector('#templateRoot');
+    const returnedCleanup = descriptor.render(root, data, isMakerReview);
+
+    if (descriptor.museumCleanup) {
+      container._museumCleanup = () => {
+        if (root?._museumCleanup) root._museumCleanup();
+      };
+    } else {
+      container._cleanup = () => {
+        if (typeof returnedCleanup === 'function') returnedCleanup();
+        if (root?._cleanup) root._cleanup();
+      };
+    }
+
+    if (!descriptor.skipPlayfulSuite) {
+      try {
+        initPlayfulDock(container, data);
+        initCardTilt(root);
+        initSwipeNavigation(root);
+        initDoubleTapHearts(root);
+      } catch (suiteErr) {
+        reportError(suiteErr, 'viewerApp.playfulSuite', { silent: true });
+      }
+    }
   } catch (err) {
-    console.error('Playful suite initialization error:', err);
+    reportError(err, `viewerApp.load(${templateId})`);
+    renderTemplateErrorFallback(container, templateId, err);
+    container.querySelector('#btnRetryViewer')?.addEventListener('click', () => {
+      renderUnlockedWebsite(container, templateId, data, isMakerReview);
+    });
   }
 }

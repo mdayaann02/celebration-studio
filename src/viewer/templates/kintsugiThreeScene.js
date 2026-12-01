@@ -202,12 +202,37 @@ export function createKintsugiThreeScene(canvas, initialMood = 'Midnight Rain') 
 
   const veinsGeo = createKintsugiVeinsGeometry();
   const veinsMat = new THREE.LineBasicMaterial({
-    color: moodPreset.gold,
+    color: 0x384359,
     transparent: true,
-    opacity: 0.16,
+    opacity: 0.45,
   });
   const veinsLines = new THREE.LineSegments(veinsGeo, veinsMat);
   centerpieceGroup.add(veinsLines);
+
+  // Glowing 3D liquid gold fracture veins that progressively fill as cracks are mended
+  const goldVeinMeshes = [];
+  const fracturePaths = [
+    [[-0.68, 0.56, 0.25], [-0.24, 0.22, 0.29], [0.06, -0.06, 0.3], [0.54, -0.34, 0.25]],
+    [[-0.24, 0.22, 0.29], [-0.04, 0.58, 0.27], [0.34, 0.72, 0.23]],
+    [[0.06, -0.06, 0.3], [-0.18, -0.48, 0.26], [0.0, -0.82, 0.21]],
+    [[0.68, 0.46, 0.24], [0.24, 0.28, 0.28], [0.06, -0.06, 0.3]]
+  ];
+  fracturePaths.forEach((pts) => {
+    const curve = new THREE.CatmullRomCurve3(pts.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
+    const tubeGeo = new THREE.TubeGeometry(curve, 18, 0.024, 8, false);
+    const tubeMat = new THREE.MeshStandardMaterial({
+      color: moodPreset.gold,
+      emissive: moodPreset.gold,
+      emissiveIntensity: 0.9,
+      metalness: 0.85,
+      roughness: 0.18,
+      transparent: true,
+      opacity: 0.12
+    });
+    const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
+    centerpieceGroup.add(tubeMesh);
+    goldVeinMeshes.push({ mesh: tubeMesh, mat: tubeMat, poured: false, targetOpacity: 0.12 });
+  });
 
   // Subtle inner gold core glow
   const coreGeo = new THREE.OctahedronGeometry(0.42, 0);
@@ -459,8 +484,14 @@ export function createKintsugiThreeScene(canvas, initialMood = 'Midnight Rain') 
 
     heartMat.opacity = cur.heartOpacity;
     veinsMat.opacity = Math.min(1, cur.veinsOpacity + sceneState.rippleIntensity * 0.45);
-    veinsMat.color.setHex(preset.gold);
     coreMat.opacity = 0.06 + sceneState.rippleIntensity * 0.28;
+    goldVeinMeshes.forEach((gv, idx) => {
+      const base = gv.poured ? 0.96 : (0.14 + cur.veinsOpacity * 0.35);
+      gv.mat.color.setHex(preset.gold);
+      gv.mat.emissive.setHex(preset.gold);
+      gv.mat.opacity = THREE.MathUtils.lerp(gv.mat.opacity, Math.min(1, base + sceneState.rippleIntensity * 0.25), lerpRate);
+      gv.mat.emissiveIntensity = gv.poured ? (1.25 + Math.sin(elapsed * 2.5 + idx) * 0.25) : 0.45;
+    });
 
     goldPointLight.color.setHex(preset.gold);
     goldPointLight.intensity = cur.goldIntensity + extraGold + sceneState.rippleIntensity * 1.6 + sceneState.burstIntensity * 1.4;
@@ -566,8 +597,18 @@ export function createKintsugiThreeScene(canvas, initialMood = 'Midnight Rain') 
       sceneState.pointer.x = Math.max(-1, Math.min(1, nx));
       sceneState.pointer.y = Math.max(-1, Math.min(1, ny));
     },
-    triggerRipple(strength = 1) {
+    triggerRipple(strength = 1, crackIdx = -1) {
       sceneState.rippleIntensity = Math.min(1.2, Math.max(sceneState.rippleIntensity, strength));
+      if (crackIdx >= 0 && goldVeinMeshes[crackIdx]) {
+        goldVeinMeshes[crackIdx].poured = true;
+      } else {
+        const nextUnpoured = goldVeinMeshes.find((g) => !g.poured);
+        if (nextUnpoured) nextUnpoured.poured = true;
+      }
+    },
+    pourCrack(crackIdx) {
+      if (goldVeinMeshes[crackIdx]) goldVeinMeshes[crackIdx].poured = true;
+      sceneState.rippleIntensity = 1.05;
     },
     triggerBurst(strength = 1) {
       sceneState.burstIntensity = Math.min(1.2, Math.max(sceneState.burstIntensity, strength));

@@ -21,7 +21,8 @@
 
 /* 2. Semantic Design Tokens (Dark & Light, Instant Switch, WCAG AA >= 4.5:1) */
 .studio-layout.studio-theme-dark,
-.studio-landing.studio-theme-dark {
+.studio-landing.studio-theme-dark,
+.neu-modal-overlay.studio-theme-dark {
   --bg-canvas: #0b0c10;
   --bg-surface: #13151c;
   --bg-elevated: #1a1d26;
@@ -55,13 +56,18 @@
   --neu-inset-sm: none;
   --neu-inset-md: none;
   --primary-soft: rgba(244, 63, 94, 0.16);
+}
+
+.studio-layout.studio-theme-dark,
+.studio-landing.studio-theme-dark {
   background: var(--bg-canvas);
   color: var(--text-primary);
   transition: none !important;
 }
 
 .studio-layout.studio-theme-light,
-.studio-landing.studio-theme-light {
+.studio-landing.studio-theme-light,
+.neu-modal-overlay.studio-theme-light {
   --bg-canvas: #f7f5f2;
   --bg-surface: #ffffff;
   --bg-elevated: #fbfaf8;
@@ -94,9 +100,55 @@
   --neu-inset-sm: none;
   --neu-inset-md: none;
   --primary-soft: rgba(217, 56, 90, 0.12);
+}
+
+.studio-layout.studio-theme-light,
+.studio-landing.studio-theme-light {
   background: var(--bg-canvas);
   color: var(--text-primary);
   transition: none !important;
+}
+
+/* Ensure portaled Studio modals always stack cleanly above every Studio pane & preview */
+.neu-modal-overlay {
+  z-index: 1000000 !important;
+}
+.neu-modal-overlay .neu-modal-card {
+  background: var(--bg-surface) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-strong) !important;
+}
+.neu-modal-overlay .neu-modal-header {
+  background: var(--bg-surface) !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+}
+.neu-modal-overlay .neu-modal-title {
+  color: var(--text-primary) !important;
+}
+.neu-modal-overlay .neu-modal-subtitle {
+  color: var(--text-secondary) !important;
+}
+
+/* Accessible outline action button (e.g. + Add Another Reason) in both Dark & Light Studio */
+.studio-layout .btn-action-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--bg-subtle) !important;
+  color: var(--text-primary) !important;
+  border: 1px dashed var(--border-strong) !important;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.studio-layout .btn-action-outline:hover {
+  border-color: var(--accent-primary) !important;
+  background: var(--primary-soft) !important;
+  color: var(--text-primary) !important;
 }
 
 /* Eliminate slow staggered transition-all on theme containers */

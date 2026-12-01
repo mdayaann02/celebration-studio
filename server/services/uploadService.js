@@ -1,0 +1,168 @@
+/**
+ * @file server/services/uploadService.js
+ * @description Media upload directories, Multer configuration, streaming chunk assembly,
+ * and periodic stale temp-upload cleanup.
+ */
+
+import fs from 'fs';
+import fsp from 'fs/promises';
+import path from 'path';
+import multer from 'multer';
+import { SERVER_ENV } from '../../config/serverEnv.js';
+
+export function ensureUploadDirectories() {
+  const { uploadsDir, imagesDir, audioDir, videosDir, tempUploadsDir } = SERVER_ENV.paths;
+  [uploadsDir, imagesDir, audioDir, videosDir, tempUploadsDir].forEach((dir) => {
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+  });
+}
+
+export function classifyMedia(mimetype = '', originalName = '') {
+  const isAudio = Boolean(
+    mimetype.startsWith('audio/') || /\.(mp3|wav|m4a|aac|ogg)$/i.test(originalName)
+  );
+  const isVideo = Boolean(
+    mimetype.startsWith('video/') || /\.(mp4|webm|mov|mkv)$/i.test(originalName)
+  );
+  const { imagesDir, audioDir, videosDir } = SERVER_ENV.paths;
+  const targetDir = isAudio ? audioDir : isVideo ? videosDir : imagesDir;
+  const urlPrefix = isAudio ? '/uploads/audio' : isVideo ? '/uploads/videos' : '/uploads/images';
+  const defaultExt = isVideo ? '.mp4' : isAudio ? '.mp3' : '.jpg';
+  return { isAudio, isVideo, targetDir, urlPrefix, defaultExt };
+}
+
+export function buildUniqueFilename(originalName, fallbackExt = '.jpg') {
+  const ext = path.extname(originalName || '').toLowerCase() || fallbackExt;
+  const cleanBase = path.basename(originalName || 'media', ext).replace(/[^a-zA-Z0-9_-]/g, '_') || 'media';
+  return `${Date.now()}_${cleanBase}${ext}`;
+}
+
+ensureUploadDirectories();
+
+export const uploadSingleMiddleware = multer({
+  storage: multer.diskStorage({
+    destination: (_req, file, cb) => {
+      const { targetDir } = classifyMedia(file.mimetype, file.originalname);
+      cb(null, targetDir);
+    },
+    filename: (_req, file, cb) => {
+      const { defaultExt } = classifyMedia(file.mimetype, file.originalname);
+      cb(null, buildUniqueFilename(file.originalname, defaultExt));
+    }
+  }),
+  limits: { fileSize: SERVER_ENV.limits.maxUploadBytes }
+});
+
+export const uploadChunkMiddleware = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: SERVER_ENV.limits.maxChunkBytes }
+});
+
+/**
+ * Stores an incoming chunk and sequentially streams all chunks into the final asset file
+ * once all parts arrive (avoids loading entire multi-MB videos into memory).
+ * @param {{ buffer: Buffer, body: object }} params
+ */
+export async function processUploadChunk({ buffer, body }) {
+  const uploadId = String(body.uploadId || '').replace(/[^a-zA-Z0-9_-]/g, '');
+  const chunkIndex = Number.parseInt(body.chunkIndex, 10);
+  const totalChunks = Number.parseInt(body.totalChunks, 10);
+  const originalName = String(body.filename || 'media.mp4');
+  const mimetype = String(body.mimetype || 'video/mp4');
+
+  if (
+    !uploadId ||
+    Number.isNaN(chunkIndex) ||
+    Number.isNaN(totalChunks) ||
+    totalChunks <= 0 ||
+    chunkIndex < 0 ||
+    chunkIndex >= totalChunks
+  ) {
+    const err = new Error('Invalid chunk metadata');
+    err.status = 400;
+    throw err;
+  }
+
+  const chunkDir = path.join(SERVER_ENV.paths.tempUploadsDir, uploadId);
+  await fsp.mkdir(chunkDir, { recursive: true });
+  await fsp.writeFile(path.join(chunkDir, `part_${chunkIndex}`), buffer);
+
+  const parts = (await fsp.readdir(chunkDir)).filter((f) => f.startsWith('part_'));
+  if (parts.length < totalChunks) {
+    return {
+      success: true,
+      complete: false,
+      chunkIndex,
+      totalChunks,
+      received: parts.length
+    };
+  }
+
+  const { targetDir, urlPrefix, defaultExt } = classifyMedia(mimetype, originalName);
+  const uniqueFilename = buildUniqueFilename(originalName, defaultExt);
+  const finalDestPath = path.join(targetDir, uniqueFilename);
+
+  const writeStream = fs.createWriteStream(finalDestPath);
+  try {
+    for (let i = 0; i < totalChunks; i += 1) {
+      const partPath = path.join(chunkDir, `part_${i}`);
+      if (!fs.existsSync(partPath)) {
+        const missingErr = new Error(`Missing chunk ${i} during reassembly`);
+        missingErr.status = 500;
+        throw missingErr;
+      }
+      const chunkData = await fsp.readFile(partPath);
+      if (!writeStream.write(chunkData)) {
+        await new Promise((resolve) => writeStream.once('drain', resolve));
+      }
+    }
+    await new Promise((resolve, reject) => {
+      writeStream.on('finish', resolve);
+      writeStream.on('error', reject);
+      writeStream.end();
+    });
+  } catch (err) {
+    writeStream.destroy();
+    throw err;
+  } finally {
+    fsp.rm(chunkDir, { recursive: true, force: true }).catch(() => {});
+  }
+
+  const stats = await fsp.stat(finalDestPath);
+  return {
+    success: true,
+    complete: true,
+    url: `${urlPrefix}/${uniqueFilename}`,
+    filename: uniqueFilename,
+    mimetype,
+    size: stats.size
+  };
+}
+
+/**
+ * Periodically removes abandoned temp upload folders older than `TEMP_UPLOAD_TTL_MS`.
+ */
+export function startTempUploadCleanup() {
+  const interval = setInterval(async () => {
+    try {
+      const { tempUploadsDir } = SERVER_ENV.paths;
+      if (!fs.existsSync(tempUploadsDir)) return;
+      const entries = await fsp.readdir(tempUploadsDir, { withFileTypes: true });
+      const cutoff = Date.now() - SERVER_ENV.limits.tempUploadTtlMs;
+      for (const entry of entries) {
+        if (!entry.isDirectory()) continue;
+        const fullPath = path.join(tempUploadsDir, entry.name);
+        const st = await fsp.stat(fullPath).catch(() => null);
+        if (st && st.mtimeMs < cutoff) {
+          await fsp.rm(fullPath, { recursive: true, force: true }).catch(() => {});
+        }
+      }
+    } catch {
+      // ignore background cleanup failures
+    }
+  }, 15 * 60 * 1000);
+  interval.unref();
+  return interval;
+}

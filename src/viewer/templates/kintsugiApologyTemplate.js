@@ -479,13 +479,27 @@ export function renderKintsugiApologyTemplate(root, rawData = {}, isMakerReview 
 
   ackItems.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const idx = btn.getAttribute('data-ack-idx');
+      const idx = Number(btn.getAttribute('data-ack-idx'));
       btn.classList.add('lit');
       litSet.add(idx);
-      ackHint.textContent = `${litSet.size} of ${ackItems.length} acknowledged`;
-      threeScene.triggerRipple(1.0);
+      ackHint.textContent = `${litSet.size} of ${ackItems.length} acknowledged · 3D gold poured`;
+      threeScene.triggerRipple(1.0, idx);
     });
   });
+
+  // Allow tapping/dragging directly in Act 2 to pour 3D gold into the ceramic heart cracks
+  let goldDragCool = 0;
+  stage.addEventListener('pointerdown', (e) => {
+    if (currentAct === 1 && !e.target.closest('button')) {
+      threeScene.triggerRipple(0.95);
+    }
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (currentAct === 1 && e.buttons === 1 && performance.now() - goldDragCool > 420) {
+      goldDragCool = performance.now();
+      threeScene.triggerRipple(0.9);
+    }
+  }, { passive: true });
 
   // Act 3: Letter Scroll Reading Progress Glow
   const letterScroll = root.querySelector('#kaLetterScroll');

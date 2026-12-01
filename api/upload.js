@@ -1,37 +1,18 @@
-// api/upload.js - Vercel Serverless Function to proxy uploads to Oracle VM Storage
+/**
+ * @file api/upload.js
+ * @description Vercel Serverless Function proxying single-part media uploads to backend storage.
+ */
+
+import { handleCorsAndMethod } from './_lib/cors.js';
+import { proxyStreamToBackend } from './_lib/proxy.js';
+
 export const config = {
   api: {
-    bodyParser: false,
-  },
+    bodyParser: false
+  }
 };
 
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
-  if (req.method === 'OPTIONS') {
-    return res.status(200).end();
-  }
-
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: "Method not allowed" });
-  }
-
-  try {
-    const upstreamRes = await fetch('http://155.248.255.29:3000/api/upload', {
-      method: 'POST',
-      headers: {
-        'content-type': req.headers['content-type'] || '',
-        ...(req.headers['content-length'] ? { 'content-length': req.headers['content-length'] } : {})
-      },
-      body: req,
-      duplex: 'half'
-    });
-
-    const data = await upstreamRes.json();
-    return res.status(upstreamRes.status).json(data);
-  } catch (err) {
-    return res.status(502).json({ error: "Failed to upload to backend server", details: err.message });
-  }
+  if (handleCorsAndMethod(req, res, { methods: ['POST', 'OPTIONS'] })) return;
+  return proxyStreamToBackend(req, res, '/api/upload', 'Failed to upload to backend server');
 }

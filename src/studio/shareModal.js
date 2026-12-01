@@ -1,124 +1,52 @@
-// src/studio/shareModal.js - Share & Export Modal (Clean Short-Links + Dedicated Occasion WhatsApp Messages)
+/**
+ * @file src/studio/shareModal.js
+ * @description Share & Export modal UI using shareService for short links and WhatsApp message formatting.
+ */
 
 import confetti from 'canvas-confetti';
-import { encodeSiteToUrl, publishSiteToServer } from '../models/siteStorage.js';
+import { CLIENT_ENV } from '../config/env.js';
+import { studioStore } from '../state/studioStore.js';
+import {
+  encodeSiteToUrl,
+  publishSiteToServer,
+  toWhatsAppSafeUrl,
+  getOccasionWhatsAppMessage
+} from '../services/shareService.js';
 import { renderStudioIcons } from './icons.js';
 
-// Helper to ensure WhatsApp parses the URL as a 100% clickable hyperlink
-export function toWhatsAppSafeUrl(rawUrl) {
-  if (!rawUrl) return rawUrl;
-  let s = rawUrl.trim();
-  // Strip any accidental sslip.io to avoid mobile DNS blocking
-  s = s.replace(/155-248-255-29\.sslip\.io(:3000)?/g, '155.248.255.29');
-  // Strip port 3000 when on Oracle VM IP because port 80 is forwarded to 3000 directly
-  s = s.replace(/155\.248\.255\.29:3000/g, '155.248.255.29');
-  if (!s.startsWith('http://') && !s.startsWith('https://')) {
-    s = 'https://' + s;
-  }
-  return s;
-}
+export { toWhatsAppSafeUrl, getOccasionWhatsAppMessage };
 
-// Dedicated WhatsApp Message Generator for Every Occasion and Persona
-export function getOccasionWhatsAppMessage(templateId, data, safeUrl) {
-  const recipientName = data?.recipientName || 'Someone Special';
-  const senderName = data?.senderName || 'Yours Truly';
-  const persona = (data?.recipientPersona || '').toLowerCase();
-  const tid = (templateId || '').toLowerCase();
-
-  // 1. Birthday Celebration (Dedicated by Persona)
-  if (tid === 'birthday') {
-    if (persona === 'brother') {
-      return `Happy Birthday to the best brother in the universe, ${recipientName}! 🎂👑\n\nBro, I made a special celebration website just for you with our craziest memories, music & surprises. Open your surprise here:\n${safeUrl}\n\nParty hard today! 🥳🎉`;
-    }
-    if (persona === 'sister') {
-      return `Happy Birthday to the sweetest sister ever, ${recipientName}! 🎂💖\n\nBehna, I built a custom celebration website just for you with your favorite songs, photos, and endless love! Tap to open:\n${safeUrl}\n\nHave the most magical birthday! 🌸✨`;
-    }
-    if (persona === 'bestfriend_female') {
-      return `Happy Birthday to my absolute favourite human, ${recipientName}! 🎂✨\n\nBestie, you deserve the whole universe! I made you this exclusive VIP celebration website with our best moments & music. Check it out:\n${safeUrl}\n\nLove you loads! 🥳💖`;
-    }
-    if (persona === 'bestfriend') {
-      return `Happy Birthday to the realest one, ${recipientName}! 🎂🔥\n\nBhai, I coded a special celebration website just for you loaded with our legendary memories and music. Tap the link:\n${safeUrl}\n\nTreat kab de raha hai? 🍕🍻`;
-    }
-    if (persona === 'mother') {
-      return `Happy Birthday to the most wonderful mother, ${recipientName}! 🎂💐\n\nMom, words can never express how much you mean to us. I created a special celebration website filled with memories and love just for you:\n${safeUrl}\n\nMay God bless you with infinite health & happiness! 🌸❤️`;
-    }
-    if (persona === 'father') {
-      return `Happy Birthday to our greatest superhero and guide, ${recipientName}! 🎂👑\n\nDad, thank you for being our pillar of strength. I made this special celebration website in your honour:\n${safeUrl}\n\nWishing you boundless health, peace, and joy! 🌟🙌`;
-    }
-    if (persona === 'teacher') {
-      return `Happy Birthday to an inspiring teacher & mentor, ${recipientName}! 🎂🎓\n\nThank you for guiding us with wisdom and patience. I created this special celebration tribute in your honour:\n${safeUrl}\n\nWishing you joy, peace, and prosperity! 📚🌟`;
-    }
-    return `Happy Birthday, ${recipientName}! 🎂🎉✨\n\nI made something very special and unforgettable just for you! Open your personalized celebration website with music, memories & surprises:\n${safeUrl}\n\nHope this brings the biggest smile to your face today! 🥰🎁`;
-  }
-
-  // 2. Long Romance Masterpiece
-  if (tid === 'long_romance') {
-    return `To my one and only love, ${recipientName}... 🌸🏹❤️\n\nI built a continuous romantic story website of us — with Cupid's bow, our blooming memory tree, Polaroid scrapbook, and twilight sky lanterns with our song playing in the background.\n\nOpen our love story here:\n${safeUrl}\n\nI love you endlessly, today and forever! 🫶✨`;
-  }
-
-  // 3. Cupid & Blossom Tree / Blossom Romance
-  if (tid === 'tree' || tid === 'blossom') {
-    return `To the most special person in my heart, ${recipientName}... 🏹🌸💖\n\nI created an interactive cinematic love story for you. Shoot Cupid's bow, tap the blooming blossom tree for secret love notes, and open our memories with our special soundtrack.\n\nUnwrap your surprise here:\n${safeUrl}\n\nForever yours! 🥰✨`;
-  }
-
-  // 4. Sincere Apology & Reconciliation (Sorry)
-  if (tid === 'sorry') {
-    return `Dearest ${recipientName}, I am so truly sorry... 🥺💔\n\nMy universe feels heavy and incomplete without you. I made this sincere multi-stage apology website for you — you can vent your anger at me, assign me any punishments you want, and sign our official peace treaty.\n\nPlease hear my confession here:\n${safeUrl}\n\nI love you more than anything, please forgive me 🫶🥺`;
-  }
-
-  if (tid === 'kintsugi_apology') {
-    return `Hey ${recipientName},\n\nI messed up, and you deserve more than a quick text. I put together something quiet and honest for you — no pressure, take all the time you need:\n${safeUrl}`;
-  }
-
-  // 5. Our Museum 3D Virtual Gallery
-  if (tid === 'our_museum') {
-    return `To my beloved ${recipientName}... 🏛️✨\n\nI built a 3D virtual art museum dedicated to our love. Stroll down the quiet marble and oak halls hung with our framed memories under golden spotlights, take a seat on the gallery bench, and experience the grand centerpiece cinema waiting at the end for you.\n\nStep into our museum here:\n${safeUrl}\n\nDedicated to you, forever & always! 💍💖`;
-  }
-
-  // 6. Bloom Reveal Surprise
-  if (tid === 'bloom_reveal') {
-    return `Hey ${recipientName}, I made a little surprise for you... 🌸💜\n\nEnter the secret password to unlock your flowers and memories:\n${safeUrl}\n\nMade with all my love! ✨`;
-  }
-
-  // 7. Birthday Paigaam (Love Letter Scrapbook)
-  if (tid === 'birthday_paigaam' || tid === 'paigaam') {
-    const pin = data.passcode || '1234';
-    return `Hey ${recipientName}, I made you a special birthday surprise! 🎂💌✨\n\nYou'll need the secret passcode to unlock it: *${pin}*\n\nTap here to unwrap your surprise:\n${safeUrl}\n\nMade with all my love! ♡`;
-  }
-
-  if (tid === 'wedding_invite' || tid === 'wedding' || tid === 'shubh_weds') {
-    return `You are warmly invited to the wedding celebration of ${recipientName}! 💍✨\n\nTap below to view the ceremony schedule, venue directions, and RSVP:\n${safeUrl}`;
-  }
-
-  // Default fallback
-  return `I made something very special just for you, ${recipientName}! ❤️✨\n\nOpen your surprise celebration website here:\n${safeUrl}`;
-}
-
+/**
+ * Opens the Share & Publish modal for the active template and data.
+ * @param {string} templateId
+ * @param {object} data
+ */
 export function openShareModal(templateId, data) {
-  const existing = document.getElementById("shareModalOverlay");
+  const existing = document.getElementById('shareModalOverlay');
   if (existing) existing.remove();
 
-  const recipientName = data.recipientName || 'Someone Special';
-  const isLocked = Boolean(data.enableCountdownLock && data.eventDate);
-  const dateStr = isLocked ? new Date(data.eventDate).toLocaleDateString(undefined, {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric'
-  }) : '';
+  const recipientName = data?.recipientName || 'Someone Special';
+  const isLocked = Boolean(data?.enableCountdownLock && data?.eventDate);
+  const dateStr = isLocked
+    ? new Date(data.eventDate).toLocaleDateString(undefined, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      })
+    : '';
 
-  const vercelBase = (typeof window !== 'undefined' && window.location.origin.includes('vercel.app'))
-    ? window.location.origin
-    : 'https://celebration-studio-02.vercel.app';
+  const vercelBase = CLIENT_ENV.publicSiteUrl;
+  const cloudBase = CLIENT_ENV.cloudDirectUrl;
+
   let activeRecipientUrl = vercelBase;
   let activeMakerUrl = `${vercelBase}?review=true`;
-  let cloudDirectUrl = "";
-  let vercelDirectUrl = "";
-  let currentSlug = "";
+  let cloudDirectUrl = '';
+  let vercelDirectUrl = '';
 
-  const overlay = document.createElement("div");
-  overlay.id = "shareModalOverlay";
-  overlay.className = "share-modal-overlay neu-modal-overlay";
+  const overlay = document.createElement('div');
+  overlay.id = 'shareModalOverlay';
+  overlay.className = 'share-modal-overlay neu-modal-overlay';
   overlay.innerHTML = `
     <div class="share-modal-card neu-raised-card">
       <div class="share-modal-header">
@@ -136,10 +64,9 @@ export function openShareModal(templateId, data) {
           ${['wedding_invite', 'wedding', 'shubh_weds'].includes(templateId)
             ? `Share this invitation with your guests for <strong>${recipientName}</strong>.`
             : `Share this link with <strong>${recipientName}</strong>.`}
-          ${isLocked ? `It is locked with a countdown until <strong>${dateStr}</strong>.` : 'It opens immediately with your music, photos & animations.'}
+          ${isLocked ? `It is locked with a countdown until <strong>${dateStr}</strong>.` : 'It opens immediately with your music, photos &amp; animations.'}
         </p>
 
-        <!-- Link Type Selector / Tabs -->
         <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
           <button type="button" class="btn-link-tab active neu-tab-btn" id="tabVercelLink">
             <i data-lucide="zap" style="width:13px; height:13px;"></i>
@@ -151,7 +78,6 @@ export function openShareModal(templateId, data) {
           </button>
         </div>
 
-        <!-- Clean Recipient Link -->
         <div class="share-link-group neu-inset-well" style="padding:14px 16px; border-radius:18px; margin-bottom:16px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
             <label class="share-link-label" style="margin-bottom:0;">
@@ -186,7 +112,6 @@ export function openShareModal(templateId, data) {
           </div>
         </div>
 
-        <!-- Creator Early Review -->
         <div class="share-link-group neu-inset-well" style="padding:14px 16px; border-radius:18px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
             <label class="share-link-label" style="margin-bottom:0;">
@@ -207,7 +132,7 @@ export function openShareModal(templateId, data) {
           <div class="share-sub-hint" style="margin-top:8px; font-size:11.5px; color:var(--text-dim); display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
             <span>Use this link to review your site before the countdown ends.</span>
             <button type="button" id="btnGenRandomPin" style="background:transparent; border:1px solid var(--border-subtle, rgba(255,255,255,0.2)); color:inherit; border-radius:8px; padding:3px 9px; font-size:11px; font-weight:600; cursor:pointer;">
-              ${data.passcode ? `PIN: ${data.passcode}` : 'Generate Optional PIN'}
+              ${data?.passcode ? `PIN: ${data.passcode}` : 'Generate Optional PIN'}
             </button>
           </div>
         </div>
@@ -223,14 +148,10 @@ export function openShareModal(templateId, data) {
     const pin = String(Math.floor(1000 + Math.random() * 9000));
     data.passcode = pin;
     btnGenPin.textContent = `PIN: ${pin}`;
-    try { navigator.clipboard?.writeText(pin); } catch {}
+    try { navigator.clipboard?.writeText(pin); } catch { /* ignore */ }
   });
 
-  confetti({
-    particleCount: 75,
-    spread: 65,
-    origin: { y: 0.6 }
-  });
+  confetti({ particleCount: 75, spread: 65, origin: { y: 0.6 } });
 
   const inpRecipient = overlay.querySelector('#inpRecipientUrl');
   const inpMaker = overlay.querySelector('#inpMakerUrl');
@@ -257,44 +178,30 @@ export function openShareModal(templateId, data) {
     }
   }
 
-  // Handle WhatsApp button click - always ensure latest active URL is encoded
-  btnShareWhatsapp?.addEventListener('click', function() {
+  btnShareWhatsapp?.addEventListener('click', function () {
     const safeUrl = toWhatsAppSafeUrl(activeRecipientUrl);
     const shareMsg = getOccasionWhatsAppMessage(templateId, data, safeUrl);
     this.href = `https://wa.me/?text=${encodeURIComponent(shareMsg)}`;
   });
 
-  // Automatically publish to backend server to generate permanent short link
-  publishSiteToServer(templateId, data).then(res => {
-    if (res && res.slug) {
-      currentSlug = res.slug;
-      
-      // STRICT clean short links (NO ugly queries or base64!)
-      cloudDirectUrl = `http://155.248.255.29/s/${currentSlug}`;
-      vercelDirectUrl = `${vercelBase}/s/${currentSlug}`;
-
-      // Default to Vercel HTTPS for 100% WhatsApp hyperlink reliability
+  publishSiteToServer(templateId, data).then((res) => {
+    if (res?.slug) {
+      cloudDirectUrl = `${cloudBase}/s/${res.slug}`;
+      vercelDirectUrl = `${vercelBase}/s/${res.slug}`;
       updateActiveUrls(vercelDirectUrl, `${vercelDirectUrl}?review=true`);
-      if (lblType) lblType.innerHTML = `(Permanent Short-Link Active ✨)`;
+      if (lblType) lblType.innerHTML = '(Permanent Short-Link Active ✨)';
     } else {
-      // Fallback only if server was unreachable
-      const fallbackUrl = encodeSiteToUrl(templateId, data, false);
-      const fallbackMaker = encodeSiteToUrl(templateId, data, true);
-      updateActiveUrls(fallbackUrl, fallbackMaker);
-      if (lblType) lblType.innerHTML = `(Celebration Link Active ✓)`;
+      updateActiveUrls(encodeSiteToUrl(templateId, data, false), encodeSiteToUrl(templateId, data, true));
+      if (lblType) lblType.innerHTML = '(Celebration Link Active ✓)';
     }
   }).catch(() => {
-    const fallbackUrl = encodeSiteToUrl(templateId, data, false);
-    const fallbackMaker = encodeSiteToUrl(templateId, data, true);
-    updateActiveUrls(fallbackUrl, fallbackMaker);
-    if (lblType) lblType.innerHTML = `(Celebration Link Active ✓)`;
+    updateActiveUrls(encodeSiteToUrl(templateId, data, false), encodeSiteToUrl(templateId, data, true));
+    if (lblType) lblType.innerHTML = '(Celebration Link Active ✓)';
   });
 
-  // Tab switching between Vercel HTTPS and Cloud IP
   tabVercel?.addEventListener('click', () => {
     tabVercel.classList.add('active');
-    tabCloud.classList.remove('active');
-
+    tabCloud?.classList.remove('active');
     if (vercelDirectUrl) {
       updateActiveUrls(vercelDirectUrl, `${vercelDirectUrl}?review=true`);
     }
@@ -302,15 +209,14 @@ export function openShareModal(templateId, data) {
 
   tabCloud?.addEventListener('click', () => {
     tabCloud.classList.add('active');
-    tabVercel.classList.remove('active');
-
+    tabVercel?.classList.remove('active');
     if (cloudDirectUrl) {
       updateActiveUrls(cloudDirectUrl, `${cloudDirectUrl}?review=true`);
     }
   });
 
-  // Event handlers with smooth dismiss animation
   function closeModal() {
+    document.removeEventListener('keydown', onKeyDown);
     const card = overlay.querySelector('.share-modal-card');
     if (card) {
       card.style.transition = 'transform 180ms cubic-bezier(0.23, 1, 0.32, 1), opacity 180ms cubic-bezier(0.23, 1, 0.32, 1)';
@@ -324,6 +230,11 @@ export function openShareModal(templateId, data) {
     }
   }
 
+  function onKeyDown(e) {
+    if (e.key === 'Escape') closeModal();
+  }
+  document.addEventListener('keydown', onKeyDown);
+
   overlay.querySelector('#btnCloseShareModal')?.addEventListener('click', closeModal);
   overlay.addEventListener('click', (e) => {
     if (e.target === overlay) closeModal();
@@ -331,30 +242,26 @@ export function openShareModal(templateId, data) {
 
   function showSuccess(btnElem) {
     const origHtml = btnElem.innerHTML;
-    btnElem.innerHTML = `<i data-lucide="check"></i> <span>Copied!</span>`;
-    btnElem.style.background = "#22c55e";
-    btnElem.style.color = "#fff";
+    btnElem.innerHTML = '<i data-lucide="check"></i> <span>Copied!</span>';
+    btnElem.style.background = '#22c55e';
+    btnElem.style.color = '#fff';
     renderStudioIcons(btnElem);
 
-    confetti({
-      particleCount: 35,
-      spread: 50,
-      origin: { y: 0.6 }
-    });
+    confetti({ particleCount: 35, spread: 50, origin: { y: 0.6 } });
 
     setTimeout(() => {
       btnElem.innerHTML = origHtml;
-      btnElem.style.background = "";
-      btnElem.style.color = "";
+      btnElem.style.background = '';
+      btnElem.style.color = '';
       renderStudioIcons(btnElem);
     }, 2000);
   }
 
   function fallbackCopy(text, btnElem) {
-    const ta = document.createElement("textarea");
+    const ta = document.createElement('textarea');
     ta.value = text;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.focus();
     ta.select();
@@ -362,27 +269,32 @@ export function openShareModal(templateId, data) {
       document.execCommand('copy');
       showSuccess(btnElem);
     } catch {
-      alert("Please copy the link directly from the input box.");
+      studioStore.notify({
+        type: 'error',
+        title: 'Clipboard Unavailable',
+        subtitle: 'Please select and copy the link manually from the input box.'
+      });
     }
     document.body.removeChild(ta);
   }
 
   function copyText(inputElem, btnElem) {
+    if (!inputElem) return;
     const text = inputElem.value;
     inputElem.select();
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => {
-        showSuccess(btnElem);
-      }).catch(() => fallbackCopy(text, btnElem));
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text)
+        .then(() => showSuccess(btnElem))
+        .catch(() => fallbackCopy(text, btnElem));
     } else {
       fallbackCopy(text, btnElem);
     }
   }
 
-  overlay.querySelector('#btnCopyRecipient')?.addEventListener('click', function() {
+  overlay.querySelector('#btnCopyRecipient')?.addEventListener('click', function () {
     copyText(overlay.querySelector('#inpRecipientUrl'), this);
   });
-  overlay.querySelector('#btnCopyMaker')?.addEventListener('click', function() {
+  overlay.querySelector('#btnCopyMaker')?.addEventListener('click', function () {
     copyText(overlay.querySelector('#inpMakerUrl'), this);
   });
 }

@@ -2513,24 +2513,31 @@ export function renderMuseumTemplate(container, data, isMakerReview = false) {
   let prevMouseX = 0;
   let prevMouseY = 0;
   let walkZoomDist = 4.4;
+  let tourLookYaw = 0;
+  let tourLookPitch = 0;
 
   canvasContainer.addEventListener('mousedown', (e) => {
-    if (currentMode !== 'walk' || isSeatedOnBench) return;
+    if (isSeatedOnBench) return;
     isPointerDragging = true;
     prevMouseX = e.clientX;
     prevMouseY = e.clientY;
   });
 
   const onMuseumMouseMove = (e) => {
-    if (!isPointerDragging || currentMode !== 'walk' || isSeatedOnBench) return;
+    if (!isPointerDragging || isSeatedOnBench) return;
     const dx = e.clientX - prevMouseX;
     const dy = e.clientY - prevMouseY;
     prevMouseX = e.clientX;
     prevMouseY = e.clientY;
 
-    walkYaw -= dx * 0.0035;
-    walkPitch += dy * 0.003;
-    walkPitch = Math.max(-0.45, Math.min(0.65, walkPitch));
+    if (currentMode === 'tour') {
+      tourLookYaw = THREE.MathUtils.clamp(tourLookYaw - dx * 0.004, -0.55, 0.55);
+      tourLookPitch = THREE.MathUtils.clamp(tourLookPitch + dy * 0.003, -0.25, 0.25);
+    } else {
+      walkYaw -= dx * 0.0035;
+      walkPitch += dy * 0.003;
+      walkPitch = Math.max(-0.45, Math.min(0.65, walkPitch));
+    }
   };
   const onMuseumMouseUp = () => {
     isPointerDragging = false;
@@ -2579,14 +2586,19 @@ export function renderMuseumTemplate(container, data, isMakerReview = false) {
       const touch = e.changedTouches[i];
       if (touch.identifier === joystickTouchId) {
         handleJoystickMove(touch);
-      } else if (touch.identifier === lookTouchId && currentMode === 'walk' && !isSeatedOnBench) {
+      } else if (touch.identifier === lookTouchId && !isSeatedOnBench) {
         const dx = touch.clientX - prevTouchLookX;
         const dy = touch.clientY - prevTouchLookY;
         prevTouchLookX = touch.clientX;
         prevTouchLookY = touch.clientY;
-        walkYaw -= dx * 0.0045;
-        walkPitch += dy * 0.0035;
-        walkPitch = Math.max(-0.45, Math.min(0.65, walkPitch));
+        if (currentMode === 'tour') {
+          tourLookYaw = THREE.MathUtils.clamp(tourLookYaw - dx * 0.005, -0.55, 0.55);
+          tourLookPitch = THREE.MathUtils.clamp(tourLookPitch + dy * 0.0035, -0.25, 0.25);
+        } else {
+          walkYaw -= dx * 0.0045;
+          walkPitch += dy * 0.0035;
+          walkPitch = Math.max(-0.45, Math.min(0.65, walkPitch));
+        }
       }
     }
   };
@@ -2616,13 +2628,12 @@ export function renderMuseumTemplate(container, data, isMakerReview = false) {
   window.addEventListener('touchend', onMuseumTouchEnd);
   window.addEventListener('touchcancel', onMuseumTouchEnd);
 
-  // Mobile Right Screen Touch to Look
+  // Mobile Touch to Look (full canvas in tour mode, right 65% in walk mode)
   canvasContainer.addEventListener('touchstart', (e) => {
-    if (currentMode !== 'walk') return;
+    if (isSeatedOnBench) return;
     for (let i = 0; i < e.changedTouches.length; i++) {
       const touch = e.changedTouches[i];
-      // Only capture touch if it's on right 65% of screen
-      if (touch.clientX > window.innerWidth * 0.35 && lookTouchId === null) {
+      if ((currentMode === 'tour' || touch.clientX > window.innerWidth * 0.35) && lookTouchId === null && touch.identifier !== joystickTouchId) {
         lookTouchId = touch.identifier;
         prevTouchLookX = touch.clientX;
         prevTouchLookY = touch.clientY;
@@ -3082,8 +3093,25 @@ export function renderMuseumTemplate(container, data, isMakerReview = false) {
     } else {
       if (benchPrompt) benchPrompt.style.display = 'none';
       if (artPromptBadge) artPromptBadge.style.display = 'none';
+      if (!isPointerDragging && lookTouchId === null) {
+        tourLookYaw *= Math.exp(-2.8 * delta);
+        tourLookPitch *= Math.exp(-2.8 * delta);
+      }
+      if (Math.abs(tourLookYaw) > 0.002 || Math.abs(tourLookPitch) > 0.002) {
+        _camFwd.copy(currentLookAtTarget).sub(camera.position);
+        const dist = _camFwd.length() || 4;
+        _camFwd.normalize();
+        _camRight.crossVectors(_camFwd, _upVec).normalize();
+        const lookVec = currentLookAtTarget.clone()
+          .addScaledVector(_camRight, -tourLookYaw * dist * 0.85)
+          .addScaledVector(_upVec, -tourLookPitch * dist * 0.85);
+        camera.lookAt(lookVec);
+      } else {
+        camera.lookAt(currentLookAtTarget);
+      }
     }
 
+    if (document.hidden) return;
     renderer.render(scene, camera);
   }
 

@@ -776,3 +776,33 @@ html:not(.js) .bp-screen { display: flex; }
 .bp-env__to { left: 7%; right: 38%; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 2px; }
 @media (min-width: 1100px) and (min-height: 700px) { .bp-env { width: min(46vw, 540px); } }
 .bp-finale__title { font-weight: 600; font-variation-settings: 'SOFT' 50, 'WONK' 0, 'opsz' 144; text-shadow: 0 1px 0 rgba(255, 255, 255, .9), 0 16px 36px rgba(91, 42, 60, .16); }
+
+/* ---------- Heritage Paigaam Atelier: Antique Gold Jali & Deckled Parchment ---------- */
+.bp-card::after,
+.bp-letter__body::after {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border-radius: 22px;
+  border: 1px solid rgba(201, 162, 74, 0.36);
+  box-shadow: inset 0 0 0 3px rgba(201, 162, 74, 0.08);
+  pointer-events: none;
+}
+.bp-letter__body {
+  background-image:
+    radial-gradient(circle at 12px 12px, rgba(201, 162, 74, 0.25) 1.5px, transparent 2px),
+    radial-gradient(circle at calc(100% - 12px) 12px, rgba(201, 162, 74, 0.25) 1.5px, transparent 2px),
+    radial-gradient(circle at 12px calc(100% - 12px), rgba(201, 162, 74, 0.25) 1.5px, transparent 2px),
+    radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), rgba(201, 162, 74, 0.25) 1.5px, transparent 2px),
+    linear-gradient(90deg, transparent 0, transparent calc(clamp(22px, 6vw, 46px) - 12px), var(--blush) calc(clamp(22px, 6vw, 46px) - 12px), var(--blush) calc(clamp(22px, 6vw, 46px) - 10px), transparent 0),
+    repeating-linear-gradient(180deg, transparent 0, transparent 33px, color-mix(in srgb, var(--lavender) 70%, transparent) 33px, color-mix(in srgb, var(--lavender) 70%, transparent) 34.5px),
+    linear-gradient(180deg, var(--paper) 0%, #fff6e5 100%);
+  border: 1px solid rgba(201, 162, 74, 0.28);
+}
+.bp-book {
+  border: 1.5px solid rgba(201, 162, 74, 0.34);
+  box-shadow: var(--shadow), inset 0 0 42px rgba(201, 162, 74, 0.09);
+}
+.bp-book::before {
+  border: 1.5px dashed rgba(201, 162, 74, 0.45);
+}

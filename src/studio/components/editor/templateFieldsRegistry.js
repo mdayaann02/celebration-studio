@@ -1,0 +1,41 @@
+/**
+ * @file src/studio/components/editor/templateFieldsRegistry.js
+ * @description Canonical mapping from active template IDs to their modular editor render/bind/extract modules.
+ */
+
+import { resolveTemplateId } from '../../../../shared/templateAliases.js';
+import {
+  treeEditor,
+  longRomanceEditor,
+  blossomEditor,
+  bloomRevealEditor
+} from './templates/romanceEditors.js';
+import { birthdayEditor, paigaamEditor } from './templates/birthdayEditors.js';
+import { sorryEditor, kintsugiEditor, kittenEditor } from './templates/apologyEditors.js';
+import { museumEditor, everTideEditor, weddingEditor } from './templates/worldAndWeddingEditors.js';
+
+const TEMPLATE_EDITORS = {
+  tree: treeEditor,
+  long_romance: longRomanceEditor,
+  blossom: blossomEditor,
+  bloom_reveal: bloomRevealEditor,
+  birthday: birthdayEditor,
+  birthday_paigaam: paigaamEditor,
+  sorry: sorryEditor,
+  kintsugi_apology: kintsugiEditor,
+  kitten_wish: kittenEditor,
+  kitten_sorry: kittenEditor,
+  our_museum: museumEditor,
+  ever_tide: everTideEditor,
+  wedding_invite: weddingEditor
+};
+
+/**
+ * Resolves the modular editor definition for a template ID.
+ * @param {string} templateId
+ * @returns {{ render: Function, bind: Function, extract: Function } | null}
+ */
+export function getTemplateEditor(templateId) {
+  const canonical = resolveTemplateId(templateId, templateId);
+  return TEMPLATE_EDITORS[canonical] || null;
+}

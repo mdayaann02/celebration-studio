@@ -120,14 +120,14 @@ export const TEMPLATES = {
 
   tree: {
     id: "tree",
-    name: "Cupid & Blossom Tree",
-    badge: "Cinematic Film 🏹🌸",
-    icon: "🏹",
-    description: "A 4-act interactive film: gift unwrap gate, Cupid's bow shooting the beating heart, rose color flood, kinetic typography wish, blooming canvas tree with tap-to-read love notes, polaroid scrapbook & typewriter letter.",
+    name: "Golden Hour Cinema",
+    badge: "35mm Sunset Film 🎞️🌅",
+    icon: "🎞️",
+    description: "Anamorphic 35mm sunset film experience: warm amber/terracotta/cream palette, subtle film grain, letterbox reel opener, 3D parallax golden clouds & fireflies, dolly-zoom memory frames, and typewriter director's letter.",
     defaultTheme: {
-      primary: "#d4235c",
-      bgGradient: "radial-gradient(120% 88% at 50% 24%, #fff8f1 0%, #fff6ee 38%, #f9e2d2 74%, #f2c9b8 100%)",
-      accent: "#ffcf6a"
+      primary: "#B84A27",
+      bgGradient: "linear-gradient(135deg, #FFF6EB 0%, #FCEAD6 55%, #D97736 100%)",
+      accent: "#C59B5F"
     },
     defaultData: {
       recipientName: "My Love",
@@ -186,14 +186,14 @@ export const TEMPLATES = {
 
   blossom: {
     id: "blossom",
-    name: "Blossom Romance (Viral Reel)",
-    badge: "Trending Reel 🌸",
-    icon: "🌸",
-    description: "The viral pastel aesthetic story: 'Touch the blossom' bloom opener, passcode keypad, birthday note, fire burn-away transition, pixel strawberry cake with blowable candles, 3D swipe cards, hanging pull-lamp with twilight switch, and wax-seal typewriter letter modal.",
+    name: "Midnight Vinyl & Polaroid Reel",
+    badge: "60s Vinyl Reel 💿✨",
+    icon: "💿",
+    description: "Snappy, beat-synced 60-second vertical story for WhatsApp & Instagram: interactive 3D spinning vinyl turntable synced to your track, secret PIN code, kinetic editorial titles, and 3D swipeable polaroid stack.",
     defaultTheme: {
-      primary: "#f472b6",
-      bgGradient: "radial-gradient(circle at 50% 35%, #fff1f2 0%, #fdf2f8 50%, #ffe4e6 100%)",
-      accent: "#e11d48"
+      primary: "#E11D48",
+      bgGradient: "radial-gradient(120% 90% at 50% 20%, #241033 0%, #12091d 65%, #07040d 100%)",
+      accent: "#F472B6"
     },
     defaultData: {
       recipientName: "my gurll",
@@ -348,13 +348,13 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
   birthday: {
     id: "birthday",
     name: "Relationship-Adaptive Birthday Studio",
-    badge: "Cinematic Multi-Act 🎂✨",
+    badge: "7 Visual Worlds 🎂✨",
     icon: "🎂",
-    description: "Relationship-adaptive 8-act interactive celebration: tactile two-stage unwrap, SVG hero notes, glowing milestone timeline, retro cassette player, 3D photo carousel, wax-seal letter, sky lanterns & golden-ink keepsake pact.",
+    description: "7 relationship-adaptive editorial worlds (Partner Atelier, Polaroid Scrapbook, Botanical Lilac, Espresso Film, Heirloom Linen, Buttercream Confetti, Ink & Parchment): signature tactile openers, Wish Cake / Keepsake Tree, Bloom accordion & scroll letter, Polaroid wall, cassette deck & finale release.",
     defaultTheme: {
-      primary: "#fb7185",
-      bgGradient: "radial-gradient(circle at 50% 15%, #1f234d 0%, #12142d 68%, #070811 100%)",
-      accent: "#fbbf24"
+      primary: "#E05A3F",
+      bgGradient: "linear-gradient(135deg, #FAF6EE 0%, #FFF9F4 100%)",
+      accent: "#2E5EAA"
     },
     defaultData: {
       relationship: "best-friend",
@@ -386,18 +386,19 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
   sorry: {
     id: "sorry",
     name: "Heartfelt Apology ('I'm Sorry')",
-    badge: "Midnight Rose 3D Sanctuary 🌹🕯️",
+    badge: "Rain to Warmth Keepsake 🌧️🕯️",
     icon: "🕊️",
-    description: "Page-by-page Three.js moonlit rose sanctuary: Interactive 3D starlight & floating petals, wax-sealed illuminated confession letter, tactile venting room, sacred promises, 3D flip polaroids, peace treaty, and hold-to-heal finale.",
+    description: "Editorial Rain-to-Warmth keepsake: rain-washed linen wax-seal opener, scroll-illuminated confession letter, interactive Kintsugi gold-mended ceramic heart, 3D flip taped polaroids, optional Vent Room, tear-off peace coupons & signed parchment treaty.",
     defaultTheme: {
-      primary: "#fb7185",
-      bgGradient: "radial-gradient(120% 90% at 50% 10%, #151934 0%, #0d1024 55%, #070914 100%)",
-      accent: "#f5d08a"
+      primary: "#C85A72",
+      bgGradient: "linear-gradient(135deg, #EEF1F4 0%, #FFF9F2 100%)",
+      accent: "#C59B5F"
     },
     defaultData: {
       recipientName: "My Dearest",
       senderName: "Sincerely Yours",
       creatorPhoto: "/images/always_you.jpg",
+      includeVentRoom: false,
       eventDate: "2026-11-22T00:00",
       enableCountdownLock: false,
       passcode: "0000",
@@ -405,7 +406,7 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
       audioSubtitle: "I'M SO SORRY",
       audioSrc: "/audio/alfaaz.mp3",
       heroTitle: "I'm Really Sorry",
-      heroSubtitle: "My world feels heavy and empty when we aren't okay 🥺",
+      heroSubtitle: "Even the quietest rain eventually clears into morning warmth.",
       apologyMessage: "I know I messed up, and seeing you upset hurts me more than anything. My intention was never to make you feel hurt or unheard. You mean everything to me, and I take full accountability.",
       reasonsToForgive: [
         "Because our bond is bigger and more precious than any silly mistake.",

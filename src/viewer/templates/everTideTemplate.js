@@ -1184,6 +1184,8 @@ export function renderEverTideTemplate(container, data = {}, isMakerReview = fal
   const proposalYesBtn = data.proposalYesBtn || 'Yes, Forever & Always! 💍💖';
   const proposalCelebrateTitle = data.proposalCelebrateTitle || 'She Said YES! 💍🌅';
   const proposalCelebrateMsg = data.proposalCelebrateMsg || 'Under the golden horizon and drifting lanterns, our forever begins.';
+  const bottleMessage = data.bottleMessage || `Dearest ${recipient}, if this little glass bottle ever washes ashore beside you, remember: every wave, sunset, and quiet tide in my life belongs to you. — Always yours, ${sender}`;
+  const campfireNote = data.campfireNote || `Beside the warm embers and evening stars: thank you for being my calm harbor, my brightest laughter, and my favorite adventure.`;
   const photos = (Array.isArray(data.photos) && data.photos.length > 0)
     ? data.photos
     : (Array.isArray(data.polaroids) && data.polaroids.length > 0
@@ -1251,6 +1253,8 @@ export function renderEverTideTemplate(container, data = {}, isMakerReview = fal
           <div class="et-tour-title" id="etTourTitle">${islandTitle}</div>
           <p class="et-tour-sub" id="etTourSub">${islandSubtitle}</p>
         </div>
+        <button type="button" class="et-act-btn" id="etBtnBottleBeacon" title="Read Message in a Bottle">🍾 Bottle</button>
+        <button type="button" class="et-act-btn" id="etBtnCampfireBeacon" title="Read Campfire Note">🔥 Fire</button>
         <button type="button" class="et-act-btn" id="etTourCinema">🎬 Pier Cinema</button>
       </div>
 
@@ -1290,6 +1294,8 @@ export function renderEverTideTemplate(container, data = {}, isMakerReview = fal
         <button type="button" class="et-act-btn" id="etBtnWave">👋 Wave</button>
         <button type="button" class="et-act-btn" id="etBtnHearts">💖 Hearts</button>
         <button type="button" class="et-act-btn" id="etBtnLanterns">🏮 Lanterns</button>
+        <button type="button" class="et-act-btn" id="etBtnBottleWalk">🍾 Bottle</button>
+        <button type="button" class="et-act-btn" id="etBtnFireWalk">🔥 Fire</button>
         <button type="button" class="et-act-btn" id="etBtnChat">💬 Chat</button>
         <button type="button" class="et-act-btn" id="etBtnSit">🛋️ Sit</button>
         <button type="button" class="et-act-btn" id="etBtnHoldHands">🤝 Hold Hands</button>
@@ -1315,6 +1321,18 @@ export function renderEverTideTemplate(container, data = {}, isMakerReview = fal
             <button type="button" class="et-act-btn" id="etMemoryPrev">← Prev</button>
             <button type="button" class="et-act-btn" id="etMemoryNext">Next →</button>
           </div>
+        </div>
+      </div>
+
+      <!-- Memory Beacon Modal (Message in a Bottle & Shoreline Campfire) -->
+      <div class="et-modal-overlay" id="etBeaconModal">
+        <div class="et-modal-card">
+          <button type="button" class="et-modal-close" id="etBeaconClose">✕</button>
+          <div id="etBeaconEmoji" style="font-size:38px;margin-bottom:8px;">🍾✨</div>
+          <div id="etBeaconBadge" style="font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:#fde68a;font-weight:800;margin-bottom:4px;">SHORELINE KEEPSAKE</div>
+          <h3 id="etBeaconTitle" style="font-size:20px;font-weight:800;margin:0 0 10px;">Message in a Bottle</h3>
+          <p id="etBeaconBody" style="font-size:14px;color:rgba(255,255,255,0.88);line-height:1.62;margin:0 0 16px;font-style:italic;"></p>
+          <button type="button" class="et-act-btn active" id="etBeaconLanternBtn">🏮 Release Sky Lanterns</button>
         </div>
       </div>
 
@@ -1665,6 +1683,73 @@ export function renderEverTideTemplate(container, data = {}, isMakerReview = fal
     spawnSkyLantern(scene, lanterns, (Math.random() - 0.5) * 16, 2.5 + Math.random() * 4, -6 - Math.random() * 10);
   }
 
+  // Interactive 3D Memory Beacons: Message in a Bottle + Glowing Shoreline Campfire
+  const bottleGroup = new THREE.Group();
+  const bottleGlassMat = new THREE.MeshStandardMaterial({
+    color: 0xa7f3d0,
+    roughness: 0.14,
+    metalness: 0.08,
+    transparent: true,
+    opacity: 0.78
+  });
+  const bottleBody = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.42, 16), bottleGlassMat);
+  const bottleNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.12, 0.14, 14), bottleGlassMat);
+  bottleNeck.position.y = 0.27;
+  const bottleCork = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.048, 0.045, 0.08, 10),
+    new THREE.MeshStandardMaterial({ color: 0xb47b49, roughness: 0.85 })
+  );
+  bottleCork.position.y = 0.37;
+  const bottleScroll = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.055, 0.055, 0.28, 12),
+    new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xfde68a, emissiveIntensity: 0.35, roughness: 0.6 })
+  );
+  const bottleHitMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.65, 10, 10),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+  );
+  bottleHitMesh.userData = { type: 'bottle' };
+  bottleGroup.add(bottleBody, bottleNeck, bottleCork, bottleScroll, bottleHitMesh);
+  const bottleBaseY = Math.max(0.08, getSurfaceHeight(-3.4, 3.2) + 0.14);
+  bottleGroup.position.set(-3.4, bottleBaseY, 3.2);
+  bottleGroup.rotation.set(0.32, 0.4, 0.85);
+  scene.add(bottleGroup);
+
+  const campfireGroup = new THREE.Group();
+  const stoneMat = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.92 });
+  for (let s = 0; s < 8; s++) {
+    const a = (s / 8) * Math.PI * 2;
+    const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18, 0), stoneMat);
+    stone.position.set(Math.cos(a) * 0.56, 0.08, Math.sin(a) * 0.56);
+    stone.scale.set(1.2, 0.72, 1.0);
+    campfireGroup.add(stone);
+  }
+  const logMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 });
+  for (let l = 0; l < 3; l++) {
+    const log = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.92, 8), logMat);
+    log.rotation.z = Math.PI / 2 - 0.15;
+    log.rotation.y = (l * Math.PI) / 3;
+    log.position.y = 0.14;
+    campfireGroup.add(log);
+  }
+  const flameOuterMat = new THREE.MeshBasicMaterial({ color: 0xff6b2b, transparent: true, opacity: 0.86 });
+  const flameCoreMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.94 });
+  const flameOuter = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.68, 12), flameOuterMat);
+  flameOuter.position.y = 0.44;
+  const flameCore = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.44, 10), flameCoreMat);
+  flameCore.position.y = 0.36;
+  const campfireHitMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.95, 10, 10),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+  );
+  campfireHitMesh.position.y = 0.38;
+  campfireHitMesh.userData = { type: 'campfire' };
+  const campfireLight = new THREE.PointLight(0xff9248, 2.2, 11);
+  campfireLight.position.set(0, 0.75, 0);
+  campfireGroup.add(flameOuter, flameCore, campfireHitMesh, campfireLight);
+  campfireGroup.position.set(3.8, getSurfaceHeight(3.8, -1.6), -1.6);
+  scene.add(campfireGroup);
+
   /* ═══════════════════════════════════════════
      GUIDED TOUR + FREE WALK CAMERA ENGINE
      ═══════════════════════════════════════════ */
@@ -1682,6 +1767,20 @@ export function renderEverTideTemplate(container, data = {}, isMakerReview = fal
       badge: 'FLORAL GAZEBO',
       camPos: new THREE.Vector3(3.4, 2.6, 4.4),
       lookAt: new THREE.Vector3(0.4, 1.2, -2.5),
+    },
+    {
+      title: 'Message in a Bottle',
+      subtitle: 'Tap the glass bottle on the shoreline tide',
+      badge: 'MEMORY BEACON • SHORE',
+      camPos: new THREE.Vector3(-1.8, 2.0, 6.2),
+      lookAt: new THREE.Vector3(-3.4, bottleBaseY + 0.25, 3.2),
+    },
+    {
+      title: 'Shoreline Campfire',
+      subtitle: 'Warm embers, evening whispers & floating lanterns',
+      badge: 'MEMORY BEACON • EMBER',
+      camPos: new THREE.Vector3(1.8, 2.1, 1.6),
+      lookAt: new THREE.Vector3(3.8, campfireGroup.position.y + 0.45, -1.6),
     },
     ...memoryEasels.easelData.map((ed, idx) => ({
       title: ed.photo.title || `Memory #${idx + 1}`,
@@ -1983,22 +2082,28 @@ export function renderEverTideTemplate(container, data = {}, isMakerReview = fal
   let prevMouseX = 0;
   let prevMouseY = 0;
   let pointerDownPos = { x: 0, y: 0 };
+  let tourLookYaw = 0;
+  let tourLookPitch = 0;
 
   const onMouseDown = (e) => {
     pointerDownPos = { x: e.clientX, y: e.clientY };
-    if (currentMode !== 'walk') return;
     isMouseLooking = true;
     prevMouseX = e.clientX;
     prevMouseY = e.clientY;
   };
   const onMouseMove = (e) => {
-    if (!isMouseLooking || currentMode !== 'walk') return;
+    if (!isMouseLooking) return;
     const dx = e.clientX - prevMouseX;
     const dy = e.clientY - prevMouseY;
     prevMouseX = e.clientX;
     prevMouseY = e.clientY;
-    walkYaw -= dx * 0.0042;
-    walkPitch = THREE.MathUtils.clamp(walkPitch + dy * 0.0032, -0.18, 0.72);
+    if (currentMode === 'tour') {
+      tourLookYaw = THREE.MathUtils.clamp(tourLookYaw - dx * 0.0042, -0.58, 0.58);
+      tourLookPitch = THREE.MathUtils.clamp(tourLookPitch + dy * 0.003, -0.25, 0.25);
+    } else {
+      walkYaw -= dx * 0.0042;
+      walkPitch = THREE.MathUtils.clamp(walkPitch + dy * 0.0032, -0.18, 0.72);
+    }
   };
   const onMouseUp = () => { isMouseLooking = false; };
   const onWheel = (e) => {
@@ -2011,7 +2116,7 @@ export function renderEverTideTemplate(container, data = {}, isMakerReview = fal
   window.addEventListener('mouseup', onMouseUp);
   renderer.domElement.addEventListener('wheel', onWheel, { passive: true });
 
-  // Multi-touch: Left Joystick + Right Screen Look
+  // Multi-touch: Left Joystick + Touch-Orbit Look (both Guided Tour & Free Walk)
   let joystickTouchId = null;
   let lookTouchId = null;
   let prevTouchX = 0;
@@ -2041,11 +2146,10 @@ export function renderEverTideTemplate(container, data = {}, isMakerReview = fal
     updateJoystickTouch(touch);
   };
   const onCanvasTouchStart = (e) => {
-    if (currentMode !== 'walk') return;
     for (let i = 0; i < e.changedTouches.length; i++) {
       const t = e.changedTouches[i];
       if (i === 0) pointerDownPos = { x: t.clientX, y: t.clientY };
-      if (t.clientX > window.innerWidth * 0.3 && lookTouchId === null && t.identifier !== joystickTouchId) {
+      if ((currentMode === 'tour' || t.clientX > window.innerWidth * 0.3) && lookTouchId === null && t.identifier !== joystickTouchId) {
         lookTouchId = t.identifier;
         prevTouchX = t.clientX;
         prevTouchY = t.clientY;
@@ -2058,13 +2162,18 @@ export function renderEverTideTemplate(container, data = {}, isMakerReview = fal
       if (t.identifier === joystickTouchId) {
         e.preventDefault();
         updateJoystickTouch(t);
-      } else if (t.identifier === lookTouchId && currentMode === 'walk') {
+      } else if (t.identifier === lookTouchId) {
         const dx = t.clientX - prevTouchX;
         const dy = t.clientY - prevTouchY;
         prevTouchX = t.clientX;
         prevTouchY = t.clientY;
-        walkYaw -= dx * 0.005;
-        walkPitch = THREE.MathUtils.clamp(walkPitch + dy * 0.0038, -0.18, 0.72);
+        if (currentMode === 'tour') {
+          tourLookYaw = THREE.MathUtils.clamp(tourLookYaw - dx * 0.005, -0.58, 0.58);
+          tourLookPitch = THREE.MathUtils.clamp(tourLookPitch + dy * 0.0035, -0.25, 0.25);
+        } else {
+          walkYaw -= dx * 0.005;
+          walkPitch = THREE.MathUtils.clamp(walkPitch + dy * 0.0038, -0.18, 0.72);
+        }
       }
     }
   };
@@ -2112,6 +2221,43 @@ export function renderEverTideTemplate(container, data = {}, isMakerReview = fal
   container.querySelector('#etMemoryClose').addEventListener('click', () => memoryModal.classList.remove('open'));
   container.querySelector('#etMemoryPrev').addEventListener('click', () => openMemoryModal(activeMemoryIdx - 1));
   container.querySelector('#etMemoryNext').addEventListener('click', () => openMemoryModal(activeMemoryIdx + 1));
+
+  // Memory Beacon Modal (Message in a Bottle & Shoreline Campfire)
+  const beaconModal = container.querySelector('#etBeaconModal');
+  const beaconEmoji = container.querySelector('#etBeaconEmoji');
+  const beaconBadge = container.querySelector('#etBeaconBadge');
+  const beaconTitle = container.querySelector('#etBeaconTitle');
+  const beaconBody = container.querySelector('#etBeaconBody');
+
+  function openBeaconModal(type) {
+    if (!beaconModal) return;
+    if (type === 'bottle') {
+      beaconEmoji.textContent = '🍾📜';
+      beaconBadge.textContent = 'WASHED ASHORE • GLASS BOTTLE';
+      beaconTitle.textContent = 'Message in a Bottle';
+      beaconBody.textContent = bottleMessage;
+    } else {
+      beaconEmoji.textContent = '🔥🏮';
+      beaconBadge.textContent = 'GLOWING EMBERS • CAMPFIRE NOTE';
+      beaconTitle.textContent = 'Beside the Evening Fire';
+      beaconBody.textContent = campfireNote;
+      for (let i = 0; i < 4; i++) {
+        spawnSkyLantern(scene, lanterns, 3.8 + (Math.random() - 0.5) * 2.5, 1.2 + Math.random(), -1.6 + (Math.random() - 0.5) * 2);
+      }
+    }
+    beaconModal.classList.add('open');
+  }
+  container.querySelector('#etBeaconClose')?.addEventListener('click', () => beaconModal.classList.remove('open'));
+  container.querySelector('#etBeaconLanternBtn')?.addEventListener('click', () => {
+    for (let i = 0; i < 5; i++) {
+      spawnSkyLantern(scene, lanterns, (Math.random() - 0.5) * 8, 1.5 + Math.random(), -2 - Math.random() * 4);
+    }
+    beaconModal.classList.remove('open');
+  });
+  container.querySelector('#etBtnBottleBeacon')?.addEventListener('click', () => openBeaconModal('bottle'));
+  container.querySelector('#etBtnCampfireBeacon')?.addEventListener('click', () => openBeaconModal('campfire'));
+  container.querySelector('#etBtnBottleWalk')?.addEventListener('click', () => openBeaconModal('bottle'));
+  container.querySelector('#etBtnFireWalk')?.addEventListener('click', () => openBeaconModal('campfire'));
 
   // Proposal System (Proposer Kneels + Receiver Bullet + Runaway No + Real-time Celebrate)
   const proposalBullet = container.querySelector('#etProposalBullet');
@@ -2245,11 +2391,15 @@ export function renderEverTideTemplate(container, data = {}, isMakerReview = fal
     pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(pointerNdc, camera);
-    const hits = raycaster.intersectObjects([...memoryEasels.easelMeshes, pierCinema.screenMesh], false);
+    const hits = raycaster.intersectObjects([...memoryEasels.easelMeshes, pierCinema.screenMesh, bottleHitMesh, campfireHitMesh], false);
     if (hits.length > 0) {
       const obj = hits[0].object;
       if (obj.userData?.type === 'easel') {
         openMemoryModal(obj.userData.index);
+      } else if (obj.userData?.type === 'bottle') {
+        openBeaconModal('bottle');
+      } else if (obj.userData?.type === 'campfire') {
+        openBeaconModal('campfire');
       } else if (obj.userData?.type === 'cinema') {
         if (pierCinema.videoEl.paused) {
           pierCinema.videoEl.muted = false;
@@ -2444,9 +2594,38 @@ export function renderEverTideTemplate(container, data = {}, isMakerReview = fal
 
   const animate = () => {
     frameId = requestAnimationFrame(animate);
+    if (document.hidden) return;
     const dt = Math.min(clock.getDelta(), 0.05);
     const elapsed = clock.elapsedTime;
     fpsScaler.tick(dt);
+
+    // Subtle bobbing Message in a Bottle + warm flickering Shoreline Campfire
+    bottleGroup.position.y = bottleBaseY + Math.sin(elapsed * 1.9) * 0.05;
+    bottleGroup.rotation.z = 0.85 + Math.sin(elapsed * 1.4) * 0.09;
+    const flicker = 0.88 + Math.sin(elapsed * 11) * 0.14 + Math.cos(elapsed * 17) * 0.08;
+    flameOuter.scale.set(1, flicker, 1);
+    flameCore.scale.set(1, 0.92 + flicker * 0.12, 1);
+    campfireLight.intensity = 1.9 + flicker * 0.65;
+
+    // Gentle touch-orbit / mouse-drag look in Tour mode
+    if (currentMode === 'tour') {
+      if (!isMouseLooking && lookTouchId === null) {
+        tourLookYaw *= Math.exp(-3 * dt);
+        tourLookPitch *= Math.exp(-3 * dt);
+      }
+      if (Math.abs(tourLookYaw) > 0.002 || Math.abs(tourLookPitch) > 0.002) {
+        _camFwd.copy(currentLookAt).sub(camera.position);
+        const dist = _camFwd.length() || 4;
+        _camFwd.normalize();
+        _camRight.crossVectors(_camFwd, _upAxis).normalize();
+        _camTarget.copy(currentLookAt)
+          .addScaledVector(_camRight, -tourLookYaw * dist * 0.8)
+          .addScaledVector(_upAxis, -tourLookPitch * dist * 0.8);
+        camera.lookAt(_camTarget);
+      } else {
+        camera.lookAt(currentLookAt);
+      }
+    }
 
     waterUniforms.uTime.value = elapsed;
     waterUniforms.uCameraPos.value.copy(camera.position);

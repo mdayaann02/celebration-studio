@@ -1,48 +1,50 @@
-// api/health.js - Interconnection health check (Vercel Frontend <-> Oracle VM Backend)
-export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  res.setHeader('Cache-Control', 'no-store, max-age=0');
+/**
+ * @file api/health.js
+ * @description Vercel Serverless health check verifying interconnection with the configured backend server.
+ */
 
-  if (req.method === 'OPTIONS') {
-    return res.status(200).end();
-  }
+import { SERVER_ENV } from '../config/serverEnv.js';
+import { handleCorsAndMethod } from './_lib/cors.js';
+
+export default async function handler(req, res) {
+  if (handleCorsAndMethod(req, res, { methods: ['GET', 'OPTIONS'], noStore: true })) return;
 
   const startTime = Date.now();
-  let oracleStatus = "unreachable";
-  let oracleData = null;
+  let backendStatus = 'unreachable';
+  let backendData = null;
   let latencyMs = 0;
 
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), SERVER_ENV.timeouts.healthMs);
+
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 5000);
-    const upstreamRes = await fetch('http://155.248.255.29:3000/api/health', {
+    const upstreamRes = await fetch(`${SERVER_ENV.backendOrigin}/api/health`, {
       signal: controller.signal
     });
-    clearTimeout(timeout);
-
     latencyMs = Date.now() - startTime;
     if (upstreamRes.ok) {
-      oracleStatus = "connected";
-      oracleData = await upstreamRes.json();
+      backendStatus = 'connected';
+      backendData = await upstreamRes.json();
     }
   } catch (err) {
-    oracleStatus = "error";
-    oracleData = { message: err.message };
+    backendStatus = 'error';
+    backendData = { message: err instanceof Error ? err.message : String(err) };
+  } finally {
+    clearTimeout(timeout);
   }
 
-  return res.status(oracleStatus === "connected" ? 200 : 502).json({
-    ok: oracleStatus === "connected",
+  return res.status(backendStatus === 'connected' ? 200 : 502).json({
+    ok: backendStatus === 'connected',
     architecture: {
-      frontend: "Vercel Edge Network (celebration-studio-02.vercel.app)",
-      backend: "Oracle Cloud VM Server (155.248.255.29:3000)",
-      storage: "Oracle Cloud Persistent Disk (/data/sites.json & /uploads)",
-      repository: "GitHub (mdayaann02/celebration-studio)"
+      frontend: `Vercel Edge Network (${SERVER_ENV.publicVercelUrl})`,
+      backend: SERVER_ENV.backendOrigin,
+      storage: 'Backend Persistent Disk (/data/sites.json & /uploads)',
+      repository: 'GitHub (mdayaann02/celebration-studio)'
     },
     interconnection: {
-      status: oracleStatus,
+      status: backendStatus,
       latencyMs,
-      oracleTimestamp: oracleData?.timestamp || null
+      backendTimestamp: backendData?.timestamp || null
     },
     timestamp: new Date().toISOString()
   });

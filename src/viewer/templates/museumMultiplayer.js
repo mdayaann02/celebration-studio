@@ -1,6 +1,8 @@
 // src/viewer/templates/museumMultiplayer.js - Real-Time Multi-User Sync Engine
 // Handles: BroadcastChannel (cross-tab 0ms) + WebSockets (cross-device <30ms) + HTTP Polling Fallback
 
+import { CLIENT_ENV, buildApiUrl } from '../../config/env.js';
+
 export class MuseumMultiplayer {
   constructor(room, userProfile, onPeerUpdate, onPeerAction, onPeerChat) {
     this.room = room || 'museum_main_room';
@@ -91,14 +93,13 @@ export class MuseumMultiplayer {
   connectWebSocket() {
     try {
       const isHttps = window.location.protocol === 'https:';
-      const isDirectOracleOrLocal =
-        window.location.hostname === '155.248.255.29' ||
-        window.location.hostname === 'localhost' ||
-        window.location.hostname === '127.0.0.1';
+      const isDirectOracleOrLocal = CLIENT_ENV.directHosts.some(
+        (host) => window.location.hostname === host && !host.includes('sslip.io')
+      );
 
       const wsUrl = isDirectOracleOrLocal
         ? `${isHttps ? 'wss://' : 'ws://'}${window.location.host}/ws`
-        : `wss://155.248.255.29.sslip.io/ws`;
+        : CLIENT_ENV.wsFallbackUrl;
 
       this.ws = new WebSocket(wsUrl);
 
@@ -194,14 +195,10 @@ export class MuseumMultiplayer {
       const actionsToSend = [...this.outboundActions];
       this.outboundActions = [];
 
-      const isDirectHost =
-        window.location.hostname === '155.248.255.29' ||
-        window.location.hostname === '155.248.255.29.sslip.io' ||
-        window.location.hostname === 'localhost' ||
-        window.location.hostname === '127.0.0.1';
+      const isDirectHost = CLIENT_ENV.directHosts.includes(window.location.hostname);
       const syncEndpoint = isDirectHost
-        ? '/api/museum/sync'
-        : 'https://155.248.255.29.sslip.io/api/museum/sync';
+        ? buildApiUrl('/api/museum/sync')
+        : CLIENT_ENV.httpSyncFallbackUrl;
 
       const res = await fetch(syncEndpoint, {
         method: 'POST',

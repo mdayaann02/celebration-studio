@@ -1,7 +1,27 @@
 // src/viewer/templates/paigaamThreeBg.js
-// Three.js 3D Ambient Hearts, Sparkle Stars & Celebratory Burst Engine for Birthday Paigaam
+// Three.js 3D Heritage Paigaam Atelier: Flickering Brass Diyas, Pressed Marigold & Rose Petals, Sparkle Stars & Bursts
 
 import * as THREE from 'three';
+import { detectDeviceTier, getOptimalPixelRatio, disposeThreeScene } from './threePerf.js';
+
+/**
+ * Create a curved 3D petal BufferGeometry (marigold / rose).
+ */
+function createPetalGeometry() {
+  const shape = new THREE.Shape();
+  shape.moveTo(0, -0.22);
+  shape.bezierCurveTo(0.18, -0.14, 0.24, 0.1, 0, 0.28);
+  shape.bezierCurveTo(-0.24, 0.1, -0.18, -0.14, 0, -0.22);
+  const geo = new THREE.ShapeGeometry(shape, 10);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    pos.setZ(i, Math.sin(y * 4.5) * 0.045 - x * x * 0.65);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
 
 /**
  * Create a 3D extruded heart BufferGeometry.
@@ -70,12 +90,15 @@ export function createPaigaamThreeLayer(canvas, palette = {}) {
   const peachHex = palette.peach || '#FFD9B8';
   const goldHex = '#F2C14E';
 
+  const deviceTier = detectDeviceTier();
+  const prefersReducedMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({
       canvas,
       alpha: true,
-      antialias: true,
+      antialias: deviceTier !== 'low',
       powerPreference: 'high-performance'
     });
   } catch (e) {
@@ -83,7 +106,7 @@ export function createPaigaamThreeLayer(canvas, palette = {}) {
     return null;
   }
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(getOptimalPixelRatio(deviceTier));
   if ('outputColorSpace' in renderer && THREE.SRGBColorSpace) {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
   }
@@ -91,12 +114,14 @@ export function createPaigaamThreeLayer(canvas, palette = {}) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(45, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 100);
   camera.position.set(0, 0, 14);
+  let targetCamZ = 14;
+  let targetKeyIntensity = 1.55;
 
-  // Soft warm romantic lighting
-  const ambient = new THREE.AmbientLight(0xfff5f8, 1.35);
+  // Soft warm Atelier / courtyard lighting
+  const ambient = new THREE.AmbientLight(0xfff5ee, 1.35);
   scene.add(ambient);
 
-  const keyLight = new THREE.DirectionalLight(0xfff0e6, 1.6);
+  const keyLight = new THREE.DirectionalLight(0xffe8cc, 1.55);
   keyLight.position.set(5, 8, 10);
   scene.add(keyLight);
 
@@ -104,28 +129,39 @@ export function createPaigaamThreeLayer(canvas, palette = {}) {
   rimLight.position.set(-6, -4, 6);
   scene.add(rimLight);
 
-  // Shared geometries & pastel glossy materials
+  // Shared geometries & warm heritage materials
   const heartGeo = createHeartGeometry();
   const starGeo = createStarGeometry();
+  const petalGeo = createPetalGeometry();
   const ribbonGeo = new THREE.PlaneGeometry(0.18, 0.34);
 
   const colorPalette = [accentHex, blushHex, lavenderHex, peachHex, goldHex];
   const heartMats = colorPalette.map(hex => new THREE.MeshStandardMaterial({
     color: new THREE.Color(hex),
-    roughness: 0.28,
-    metalness: 0.14,
+    roughness: 0.32,
+    metalness: 0.12,
     transparent: true,
-    opacity: 0.72
+    opacity: 0.68
+  }));
+
+  const petalPalette = ['#D97724', '#F2A93B', '#B82848', '#E5738A', '#C9A24A'];
+  const petalMats = petalPalette.map(hex => new THREE.MeshStandardMaterial({
+    color: new THREE.Color(hex),
+    roughness: 0.72,
+    metalness: 0.04,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.82
   }));
 
   const starMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(goldHex),
     emissive: new THREE.Color('#f7dfa0'),
-    emissiveIntensity: 0.35,
-    roughness: 0.2,
-    metalness: 0.65,
+    emissiveIntensity: 0.38,
+    roughness: 0.22,
+    metalness: 0.62,
     transparent: true,
-    opacity: 0.78
+    opacity: 0.8
   });
 
   const confettiMats = [accentHex, goldHex, blushHex, lavenderHex, '#4CAF50', '#38BDF8'].map(hex =>
@@ -139,29 +175,89 @@ export function createPaigaamThreeLayer(canvas, palette = {}) {
     })
   );
 
-  // 1. Ambient Floating 3D Hearts & Stars
+  // 0. Flickering 3D Brass Diyas (subtle glowing foreground courtyard warmth)
+  const diyaMat = new THREE.MeshStandardMaterial({
+    color: 0xc9933b,
+    roughness: 0.32,
+    metalness: 0.72
+  });
+  const flameMat = new THREE.MeshBasicMaterial({
+    color: 0xffd27a,
+    transparent: true,
+    opacity: 0.92
+  });
+  const diyaHaloMat = new THREE.MeshBasicMaterial({
+    color: 0xffb347,
+    transparent: true,
+    opacity: 0.22
+  });
+
+  const diyas = [];
+  const diyaConfigs = deviceTier === 'low'
+    ? [{ x: -4.2, y: -4.4, z: 2.2, phase: 0.2 }, { x: 4.2, y: -4.5, z: 2.0, phase: 1.9 }]
+    : [
+        { x: -4.6, y: -4.3, z: 2.2, phase: 0.2 },
+        { x: 4.5, y: -4.4, z: 2.1, phase: 1.9 },
+        { x: -5.8, y: 3.1, z: -1.5, phase: 3.1 },
+        { x: 5.9, y: 2.8, z: -1.8, phase: 4.4 }
+      ];
+
+  for (const cfg of diyaConfigs) {
+    const g = new THREE.Group();
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.16, 0.18, 18), diyaMat);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.028, 8, 22), diyaMat);
+    rim.rotation.x = Math.PI / 2;
+    rim.position.y = 0.085;
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.26, 12), flameMat);
+    flame.position.y = 0.24;
+    const halo = new THREE.Mesh(new THREE.SphereGeometry(0.34, 14, 12), diyaHaloMat);
+    halo.position.y = 0.24;
+    g.add(bowl, rim, flame, halo);
+    g.position.set(cfg.x, cfg.y, cfg.z);
+    g.scale.setScalar(0.88);
+    scene.add(g);
+    diyas.push({ group: g, flame, halo, baseY: cfg.y, phase: cfg.phase });
+  }
+
+  // 1. Ambient Floating 3D Petals, Hearts & Brass Stars
   const ambientItems = [];
   const small = Math.min(window.innerWidth, window.innerHeight) < 600;
-  const heartCount = small ? 10 : 16;
-  const starCount = small ? 8 : 13;
+  const heartCount = small ? 6 : 10;
+  const starCount = small ? 7 : 12;
+  const petalCount = small ? 12 : 20;
 
   function resetAmbientPos(item, initial = false) {
     item.mesh.position.x = (Math.random() - 0.5) * 16;
-    item.mesh.position.y = initial ? (Math.random() - 0.5) * 12 : -7.2 - Math.random() * 2;
+    if (item.isPetal) {
+      item.mesh.position.y = initial ? (Math.random() - 0.5) * 13 : 7.4 + Math.random() * 1.8;
+      item.vy = -(0.28 + Math.random() * 0.36);
+    } else {
+      item.mesh.position.y = initial ? (Math.random() - 0.5) * 12 : -7.2 - Math.random() * 2;
+      item.vy = 0.3 + Math.random() * 0.42;
+    }
     item.mesh.position.z = -4 + Math.random() * 6;
-    item.vy = 0.32 + Math.random() * 0.45;
-    item.swayAmp = 0.2 + Math.random() * 0.35;
+    item.swayAmp = 0.22 + Math.random() * 0.38;
     item.swayFreq = 0.5 + Math.random() * 0.7;
     item.phase = Math.random() * Math.PI * 2;
-    item.rx = (Math.random() - 0.5) * 0.6;
-    item.ry = (Math.random() - 0.5) * 0.9;
+    item.rx = (Math.random() - 0.5) * 0.65;
+    item.ry = (Math.random() - 0.5) * 0.95;
+  }
+
+  for (let i = 0; i < petalCount; i++) {
+    const mesh = new THREE.Mesh(petalGeo, petalMats[i % petalMats.length]);
+    const s = 0.45 + Math.random() * 0.48;
+    mesh.scale.setScalar(s);
+    const item = { mesh, baseScale: s, isStar: false, isPetal: true };
+    resetAmbientPos(item, true);
+    scene.add(mesh);
+    ambientItems.push(item);
   }
 
   for (let i = 0; i < heartCount; i++) {
     const mesh = new THREE.Mesh(heartGeo, heartMats[i % heartMats.length]);
-    const s = 0.28 + Math.random() * 0.34;
+    const s = 0.24 + Math.random() * 0.28;
     mesh.scale.setScalar(s);
-    const item = { mesh, baseScale: s, isStar: false };
+    const item = { mesh, baseScale: s, isStar: false, isPetal: false };
     resetAmbientPos(item, true);
     scene.add(mesh);
     ambientItems.push(item);
@@ -169,9 +265,9 @@ export function createPaigaamThreeLayer(canvas, palette = {}) {
 
   for (let i = 0; i < starCount; i++) {
     const mesh = new THREE.Mesh(starGeo, starMat);
-    const s = 0.22 + Math.random() * 0.26;
+    const s = 0.2 + Math.random() * 0.24;
     mesh.scale.setScalar(s);
-    const item = { mesh, baseScale: s, isStar: true };
+    const item = { mesh, baseScale: s, isStar: true, isPetal: false };
     resetAmbientPos(item, true);
     scene.add(mesh);
     ambientItems.push(item);
@@ -243,21 +339,39 @@ export function createPaigaamThreeLayer(canvas, palette = {}) {
   handleResize();
   window.addEventListener('resize', handleResize);
 
-  let isStill = false;
+  let isStill = Boolean(prefersReducedMotion);
   let disposed = false;
   let rafId = null;
   let prevTime = performance.now();
 
+  const onVisibilityChange = () => {
+    if (!document.hidden) prevTime = performance.now();
+  };
+  document.addEventListener('visibilitychange', onVisibilityChange);
+
   function tick(now) {
     if (disposed) return;
+    rafId = requestAnimationFrame(tick);
+    if (document.hidden) return;
     const dt = Math.min((now - prevTime) / 1000, 0.08);
     prevTime = now;
     const t = now / 1000;
 
-    // Smooth camera parallax
+    // Smooth camera parallax & screen depth morph
     camera.position.x += (targetCamX - camera.position.x) * 0.05;
     camera.position.y += (targetCamY - camera.position.y) * 0.05;
+    camera.position.z += (targetCamZ - camera.position.z) * 0.05;
+    keyLight.intensity += (targetKeyIntensity - keyLight.intensity) * 0.05;
     camera.lookAt(0, 0, 0);
+
+    // Subtle warm flickering brass diyas
+    for (let i = 0; i < diyas.length; i++) {
+      const d = diyas[i];
+      const flicker = isStill ? 1 : (0.9 + Math.sin(t * 9.5 + d.phase) * 0.1 + Math.cos(t * 15 + d.phase) * 0.06);
+      d.flame.scale.set(1, flicker, 1);
+      d.halo.scale.setScalar(0.95 + flicker * 0.14);
+      d.group.position.y = d.baseY + (isStill ? 0 : Math.sin(t * 1.1 + d.phase) * 0.06);
+    }
 
     if (!isStill) {
       for (let i = 0; i < ambientItems.length; i++) {
@@ -270,7 +384,9 @@ export function createPaigaamThreeLayer(canvas, palette = {}) {
           const pulse = 1 + Math.sin(t * 2.5 + it.phase) * 0.18;
           it.mesh.scale.setScalar(it.baseScale * pulse);
         }
-        if (it.mesh.position.y > 7.4) {
+        if (it.isPetal && it.mesh.position.y < -7.5) {
+          resetAmbientPos(it, false);
+        } else if (!it.isPetal && it.mesh.position.y > 7.4) {
           resetAmbientPos(it, false);
         }
       }
@@ -298,32 +414,41 @@ export function createPaigaamThreeLayer(canvas, palette = {}) {
     }
 
     renderer.render(scene, camera);
-    rafId = requestAnimationFrame(tick);
   }
   rafId = requestAnimationFrame(tick);
 
   return {
     burst: spawn3DBurst,
+    setScreen(name) {
+      if (name === 'letter' || name === 'voice') {
+        targetCamZ = 12.6;
+        targetKeyIntensity = 1.65;
+      } else if (name === 'song' || name === 'finale') {
+        targetCamZ = 13.2;
+        targetKeyIntensity = 1.75;
+      } else if (name === 'scrapbook') {
+        targetCamZ = 14.8;
+        targetKeyIntensity = 1.5;
+      } else {
+        targetCamZ = 14;
+        targetKeyIntensity = 1.55;
+      }
+    },
     setStill(stillVal) {
-      isStill = Boolean(stillVal);
+      isStill = Boolean(stillVal) || Boolean(prefersReducedMotion);
     },
     dispose() {
       disposed = true;
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       bursts.forEach(b => {
         scene.remove(b.mesh);
         b.mat.dispose();
       });
       bursts.length = 0;
-      heartGeo.dispose();
-      starGeo.dispose();
-      ribbonGeo.dispose();
-      heartMats.forEach(m => m.dispose());
-      starMat.dispose();
-      confettiMats.forEach(m => m.dispose());
-      renderer.dispose();
+      disposeThreeScene(scene, renderer);
     }
   };
 }

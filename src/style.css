@@ -19328,12 +19328,13 @@ textarea,
 }
 
 .stars-floating-header {
-  position: absolute;
-  top: 24px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: calc(100% - 32px);
-  max-width: 540px;
+  position: relative;
+  top: auto;
+  left: auto;
+  transform: none;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto 20px;
   text-align: center;
   z-index: 15;
   pointer-events: none;
@@ -20135,7 +20136,7 @@ html, body {
   width: 100%;
   max-width: 720px;
   margin: 0 auto;
-  padding: 24px 16px 80px;
+  padding: max(68px, calc(env(safe-area-inset-top, 0px) + 56px)) 16px 80px;
   box-sizing: border-box;
 }
 

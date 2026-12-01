@@ -2,6 +2,7 @@
 
 import { driver } from 'driver.js';
 import 'driver.js/dist/driver.css';
+import { CLIENT_ENV } from '../config/env.js';
 import { renderStudioIcons } from './icons.js';
 
 export function startStudioTour({ onSwitchTab, onOpenShare, onFocusEditor } = {}) {
@@ -123,7 +124,7 @@ export function renderCreatorGuide(container, { onSwitchTab, onOpenShare, onFocu
       icon: "share-2",
       shortLabel: "4. Share Link",
       title: "Step 4: Generate Clean Link & Share on WhatsApp",
-      desc: "Click 'Get Share Link' to generate your permanent short URL (https://celebration-studio-02.vercel.app/s/...). Send it directly via WhatsApp with 1 tap — guaranteed blue clickable hyperlink!",
+      desc: `Click 'Get Share Link' to generate your permanent short URL (${CLIENT_ENV.publicSiteUrl}/s/...). Send it directly via WhatsApp with 1 tap — guaranteed blue clickable hyperlink!`,
       actionLabel: "Get Share Link Now 🚀",
       action: () => {
         if (onOpenShare) onOpenShare();

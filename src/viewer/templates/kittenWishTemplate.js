@@ -2,20 +2,25 @@
 // 3D Plush Kitten Letter, Proposal & Comedy Sorry Template
 import * as THREE from 'three';
 import confetti from 'canvas-confetti';
+import { detectDeviceTier, getOptimalPixelRatio, disposeThreeScene } from './threePerf.js';
 
 const STYLE_ID = 'kitten-wish-scoped-styles';
 
 const BG_THEMES = {
   peach: {
-    bg: 'radial-gradient(circle at 50% 38%, #fff7f0 0%, #ffe6d4 54%, #ffd0b5 100%)',
+    bg: 'radial-gradient(circle at 50% 34%, #fff8f1 0%, #fff3e8 46%, #ffe2cc 100%)',
     shadowColor: 0xe6b89c,
-    hemiGround: 0xffeadb,
+    dioramaColor: 0xffe8d6,
+    dioramaRim: 0xfdcbb0,
+    hemiGround: 0xfff0e4,
     fillColor: 0xffd7ba,
     accentHeart: '#fb7185'
   },
   lavender: {
     bg: 'radial-gradient(circle at 50% 42%, #ffffff 0%, #fdf8ff 58%, #f3e8ff 100%)',
     shadowColor: 0xd8c8e8,
+    dioramaColor: 0xf7ecff,
+    dioramaRim: 0xe9d5ff,
     hemiGround: 0xf3e8ff,
     fillColor: 0xfce7f3,
     accentHeart: '#a78bfa'
@@ -23,6 +28,8 @@ const BG_THEMES = {
   blush: {
     bg: 'radial-gradient(circle at 50% 40%, #fff9fb 0%, #ffe4ec 56%, #fecdd3 100%)',
     shadowColor: 0xe8bfd0,
+    dioramaColor: 0xffedf2,
+    dioramaRim: 0xfecdd3,
     hemiGround: 0xffe4ec,
     fillColor: 0xfbcfe8,
     accentHeart: '#f43f5e'
@@ -30,6 +37,8 @@ const BG_THEMES = {
   mint: {
     bg: 'radial-gradient(circle at 50% 40%, #f7fffb 0%, #dcfce7 56%, #bbf7d0 100%)',
     shadowColor: 0xb7dec8,
+    dioramaColor: 0xecfdf5,
+    dioramaRim: 0xa7f3d0,
     hemiGround: 0xdcfce7,
     fillColor: 0xd1fae5,
     accentHeart: '#10b981'
@@ -272,6 +281,54 @@ function ensureStyles() {
     }
     .kw-replay-btn:hover { color: #e11d48; }
 
+    .kw-interaction-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      z-index: 22;
+    }
+
+    .kw-mini-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      min-height: 40px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid rgba(251, 113, 133, 0.35);
+      color: #6b2140;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+    .kw-mini-chip:hover { transform: translateY(-1px); background: #fff; }
+    .kw-mini-chip:active { transform: scale(0.96); }
+
+    .kw-pet-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(251, 146, 60, 0.28);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #9f1239;
+      margin-bottom: 6px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .kw-ambient-float { animation: none !important; }
+      .kw-card-wrap, .kw-question-below, .kw-final-card { animation: none !important; }
+    }
+
     @keyframes kwPopIn {
       from { opacity: 0; transform: scale(0.92) translateY(14px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
@@ -384,37 +441,54 @@ export function renderKittenWishTemplate(container, data = {}, isMakerReview = f
   camera.position.set(0, 1.15, 6.1);
   camera.lookAt(0, 0.68, 0);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  const deviceTier = detectDeviceTier();
+  const prefersReducedMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  const renderer = new THREE.WebGLRenderer({ antialias: deviceTier !== 'low', alpha: true, powerPreference: 'high-performance' });
   renderer.setSize(width, height);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(getOptimalPixelRatio(deviceTier));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   canvasMount.appendChild(renderer.domElement);
 
-  // Studio 4-point lighting (Hemisphere + Key + Warm Fill + Rim)
-  const hemiLight = new THREE.HemisphereLight(0xffffff, bgTheme.hemiGround, 1.35);
+  // Studio 4-point pastel lighting (Hemisphere + Key + Warm Fill + Soft Clay Rim)
+  const hemiLight = new THREE.HemisphereLight(0xfffcf9, bgTheme.hemiGround, 1.4);
   scene.add(hemiLight);
-  const keyLight = new THREE.DirectionalLight(0xfffaf5, 1.2);
+  const keyLight = new THREE.DirectionalLight(0xfffaf2, 1.25);
   keyLight.position.set(3.5, 5.5, 4.5);
   scene.add(keyLight);
-  const fillLight = new THREE.DirectionalLight(bgTheme.fillColor, 0.72);
+  const fillLight = new THREE.DirectionalLight(bgTheme.fillColor, 0.78);
   fillLight.position.set(-4, 2.5, 3);
   scene.add(fillLight);
-  const rimLight = new THREE.DirectionalLight(0xe0e7ff, 0.55);
-  rimLight.position.set(0, 3, -4);
+  const rimLight = new THREE.DirectionalLight(0xffe4d6, 0.62);
+  rimLight.position.set(0, 3.2, -4);
   scene.add(rimLight);
 
-  const shadowMat = new THREE.MeshBasicMaterial({ color: bgTheme.shadowColor, transparent: true, opacity: 0.36 });
+  // Tactile pastel clay/felt diorama rug beneath the kitten
+  const dioramaDisc = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.75, 1.85, 0.08, 40),
+    new THREE.MeshStandardMaterial({ color: bgTheme.dioramaColor || 0xffe8d6, roughness: 0.94, metalness: 0.01 })
+  );
+  dioramaDisc.position.set(0, -0.63, 0);
+  const dioramaRim = new THREE.Mesh(
+    new THREE.TorusGeometry(1.78, 0.035, 10, 48),
+    new THREE.MeshStandardMaterial({ color: bgTheme.dioramaRim || 0xfdcbb0, roughness: 0.9, metalness: 0.02 })
+  );
+  dioramaRim.rotation.x = Math.PI / 2;
+  dioramaRim.position.set(0, -0.59, 0);
+  scene.add(dioramaDisc, dioramaRim);
+
+  const shadowMat = new THREE.MeshBasicMaterial({ color: bgTheme.shadowColor, transparent: true, opacity: 0.34 });
   const groundShadow = new THREE.Mesh(new THREE.CircleGeometry(1.15, 36), shadowMat);
   groundShadow.rotation.x = -Math.PI / 2;
   groundShadow.scale.set(1.1, 0.45, 1);
-  groundShadow.position.set(0, -0.58, 0);
+  groundShadow.position.set(0, -0.585, 0);
   scene.add(groundShadow);
 
-  const furMat = new THREE.MeshStandardMaterial({ color: 0xfcfafb, roughness: 0.86, metalness: 0.02 });
-  const innerEarMat = new THREE.MeshStandardMaterial({ color: 0xf9b8d0, roughness: 0.8 });
-  const pawPinkMat = new THREE.MeshStandardMaterial({ color: 0xfbcfe8, roughness: 0.82 });
-  const starClipMat = new THREE.MeshStandardMaterial({ color: isSorryMode ? 0xfbbf24 : 0xc29ef8, roughness: 0.45 });
-  const bowMat = new THREE.MeshStandardMaterial({ color: isSorryMode ? 0xfb7185 : 0x99dec5, roughness: 0.68 });
+  // Soft clay/felt PBR materials
+  const furMat = new THREE.MeshStandardMaterial({ color: 0xfdf8f4, roughness: 0.94, metalness: 0.01 });
+  const innerEarMat = new THREE.MeshStandardMaterial({ color: 0xf9b8d0, roughness: 0.92, metalness: 0.01 });
+  const pawPinkMat = new THREE.MeshStandardMaterial({ color: 0xfbcfe8, roughness: 0.92, metalness: 0.01 });
+  const starClipMat = new THREE.MeshStandardMaterial({ color: isSorryMode ? 0xfbbf24 : 0xc29ef8, roughness: 0.55 });
+  const bowMat = new THREE.MeshStandardMaterial({ color: isSorryMode ? 0xfb7185 : 0x99dec5, roughness: 0.85, metalness: 0.02 });
   const bellMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.28, metalness: 0.55 });
   const eyeMat = new THREE.MeshStandardMaterial({ color: 0x18151d, roughness: 0.08, metalness: 0.15 });
   const sparkleMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
@@ -657,22 +731,133 @@ export function renderKittenWishTemplate(container, data = {}, isMakerReview = f
   envelopeGroup.position.set(0, 0.25, 0.62);
   kitty.add(envelopeGroup);
 
+  // Mode-specific 3D diorama props:
+  // - kitten_sorry: Peace-offering Boba cup + felt tulip stem
+  // - kitten_wish: Interactive hinged ribboned 3D Gift Box
+  const sorryPropGroup = new THREE.Group();
+  let bobaCupGroup = null;
+  let miniFlowerGroup = null;
+  if (isSorryMode) {
+    bobaCupGroup = new THREE.Group();
+    const cupBody = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.16, 0.125, 0.34, 22),
+      new THREE.MeshStandardMaterial({ color: 0xf7dfc2, roughness: 0.72, metalness: 0.02 })
+    );
+    const cupLid = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.175, 0.165, 0.045, 22),
+      new THREE.MeshStandardMaterial({ color: 0xfb7185, roughness: 0.65 })
+    );
+    cupLid.position.y = 0.18;
+    const straw = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.022, 0.022, 0.22, 12),
+      new THREE.MeshStandardMaterial({ color: 0xffe4e6, roughness: 0.5 })
+    );
+    straw.position.set(0.03, 0.26, 0);
+    straw.rotation.z = -0.14;
+    bobaCupGroup.add(cupBody, cupLid, straw);
+    bobaCupGroup.position.set(1.08, -0.4, 0.35);
+
+    miniFlowerGroup = new THREE.Group();
+    const stem = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.02, 0.024, 0.32, 10),
+      new THREE.MeshStandardMaterial({ color: 0x6ee7b7, roughness: 0.85 })
+    );
+    const petalMat = new THREE.MeshStandardMaterial({ color: 0xfda4af, roughness: 0.82 });
+    const bud = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), petalMat);
+    bud.position.y = 0.17;
+    miniFlowerGroup.add(stem, bud);
+    miniFlowerGroup.position.set(-1.08, -0.41, 0.38);
+    miniFlowerGroup.rotation.z = 0.18;
+
+    sorryPropGroup.add(bobaCupGroup, miniFlowerGroup);
+    scene.add(sorryPropGroup);
+  }
+
+  const giftBoxGroup = new THREE.Group();
+  const giftLidPivot = new THREE.Group();
+  let isGiftOpened = false;
+  if (!isSorryMode) {
+    const boxBaseMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.85 });
+    const ribbonMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.62 });
+    const boxBase = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.38, 0.54), boxBaseMat);
+    const ribV = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.39, 0.1), ribbonMat);
+    const ribH = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.39, 0.56), ribbonMat);
+
+    giftLidPivot.position.set(0, 0.19, -0.27);
+    const lidMesh = new THREE.Mesh(new THREE.BoxGeometry(0.59, 0.1, 0.59), boxBaseMat);
+    lidMesh.position.set(0, 0.04, 0.27);
+    const lidRib = new THREE.Mesh(new THREE.BoxGeometry(0.61, 0.11, 0.11), ribbonMat);
+    lidRib.position.set(0, 0.045, 0.27);
+    const bowA = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.025, 8, 16), ribbonMat);
+    bowA.position.set(-0.07, 0.12, 0.27);
+    bowA.rotation.y = 0.5;
+    const bowB = bowA.clone();
+    bowB.position.set(0.07, 0.12, 0.27);
+    bowB.rotation.y = -0.5;
+    giftLidPivot.add(lidMesh, lidRib, bowA, bowB);
+
+    giftBoxGroup.add(boxBase, ribV, ribH, giftLidPivot);
+    giftBoxGroup.position.set(1.06, -0.39, 0.38);
+    giftBoxGroup.rotation.y = -0.28;
+    scene.add(giftBoxGroup);
+  }
+
+  let petCount = 0;
+  let petImpulse = 0;
+  let propImpulse = 0;
+  let giftOpenTimer = null;
+  let celebrateTimeout = null;
+
+  function triggerPetKitten() {
+    petCount += 1;
+    petImpulse = 1;
+    renderUI();
+  }
+
+  function triggerSorryBribe() {
+    propImpulse = 1;
+    petCount = Math.min(5, petCount + 1);
+    renderUI();
+  }
+
+  function openGiftAndLetter() {
+    if (!isSorryMode && !isGiftOpened) {
+      isGiftOpened = true;
+      if (giftOpenTimer) clearTimeout(giftOpenTimer);
+      giftOpenTimer = setTimeout(() => {
+        stage = 'letter';
+        renderUI();
+      }, prefersReducedMotion ? 120 : 520);
+      return;
+    }
+    stage = 'letter';
+    renderUI();
+  }
+
   function renderUI() {
     const showStage = ['walking', 'offering', 'question', 'sad', 'celebrate'].includes(stage);
     stageEl.style.display = showStage ? 'flex' : 'none';
     canvasMount.classList.toggle('is-offering', stage === 'offering');
     cardSlot.innerHTML = '';
 
+    const forgiveBoostPct = Math.min(100, petCount * 20);
+
     if (stage === 'offering') {
       cardSlot.innerHTML = `
-        <button type="button" id="kwOpenLetterBtn" class="kw-btn-purple" style="margin-top:4px;">
-          ${isSorryMode ? 'Open Emergency Apology 💌' : 'Tap to open your letter ♥'}
-        </button>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;z-index:22;">
+          ${isSorryMode ? `<div class="kw-pet-pill"><span>🐾 Softness Meter: ${forgiveBoostPct}%</span></div>` : ''}
+          <button type="button" id="kwOpenLetterBtn" class="kw-btn-purple" style="margin-top:2px;">
+            ${isSorryMode ? 'Open Emergency Apology 💌' : 'Unbox & Open Letter ♥'}
+          </button>
+          <div class="kw-interaction-row">
+            <button type="button" id="kwPetBtn" class="kw-mini-chip">🐾 Pat Kitten (${petCount})</button>
+            ${isSorryMode ? `<button type="button" id="kwBribeBtn" class="kw-mini-chip">🧋 Offer Boba & Flower</button>` : ''}
+          </div>
+        </div>
       `;
-      cardSlot.querySelector('#kwOpenLetterBtn')?.addEventListener('click', () => {
-        stage = 'letter';
-        renderUI();
-      });
+      cardSlot.querySelector('#kwOpenLetterBtn')?.addEventListener('click', openGiftAndLetter);
+      cardSlot.querySelector('#kwPetBtn')?.addEventListener('click', triggerPetKitten);
+      cardSlot.querySelector('#kwBribeBtn')?.addEventListener('click', triggerSorryBribe);
     } else if (stage === 'letter') {
       cardSlot.innerHTML = `
         <div class="kw-card-wrap">
@@ -709,17 +894,22 @@ export function renderKittenWishTemplate(container, data = {}, isMakerReview = f
                 <button type="button" id="kwYesBtn" class="kw-btn-pink" style="transform:scale(${yesScale});">${esc(yesBtnLabel)}</button>
                 <button type="button" id="kwNoBtn" class="kw-btn-blue" style="transform:scale(${noScale});">${esc(noBtnLabel)}</button>
               </div>
+              <div class="kw-interaction-row" style="margin-top:12px;">
+                <button type="button" id="kwPetBtn" class="kw-mini-chip">🐾 Head Pats (${petCount})</button>
+              </div>
             </div>
           </div>
         </div>
       `;
+      cardSlot.querySelector('#kwPetBtn')?.addEventListener('click', triggerPetKitten);
       cardSlot.querySelector('#kwYesBtn')?.addEventListener('click', () => {
         stage = 'celebrate';
         renderUI();
         try {
           confetti({ particleCount: 75, spread: 80, origin: { y: 0.6 }, colors: ['#f43f5e', '#fb923c', '#fbbf24', '#ffd6e7', '#fda4af'] });
         } catch (e) {}
-        setTimeout(() => {
+        if (celebrateTimeout) clearTimeout(celebrateTimeout);
+        celebrateTimeout = setTimeout(() => {
           if (stage === 'celebrate') {
             stage = 'final';
             renderUI();
@@ -736,10 +926,18 @@ export function renderKittenWishTemplate(container, data = {}, isMakerReview = f
       cardSlot.innerHTML = `
         <div style="text-align:center;max-width:340px;z-index:20;">
           <p style="font-size:14px;font-weight:700;font-style:italic;color:#9f1239;margin:0 0 12px;">${esc(msg)}</p>
-          <button type="button" id="kwAskAgainBtn" class="kw-btn-purple">${isSorryMode ? 'Okay, ask me again 🥺' : 'Ask me again ♡'}</button>
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">
+            <button type="button" id="kwAskAgainBtn" class="kw-btn-purple">${isSorryMode ? 'Okay, ask me again 🥺' : 'Ask me again ♡'}</button>
+            <button type="button" id="kwPetBtn" class="kw-mini-chip">🐾 Comfort Kitten</button>
+          </div>
         </div>
       `;
       cardSlot.querySelector('#kwAskAgainBtn')?.addEventListener('click', () => {
+        stage = 'question';
+        renderUI();
+      });
+      cardSlot.querySelector('#kwPetBtn')?.addEventListener('click', () => {
+        triggerPetKitten();
         stage = 'question';
         renderUI();
       });
@@ -766,36 +964,54 @@ export function renderKittenWishTemplate(container, data = {}, isMakerReview = f
     }
   }
 
-  let walkX = -2.6;
-  let walkDone = false;
+  let walkX = prefersReducedMotion ? 0 : -2.6;
+  let walkDone = Boolean(prefersReducedMotion);
+  if (prefersReducedMotion) stage = 'offering';
   const clock = new THREE.Clock();
   let frameId;
+  const camLookAt = new THREE.Vector3(0, 0.68, 0);
+  const desiredCamPos = new THREE.Vector3(0, 1.15, 6.1);
+  const desiredLook = new THREE.Vector3(0, 0.68, 0);
 
   const onCanvasPointerDown = () => {
     if (stage === 'offering') {
-      stage = 'letter';
-      renderUI();
+      openGiftAndLetter();
+    } else if (stage === 'question' || stage === 'sad') {
+      triggerPetKitten();
     }
   };
   renderer.domElement.addEventListener('pointerdown', onCanvasPointerDown);
 
   replayBtn.addEventListener('click', () => {
     noCount = 0;
+    petCount = 0;
+    isGiftOpened = false;
     walkX = -2.6;
     walkDone = false;
     stage = 'walking';
     renderUI();
   });
 
+  let isPaused = document.hidden;
+  const onVisibilityChange = () => {
+    isPaused = document.hidden;
+    if (!isPaused) clock.getDelta();
+  };
+  document.addEventListener('visibilitychange', onVisibilityChange);
+
   const animate = () => {
     frameId = requestAnimationFrame(animate);
+    if (isPaused) return;
     const dt = Math.min(clock.getDelta(), 0.05);
-    const t = clock.getElapsedTime();
+    const t = prefersReducedMotion ? 0 : clock.getElapsedTime();
+
+    petImpulse = Math.max(0, petImpulse - dt * 2.1);
+    propImpulse = Math.max(0, propImpulse - dt * 1.8);
 
     const isSad = stage === 'sad';
-    const isHappy = stage === 'celebrate';
+    const isHappy = stage === 'celebrate' || petImpulse > 0.25;
     // Natural blink every ~3.6 seconds when not sad
-    const isBlinking = !isSad && (t % 3.6) > 3.46;
+    const isBlinking = !isSad && !prefersReducedMotion && (t % 3.6) > 3.46;
 
     leftBrow.visible = isSad;
     rightBrow.visible = isSad;
@@ -808,6 +1024,41 @@ export function renderKittenWishTemplate(container, data = {}, isMakerReview = f
     leftEye.spHappy.visible = isHappy;
     rightEye.spHappy.visible = isHappy;
     happyMouth.visible = isHappy;
+
+    // Continuous smooth camera framing by stage
+    if (stage === 'walking') {
+      desiredCamPos.set(-0.25, 1.2, 6.3);
+      desiredLook.set(0, 0.66, 0);
+    } else if (stage === 'offering') {
+      desiredCamPos.set(0.12, 1.12, 5.75);
+      desiredLook.set(0.08, 0.68, 0);
+    } else if (stage === 'sad') {
+      desiredCamPos.set(0, 0.96, 5.45);
+      desiredLook.set(0, 0.54, 0);
+    } else if (stage === 'celebrate') {
+      desiredCamPos.set(0, 1.28, 5.65);
+      desiredLook.set(0, 0.78, 0);
+    } else {
+      desiredCamPos.set(0, 1.15, 6.0);
+      desiredLook.set(0, 0.68, 0);
+    }
+    camera.position.lerp(desiredCamPos, prefersReducedMotion ? 1 : 0.06);
+    camLookAt.lerp(desiredLook, prefersReducedMotion ? 1 : 0.08);
+    camera.lookAt(camLookAt);
+
+    // Animate 3D diorama props
+    if (bobaCupGroup) {
+      bobaCupGroup.position.y = -0.4 + Math.sin(t * 2.4) * 0.025 + propImpulse * 0.16;
+      bobaCupGroup.rotation.z = Math.sin(t * 1.8) * 0.04 + propImpulse * 0.12;
+    }
+    if (miniFlowerGroup) {
+      miniFlowerGroup.rotation.z = 0.18 + Math.sin(t * 2.1) * 0.06 - propImpulse * 0.18;
+    }
+    if (!isSorryMode) {
+      const targetLid = isGiftOpened ? -1.85 : 0;
+      giftLidPivot.rotation.x = THREE.MathUtils.lerp(giftLidPivot.rotation.x, targetLid, 0.12);
+      giftBoxGroup.position.y = -0.39 + Math.sin(t * 2) * 0.015;
+    }
 
     if (stage === 'walking') {
       walkX = Math.min(0, walkX + dt * 1.5);
@@ -835,36 +1086,38 @@ export function renderKittenWishTemplate(container, data = {}, isMakerReview = f
     } else if (stage === 'offering') {
       kitty.position.x = THREE.MathUtils.lerp(kitty.position.x, 0, 0.1);
       kitty.rotation.y = THREE.MathUtils.lerp(kitty.rotation.y, 0, 0.1);
-      kitty.position.y = Math.sin(t * 2.5) * 0.03;
+      kitty.position.y = Math.sin(t * 2.5) * 0.03 + petImpulse * 0.12;
       leftLeg.rotation.x = 0;
       rightLeg.rotation.x = 0;
-      leftArm.rotation.x = -0.55;
-      rightArm.rotation.x = -0.55;
-      headGroup.rotation.x = Math.sin(t * 2) * 0.03;
-      headGroup.rotation.z = Math.sin(t * 1.5) * 0.04;
-      leftEar.rotation.z = 0.24;
-      rightEar.rotation.z = -0.24;
-      tailGroup.rotation.y = Math.sin(t * 4.5) * 0.25;
-      envelopeGroup.position.set(0, 0.28 + Math.sin(t * 3.5) * 0.035, 0.72);
+      leftArm.rotation.x = -0.55 - petImpulse * 0.25;
+      rightArm.rotation.x = -0.55 - petImpulse * 0.25;
+      headGroup.rotation.x = Math.sin(t * 2) * 0.03 - petImpulse * 0.12;
+      headGroup.rotation.z = Math.sin(t * 1.5) * 0.04 + Math.sin(petImpulse * 12) * 0.1;
+      leftEar.rotation.z = 0.24 + petImpulse * 0.15;
+      rightEar.rotation.z = -0.24 - petImpulse * 0.15;
+      tailGroup.rotation.y = Math.sin(t * 4.5 + petImpulse * 8) * 0.28;
+      envelopeGroup.position.set(0, 0.28 + Math.sin(t * 3.5) * 0.035 + (isGiftOpened ? 0.18 : 0), 0.72);
       envelopeGroup.rotation.x = -0.15;
       envelopeGroup.scale.setScalar(1.06 + Math.sin(t * 3.5) * 0.03);
     } else if (stage === 'question') {
       kitty.position.x = 0;
-      kitty.position.y = 0.02 + Math.sin(t * 2.2) * 0.025;
+      kitty.position.y = 0.02 + Math.sin(t * 2.2) * 0.025 + petImpulse * 0.11;
       kitty.rotation.y = Math.sin(t * 1.1) * 0.05;
       leftLeg.rotation.x = 0;
       rightLeg.rotation.x = 0;
-      leftArm.rotation.x = -0.2;
-      rightArm.rotation.x = -0.2;
-      headGroup.rotation.x = 0;
-      headGroup.rotation.z = Math.sin(t * 1.5) * 0.03;
-      leftEar.rotation.z = 0.24;
-      rightEar.rotation.z = -0.24;
+      leftArm.rotation.x = -0.2 - petImpulse * 0.2;
+      rightArm.rotation.x = -0.2 - petImpulse * 0.2;
+      headGroup.rotation.x = -petImpulse * 0.1;
+      headGroup.rotation.z = Math.sin(t * 1.5) * 0.03 + Math.sin(petImpulse * 12) * 0.08;
+      leftEar.rotation.z = 0.24 + petImpulse * 0.12;
+      rightEar.rotation.z = -0.24 - petImpulse * 0.12;
+      tailGroup.rotation.y = Math.sin(t * 4.5) * 0.2;
       envelopeGroup.scale.setScalar(0.001);
     } else if (stage === 'sad') {
-      const droop = Math.min(0.28, 0.12 + noCount * 0.04);
+      const droop = Math.min(0.38, 0.14 + noCount * 0.055);
       kitty.position.x = 0;
-      kitty.position.y = -0.04 + Math.sin(t * 5) * 0.008;
+      kitty.position.y = -0.05 + Math.sin(t * 5) * 0.008;
+      kitty.rotation.x = THREE.MathUtils.lerp(kitty.rotation.x, isSorryMode ? Math.min(0.24, noCount * 0.06) : 0, 0.08);
       kitty.rotation.y = 0;
       leftLeg.rotation.x = 0;
       rightLeg.rotation.x = 0;
@@ -872,7 +1125,6 @@ export function renderKittenWishTemplate(container, data = {}, isMakerReview = f
       rightArm.rotation.x = 0.08;
       headGroup.rotation.x = THREE.MathUtils.lerp(headGroup.rotation.x, droop, 0.1);
       headGroup.rotation.z = Math.sin(t * 2.4) * 0.04;
-      // Droop ears outward when sad
       leftEar.rotation.z = 0.48;
       rightEar.rotation.z = -0.48;
       tailGroup.rotation.y = 0;
@@ -881,6 +1133,7 @@ export function renderKittenWishTemplate(container, data = {}, isMakerReview = f
       envelopeGroup.rotation.set(-Math.PI / 2 + 0.12, 0, 0.08);
     } else if (stage === 'celebrate') {
       kitty.position.x = 0;
+      kitty.rotation.x = THREE.MathUtils.lerp(kitty.rotation.x, 0, 0.14);
       kitty.position.y = Math.abs(Math.sin(t * 6.5)) * 0.22;
       kitty.rotation.y = Math.sin(t * 3) * 0.12;
       leftArm.rotation.x = -0.65 + Math.sin(t * 8) * 0.15;
@@ -895,6 +1148,9 @@ export function renderKittenWishTemplate(container, data = {}, isMakerReview = f
       envelopeGroup.scale.setScalar(1);
       envelopeGroup.position.set(0, 0.28, 0.68);
       envelopeGroup.rotation.set(-0.08, 0, Math.sin(t * 6) * 0.05);
+    }
+    if (stage !== 'sad' && stage !== 'celebrate') {
+      kitty.rotation.x = THREE.MathUtils.lerp(kitty.rotation.x, 0, 0.1);
     }
 
     groundShadow.position.x = kitty.position.x;
@@ -917,11 +1173,11 @@ export function renderKittenWishTemplate(container, data = {}, isMakerReview = f
 
   container._cleanup = () => {
     cancelAnimationFrame(frameId);
+    if (giftOpenTimer) clearTimeout(giftOpenTimer);
+    if (celebrateTimeout) clearTimeout(celebrateTimeout);
     window.removeEventListener('resize', onResize);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
     renderer.domElement.removeEventListener('pointerdown', onCanvasPointerDown);
-    renderer.dispose();
-    if (renderer.domElement.parentNode === canvasMount) {
-      canvasMount.removeChild(renderer.domElement);
-    }
+    disposeThreeScene(scene, renderer);
   };
 }

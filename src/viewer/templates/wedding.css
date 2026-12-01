@@ -3415,3 +3415,26 @@ html:not(.js) .foot__wish { display: none; }
   color: var(--rose);
 }
 
+/* Continuous 3D Palace Gatefold floating atmosphere layer */
+.wedding-site {
+  position: relative;
+}
+.wedding-3d-host {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.86;
+}
+.wedding-site > main,
+.wedding-site > .intro {
+  position: relative;
+  z-index: 3;
+}
+.wedding-site > .intro {
+  z-index: 4;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wedding-3d-host { opacity: 0.45; }
+}
+
