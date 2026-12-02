@@ -10,12 +10,9 @@ import gsap from 'gsap';
 import confetti from 'canvas-confetti';
 import * as THREE from 'three';
 import Lenis from 'lenis';
-import pkgPageFlip from 'page-flip';
 import html2canvas from 'html2canvas';
 import mediumZoom from 'medium-zoom';
 import { soundFx } from '../audioSynth.js';
-
-const PageFlip = pkgPageFlip?.PageFlip || pkgPageFlip;
 
 // Register GSAP pen-stroke plugin for the hand-drawn underline
 try {
@@ -408,15 +405,36 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
         Again
       </button>
 
-      <button class="btn-scene-next-hero tree-story-cta" id="treeMemoriesBtn" type="button" hidden>
-        <span class="btn-next-spark">✦</span>
-        <span class="btn-next-text">Continue to Chapter IV: Written in the Stars</span>
-        <span class="btn-next-arrow">❯</span>
+      <button class="romance-orb-cta" id="treeMemoriesBtn" type="button" hidden>
+        <span class="orb-cta-pulse">✦</span>
+        <span class="orb-cta-text">Touch the Rising Stars to Continue</span>
       </button>
+
+      <!-- FLOATING AMBIENT CHAPTER RAIL (REPLACES STATIC NEXT/PREVIOUS WALLS) -->
+      <nav class="romance-chapter-rail" id="romanceChapterRail" aria-label="Story Chapters">
+        ${[
+          { s: 1, act: 'gate', label: 'I · The Blossom' },
+          { s: 2, act: 'cupid', label: 'II · Cupid Arrow' },
+          { s: 3, act: 'tree', label: 'III · Wish Tree' },
+          { s: 4, act: 'stars', label: 'IV · The Stars' },
+          { s: 5, act: 'cassette', label: 'V · Soundtrack' },
+          { s: 6, act: 'timeline', label: 'VI · Memories' },
+          { s: 7, act: 'letter', label: 'VII · Letter' },
+          { s: 8, act: 'lanterns', label: 'VIII · Lanterns' },
+          { s: 9, act: 'finale', label: 'IX · Our Treaty' }
+        ].map((ch, idx) => `
+          <button type="button" class="rail-dot-btn ${idx === 0 ? 'active' : ''}" data-scene="${ch.s}" data-act="${ch.act}" aria-label="${ch.label}" title="${ch.label}">
+            <span class="rail-dot-label">${ch.label}</span>
+            <span class="rail-dot-core"></span>
+          </button>
+        `).join('')}
+      </nav>
 
       <!-- UPPER-LEFT FLOATING FULLSCREEN TOGGLE -->
       <button type="button" class="corner-fullscreen-btn" id="romanceFullscreenBtn" aria-label="Toggle Full Screen" title="Toggle Fullscreen Edge-to-Edge">
-        <span class="fs-icon">⛶</span>
+        <span class="fs-icon" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        </span>
         <span class="fs-text">Full Screen</span>
       </button>
 
@@ -449,7 +467,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
           <div class="stars-floating-header">
             <span class="stars-eyebrow">CHAPTER IV • CELESTIAL TIMELINE</span>
             <h2 class="stars-main-title">Written in the Stars</h2>
-            <p class="stars-sub-hint">✦ Every star marks a sacred moment in time that led me to you 💫 ✦</p>
+            <p class="stars-sub-hint">✦ Tap any glowing star along our path to ignite the constellation ✦</p>
           </div>
 
           <!-- Quick Selector Chips at top -->
@@ -471,7 +489,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
 
             <div class="celestial-timeline-items">
               ${constellationsList.map((c, i) => `
-                <div class="celestial-timeline-item ${i === 0 ? 'active' : ''}" data-star-idx="${i}" id="starTimelineItem-${i}">
+                <div class="celestial-timeline-item ${i === 0 ? 'active' : ''}" data-star-idx="${i}" id="starTimelineItem-${i}" role="button" tabindex="0">
                   <!-- Glowing Node Anchor -->
                   <div class="celestial-timeline-node-wrap">
                     <div class="celestial-star-halo"></div>
@@ -496,18 +514,12 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
                     <p class="star-card-note">${c.note}</p>
 
                     <div class="star-card-footer">
-                      <span class="star-orbit-quote">✦ Written into our cosmic destiny ✦</span>
-                      ${i < constellationsList.length - 1 ? `
-                        <button type="button" class="btn-star-step-next" data-next-star="${i + 1}">
-                          <span>Next Star</span>
-                          <span class="step-arrow">❯</span>
-                        </button>
-                      ` : `
+                      <span class="star-orbit-quote">${i < constellationsList.length - 1 ? '✦ Tap star card to trace next light' : '✦ Final North Star — Tap to Warp ✦'}</span>
+                      ${i === constellationsList.length - 1 ? `
                         <button type="button" class="btn-star-warp-trigger" id="btnTimelineWarp">
-                          <span>Align All Stars &amp; Warp</span>
-                          <span class="step-arrow">🚀</span>
+                          <span>✦ Ignite Hyperdrive Warp</span>
                         </button>
-                      `}
+                      ` : `<span class="star-tap-beacon" aria-hidden="true">✦</span>`}
                     </div>
                   </div>
                 </div>
@@ -515,13 +527,9 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
             </div>
           </div>
 
-          <!-- Bottom Action: Warp forward -->
-          <div class="scene-forward-action" style="margin-top:20px;">
-            <button type="button" class="btn-scene-next-hero" id="btnWarpToMixtapeDirect">
-              <span class="btn-next-spark">📻</span>
-              <span class="btn-next-text">Proceed to Chapter V: The Soundtrack</span>
-              <span class="btn-next-arrow">❯</span>
-            </button>
+          <div class="scene-flow-cue" data-flow-target="5" id="starsFlowCue" role="button" tabindex="0">
+            <span class="flow-cue-pulse">✦</span>
+            <span>All stars aligned — tap here or glide downward to our Soundtrack</span>
           </div>
         </div>
 
@@ -537,7 +545,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
           <div class="romance-chapter-header">
             <span class="chapter-num-pill">CHAPTER V • THE SOUNDTRACK</span>
             <h3 class="chapter-title">The Soundtrack of Us</h3>
-            <p class="chapter-desc">Our dedicated mixtape &amp; the reasons why my soul loves you forever 📻🌸</p>
+            <p class="chapter-desc">Spin our mixtape &amp; tap the reason card below to reveal our story</p>
           </div>
 
           <!-- Sakura Stereo Mixtape Cassette Player -->
@@ -582,15 +590,15 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
 
             <!-- Cassette Playback Controls -->
             <div class="cassette-deck-controls">
-              <button type="button" class="btn-cassette-prev" id="btnCassettePrev" title="Previous Song">
-                <span>⏮</span>
+              <button type="button" class="btn-cassette-prev" id="btnCassettePrev" title="Previous Song" aria-label="Previous Song">
+                <span>‹‹</span>
               </button>
               <button type="button" class="btn-cassette-play" id="btnCassettePlay">
                 <span class="cassette-play-icon" id="cassettePlayIcon">▶</span>
                 <span class="cassette-play-label" id="cassettePlayLabel">Play Melody</span>
               </button>
-              <button type="button" class="btn-cassette-next" id="btnCassetteNext" title="Next Song">
-                <span>⏭</span>
+              <button type="button" class="btn-cassette-next" id="btnCassetteNext" title="Next Song" aria-label="Next Song">
+                <span>››</span>
               </button>
               <div class="cassette-eq-bars" id="cassetteEqBars">
                 <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
@@ -602,7 +610,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
           <div class="mixtape-tracklist-card" id="mixtapeTracklist">
             <div class="tracklist-header">
               <div class="tracklist-header-left">
-                <span class="tracklist-badge">🌸 CHERRY BLOSSOM TRACKLIST</span>
+                <span class="tracklist-badge">✦ CHERRY BLOSSOM TRACKLIST</span>
                 <h4 class="tracklist-title">Our Romantic Playlist</h4>
               </div>
               <span class="tracklist-count" id="tracklistCount">${playlist.length} Songs</span>
@@ -611,13 +619,13 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
             <!-- Tab Switcher (Mixtape Tracks / Spotify / YouTube) -->
             <div class="mixtape-source-tabs" id="mixtapeSourceTabs">
               <button type="button" class="source-tab-btn active" data-source="native">
-                <span>📻</span> Mixtape Songs
+                <span>♫</span> Mixtape Songs
               </button>
               <button type="button" class="source-tab-btn" data-source="spotify">
-                <span>🟢</span> Spotify Dedicated
+                <span>●</span> Spotify Dedicated
               </button>
               <button type="button" class="source-tab-btn" data-source="youtube">
-                <span>🔴</span> YouTube Playlist
+                <span>▶</span> YouTube Playlist
               </button>
             </div>
 
@@ -673,20 +681,14 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
               <h4 class="reasons-deck-title">Reasons You Own My Heart</h4>
             </div>
 
-            <div class="reason-hero-card" id="reasonHeroCard">
+            <div class="reason-hero-card interactive-flip-card" id="reasonHeroCard" role="button" tabindex="0" title="Tap card to flip to next reason">
               <div class="reason-card-gold-shine"></div>
               <span class="reason-card-badge" id="reasonCardBadge">REASON #1</span>
               <p class="reason-card-body" id="reasonCardBody">"${reasonsList[0]}"</p>
               <div class="reason-card-footer">
-                <span class="reason-author">Forever Yours ♡</span>
-                <span class="reason-card-heart">💖</span>
+                <span class="reason-author">Tap card to reveal more ♡</span>
+                <span class="reason-card-heart">♥</span>
               </div>
-            </div>
-
-            <div class="reasons-actions-row">
-              <button type="button" class="btn-shuffle-reasons" id="btnShuffleReasons">
-                <span>✦</span> Shuffle Another Reason
-              </button>
             </div>
 
             <div class="reasons-quick-pills" id="reasonsPills">
@@ -698,13 +700,9 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
             </div>
           </div>
 
-          <!-- Forward Navigation Action to Chapter VI -->
-          <div class="scene-forward-action" style="margin-top:14px;">
-            <button type="button" class="btn-scene-next-hero" id="btnMixtapeNextMilestones" data-target="6">
-              <span class="btn-next-spark">🍃</span>
-              <span class="btn-next-text">Step into Chapter VI: Story Milestones</span>
-              <span class="btn-next-arrow">❯</span>
-            </button>
+          <div class="scene-flow-cue" data-flow-target="6" id="cassetteFlowCue" role="button" tabindex="0">
+            <span class="flow-cue-pulse">✦</span>
+            <span>Flip through all reasons, tap here, or glide down into Memory Reel</span>
           </div>
         </div>
       </section>
@@ -715,16 +713,16 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
           <div class="romance-chapter-header">
             <span class="chapter-num-pill">CHAPTER VI • FLOATING MEMORIES</span>
             <h3 class="chapter-title">Our Timeless Memory Reel</h3>
-            <p class="chapter-desc">⇄ Drag, swipe or scroll to spin our memories across 3D space 🌸✨</p>
+            <p class="chapter-desc">⇄ Drag or swipe cards across 3D space • Tap any centered memory to unfold the next chapter ✦</p>
           </div>
 
           <!-- View Mode Toggle: 3D Reel vs Keepsake Book -->
           <div class="memory-mode-toggle" id="memoryModeToggle">
             <button type="button" class="mode-toggle-btn active" data-mode="reel" id="btnModeReel">
-              <span>🌌</span> 3D Floating Reel
+              <span>✦</span> 3D Floating Reel
             </button>
             <button type="button" class="mode-toggle-btn" data-mode="book" id="btnModeBook">
-              <span>📖</span> Keepsake Book
+              <span>❦</span> Keepsake Book
             </button>
           </div>
 
@@ -789,7 +787,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
               <div class="book-page-stack-edges"></div>
 
               <!-- Open Two-Page Editorial Spread -->
-              <div class="book-spread-surface" id="bookSpreadSurface">
+              <div class="book-spread-surface" id="bookSpreadSurface" title="Tap left half to turn back, right half to turn page">
                 
                 <!-- LEFT PAGE: Keepsake Gallery & Photo Mount -->
                 <div class="book-page-leaf book-page-left" id="bookPageLeft">
@@ -883,13 +881,6 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
 
               </div>
 
-              <!-- Tactile Flip Navigation Arrows -->
-              <button type="button" class="book-nav-arrow book-arrow-prev" id="btnBookPrevPage" aria-label="Previous Page">
-                <span>❮</span>
-              </button>
-              <button type="button" class="book-nav-arrow book-arrow-next" id="btnBookNextPage" aria-label="Next Page">
-                <span>❯</span>
-              </button>
             </div>
 
             <!-- Bottom Chapter Controller & Thumbnails -->
@@ -907,20 +898,13 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
                 `).join('')}
               </div>
 
-              <button type="button" class="btn-flip-turn-book" id="btnBookActionTurn">
-                <span class="btn-turn-icon">📖</span>
-                <span class="btn-turn-text" id="btnBookActionText">Turn to Next Chapter</span>
-                <span class="btn-turn-arrow">❯</span>
-              </button>
+              <div class="book-gesture-hint">Tap page corner or swipe across spread to turn chapters • Turning past last page opens The Sacred Letter ✦</div>
             </div>
           </div>
 
-          <div class="scene-forward-action" style="margin-top:20px;">
-            <button type="button" class="btn-scene-next-hero" data-target="7">
-              <span class="btn-next-spark">🔥</span>
-              <span class="btn-next-text">Proceed to Chapter VII: The Sacred Letter</span>
-              <span class="btn-next-arrow">❯</span>
-            </button>
+          <div class="scene-flow-cue" data-flow-target="7" id="timelineFlowCue" role="button" tabindex="0">
+            <span class="flow-cue-pulse">✦</span>
+            <span>Tap centered memory card, turn final page, or glide downward to The Sacred Letter</span>
           </div>
         </div>
       </section>
@@ -931,7 +915,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
           <div class="romance-chapter-header">
             <span class="chapter-num-pill">CHAPTER VII • THE CONFESSION</span>
             <h3 class="chapter-title">The Sacred Letter</h3>
-            <p class="chapter-desc" id="letterInstructionText">⇄ Rub or drag the matchstick across the striker to ignite the flame &amp; melt the wax seal 🔥</p>
+            <p class="chapter-desc" id="letterInstructionText">⇄ Rub matchstick across striker (or tap the wax seal) to melt the seal &amp; unseal ✦</p>
           </div>
 
           <div class="match-interactive-stage" id="matchInteractiveStage">
@@ -992,22 +976,20 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
                     ${letterBody.split('\n\n').map(p => `<p class="letter-p">${p.split('\n').join('<br/>')}</p>`).join('')}
                   </div>
 
-                  <div class="letter-signoff">
+                  <div class="letter-signoff interactive-signoff" id="letterSignoff" role="button" tabindex="0" title="Tap heart seal to send wishes skyward">
                     <div class="signoff-quote">"In every lifetime, in every universe — always you."</div>
-                    <div class="signoff-heart">♡</div>
+                    <div class="signoff-heart" id="letterHeartSeal">♡</div>
                     <div class="signoff-author">Yours Eternally, <strong>${sender}</strong></div>
+                    <div class="signoff-continue-hint">✦ Tap heart seal or glide down for Twilight Sky Lanterns ✦</div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="scene-forward-action" id="letterForwardAction" style="margin-top:10px;">
-            <button type="button" class="btn-scene-next-hero" id="btnLetterNextLanterns" data-target="8">
-              <span class="btn-next-spark">🏮</span>
-              <span class="btn-next-text">Step into Chapter VIII: Twilight Sky Lanterns</span>
-              <span class="btn-next-arrow">❯</span>
-            </button>
+          <div class="scene-flow-cue" data-flow-target="8" id="letterForwardAction" style="display:none;" role="button" tabindex="0">
+            <span class="flow-cue-pulse">✦</span>
+            <span>Our words take flight — tap here or glide down into Sky Lanterns</span>
           </div>
         </div>
       </section>
@@ -1015,28 +997,25 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       <!-- ================= SCENE 8: TWILIGHT SKY LANTERNS ================= -->
       <section class="romance-fullscreen-scene" data-scene="8" id="sceneLanterns" style="display:none; opacity:0;">
         <div class="scene-inner-wrap">
-          <div class="romance-chapter-header">
-            <span class="chapter-num-pill">CHAPTER VIII • INFINITE WISHES</span>
-            <h3 class="chapter-title">Twilight Sky Lanterns</h3>
-            <p class="chapter-desc">Watch our wishes float gently into the night sky. Tap anywhere to release personal lanterns 🏮</p>
+          <div class="romance-chapter-header lanterns-header-contrast">
+            <span class="chapter-num-pill lantern-pill-dark">CHAPTER VIII • INFINITE WISHES</span>
+            <h3 class="chapter-title lantern-title-glow">Twilight Sky Lanterns</h3>
+            <p class="chapter-desc lantern-desc-glow">Tap anywhere in the evening sky to release glowing wishes. After launching lanterns, ascend to our Treaty ✦</p>
           </div>
 
-          <div class="sky-lanterns-wrapper">
+          <div class="sky-lanterns-wrapper" id="skyLanternsTapStage">
             <div class="lanterns-threejs-container" id="lanternsSkyStage"></div>
             <div class="floating-lantern-field" id="floatingLanternField" aria-hidden="true"></div>
             <div class="lanterns-actions">
               <button type="button" class="btn-release-lantern" id="btnReleaseMoreLanterns">
-                ✨ Release 6 Sky Lanterns ✨
+                ✦ Release 6 Sky Lanterns ✦
               </button>
             </div>
           </div>
 
-          <div class="scene-forward-action">
-            <button type="button" class="btn-scene-next-hero" data-target="9">
-              <span class="btn-next-spark">💍</span>
-              <span class="btn-next-text">Proceed to Chapter IX: Treaty of Eternal Devotion</span>
-              <span class="btn-next-arrow">❯</span>
-            </button>
+          <div class="scene-flow-cue lanterns-flow-cue" data-flow-target="9" id="lanternsFlowCue" role="button" tabindex="0">
+            <span class="flow-cue-pulse">✦</span>
+            <span>As lanterns rise, tap here or glide upward to seal the Treaty of Devotion</span>
           </div>
         </div>
       </section>
@@ -1045,14 +1024,14 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       <section class="romance-fullscreen-scene romance-grand-finale-scene" data-scene="9" id="sceneFinale" style="display:none; opacity:0;">
         <div class="scene-inner-wrap">
           <div class="romance-chapter-header">
-            <span class="chapter-num-pill" style="background:rgba(244,63,94,0.18); border-color:#f43f5e; color:#f43f5e;">CHAPTER IX • SACRED TREATY</span>
-            <h3 class="chapter-title" style="font-size:clamp(26px, 5.5vw, 40px); color:#ffffff; text-shadow:0 0 20px rgba(244,63,94,0.6);">Treaty of Eternal Devotion</h3>
-            <p class="chapter-desc" style="color:rgba(255,255,255,0.85);">A sacred eternal covenant. Sign with your real hand &amp; affix our golden royal seal 💍</p>
+            <span class="chapter-num-pill">CHAPTER IX • SACRED TREATY</span>
+            <h3 class="chapter-title">Treaty of Eternal Devotion</h3>
+            <p class="chapter-desc">A sacred eternal covenant. Sign with your hand &amp; tap our golden royal seal ✦</p>
           </div>
 
           <div class="treaty-scroll-frame">
             <div class="treaty-ornate-border">
-              <div class="treaty-header-emblem">👑</div>
+              <div class="treaty-header-emblem" aria-hidden="true">❦</div>
               <span class="treaty-sub-title">SOLEMN COVENANT OF LOVE</span>
               <h4 class="treaty-couple-names">${recipient} &amp; ${sender}</h4>
               
@@ -1207,26 +1186,24 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     });
   }
 
+  const FS_ENTER_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>';
+  const FS_EXIT_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6m10-10h-6V4m0 6 7-7M3 21l7-7"/></svg>';
   function updateFsButton() {
     if (!fullscreenBtn) return;
     const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
     const icon = fullscreenBtn.querySelector('.fs-icon');
     const text = fullscreenBtn.querySelector('.fs-text');
-    if (icon) icon.textContent = isFs ? '✕' : '⛶';
+    if (icon) icon.innerHTML = isFs ? FS_EXIT_SVG : FS_ENTER_SVG;
     if (text) text.textContent = isFs ? 'Exit' : 'Full Screen';
   }
   document.addEventListener('fullscreenchange', updateFsButton);
   document.addEventListener('webkitfullscreenchange', updateFsButton);
 
-  // Chapter Dock Chips
-  const dockChips = container.querySelectorAll('.romance-chip-btn');
+  // Floating Ambient Chapter Rail
+  const railDots = container.querySelectorAll('.rail-dot-btn');
   function setActiveDockChip(actName) {
-    dockChips.forEach(b => {
-      if (b.getAttribute('data-act') === actName) {
-        b.classList.add('active');
-      } else {
-        b.classList.remove('active');
-      }
+    railDots.forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-act') === actName);
     });
   }
 
@@ -1291,6 +1268,121 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     } catch (_) {}
   }
 
+  // --- SHARED REALISTIC 3D SKY LANTERN ASSETS (LATHE RICE-PAPER + CANDLE FLAME + GLOW HALO) ---
+  function createRealisticLanternAssets() {
+    const profilePts = [
+      new THREE.Vector2(0.74, -1.65),
+      new THREE.Vector2(0.95, -1.25),
+      new THREE.Vector2(1.28, -0.45),
+      new THREE.Vector2(1.48, 0.35),
+      new THREE.Vector2(1.36, 1.05),
+      new THREE.Vector2(0.95, 1.52),
+      new THREE.Vector2(0.45, 1.72),
+      new THREE.Vector2(0.01, 1.76)
+    ];
+    const bodyGeo = new THREE.LatheGeometry(profilePts, 28);
+
+    const texCanvas = document.createElement('canvas');
+    texCanvas.width = 256;
+    texCanvas.height = 256;
+    const tCtx = texCanvas.getContext('2d');
+    const paperGrad = tCtx.createLinearGradient(0, 256, 0, 0);
+    paperGrad.addColorStop(0.0, '#fffef2');
+    paperGrad.addColorStop(0.18, '#fef08a');
+    paperGrad.addColorStop(0.45, '#fb923c');
+    paperGrad.addColorStop(0.76, '#c2410c');
+    paperGrad.addColorStop(1.0, '#6b1d12');
+    tCtx.fillStyle = paperGrad;
+    tCtx.fillRect(0, 0, 256, 256);
+
+    tCtx.strokeStyle = 'rgba(72, 18, 8, 0.24)';
+    tCtx.lineWidth = 2;
+    for (let rx = 0; rx < 256; rx += 32) {
+      tCtx.beginPath();
+      tCtx.moveTo(rx, 0);
+      tCtx.lineTo(rx, 256);
+      tCtx.stroke();
+    }
+    tCtx.strokeStyle = 'rgba(255, 240, 200, 0.14)';
+    tCtx.lineWidth = 1;
+    for (let ry = 28; ry < 240; ry += 42) {
+      tCtx.beginPath();
+      tCtx.moveTo(0, ry);
+      tCtx.lineTo(256, ry);
+      tCtx.stroke();
+    }
+    const paperTex = new THREE.CanvasTexture(texCanvas);
+    paperTex.colorSpace = THREE.SRGBColorSpace;
+
+    const bodyMat = new THREE.MeshBasicMaterial({
+      map: paperTex,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.94
+    });
+
+    const haloCanvas = document.createElement('canvas');
+    haloCanvas.width = 128;
+    haloCanvas.height = 128;
+    const hCtx = haloCanvas.getContext('2d');
+    const hGrad = hCtx.createRadialGradient(64, 64, 4, 64, 64, 62);
+    hGrad.addColorStop(0.0, 'rgba(255, 247, 200, 0.95)');
+    hGrad.addColorStop(0.28, 'rgba(251, 146, 60, 0.55)');
+    hGrad.addColorStop(0.65, 'rgba(234, 88, 12, 0.18)');
+    hGrad.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+    hCtx.fillStyle = hGrad;
+    hCtx.fillRect(0, 0, 128, 128);
+    const haloTex = new THREE.CanvasTexture(haloCanvas);
+
+    const haloMat = new THREE.SpriteMaterial({
+      map: haloTex,
+      blending: THREE.AdditiveBlending,
+      transparent: true,
+      opacity: 0.62,
+      depthWrite: false
+    });
+
+    const rimGeo = new THREE.TorusGeometry(0.75, 0.045, 8, 24);
+    const rimMat = new THREE.MeshBasicMaterial({ color: 0x3f1d0b });
+    const flameGeo = new THREE.SphereGeometry(0.22, 12, 10);
+    const flameMat = new THREE.MeshBasicMaterial({ color: 0xfffbeb });
+
+    function spawnMesh() {
+      const group = new THREE.Group();
+      const body = new THREE.Mesh(bodyGeo, bodyMat);
+      const rim = new THREE.Mesh(rimGeo, rimMat);
+      rim.rotation.x = Math.PI / 2;
+      rim.position.y = -1.64;
+
+      const flame = new THREE.Mesh(flameGeo, flameMat);
+      flame.scale.set(0.85, 1.35, 0.85);
+      flame.position.y = -1.42;
+
+      const halo = new THREE.Sprite(haloMat);
+      halo.scale.set(6.4, 7.2, 1);
+      halo.position.y = -0.35;
+
+      group.add(halo, body, rim, flame);
+      group.userData.halo = halo;
+      group.userData.flame = flame;
+      return group;
+    }
+
+    function dispose() {
+      bodyGeo.dispose();
+      bodyMat.dispose();
+      paperTex.dispose();
+      haloTex.dispose();
+      haloMat.dispose();
+      rimGeo.dispose();
+      rimMat.dispose();
+      flameGeo.dispose();
+      flameMat.dispose();
+    }
+
+    return { spawnMesh, dispose };
+  }
+
   // --- THREE.JS 3D TWILIGHT LANTERNS & CELESTIAL STARFIELD ---
   let threeLanternsSky = null;
   function initThreeLanternsSky(mountEl) {
@@ -1300,8 +1392,8 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       const h = mountEl.clientHeight || 380;
 
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(55, w / h, 1, 1000);
-      camera.position.set(0, -10, 48);
+      const camera = new THREE.PerspectiveCamera(52, w / h, 1, 1000);
+      camera.position.set(0, -6, 46);
 
       const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
       renderer.setSize(w, h);
@@ -1309,63 +1401,48 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;';
       mountEl.appendChild(renderer.domElement);
 
-      // Starfield Points
-      const starCount = 650;
+      const starCount = 480;
       const starGeo = new THREE.BufferGeometry();
       const starPos = new Float32Array(starCount * 3);
       for (let i = 0; i < starCount * 3; i += 3) {
-        starPos[i] = (Math.random() - 0.5) * 160;
+        starPos[i] = (Math.random() - 0.5) * 180;
         starPos[i + 1] = (Math.random() - 0.5) * 140;
-        starPos[i + 2] = (Math.random() - 0.5) * 100 - 20;
+        starPos[i + 2] = -25 - Math.random() * 80;
       }
       starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
       const starMat = new THREE.PointsMaterial({
-        color: 0xffeacc,
-        size: 1.4,
+        color: 0xffedd5,
+        size: 1.2,
         transparent: true,
-        opacity: 0.85
+        opacity: 0.78
       });
       const starField = new THREE.Points(starGeo, starMat);
       scene.add(starField);
 
-      // Lighting
-      const ambientLight = new THREE.AmbientLight(0xffeedd, 0.7);
-      scene.add(ambientLight);
-
-      const moonLight = new THREE.DirectionalLight(0xffdfba, 1.2);
-      moonLight.position.set(20, 40, 20);
-      scene.add(moonLight);
-
-      // Shared Lantern Geometry & Warm Emissive Material
-      const lanternGeo = new THREE.CylinderGeometry(1.5, 1.7, 3.6, 10);
-      const lanternMat = new THREE.MeshStandardMaterial({
-        color: 0xfbbf24,
-        emissive: 0xea580c,
-        emissiveIntensity: 0.85,
-        roughness: 0.35,
-        metalness: 0.1
-      });
-
+      const lanternAssets = createRealisticLanternAssets();
       const lanternGroup = new THREE.Group();
       scene.add(lanternGroup);
 
       const lanterns = [];
       function addLanternMesh(initY = null) {
-        const mesh = new THREE.Mesh(lanternGeo, lanternMat);
-        mesh.position.x = (Math.random() - 0.5) * 42;
-        mesh.position.y = initY !== null ? initY : -30 - Math.random() * 15;
-        mesh.position.z = (Math.random() - 0.5) * 28;
+        const mesh = lanternAssets.spawnMesh();
+        const depthZ = -22 + Math.random() * 34;
+        mesh.position.x = (Math.random() - 0.5) * 44;
+        mesh.position.y = initY !== null ? initY : -30 - Math.random() * 14;
+        mesh.position.z = depthZ;
         mesh.rotation.y = Math.random() * Math.PI * 2;
-        mesh.rotation.z = (Math.random() - 0.5) * 0.25;
-        const speed = Math.random() * 0.08 + 0.06;
-        const swaySpeed = Math.random() * 1.6 + 0.8;
+        mesh.rotation.z = (Math.random() - 0.5) * 0.14;
+        const depthScale = Math.max(0.45, Math.min(1.15, (depthZ + 45) / 52));
+        mesh.scale.setScalar(depthScale);
+        const speed = (Math.random() * 0.045 + 0.035) * (0.7 + depthScale * 0.5);
+        const swaySpeed = Math.random() * 1.1 + 0.6;
         const swayOffset = Math.random() * Math.PI * 2;
         lanternGroup.add(mesh);
         lanterns.push({ mesh, speed, swaySpeed, swayOffset });
       }
 
-      for (let i = 0; i < 14; i++) {
-        addLanternMesh(-25 + (i * 5) + Math.random() * 3);
+      for (let i = 0; i < 16; i++) {
+        addLanternMesh(-24 + (i * 3.4) + Math.random() * 3);
       }
 
       let animId = 0;
@@ -1383,22 +1460,27 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
 
       function animate() {
         const time = clock.getElapsedTime();
-        camera.position.x += (mousePX * 4 - camera.position.x) * 0.05;
-        camera.position.y += (-10 + mousePY * 3 - camera.position.y) * 0.05;
-        camera.lookAt(0, 0, 0);
+        camera.position.x += (mousePX * 3.2 - camera.position.x) * 0.04;
+        camera.position.y += (-6 + mousePY * 2.2 - camera.position.y) * 0.04;
+        camera.lookAt(0, 2, 0);
 
         for (let i = lanterns.length - 1; i >= 0; i--) {
           const l = lanterns[i];
           l.mesh.position.y += l.speed;
-          l.mesh.position.x += Math.sin(time * l.swaySpeed + l.swayOffset) * 0.04;
-          l.mesh.rotation.y += 0.006;
-          if (l.mesh.position.y > 45) {
-            l.mesh.position.y = -35;
-            l.mesh.position.x = (Math.random() - 0.5) * 42;
+          l.mesh.position.x += Math.sin(time * l.swaySpeed + l.swayOffset) * 0.028;
+          l.mesh.rotation.z = Math.sin(time * l.swaySpeed + l.swayOffset) * 0.08;
+          l.mesh.rotation.y += 0.004;
+          const flicker = 0.94 + Math.sin(time * 7.5 + l.swayOffset * 3) * 0.06;
+          if (l.mesh.userData.halo) {
+            l.mesh.userData.halo.scale.set(6.4 * flicker, 7.2 * flicker, 1);
+          }
+          if (l.mesh.position.y > 42) {
+            l.mesh.position.y = -32;
+            l.mesh.position.x = (Math.random() - 0.5) * 44;
           }
         }
 
-        starMat.opacity = 0.72 + Math.sin(time * 2.5) * 0.22;
+        starMat.opacity = 0.65 + Math.sin(time * 2.1) * 0.2;
         renderer.render(scene, camera);
         animId = requestAnimationFrame(animate);
       }
@@ -1407,7 +1489,9 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       return {
         releaseBatch(count = 6) {
           for (let i = 0; i < count; i++) {
-            setTimeout(() => addLanternMesh(-32 - Math.random() * 6), i * 220);
+            setTimeout(() => {
+              if (lanterns.length < 36) addLanternMesh(-30 - Math.random() * 5);
+            }, i * 180);
           }
         },
         destroy() {
@@ -1416,8 +1500,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
           renderer.dispose();
           starGeo.dispose();
           starMat.dispose();
-          lanternGeo.dispose();
-          lanternMat.dispose();
+          lanternAssets.dispose();
           if (renderer.domElement?.parentNode) {
             renderer.domElement.parentNode.removeChild(renderer.domElement);
           }
@@ -2421,18 +2504,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       memoriesBtn.style.display = 'inline-flex';
       requestAnimationFrame(() => memoriesBtn.classList.add('is-shown'));
     }
-    // Automatically glide to Chapter IV after 6 seconds if user is watching
-    if (treeAutoAdvanceTimer) clearTimeout(treeAutoAdvanceTimer);
-    treeAutoAdvanceTimer = setTimeout(() => {
-      if (currentScene === 3) {
-        if (memoriesBtn) {
-          memoriesBtn.classList.remove('is-shown');
-          memoriesBtn.hidden = true;
-          memoriesBtn.style.display = 'none';
-        }
-        goToScene(4);
-      }
-    }, 6000);
+    // Let viewer explore the living blossom tree smoothly; tap orb, shooting star, or swipe up to ascend
   }
 
   function resetAll() {
@@ -2776,34 +2848,29 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     starField.visible = false;
     scene.add(starField);
 
-    // 3. 3D Floating Twilight Lanterns (Scene 8 & ambient)
+    // 3. 3D Floating Twilight Lanterns (Realistic Lathe Rice-Paper Lanterns)
     const lanternCount = 14;
-    const lanternGeo = new THREE.CylinderGeometry(1.4, 1.7, 3.4, 8);
-    const lanternMat = new THREE.MeshStandardMaterial({
-      color: 0xfbbf24,
-      emissive: 0xd97706,
-      emissiveIntensity: 0.8,
-      roughness: 0.3
-    });
+    const lanternAssets = createRealisticLanternAssets();
     const lanternsGroup = new THREE.Group();
     lanternsGroup.visible = false;
     scene.add(lanternsGroup);
 
     const lanternsData = [];
     for (let i = 0; i < lanternCount; i++) {
-      const mesh = new THREE.Mesh(lanternGeo, lanternMat);
+      const mesh = lanternAssets.spawnMesh();
+      const depthZ = (Math.random() - 0.5) * 36;
       mesh.position.set(
         (Math.random() - 0.5) * 60,
         -35 + i * 5,
-        (Math.random() - 0.5) * 35
+        depthZ
       );
       mesh.rotation.y = Math.random() * Math.PI;
-      mesh.scale.setScalar(Math.random() * 0.4 + 0.8);
+      mesh.scale.setScalar(Math.max(0.55, Math.min(1.15, (depthZ + 45) / 55)));
       lanternsGroup.add(mesh);
       lanternsData.push({
         mesh,
-        speed: Math.random() * 0.06 + 0.04,
-        swaySpeed: Math.random() * 1.5 + 0.8,
+        speed: Math.random() * 0.055 + 0.038,
+        swaySpeed: Math.random() * 1.2 + 0.7,
         swayOffset: Math.random() * Math.PI * 2
       });
     }
@@ -2865,13 +2932,18 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       // Update Stars
       starMat.opacity = 0.65 + Math.sin(time * 2) * 0.25;
 
-      // Update Lanterns
+      // Update Lanterns (natural wind tilt + candle glow flicker)
       if (lanternsGroup.visible) {
         for (let i = 0; i < lanternsData.length; i++) {
           const l = lanternsData[i];
           l.mesh.position.y += l.speed;
           l.mesh.position.x += Math.sin(time * l.swaySpeed + l.swayOffset) * 0.03;
-          l.mesh.rotation.y += 0.008;
+          l.mesh.rotation.z = Math.sin(time * l.swaySpeed + l.swayOffset) * 0.08;
+          l.mesh.rotation.y += 0.004;
+          const flicker = 0.94 + Math.sin(time * 7.2 + l.swayOffset * 3) * 0.06;
+          if (l.mesh.userData?.halo) {
+            l.mesh.userData.halo.scale.set(6.4 * flicker, 7.2 * flicker, 1);
+          }
           if (l.mesh.position.y > 45) {
             l.mesh.position.y = -35;
             l.mesh.position.x = (Math.random() - 0.5) * 60;
@@ -2920,14 +2992,16 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       },
       releaseLanterns(count = 6) {
         for (let i = 0; i < count; i++) {
-          const mesh = new THREE.Mesh(lanternGeo, lanternMat);
-          mesh.position.set((Math.random() - 0.5) * 45, -34 - Math.random() * 8, (Math.random() - 0.5) * 30);
-          mesh.scale.setScalar(Math.random() * 0.4 + 0.9);
+          if (lanternsData.length >= 34) break;
+          const mesh = lanternAssets.spawnMesh();
+          const depthZ = (Math.random() - 0.5) * 30;
+          mesh.position.set((Math.random() - 0.5) * 45, -34 - Math.random() * 8, depthZ);
+          mesh.scale.setScalar(Math.max(0.55, Math.min(1.15, (depthZ + 45) / 55)));
           lanternsGroup.add(mesh);
           lanternsData.push({
             mesh,
-            speed: Math.random() * 0.08 + 0.06,
-            swaySpeed: Math.random() * 1.6 + 0.8,
+            speed: Math.random() * 0.06 + 0.04,
+            swaySpeed: Math.random() * 1.2 + 0.7,
             swayOffset: Math.random() * Math.PI * 2
           });
         }
@@ -2941,8 +3015,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
         petalMat.dispose();
         starGeo.dispose();
         starMat.dispose();
-        lanternGeo.dispose();
-        lanternMat.dispose();
+        lanternAssets.dispose();
       }
     };
     } catch (err) {
@@ -3001,8 +3074,9 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   }
 
   function goToScene(targetScene) {
-    if (isTransitioning || targetScene === currentScene) return;
+    if (targetScene === currentScene && !isTransitioning) return;
     if (targetScene < 1 || targetScene > 9) return;
+    gsap.killTweensOf(container.querySelectorAll('.romance-fullscreen-scene'));
 
     // Ensure edge-to-edge full screen on scene progression
     try {
@@ -3081,6 +3155,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       gate.classList.add('is-open');
       gsap.set(gate, { opacity: 0, pointerEvents: 'none' });
       gsap.set(canvas, { opacity: 0 });
+      showWish(false);
       treeStop();
       enterHero();
       currentScene = 2;
@@ -3098,25 +3173,29 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       gsap.set(gate, { opacity: 0, pointerEvents: 'none' });
       gsap.set(hero, { autoAlpha: 0 });
       gsap.set(canvas, { opacity: 0 });
+      showWish(false);
+      gsap.set([flood, field, bloom, loveNote, starEl], { autoAlpha: 0 });
+      loveNote?.classList.remove('is-shown');
+      starEl?.classList.remove('is-shooting');
       treeStop();
 
       const nextEl = container.querySelector(`.romance-fullscreen-scene[data-scene="${targetScene}"]`);
       if (nextEl) {
+        currentScene = targetScene;
         nextEl.style.display = 'flex';
         nextEl.classList.add('active');
         nextEl.scrollTop = 0;
+        onSceneEnter(targetScene);
         gsap.fromTo(nextEl,
-          { opacity: 0, scale: 0.94 },
+          { opacity: 0, y: 26 },
           {
             opacity: 1,
-            scale: 1,
-            duration: 0.48,
-            ease: 'cubic-bezier(0.16, 1, 0.3, 1)',
-            delay: 0.1,
+            y: 0,
+            duration: 0.52,
+            ease: 'power3.out',
+            clearProps: 'transform',
             onComplete: () => {
-              currentScene = targetScene;
               isTransitioning = false;
-              onSceneEnter(targetScene);
             }
           }
         );
@@ -3126,7 +3205,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     }
   }
 
-  // Tree Memories Button transitions forward to Scene 4 (Written in the Stars)
+  // Tree Memories Orb transitions forward to Scene 4 (Written in the Stars)
   memoriesBtn?.addEventListener('click', () => {
     if (treeAutoAdvanceTimer) clearTimeout(treeAutoAdvanceTimer);
     memoriesBtn.classList.remove('is-shown');
@@ -3135,14 +3214,93 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     goToScene(4);
   });
 
-  // Wire up all forward action buttons across all full-screen scenes
-  container.querySelectorAll('.btn-scene-next-hero, .btn-scene-next').forEach(btn => {
-    btn.addEventListener('click', (e) => {
+  // Tapping Shooting Star in Act 3 also ascends to Scene 4
+  starEl?.addEventListener('click', () => {
+    if (currentScene === 3) goToScene(4);
+  });
+
+  // Chapter Rail Dots + Continuous Flow Cues + Edge Swipe/Scroll Transitions
+  railDots.forEach(dot => {
+    dot.addEventListener('click', (e) => {
       e.stopPropagation();
-      const target = parseInt(btn.getAttribute('data-target') || btn.getAttribute('data-next') || '0', 10);
+      const target = parseInt(dot.getAttribute('data-scene') || '0', 10);
       if (target) goToScene(target);
     });
   });
+
+  container.querySelectorAll('.scene-flow-cue').forEach(cue => {
+    cue.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const target = parseInt(cue.getAttribute('data-flow-target') || '0', 10);
+      if (target) goToScene(target);
+    });
+  });
+
+  let edgeWheelLockUntil = 0;
+  function handleStageWheel(e) {
+    if (isTransitioning || currentScene < 3 || currentScene > 9) return;
+    if (e.target?.closest?.('.avi-3d-stage, .signature-canvas-wrapper')) return;
+    const now = performance.now();
+    if (now < edgeWheelLockUntil) return;
+
+    if (currentScene === 3) {
+      if (e.deltaY > 42 && treeCompleted) {
+        edgeWheelLockUntil = now + 1100;
+        goToScene(4);
+      }
+      return;
+    }
+
+    const activeSec = container.querySelector(`.romance-fullscreen-scene[data-scene="${currentScene}"]`);
+    if (!activeSec) return;
+    const atBottom = activeSec.scrollTop + activeSec.clientHeight >= activeSec.scrollHeight - 6;
+    const atTop = activeSec.scrollTop <= 4;
+
+    if (e.deltaY > 55 && atBottom && currentScene < 9) {
+      edgeWheelLockUntil = now + 1100;
+      if (currentScene === 4) triggerHyperdriveWarp();
+      else goToScene(currentScene + 1);
+    } else if (e.deltaY < -55 && atTop && currentScene > 4) {
+      edgeWheelLockUntil = now + 1100;
+      goToScene(currentScene - 1);
+    }
+  }
+  stage?.addEventListener('wheel', handleStageWheel, { passive: true });
+
+  let stageSwipeStartY = 0;
+  let stageSwipeStartX = 0;
+  let stageSwipeStartScrollTop = 0;
+  stage?.addEventListener('touchstart', (e) => {
+    if (!e.touches || !e.touches[0]) return;
+    stageSwipeStartY = e.touches[0].clientY;
+    stageSwipeStartX = e.touches[0].clientX;
+    const activeSec = container.querySelector(`.romance-fullscreen-scene[data-scene="${currentScene}"]`);
+    stageSwipeStartScrollTop = activeSec ? activeSec.scrollTop : 0;
+  }, { passive: true });
+
+  stage?.addEventListener('touchend', (e) => {
+    if (isTransitioning || currentScene < 3 || currentScene > 9 || !e.changedTouches || !e.changedTouches[0]) return;
+    if (e.target?.closest?.('.avi-3d-stage, .realistic-memory-book-container, .match-interactive-stage, .signature-canvas-wrapper')) return;
+    const dy = stageSwipeStartY - e.changedTouches[0].clientY; // positive = swipe up (advance)
+    const dx = Math.abs(stageSwipeStartX - e.changedTouches[0].clientX);
+    if (Math.abs(dy) < 70 || Math.abs(dy) < dx * 1.3) return;
+
+    if (currentScene === 3) {
+      if (dy > 75 && treeCompleted) goToScene(4);
+      return;
+    }
+    const activeSec = container.querySelector(`.romance-fullscreen-scene[data-scene="${currentScene}"]`);
+    if (!activeSec) return;
+    const atBottom = activeSec.scrollTop + activeSec.clientHeight >= activeSec.scrollHeight - 16;
+    const atTop = stageSwipeStartScrollTop <= 8 && activeSec.scrollTop <= 8;
+
+    if (dy > 75 && atBottom && currentScene < 9) {
+      if (currentScene === 4) triggerHyperdriveWarp();
+      else goToScene(currentScene + 1);
+    } else if (dy < -75 && atTop && currentScene > 4) {
+      goToScene(currentScene - 1);
+    }
+  }, { passive: true });
 
   // =========================================================================
   // ACT IV: FULL-SCREEN 60FPS CELESTIAL STARS TIMELINE ENGINE
@@ -3154,7 +3312,6 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   const timelineItems = container.querySelectorAll('.celestial-timeline-item');
   const hyperdriveWarpOverlay = container.querySelector('#hyperdriveWarpOverlay');
   const btnTimelineWarp = container.querySelector('#btnTimelineWarp');
-  const btnWarpToMixtapeDirect = container.querySelector('#btnWarpToMixtapeDirect');
 
   let activeConstIdx = 0;
   let constEngineReady = false;
@@ -3273,29 +3430,24 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
         });
       });
 
-      // Item node / card clicks
+      // Item node / card clicks: tapping an inactive card selects it; tapping active card advances along constellation or warps on final star
       timelineItems.forEach((item, i) => {
-        item.addEventListener('click', () => {
-          selectTimelineStar(i, false);
+        item.addEventListener('click', (e) => {
+          if (e.target?.closest?.('#btnTimelineWarp')) return;
+          if (activeConstIdx === i) {
+            if (i < constellationsList.length - 1) {
+              selectTimelineStar(i + 1, true);
+            } else {
+              triggerHyperdriveWarp();
+            }
+          } else {
+            selectTimelineStar(i, true);
+          }
         });
       });
 
-      // Next star buttons inside cards
-      container.querySelectorAll('.btn-star-step-next').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const nextIdx = parseInt(btn.getAttribute('data-next-star') || '0', 10);
-          selectTimelineStar(nextIdx, true);
-        });
-      });
-
-      // Warp triggers
+      // Warp trigger on final North Star
       btnTimelineWarp?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        triggerHyperdriveWarp();
-      });
-
-      btnWarpToMixtapeDirect?.addEventListener('click', (e) => {
         e.stopPropagation();
         triggerHyperdriveWarp();
       });
@@ -3488,12 +3640,11 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   const spoolLeft = container.querySelector('#spoolLeft');
   const spoolRight = container.querySelector('#spoolRight');
   const cassetteEqBars = container.querySelector('#cassetteEqBars');
-  const btnShuffleReasons = container.querySelector('#btnShuffleReasons');
+  const btnShuffleReasons = null;
   const reasonHeroCard = container.querySelector('#reasonHeroCard');
   const reasonCardBadge = container.querySelector('#reasonCardBadge');
   const reasonCardBody = container.querySelector('#reasonCardBody');
   const reasonPillItems = container.querySelectorAll('.reason-pill-item');
-  const btnMixtapeNextMilestones = container.querySelector('#btnMixtapeNextMilestones');
 
   let currentReasonIdx = 0;
   let currentTrackIdx = 0;
@@ -3699,7 +3850,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     }
   }
 
-  btnShuffleReasons?.addEventListener('click', () => {
+  reasonHeroCard?.addEventListener('click', () => {
     soundFx.pop(650);
     if (navigator.vibrate) navigator.vibrate(12);
     showReason(currentReasonIdx + 1);
@@ -3713,23 +3864,13 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     });
   });
 
-  btnMixtapeNextMilestones?.addEventListener('click', () => {
-    goToScene(6);
-  });
-
   function startMixtapeStage() {
     updateCassetteState(isPlaying);
     showReason(0);
     if (reasonsAutoTimer) clearInterval(reasonsAutoTimer);
     reasonsAutoTimer = setInterval(() => {
       if (currentScene === 5) showReason(currentReasonIdx + 1);
-    }, 4500);
-
-    // Ample comfortable listening time (60s)
-    if (mixtapeTimer) clearTimeout(mixtapeTimer);
-    mixtapeTimer = setTimeout(() => {
-      if (currentScene === 5) goToScene(6);
-    }, 60000);
+    }, 5200);
   }
 
   // =========================================================================
@@ -3823,10 +3964,18 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
         }
       });
 
-      // Tap / Click to center card and show story
+      // Tap / Click: first tap centers the 3D memory card; second tap on the focused front card glides into The Sacred Letter
       cardEl.addEventListener('click', (e) => {
         e.stopPropagation();
-        focusCylinderCard(i, true);
+        if (Math.abs(dragVelocity) > 25) return;
+        const alreadyFocused = (i === activeReelIdx) && Math.abs(((i * cylinderAngleStep - targetAngle + 180) % 360 + 360) % 360 - 180) < 16;
+        if (alreadyFocused) {
+          soundFx.sparkle();
+          chime(660, 880);
+          goToScene(7);
+        } else {
+          focusCylinderCard(i, true);
+        }
       });
 
       avi3dScene.appendChild(cardEl);
@@ -3906,11 +4055,11 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
         if (!isVisible) return;
 
         const x = Math.sin(rad) * radius;
-        const z = (Math.cos(rad) - 1) * radius;
+        const z = (Math.cos(rad) - 1) * (radius * 0.55) + 95;
         const rotY = diff;
         const rotZ = diff * 0.05;
         const scale = 0.72 + 0.28 * Math.max(0, Math.cos(rad));
-        const opacity = Math.min(1, Math.max(0.2, Math.cos(rad) * 1.1));
+        const opacity = Math.min(1, Math.max(0.28, Math.cos(rad) * 1.15));
 
         card.style.transform = `translate3d(${x.toFixed(1)}px, 0px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) rotateZ(${rotZ.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
         card.style.opacity = opacity.toFixed(2);
@@ -3932,7 +4081,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     if (avi3dStage) avi3dStage.style.cursor = 'grabbing';
   });
 
-  window.addEventListener('pointermove', (e) => {
+  const onAviPointerMove = (e) => {
     if (!isDragging) return;
     const deltaX = e.clientX - dragStartX;
     targetAngle = dragStartAngle - deltaX * 0.32;
@@ -3942,7 +4091,8 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     dragVelocity = 0.6 * dragVelocity + ((-0.32 * (e.clientX - dragLastX)) / dt) * 0.4;
     dragLastX = e.clientX;
     dragLastTime = now;
-  });
+  };
+  window.addEventListener('pointermove', onAviPointerMove);
 
   const onPointerEnd = () => {
     if (!isDragging) return;
@@ -4031,11 +4181,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   const rightPageNum = container.querySelector('#rightPageNum');
   const bookPageCurlTab = container.querySelector('#bookPageCurlTab');
 
-  // Book Navigation elements
-  const btnBookPrevPage = container.querySelector('#btnBookPrevPage');
-  const btnBookNextPage = container.querySelector('#btnBookNextPage');
-  const btnBookActionTurn = container.querySelector('#btnBookActionTurn');
-  const btnBookActionText = container.querySelector('#btnBookActionText');
+  // Book Navigation elements (Gesture + Page Surface Clicks, zero Prev/Next arrow clutter)
   const bookChapterCounter = container.querySelector('#bookChapterCounter');
   const bookChapterPills = container.querySelectorAll('.book-chapter-pill');
 
@@ -4074,18 +4220,13 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     bookChapterPills.forEach((pill, i) => {
       pill.classList.toggle('active', i === idx);
     });
-
-    if (btnBookActionText) {
-      if (idx === milestonesList.length - 1) {
-        btnBookActionText.textContent = 'Proceed to The Sacred Letter 🔥';
-      } else {
-        btnBookActionText.textContent = 'Turn to Next Chapter';
-      }
-    }
   }
 
   function turnBookPage(dir, userInitiated = true) {
-    if (isTurningPage) return;
+    if (isTurningPage && bookSpreadSurface) {
+      gsap.killTweensOf(bookSpreadSurface);
+      isTurningPage = false;
+    }
 
     const nextIdx = currentMilestoneIdx + dir;
     if (nextIdx < 0) return;
@@ -4097,6 +4238,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       return;
     }
 
+    currentMilestoneIdx = nextIdx;
     isTurningPage = true;
     soundFx.paperTurn();
     if (navigator.vibrate) navigator.vibrate(22);
@@ -4105,20 +4247,19 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
 
     if (bookSpreadSurface) {
       gsap.to(bookSpreadSurface, {
-        rotationY: isForward ? -18 : 18,
-        scale: 0.96,
-        duration: 0.22,
+        rotationY: isForward ? -14 : 14,
+        scale: 0.97,
+        duration: 0.16,
         ease: 'power2.in',
         onComplete: () => {
-          currentMilestoneIdx = nextIdx;
           updateBookContent(currentMilestoneIdx);
 
           gsap.fromTo(bookSpreadSurface,
-            { rotationY: isForward ? 18 : -18, scale: 0.96 },
+            { rotationY: isForward ? 14 : -14, scale: 0.97 },
             {
               rotationY: 0,
               scale: 1,
-              duration: 0.34,
+              duration: 0.28,
               ease: 'back.out(1.15)',
               onComplete: () => {
                 isTurningPage = false;
@@ -4128,7 +4269,6 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
         }
       });
     } else {
-      currentMilestoneIdx = nextIdx;
       updateBookContent(currentMilestoneIdx);
       isTurningPage = false;
     }
@@ -4145,18 +4285,13 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     }
   }
 
-  // Event Listeners for Memory Book
-  btnBookNextPage?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    turnBookPage(1, true);
-  });
-
-  btnBookPrevPage?.addEventListener('click', (e) => {
+  // Event Listeners for Memory Book: tap left leaf -> back, tap right leaf or corner curl -> turn forward (final page enters Sacred Letter)
+  bookPageLeft?.addEventListener('click', (e) => {
     e.stopPropagation();
     turnBookPage(-1, true);
   });
 
-  btnBookActionTurn?.addEventListener('click', (e) => {
+  bookPageRight?.addEventListener('click', (e) => {
     e.stopPropagation();
     turnBookPage(1, true);
   });
@@ -4218,7 +4353,8 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   const envelopeBurnMask = container.querySelector('#envelopeBurnMask');
   const parchmentLetter = container.querySelector('#parchmentLetter');
   const letterInstructionText = container.querySelector('#letterInstructionText');
-  const btnLetterNextLanterns = container.querySelector('#btnLetterNextLanterns');
+  const letterForwardAction = container.querySelector('#letterForwardAction');
+  const letterSignoff = container.querySelector('#letterSignoff');
 
   let matchStriken = false;
   let isRubbingMatch = false;
@@ -4353,15 +4489,13 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
           }
 
           if (letterInstructionText) {
-            letterInstructionText.innerHTML = '✨ Royal seal melted. Read our sacred confession below ♡';
-            letterInstructionText.style.color = '#34d399';
+            letterInstructionText.innerHTML = '✦ Royal seal melted. Read our sacred confession below &amp; tap the heart when ready ♡';
+            letterInstructionText.style.color = '#065f46';
           }
-
-          // Auto-advance safety timer after comfortable reading time (35s)
-          if (letterTimer) clearTimeout(letterTimer);
-          letterTimer = setTimeout(() => {
-            if (currentScene === 7) goToScene(8);
-          }, 35000);
+          if (letterForwardAction) {
+            letterForwardAction.style.display = 'flex';
+            gsap.fromTo(letterForwardAction, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, delay: 0.4 });
+          }
         }, 750);
       }
     });
@@ -4468,7 +4602,18 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     });
   });
 
-  btnLetterNextLanterns?.addEventListener('click', () => {
+  // Tapping directly on the wax seal also strikes the match & melts it
+  waxSealWrapper?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!matchStriken) btnStrikeMatch?.click();
+  });
+
+  // Tapping the glowing heart signoff at bottom of parchment ignites into Sky Lanterns
+  letterSignoff?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!matchStriken) return;
+    soundFx.sparkle();
+    chime(660, 920);
     goToScene(8);
   });
 
@@ -4489,13 +4634,14 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   // ACT VIII: TWILIGHT SKY LANTERNS (THREE.JS WEBGL + RELEASE)
   // =========================================================================
   const btnReleaseMoreLanterns = container.querySelector('#btnReleaseMoreLanterns');
+  const skyLanternsTapStage = container.querySelector('#skyLanternsTapStage');
   const lanternField = container.querySelector('#floatingLanternField');
 
-  function spawnOneLantern() {
+  function spawnOneLantern(xPct = null) {
     if (!lanternField) return;
     const l = document.createElement('div');
     l.className = 'twilight-lantern';
-    const startX = Math.random() * 85 + 5;
+    const startX = typeof xPct === 'number' ? Math.max(5, Math.min(90, xPct)) : (Math.random() * 85 + 5);
     const duration = Math.random() * 5 + 7;
     const scale = Math.random() * 0.4 + 0.8;
     l.style.left = `${startX}%`;
@@ -4509,24 +4655,37 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     setTimeout(() => { if (typeof l?.remove === 'function') l.remove(); }, duration * 1000);
   }
 
-  function spawnLanternBatch(count = 4) {
-    for (let i = 0; i < count; i++) setTimeout(spawnOneLantern, i * 350);
+  function spawnLanternBatch(count = 4, xPct = null) {
+    for (let i = 0; i < count; i++) setTimeout(() => spawnOneLantern(xPct !== null ? xPct + (Math.random() - 0.5) * 14 : null), i * 280);
   }
 
   function startLanternsStage() {
+    if (!threeLanternsSky) {
+      const mountEl = container.querySelector('#lanternsSkyStage');
+      if (mountEl) threeLanternsSky = initThreeLanternsSky(mountEl);
+    }
     if (master3D) master3D.releaseLanterns(6);
+    if (threeLanternsSky) threeLanternsSky.releaseBatch(6);
     spawnLanternBatch(4);
-    // Auto-advance to Chapter IX (Treaty) after 8s
-    if (lanternsTimer) clearTimeout(lanternsTimer);
-    lanternsTimer = setTimeout(() => {
-      if (currentScene === 8) goToScene(9);
-    }, 8500);
   }
 
-  btnReleaseMoreLanterns?.addEventListener('click', () => {
+  skyLanternsTapStage?.addEventListener('click', (e) => {
+    if (e.target?.closest?.('#btnReleaseMoreLanterns')) return;
+    const rect = skyLanternsTapStage.getBoundingClientRect();
+    const xPct = rect.width ? ((e.clientX - rect.left) / rect.width) * 100 : 50;
+    soundFx.sparkle();
+    if (navigator.vibrate) navigator.vibrate(14);
+    spawnLanternBatch(2, xPct);
+    if (threeLanternsSky) threeLanternsSky.releaseBatch(3);
+    if (master3D) master3D.releaseLanterns(2);
+  });
+
+  btnReleaseMoreLanterns?.addEventListener('click', (e) => {
+    e.stopPropagation();
     soundFx.sparkle();
     if (navigator.vibrate) navigator.vibrate(20);
-    spawnLanternBatch(6);
+    spawnLanternBatch(5);
+    if (threeLanternsSky) threeLanternsSky.releaseBatch(6);
     if (master3D) master3D.releaseLanterns(6);
   });
 
@@ -4643,7 +4802,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   });
 
   // =========================================================================
-  // ACT X: HEARTFELT THANK YOU & CLEAN REWATCH OPTION
+  // ACT X: HEARTFELT THANK YOU & CLEAN REWATCH OPTION (SINGLE UNIFIED HANDLER)
   // =========================================================================
   btnWatchAgainMasterpiece?.addEventListener('click', () => {
     clearAllSceneTimers();
@@ -4665,13 +4824,14 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     if (goldenWaxStamp) goldenWaxStamp.classList.remove('stamped');
     if (signatureStatusBadge) signatureStatusBadge.style.display = 'none';
     if (btnAffixTreaty) {
-      btnAffixTreaty.innerHTML = '💍 Affix Royal Seal &amp; Sign Treaty';
+      btnAffixTreaty.innerHTML = 'Affix Royal Seal &amp; Sign Treaty ✦';
       btnAffixTreaty.disabled = false;
     }
     if (waxSealStamp) waxSealStamp.classList.remove('burned');
     if (matchFlame) matchFlame.style.display = 'none';
     if (waxSealWrapper) waxSealWrapper.style.display = 'flex';
     if (parchmentLetter) parchmentLetter.classList.remove('visible');
+    if (letterForwardAction) letterForwardAction.style.display = 'none';
     if (matchStick) {
       matchStick.style.opacity = '1';
       matchStick.style.transform = 'none';
@@ -4682,7 +4842,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       envelopeBurnMask.style.opacity = '0';
     }
     if (letterInstructionText) {
-      letterInstructionText.innerHTML = '⇄ Rub or drag the matchstick across the striker to ignite the flame &amp; melt the wax seal 🔥';
+      letterInstructionText.innerHTML = '⇄ Rub matchstick across striker (or tap the wax seal) to melt the seal &amp; unseal ✦';
       letterInstructionText.style.color = '';
     }
     frictionScore = 0;
@@ -4695,70 +4855,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       gsap.set(sc, { opacity: 0 });
     });
 
-    // 3. Fullscreen transition back to Scene 1 (Gate)
-    goToScene(1);
-
-    // 4. Rewind audio to 0:00 and autoplay
-    if (audioEl) {
-      audioEl.currentTime = 0;
-      audioEl.play().then(() => {
-        setPlaying(true);
-        updateCassetteState(true);
-      }).catch(() => {});
-    }
-  });  // =========================================================================
-  // ACT X: HEARTFELT THANK YOU & CLEAN REWATCH OPTION
-  // =========================================================================
-  btnWatchAgainMasterpiece?.addEventListener('click', () => {
-    chime(650, 850);
-    soundFx.whoosh();
-    if (navigator.vibrate) navigator.vibrate([25, 45, 25]);
-
-    // 1. Reset all state flags
-    isTreatyAffixed = false;
-    hasSignedTreaty = false;
-    matchStriken = false;
-    currentMilestoneIdx = 0;
-    activeConstIdx = 0;
-
-    if (sigCtx && sigCanvas) {
-      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
-    }
-    if (sigWatermark) sigWatermark.style.opacity = '0.6';
-    if (goldenWaxStamp) goldenWaxStamp.classList.remove('stamped');
-    if (signatureStatusBadge) signatureStatusBadge.style.display = 'none';
-    if (btnAffixTreaty) {
-      btnAffixTreaty.innerHTML = '💍 Affix Royal Seal &amp; Sign Treaty';
-      btnAffixTreaty.disabled = false;
-    }
-    if (waxSealStamp) waxSealStamp.classList.remove('burned');
-    if (matchFlame) matchFlame.style.display = 'none';
-    if (waxSealWrapper) waxSealWrapper.style.display = 'flex';
-    if (parchmentLetter) parchmentLetter.classList.remove('visible');
-    if (matchStick) {
-      matchStick.style.opacity = '1';
-      matchStick.style.transform = 'none';
-    }
-    if (matchHead) matchHead.style.filter = '';
-    if (envelopeBurnMask) {
-      envelopeBurnMask.style.display = 'none';
-      envelopeBurnMask.style.opacity = '0';
-    }
-    if (letterInstructionText) {
-      letterInstructionText.innerHTML = '⇄ Rub or drag the matchstick across the striker to ignite the flame &amp; melt the wax seal 🔥';
-      letterInstructionText.style.color = '';
-    }
-    frictionScore = 0;
-    isRubbingMatch = false;
-
-    // 2. Hide all fullscreen scenes
-    container.querySelectorAll('.romance-fullscreen-scene').forEach(sc => {
-      sc.classList.remove('active');
-      sc.style.display = 'none';
-      gsap.set(sc, { opacity: 0 });
-    });
-
-    // 3. Fullscreen transition back to Scene 1 (Gate)
+    // 3. Transition smoothly back to Scene 1 (Blossom Gate)
     goToScene(1);
 
     // 4. Rewind audio to 0:00 and autoplay
@@ -4780,13 +4877,28 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   });
 
   return function cleanup() {
+    clearAllSceneTimers();
+    if (pillTimer) clearTimeout(pillTimer);
     window.removeEventListener('resize', onResize);
+    window.removeEventListener('resize', resizeConstCanvas);
+    window.removeEventListener('pointermove', onAviPointerMove);
+    window.removeEventListener('pointerup', onPointerEnd);
+    window.removeEventListener('pointercancel', onPointerEnd);
+    window.removeEventListener('pointermove', handlePointerMove);
+    window.removeEventListener('touchmove', handlePointerMove);
+    window.removeEventListener('pointerup', handlePointerUp);
+    window.removeEventListener('touchend', handlePointerUp);
+    window.removeEventListener('mouseup', endSigDraw);
+    document.removeEventListener('fullscreenchange', updateFsButton);
+    document.removeEventListener('webkitfullscreenchange', updateFsButton);
     try { treeStop(); } catch (_) {}
     try { stopBeat(); } catch (_) {}
     if (filmTL) try { filmTL.kill(); } catch (_) {}
     if (audioEl) try { audioEl.pause(); } catch (_) {}
     try { destroyLenisScroll(); } catch (_) {}
+    if (aviRafId) cancelAnimationFrame(aviRafId);
     if (constRafId) cancelAnimationFrame(constRafId);
+    if (sparksAnimId) cancelAnimationFrame(sparksAnimId);
     if (zoomInstance) {
       try { zoomInstance.detach(); } catch (_) {}
     }

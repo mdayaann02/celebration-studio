@@ -329,8 +329,11 @@ button, [role="button"], .btn {
   to { transform: rotate(360deg); }
 }
 
-/* Track Information Popover Pill */
+/* Track Information Popover Pill (absolute so closed width doesn't collide with top-left controls) */
 .cd-track-pill {
+  position: absolute;
+  right: 54px;
+  top: 50%;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -344,9 +347,12 @@ button, [role="button"], .btn {
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
+  max-width: min(52vw, 220px);
+  overflow: hidden;
+  text-overflow: ellipsis;
   pointer-events: none;
   opacity: 0;
-  transform: translateX(10px) scale(0.92);
+  transform: translateY(-50%) translateX(10px) scale(0.92);
   transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
 }
@@ -354,7 +360,7 @@ button, [role="button"], .btn {
 .corner-mini-cd-player:hover .cd-track-pill,
 .cd-track-pill.visible {
   opacity: 1;
-  transform: translateX(0) scale(1);
+  transform: translateY(-50%) translateX(0) scale(1);
 }
 
 .cd-pill-equalizer {
@@ -16094,27 +16100,31 @@ textarea,
 
 .twilight-lantern {
   position: absolute;
-  bottom: -60px;
-  width: 38px;
-  height: 52px;
+  bottom: -70px;
+  width: 44px;
+  height: 60px;
   pointer-events: none;
-  animation: lanternFloatUp 10s ease-in forwards;
-  filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.8));
+  animation: lanternFloatUp 10.5s ease-in forwards;
+  filter: drop-shadow(0 0 18px rgba(251, 146, 60, 0.72));
 }
 
 @keyframes lanternFloatUp {
   0% {
-    transform: translateY(0) scale(0.8) rotate(0deg);
+    transform: translateY(0) scale(0.75) rotate(-3deg);
     opacity: 0;
   }
-  10% {
-    opacity: 1;
+  12% {
+    opacity: 0.96;
+  }
+  50% {
+    transform: translateY(-210px) translateX(10px) scale(0.96) rotate(3deg);
+    opacity: 0.92;
   }
   85% {
-    opacity: 0.9;
+    opacity: 0.85;
   }
   100% {
-    transform: translateY(-440px) scale(1.1) rotate(6deg);
+    transform: translateY(-460px) translateX(-8px) scale(1.06) rotate(-2deg);
     opacity: 0;
   }
 }
@@ -16122,29 +16132,41 @@ textarea,
 .lantern-paper {
   position: absolute;
   inset: 0;
-  border-radius: 6px 6px 4px 4px;
-  background: radial-gradient(circle at 50% 65%, #fffbeb 0%, #fbbf24 60%, #ea580c 100%);
+  border-radius: 50% 50% 24% 24% / 38% 38% 12% 12%;
+  background:
+    repeating-linear-gradient(90deg, rgba(124, 45, 18, 0.14) 0px, rgba(124, 45, 18, 0.14) 1px, transparent 1px, transparent 10px),
+    radial-gradient(ellipse at 50% 78%, #fffef2 0%, #fde047 26%, #fb923c 56%, #c2410c 84%, rgba(107, 29, 18, 0.94) 100%);
+  border-bottom: 2px solid #451a03;
+  box-shadow: inset 0 6px 12px rgba(67, 20, 7, 0.45), inset 0 -10px 16px rgba(255, 251, 235, 0.75), 0 0 22px rgba(251, 146, 60, 0.55);
   display: flex;
   align-items: center;
   justify-content: center;
+  animation: lanternCandleFlicker 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes lanternCandleFlicker {
+  0% { filter: brightness(0.95); }
+  50% { filter: brightness(1.08); }
+  100% { filter: brightness(0.98); }
 }
 
 .lantern-heart {
-  color: rgba(136, 19, 55, 0.75);
-  font-size: 16px;
+  color: rgba(124, 45, 18, 0.58);
+  font-size: 13px;
   font-weight: 700;
+  margin-top: 6px;
 }
 
 .lantern-flame {
   position: absolute;
-  bottom: -4px;
+  bottom: -2px;
   left: 50%;
   transform: translateX(-50%);
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #fef08a;
-  box-shadow: 0 0 10px #f59e0b, 0 0 20px #ef4444;
+  width: 8px;
+  height: 11px;
+  border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(circle at 50% 60%, #ffffff 0%, #fef08a 45%, #f97316 100%);
+  box-shadow: 0 0 12px #fbbf24, 0 0 24px rgba(249, 115, 22, 0.85);
 }
 
 .btn-release-lanterns-glow {
@@ -17916,7 +17938,7 @@ textarea,
   width: 100%;
   max-width: 720px;
   margin: auto;
-  padding: 40px 16px 80px;
+  padding: max(76px, calc(env(safe-area-inset-top, 0px) + 64px)) 16px 96px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -17995,7 +18017,7 @@ textarea,
 
 @media (max-width: 640px) {
   .scene-inner-wrap {
-    padding: 24px 12px 64px;
+    padding: max(76px, calc(env(safe-area-inset-top, 0px) + 64px)) 12px 96px;
   }
 
   .fullscreen-scene-nav {
@@ -20482,7 +20504,7 @@ html, body {
   width: 100%;
   max-width: 860px;
   margin: 0 auto;
-  padding: 20px 16px 80px;
+  padding: max(76px, calc(env(safe-area-inset-top, 0px) + 64px)) 16px 96px;
   box-sizing: border-box;
 }
 
@@ -24639,4 +24661,338 @@ body:has(#bloomContainer) {
     padding: 4px 10px;
     font-size: 10.5px;
   }
+}
+
+/* =========================================================================
+   LONG ROMANCE CONTINUOUS DYNAMIC FLOW, CONTRAST & HUD REFINEMENTS
+   ========================================================================= */
+
+/* Avoid overlapping bottom-right Customize pill in Landing Preview Mode */
+body:has(.floating-creator-back-pill) .playful-reaction-dock {
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* Tree Orb CTA replacing rectangular "Continue" button */
+.romance-orb-cta {
+  position: absolute !important;
+  left: 50% !important;
+  bottom: max(28px, calc(env(safe-area-inset-bottom, 0px) + 22px)) !important;
+  transform: translateX(-50%) translateY(14px) !important;
+  z-index: 12 !important;
+  display: none !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 11px 20px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 250, 252, 0.88) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border: 1.5px solid rgba(225, 29, 72, 0.35) !important;
+  color: #881337 !important;
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.3px !important;
+  box-shadow: 0 10px 30px rgba(225, 29, 72, 0.22), 0 0 18px rgba(251, 191, 36, 0.28) !important;
+  cursor: pointer !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  white-space: nowrap !important;
+  max-width: 90vw !important;
+  transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease !important;
+}
+.romance-orb-cta.is-shown {
+  display: inline-flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transform: translateX(-50%) translateY(0) !important;
+}
+.romance-orb-cta:hover {
+  transform: translateX(-50%) translateY(-2px) scale(1.03) !important;
+  box-shadow: 0 14px 36px rgba(225, 29, 72, 0.34), 0 0 24px rgba(251, 191, 36, 0.42) !important;
+}
+.orb-cta-pulse {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f43f5e, #fbbf24);
+  color: #fff;
+  font-size: 12px;
+  animation: orbPulseBeat 2s ease-in-out infinite;
+}
+@keyframes orbPulseBeat {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.45); }
+  50% { transform: scale(1.12); box-shadow: 0 0 0 8px rgba(244, 63, 94, 0); }
+}
+
+/* Right-Edge Minimal Floating Chapter Constellation Rail */
+.romance-chapter-rail {
+  position: fixed;
+  right: max(10px, env(safe-area-inset-right, 0px));
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 9998;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 4px;
+}
+.rail-dot-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 3px 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.rail-dot-core {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(136, 19, 55, 0.28);
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rail-dot-btn.active .rail-dot-core {
+  width: 11px;
+  height: 11px;
+  background: linear-gradient(135deg, #f43f5e, #fbbf24);
+  border-color: #ffffff;
+  box-shadow: 0 0 12px rgba(244, 63, 94, 0.7);
+}
+.rail-dot-label {
+  opacity: 0;
+  transform: translateX(6px);
+  pointer-events: none;
+  background: rgba(255, 252, 250, 0.92);
+  color: #6e0a31;
+  border: 1px solid rgba(244, 114, 182, 0.35);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(136, 19, 55, 0.14);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.rail-dot-btn:hover .rail-dot-label {
+  opacity: 1;
+  transform: translateX(0);
+}
+@media (max-width: 640px) {
+  .rail-dot-label { display: none; }
+  .romance-chapter-rail { right: 4px; gap: 6px; }
+}
+
+/* Soft Interactive Gesture / Flow Prompt (replaces clunky "Proceed to Chapter X" walls) */
+.scene-flow-cue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 20px;
+  margin-bottom: 12px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px dashed rgba(225, 29, 72, 0.38);
+  color: #881337;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 20px rgba(180, 50, 90, 0.12);
+  transition: all 0.25s ease;
+  text-align: center;
+  max-width: 92%;
+}
+.scene-flow-cue:hover {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: #f43f5e;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(225, 29, 72, 0.22);
+}
+.flow-cue-pulse {
+  color: #e11d48;
+  font-size: 14px;
+  animation: orbPulseBeat 2.2s ease-in-out infinite;
+}
+
+/* Interactive Celestial Cards & Reasons Card & Signoff */
+.celestial-timeline-item {
+  cursor: pointer;
+}
+.star-tap-beacon {
+  color: #f43f5e;
+  font-size: 14px;
+  opacity: 0.75;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+.celestial-timeline-item.active .star-tap-beacon {
+  opacity: 1;
+  transform: scale(1.25) rotate(22deg);
+}
+.interactive-flip-card {
+  cursor: pointer;
+}
+.interactive-flip-card:hover {
+  transform: translateY(-3px) scale(1.01);
+  border-color: rgba(244, 63, 94, 0.55) !important;
+}
+.interactive-signoff {
+  cursor: pointer;
+  border-radius: 14px;
+  padding: 14px 12px 10px;
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+.interactive-signoff:hover {
+  background: rgba(244, 63, 94, 0.08);
+  transform: translateY(-2px);
+}
+.signoff-continue-hint {
+  margin-top: 8px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #be123c;
+  opacity: 0.85;
+}
+
+/* Scene 6 3D Reel isolation & Book direct surface clicks */
+.avi-3d-stage {
+  isolation: isolate;
+}
+.avi-3d-scene {
+  transform: translateY(16px) translateZ(0px) rotateX(6deg) !important;
+}
+.book-page-left,
+.book-page-right {
+  cursor: pointer;
+}
+.book-gesture-hint {
+  margin-top: 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #7a4a55;
+  text-align: center;
+  max-width: 440px;
+}
+
+/* Scene 8 Rich Twilight Sky Lantern Backdrop + Contrast */
+#sceneLanterns {
+  background: radial-gradient(circle at 50% 28%, #2e103b 0%, #4c113d 42%, #7f1542 78%, #1f0620 100%) !important;
+}
+.lanterns-header-contrast .lantern-pill-dark {
+  background: rgba(251, 191, 36, 0.16) !important;
+  border-color: rgba(251, 191, 36, 0.45) !important;
+  color: #fde68a !important;
+}
+.lanterns-header-contrast .lantern-title-glow {
+  color: #fff7ed !important;
+  text-shadow: 0 2px 18px rgba(251, 191, 36, 0.45) !important;
+}
+.lanterns-header-contrast .lantern-desc-glow {
+  color: #fce7f3 !important;
+}
+.lanterns-flow-cue {
+  background: rgba(28, 10, 32, 0.72) !important;
+  border-color: rgba(251, 191, 36, 0.45) !important;
+  color: #fef3c7 !important;
+}
+.lanterns-flow-cue .flow-cue-pulse {
+  color: #fbbf24;
+}
+
+/* Fix Light-Blush Text Contrast Bugs in Scenes 5, 7, 9 */
+.cassette-track-meta,
+.reasons-section-subhead {
+  color: #7a4a55 !important;
+}
+.wax-hint-text {
+  color: #881337 !important;
+  text-shadow: none !important;
+}
+.signature-canvas-label {
+  color: #92400e !important;
+}
+.btn-clear-sig {
+  border-color: rgba(136, 19, 55, 0.35) !important;
+  color: #881337 !important;
+}
+.btn-clear-sig:hover {
+  background: rgba(244, 63, 94, 0.12) !important;
+  color: #6e0a31 !important;
+}
+
+/* Realistic Twilight Lantern Sky Stage (Scene 8) */
+.sky-lanterns-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 580px;
+  min-height: 360px;
+  margin: 4px auto 12px;
+  border-radius: 26px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 92%, rgba(251, 146, 60, 0.18) 0%, transparent 60%),
+    radial-gradient(ellipse at 50% 30%, rgba(46, 16, 59, 0.9) 0%, rgba(22, 6, 30, 0.96) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  box-shadow: 0 24px 60px rgba(10, 4, 18, 0.65), inset 0 0 60px rgba(251, 146, 60, 0.08);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  cursor: pointer;
+}
+@media (min-width: 680px) {
+  .sky-lanterns-wrapper {
+    min-height: 430px;
+  }
+}
+.lanterns-threejs-container,
+.floating-lantern-field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+}
+.floating-lantern-field {
+  z-index: 3;
+}
+.lanterns-actions {
+  position: relative;
+  z-index: 5;
+  padding: 18px 16px;
+}
+.btn-release-lantern {
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(251, 191, 36, 0.65);
+  background: rgba(24, 9, 28, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #fef3c7;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 26px rgba(251, 146, 60, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.btn-release-lantern:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 12px 32px rgba(251, 146, 60, 0.55);
 }
