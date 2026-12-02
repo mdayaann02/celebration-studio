@@ -24730,67 +24730,13 @@ body:has(.floating-creator-back-pill) .playful-reaction-dock {
   50% { transform: scale(1.12); box-shadow: 0 0 0 8px rgba(244, 63, 94, 0); }
 }
 
-/* Right-Edge Minimal Floating Chapter Constellation Rail */
-.romance-chapter-rail {
-  position: fixed;
-  right: max(10px, env(safe-area-inset-right, 0px));
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 9998;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-  padding: 8px 4px;
+/* Hide native right-side scrollbars while preserving smooth scroll/wheel page transitions */
+.romance-fullscreen-scene {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
 }
-.rail-dot-btn {
-  appearance: none;
-  background: transparent;
-  border: none;
-  padding: 3px 4px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-}
-.rail-dot-core {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: rgba(136, 19, 55, 0.28);
-  border: 1.5px solid rgba(255, 255, 255, 0.72);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.rail-dot-btn.active .rail-dot-core {
-  width: 11px;
-  height: 11px;
-  background: linear-gradient(135deg, #f43f5e, #fbbf24);
-  border-color: #ffffff;
-  box-shadow: 0 0 12px rgba(244, 63, 94, 0.7);
-}
-.rail-dot-label {
-  opacity: 0;
-  transform: translateX(6px);
-  pointer-events: none;
-  background: rgba(255, 252, 250, 0.92);
-  color: #6e0a31;
-  border: 1px solid rgba(244, 114, 182, 0.35);
-  border-radius: 999px;
-  padding: 3px 9px;
-  font-size: 10.5px;
-  font-weight: 700;
-  white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(136, 19, 55, 0.14);
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-.rail-dot-btn:hover .rail-dot-label {
-  opacity: 1;
-  transform: translateX(0);
-}
-@media (max-width: 640px) {
-  .rail-dot-label { display: none; }
-  .romance-chapter-rail { right: 4px; gap: 6px; }
+.romance-fullscreen-scene::-webkit-scrollbar {
+  display: none !important;
 }
 
 /* Soft Interactive Gesture / Flow Prompt (replaces clunky "Proceed to Chapter X" walls) */

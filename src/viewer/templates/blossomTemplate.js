@@ -410,26 +410,6 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
         <span class="orb-cta-text">Touch the Rising Stars to Continue</span>
       </button>
 
-      <!-- FLOATING AMBIENT CHAPTER RAIL (REPLACES STATIC NEXT/PREVIOUS WALLS) -->
-      <nav class="romance-chapter-rail" id="romanceChapterRail" aria-label="Story Chapters">
-        ${[
-          { s: 1, act: 'gate', label: 'I · The Blossom' },
-          { s: 2, act: 'cupid', label: 'II · Cupid Arrow' },
-          { s: 3, act: 'tree', label: 'III · Wish Tree' },
-          { s: 4, act: 'stars', label: 'IV · The Stars' },
-          { s: 5, act: 'cassette', label: 'V · Soundtrack' },
-          { s: 6, act: 'timeline', label: 'VI · Memories' },
-          { s: 7, act: 'letter', label: 'VII · Letter' },
-          { s: 8, act: 'lanterns', label: 'VIII · Lanterns' },
-          { s: 9, act: 'finale', label: 'IX · Our Treaty' }
-        ].map((ch, idx) => `
-          <button type="button" class="rail-dot-btn ${idx === 0 ? 'active' : ''}" data-scene="${ch.s}" data-act="${ch.act}" aria-label="${ch.label}" title="${ch.label}">
-            <span class="rail-dot-label">${ch.label}</span>
-            <span class="rail-dot-core"></span>
-          </button>
-        `).join('')}
-      </nav>
-
       <!-- UPPER-LEFT FLOATING FULLSCREEN TOGGLE -->
       <button type="button" class="corner-fullscreen-btn" id="romanceFullscreenBtn" aria-label="Toggle Full Screen" title="Toggle Fullscreen Edge-to-Edge">
         <span class="fs-icon" aria-hidden="true">
@@ -1198,14 +1178,6 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   }
   document.addEventListener('fullscreenchange', updateFsButton);
   document.addEventListener('webkitfullscreenchange', updateFsButton);
-
-  // Floating Ambient Chapter Rail
-  const railDots = container.querySelectorAll('.rail-dot-btn');
-  function setActiveDockChip(actName) {
-    railDots.forEach(b => {
-      b.classList.toggle('active', b.getAttribute('data-act') === actName);
-    });
-  }
 
   // Math helpers
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -2114,7 +2086,6 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     lastPetal = 0;
     replayArmed = false;
     treeCompleted = false;
-    setActiveDockChip('tree');
     buildScene();
     if (!treeRAF) treeRAF = requestAnimationFrame(treeFrame);
   }
@@ -2323,7 +2294,6 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       onComplete: () => {
         gsap.set(field, { autoAlpha: 0 });
         currentScene = 3;
-        setActiveDockChip('tree');
         treeStart();
         gsap.to(bloom, { autoAlpha: 0, duration: 1.15, ease: 'power2.out' });
       },
@@ -2473,7 +2443,6 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       memoriesBtn.hidden = true;
       memoriesBtn.style.display = 'none';
     }
-    setActiveDockChip('cupid');
     gsap.set(hero, { autoAlpha: 1 });
     refreshRig();
     setDraw(0);
@@ -3121,17 +3090,6 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       master3D.dollyForward();
     }
 
-    setActiveDockChip(
-      targetScene === 1 ? 'gate' :
-      targetScene === 2 ? 'cupid' :
-      targetScene === 3 ? 'tree' :
-      targetScene === 4 ? 'stars' :
-      targetScene === 5 ? 'cassette' :
-      targetScene === 6 ? 'timeline' :
-      targetScene === 7 ? 'letter' :
-      targetScene === 8 ? 'lanterns' : 'finale'
-    );
-
     // Hide all scenes first to ensure true full-screen isolation
     container.querySelectorAll('.romance-fullscreen-scene').forEach(sc => {
       const scIdx = parseInt(sc.getAttribute('data-scene') || '0', 10);
@@ -3219,15 +3177,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     if (currentScene === 3) goToScene(4);
   });
 
-  // Chapter Rail Dots + Continuous Flow Cues + Edge Swipe/Scroll Transitions
-  railDots.forEach(dot => {
-    dot.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const target = parseInt(dot.getAttribute('data-scene') || '0', 10);
-      if (target) goToScene(target);
-    });
-  });
-
+  // Continuous Scroll Up / Down & Flow Cues across Chapters 3..9
   container.querySelectorAll('.scene-flow-cue').forEach(cue => {
     cue.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -3237,32 +3187,90 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   });
 
   let edgeWheelLockUntil = 0;
+  let edgeWheelAccum = 0;
+  let edgeWheelResetTimer = null;
   function handleStageWheel(e) {
-    if (isTransitioning || currentScene < 3 || currentScene > 9) return;
+    if (currentScene < 1 || currentScene > 9) return;
     if (e.target?.closest?.('.avi-3d-stage, .signature-canvas-wrapper')) return;
     const now = performance.now();
     if (now < edgeWheelLockUntil) return;
 
+    if (edgeWheelResetTimer) clearTimeout(edgeWheelResetTimer);
+    edgeWheelResetTimer = setTimeout(() => { edgeWheelAccum = 0; }, 260);
+
+    if (currentScene === 1) {
+      if (e.deltaY > 0) {
+        edgeWheelAccum += e.deltaY;
+        if (edgeWheelAccum >= 65) {
+          edgeWheelAccum = 0;
+          edgeWheelLockUntil = now + 750;
+          openGate();
+        }
+      }
+      return;
+    }
+
+    if (currentScene === 2) {
+      if (e.deltaY > 0) {
+        edgeWheelAccum = Math.max(0, edgeWheelAccum) + e.deltaY;
+        if (edgeWheelAccum >= 65) {
+          edgeWheelAccum = 0;
+          edgeWheelLockUntil = now + 750;
+          if (!played) btnTreeQuickShoot?.click();
+          else goToScene(3);
+        }
+      } else if (e.deltaY < 0) {
+        edgeWheelAccum = Math.min(0, edgeWheelAccum) + e.deltaY;
+        if (edgeWheelAccum <= -65) {
+          edgeWheelAccum = 0;
+          edgeWheelLockUntil = now + 750;
+          goToScene(1);
+        }
+      }
+      return;
+    }
+
     if (currentScene === 3) {
-      if (e.deltaY > 42 && treeCompleted) {
-        edgeWheelLockUntil = now + 1100;
-        goToScene(4);
+      if (e.deltaY > 0) {
+        edgeWheelAccum = Math.max(0, edgeWheelAccum) + e.deltaY;
+        if (edgeWheelAccum >= 65) {
+          edgeWheelAccum = 0;
+          edgeWheelLockUntil = now + 750;
+          goToScene(4);
+        }
+      } else if (e.deltaY < 0) {
+        edgeWheelAccum = Math.min(0, edgeWheelAccum) + e.deltaY;
+        if (edgeWheelAccum <= -65) {
+          edgeWheelAccum = 0;
+          edgeWheelLockUntil = now + 750;
+          goToScene(2);
+        }
       }
       return;
     }
 
     const activeSec = container.querySelector(`.romance-fullscreen-scene[data-scene="${currentScene}"]`);
     if (!activeSec) return;
-    const atBottom = activeSec.scrollTop + activeSec.clientHeight >= activeSec.scrollHeight - 6;
-    const atTop = activeSec.scrollTop <= 4;
+    const atBottom = activeSec.scrollTop + activeSec.clientHeight >= activeSec.scrollHeight - 10;
+    const atTop = activeSec.scrollTop <= 8;
 
-    if (e.deltaY > 55 && atBottom && currentScene < 9) {
-      edgeWheelLockUntil = now + 1100;
-      if (currentScene === 4) triggerHyperdriveWarp();
-      else goToScene(currentScene + 1);
-    } else if (e.deltaY < -55 && atTop && currentScene > 4) {
-      edgeWheelLockUntil = now + 1100;
-      goToScene(currentScene - 1);
+    if (e.deltaY > 0 && atBottom && currentScene < 9) {
+      edgeWheelAccum = Math.max(0, edgeWheelAccum) + e.deltaY;
+      if (edgeWheelAccum >= 65) {
+        edgeWheelAccum = 0;
+        edgeWheelLockUntil = now + 850;
+        if (currentScene === 4) triggerHyperdriveWarp();
+        else goToScene(currentScene + 1);
+      }
+    } else if (e.deltaY < 0 && atTop && currentScene >= 4) {
+      edgeWheelAccum = Math.min(0, edgeWheelAccum) + e.deltaY;
+      if (edgeWheelAccum <= -65) {
+        edgeWheelAccum = 0;
+        edgeWheelLockUntil = now + 750;
+        goToScene(currentScene - 1);
+      }
+    } else {
+      edgeWheelAccum = 0;
     }
   }
   stage?.addEventListener('wheel', handleStageWheel, { passive: true });
@@ -3279,25 +3287,39 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   }, { passive: true });
 
   stage?.addEventListener('touchend', (e) => {
-    if (isTransitioning || currentScene < 3 || currentScene > 9 || !e.changedTouches || !e.changedTouches[0]) return;
+    if (currentScene < 1 || currentScene > 9 || !e.changedTouches || !e.changedTouches[0]) return;
     if (e.target?.closest?.('.avi-3d-stage, .realistic-memory-book-container, .match-interactive-stage, .signature-canvas-wrapper')) return;
-    const dy = stageSwipeStartY - e.changedTouches[0].clientY; // positive = swipe up (advance)
+    const dy = stageSwipeStartY - e.changedTouches[0].clientY; // positive = swipe up (next chapter), negative = swipe down (prev chapter)
     const dx = Math.abs(stageSwipeStartX - e.changedTouches[0].clientX);
-    if (Math.abs(dy) < 70 || Math.abs(dy) < dx * 1.3) return;
+    if (Math.abs(dy) < 52 || Math.abs(dy) < dx * 1.2) return;
 
+    if (currentScene === 1) {
+      if (dy > 52) openGate();
+      return;
+    }
+    if (currentScene === 2) {
+      if (dy > 52) {
+        if (!played) btnTreeQuickShoot?.click();
+        else goToScene(3);
+      } else if (dy < -52) {
+        goToScene(1);
+      }
+      return;
+    }
     if (currentScene === 3) {
-      if (dy > 75 && treeCompleted) goToScene(4);
+      if (dy > 52) goToScene(4);
+      else if (dy < -52) goToScene(2);
       return;
     }
     const activeSec = container.querySelector(`.romance-fullscreen-scene[data-scene="${currentScene}"]`);
     if (!activeSec) return;
-    const atBottom = activeSec.scrollTop + activeSec.clientHeight >= activeSec.scrollHeight - 16;
-    const atTop = stageSwipeStartScrollTop <= 8 && activeSec.scrollTop <= 8;
+    const atBottom = activeSec.scrollTop + activeSec.clientHeight >= activeSec.scrollHeight - 20;
+    const atTop = stageSwipeStartScrollTop <= 14 && activeSec.scrollTop <= 14;
 
-    if (dy > 75 && atBottom && currentScene < 9) {
+    if (dy > 52 && atBottom && currentScene < 9) {
       if (currentScene === 4) triggerHyperdriveWarp();
       else goToScene(currentScene + 1);
-    } else if (dy < -75 && atTop && currentScene > 4) {
+    } else if (dy < -52 && atTop && currentScene >= 4) {
       goToScene(currentScene - 1);
     }
   }, { passive: true });
@@ -3591,6 +3613,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   }
 
   function triggerHyperdriveWarp() {
+    if (isWarping) return;
     chime(528, 1056);
     soundFx.celebrate();
     if (hyperdriveWarpOverlay) {
@@ -3621,7 +3644,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       if (hyperdriveWarpOverlay) hyperdriveWarpOverlay.classList.remove('active');
       isWarping = false;
       goToScene(5);
-    }, 1400);
+    }, 850);
   }
 
   // =========================================================================
