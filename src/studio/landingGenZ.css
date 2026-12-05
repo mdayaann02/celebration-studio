@@ -452,6 +452,17 @@
 }
 
 /* ---------- Sections ---------- */
+.genz-landing {
+  scroll-behavior: smooth;
+}
+
+.genz-landing section[id],
+.genz-landing [id="themes"],
+.genz-landing [id="how"],
+.genz-landing [id="faq"] {
+  scroll-margin-top: 86px;
+}
+
 .gz-section {
   max-width: 1200px;
   margin: 0 auto;
@@ -1215,6 +1226,10 @@ body.gz-preview-open {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .genz-landing {
+    scroll-behavior: auto;
+  }
+
   .genz-landing *,
   .genz-landing *::before,
   .genz-landing *::after {
