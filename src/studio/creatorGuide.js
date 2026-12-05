@@ -138,13 +138,13 @@ export function renderCreatorGuide(container, { onSwitchTab, onOpenShare, onFocu
     if (isCollapsed) {
       container.innerHTML = `
         <div class="creator-guide-collapsed" id="btnExpandGuide">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span class="guide-sparkle-dot"></span>
-            <strong><i data-lucide="compass"></i> Step ${cur.num} of 4:</strong>
-            <span style="color:#cbd5e1;">${cur.shortLabel}</span>
+          <div style="display:flex; align-items:center; gap:7px; min-width:0; white-space:nowrap; overflow:hidden;">
+            <span class="guide-sparkle-dot" style="flex-shrink:0;"></span>
+            <strong style="display:inline-flex; align-items:center; gap:4px; flex-shrink:0;"><i data-lucide="compass"></i> Step ${cur.num}/4</strong>
+            <span style="color:#cbd5e1; overflow:hidden; text-overflow:ellipsis;">· ${cur.shortLabel}</span>
           </div>
-          <button type="button" class="btn-guide-toggle" aria-label="Expand Guide">
-            <span>Expand Guide</span>
+          <button type="button" class="btn-guide-toggle" aria-label="Expand Guide" style="flex-shrink:0; white-space:nowrap;">
+            <span>Guide</span>
             <i data-lucide="chevron-down"></i>
           </button>
         </div>

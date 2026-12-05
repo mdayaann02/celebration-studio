@@ -35,7 +35,7 @@ const esc = (v) => String(v ?? '')
 export async function openCartDrawer(options = {}) {
   document.getElementById('csCartDrawerOverlay')?.remove();
 
-  let paymentConfig = await fetchPaymentConfig();
+  let paymentConfig = null;
   let activeCoupon = '';
   let quote = null;
   let publishedResults = null;
@@ -388,6 +388,12 @@ export async function openCartDrawer(options = {}) {
     });
   }
 
-  await refreshQuote();
+  // Paint drawer immediately (0ms) so mobile taps respond instantaneously, then hydrate live pricing
   render();
+  fetchPaymentConfig().then(async (cfg) => {
+    if (!document.contains(overlay)) return;
+    if (cfg) paymentConfig = cfg;
+    await refreshQuote();
+    if (document.contains(overlay)) render();
+  });
 }

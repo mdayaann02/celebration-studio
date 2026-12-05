@@ -232,7 +232,7 @@ export function renderLandingPage(root, onOpenEditor) {
               <span class="cs-cart-badge" id="navCartCount">${cartStore.getCount()}</span>
             </button>
             <button type="button" class="cs-btn-lime-pop cs-btn-sm" id="btnLandingStart">
-              <span>Create Page</span>
+              <span>Create<span class="hide-mobile"> Page</span></span>
               <i data-lucide="arrow-right"></i>
             </button>
           </div>

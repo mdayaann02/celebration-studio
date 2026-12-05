@@ -689,11 +689,45 @@
   }
   .brand-subtext,
   .badge-free-pill,
-  #btnNavbarOccasions {
+  #btnNavbarOccasions,
+  #editorPriceBadge,
+  #btnHeaderGuide,
+  #btnHeaderAddToCart {
     display: none !important;
   }
+  .studio-brand-link {
+    max-width: calc(100vw - 175px) !important;
+  }
+  .navbar-actions-group {
+    gap: 6px !important;
+  }
+  .preview-phone-chassis::before,
+  .preview-phone-chassis::after,
+  .preview-frame-container.preview-viewport-mobile::before {
+    display: none !important;
+  }
+  .studio-mobile-bottom-bar {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    padding: 8px 10px max(10px, env(safe-area-inset-bottom)) !important;
+    width: calc(100vw - 16px) !important;
+    left: 8px !important;
+    right: 8px !important;
+    transform: none !important;
+  }
+  .studio-mobile-bottom-bar .btn-dock-item {
+    min-width: 0 !important;
+    padding: 6px 4px !important;
+  }
+  .studio-mobile-bottom-bar .dock-btn-label {
+    font-size: 10.5px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
   .studio-preview-pane {
-    padding: 0 0 78px !important;
+    padding: 0 0 82px !important;
     border: none !important;
   }
   .preview-device-header {
