@@ -18,9 +18,7 @@ export function initCardTilt(root = document) {
     '.tree-card',
     '.blossom-card',
     '.romance-page-card',
-    '.certificate-glass-frame',
-    '.wax-envelope-card',
-    '.vintage-cassette-wrap'
+    '.certificate-glass-frame'
   ];
 
   const selectorStr = SELECTORS.join(', ');

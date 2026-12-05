@@ -3395,6 +3395,12 @@ select option {
   display: none !important;
 }
 
+.preview-frame-container .corner-mini-cd-player {
+  position: absolute !important;
+  top: 14px !important;
+  right: 14px !important;
+}
+
 .preview-frame-container.preview-viewport-mobile,
 .neu-phone-chassis {
   aspect-ratio: 9 / 16;
@@ -11200,6 +11206,7 @@ select option {
   position:absolute; inset:0; z-index:20;
   display:flex; flex-direction:column; align-items:center; justify-content:center;
   gap:16px; cursor:pointer;
+  touch-action:manipulation;
   background:radial-gradient(120% 90% at 50% 40%, #fff8f1 0%, var(--paper-0) 45%, var(--paper-1) 80%, var(--paper-2) 100%) !important;
   transition:opacity .55s ease, transform .55s var(--ease-out), visibility 0s .55s;
 }
@@ -19344,25 +19351,31 @@ textarea,
    FULL-SCREEN 60FPS CELESTIAL STARS ENGINE (LIKE TREE CANVAS)
    ========================================================================= */
 .scene-stars-fullscreen {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  overflow: hidden !important;
-  display: none;
-  opacity: 0;
-  z-index: 10 !important;
   background: radial-gradient(circle at 50% 25%, #fff0f5 0%, #fde2ec 40%, #fbcfe8 75%, #f472b6 100%) !important;
 }
 
+.constellation-canvas-sticky {
+  position: sticky;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+  overflow: visible;
+  z-index: 1;
+  pointer-events: none;
+  flex-shrink: 0;
+  align-self: stretch;
+}
+
 .constellation-fullscreen-canvas {
-  position: absolute !important;
-  inset: 0 !important;
+  position: relative !important;
+  inset: auto !important;
   width: 100% !important;
-  height: 100% !important;
+  height: 100vh !important;
+  height: 100dvh !important;
   display: block !important;
   z-index: 1 !important;
-  cursor: pointer !important;
+  pointer-events: none !important;
 }
 
 .stars-floating-header {
@@ -19539,24 +19552,15 @@ button#treeMemoriesBtn.is-shown {
   pointer-events: auto !important;
 }
 
-/* Scene 4 Fullscreen isolation */
+/* Scene 4 Scrollable Fullscreen Container */
 .scene-stars-fullscreen {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  overflow: hidden !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
   background: radial-gradient(circle at 50% 25%, #fff0f5 0%, #fde2ec 40%, #fbcfe8 75%, #f472b6 100%) !important;
 }
 
-.constellation-fullscreen-canvas {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  display: block !important;
-  z-index: 1 !important;
-  touch-action: none;
+.preview-frame-container .constellation-fullscreen-canvas {
+  height: 100% !important;
 }
 
 /* =========================================================================
@@ -20180,6 +20184,12 @@ html, body {
 
 /* Quick Star Chips Selector */
 .constellation-star-chips {
+  position: static;
+  bottom: auto;
+  left: auto;
+  transform: none;
+  width: 100%;
+  max-width: 100%;
   display: flex;
   gap: 8px;
   overflow-x: auto;
@@ -20188,6 +20198,7 @@ html, body {
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   justify-content: flex-start;
+  z-index: 15;
 }
 .constellation-star-chips::-webkit-scrollbar {
   display: none;
@@ -21278,7 +21289,7 @@ html, body {
   transform-style: preserve-3d;
   will-change: transform, opacity;
   cursor: pointer;
-  transition: z-index 0.2s ease;
+  touch-action: pan-y;
 }
 
 .avi-card-tilt {

@@ -440,7 +440,9 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       <!-- ================= SCENE 4: CELESTIAL STAR TIMELINE (FULL-SCREEN 60FPS EXPERIENCE) ================= -->
       <section class="romance-fullscreen-scene scene-stars-fullscreen" data-scene="4" id="sceneConstellation" style="display:none; opacity:0;">
         <!-- Fullscreen Cosmic Canvas Engine -->
-        <canvas id="constellationCanvas" class="constellation-fullscreen-canvas"></canvas>
+        <div class="constellation-canvas-sticky" aria-hidden="true">
+          <canvas id="constellationCanvas" class="constellation-fullscreen-canvas"></canvas>
+        </div>
 
         <div class="scene-inner-wrap celestial-timeline-scene-wrap">
           <!-- Top Floating Cinematic Header -->
@@ -1144,9 +1146,26 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   const trackPill = container.querySelector('#treeTrackPill');
   const audioEl = container.querySelector('#treeAudio');
 
+  function isPreviewOrEditor() {
+    return Boolean(window.isCelebrationEditorMode) ||
+      Boolean(document.querySelector('.studio-layout')) ||
+      Boolean(container.closest('.studio-layout, #previewContainer, #landingPreviewMount, .preview-frame-container'));
+  }
+
+  function getStageSize() {
+    const w = stage?.clientWidth || container.clientWidth || window.innerWidth || 400;
+    const h = stage?.clientHeight || container.clientHeight || window.innerHeight || 700;
+    return { w, h };
+  }
+
+  // Keep Acts 1 & 4 hidden behind Scene 1's opening gate until entered
+  if (hero) gsap.set(hero, { autoAlpha: 0 });
+  if (canvas) gsap.set(canvas, { opacity: 0 });
+
   // Fullscreen button & auto-fullscreen controls
   const fullscreenBtn = container.querySelector('#romanceFullscreenBtn');
   function toggleFullscreen() {
+    if (isPreviewOrEditor()) return;
     try {
       const docEl = document.documentElement;
       if (!document.fullscreenElement && !document.webkitFullscreenElement) {
@@ -1160,10 +1179,6 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   }
   if (fullscreenBtn) {
     fullscreenBtn.addEventListener('click', toggleFullscreen);
-    fullscreenBtn.addEventListener('touchend', (e) => {
-      try { e.preventDefault(); } catch (_) {}
-      toggleFullscreen();
-    });
   }
 
   const FS_ENTER_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>';
@@ -1418,6 +1433,9 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       }
 
       let animId = 0;
+      let isPaused = false;
+      let isDestroyed = false;
+      const batchTimers = new Set();
       let clock = new THREE.Clock();
       let mousePX = 0, mousePY = 0;
 
@@ -1431,6 +1449,10 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       mountEl.addEventListener('pointermove', handlePointer, { passive: true });
 
       function animate() {
+        if (isPaused || isDestroyed) {
+          animId = 0;
+          return;
+        }
         const time = clock.getElapsedTime();
         camera.position.x += (mousePX * 3.2 - camera.position.x) * 0.04;
         camera.position.y += (-6 + mousePY * 2.2 - camera.position.y) * 0.04;
@@ -1461,13 +1483,39 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       return {
         releaseBatch(count = 6) {
           for (let i = 0; i < count; i++) {
-            setTimeout(() => {
-              if (lanterns.length < 36) addLanternMesh(-30 - Math.random() * 5);
+            const tid = setTimeout(() => {
+              batchTimers.delete(tid);
+              if (!isDestroyed && lanterns.length < 36) addLanternMesh(-30 - Math.random() * 5);
             }, i * 180);
+            batchTimers.add(tid);
           }
         },
+        pause() {
+          isPaused = true;
+          if (animId) {
+            cancelAnimationFrame(animId);
+            animId = 0;
+          }
+        },
+        resume() {
+          if (isDestroyed || !isPaused) return;
+          isPaused = false;
+          const nw = mountEl.clientWidth || w;
+          const nh = mountEl.clientHeight || h;
+          if (nw > 0 && nh > 0) {
+            camera.aspect = nw / nh;
+            camera.updateProjectionMatrix();
+            renderer.setSize(nw, nh);
+          }
+          if (!animId) animId = requestAnimationFrame(animate);
+        },
         destroy() {
+          isDestroyed = true;
+          isPaused = true;
           if (animId) cancelAnimationFrame(animId);
+          animId = 0;
+          batchTimers.forEach((tid) => clearTimeout(tid));
+          batchTimers.clear();
           mountEl.removeEventListener('pointermove', handlePointer);
           renderer.dispose();
           starGeo.dispose();
@@ -1692,7 +1740,9 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   let W = 0, H = 0, dpr = 1;
   let cx = 0, cy = 0, rx = 0, ry = 0, groundY = 0;
   let branches = [], hearts = [], petals = [], rested = [], orbs = [], floaters = [], twinkles = [];
-  let bgGrad = null, glowGrad = null, groundGrad = null;
+  let bgGrad = null, glowGrad = null, groundGrad = null, rayGrad = null, rayMaxR = 0;
+  let bgCacheCanvas = null, branchesCacheCanvas = null, branchesCached = false;
+  let treeSceneDirty = false;
 
   const quad = (b, t) => {
     const m = 1 - t, a = m * m, k = 2 * m * t, d = t * t;
@@ -1708,6 +1758,8 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
 
   function buildScene() {
     branches = []; hearts = []; petals = []; rested = []; twinkles = []; orbs = []; floaters = [];
+    branchesCached = false;
+    treeSceneDirty = false;
     buildHeartPoly();
 
     const wide = W / H > 1.2;
@@ -1731,6 +1783,24 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     groundGrad = ctx.createRadialGradient(cx, H * 1.02, ry * 0.2, cx, H * 1.02, ry * 1.6);
     groundGrad.addColorStop(0, 'rgba(255,205,165,0.5)');
     groundGrad.addColorStop(1, 'rgba(255,205,165,0)');
+
+    rayMaxR = Math.hypot(W, H) * 1.1;
+    rayGrad = ctx.createLinearGradient(0, 0, rayMaxR, 0);
+    rayGrad.addColorStop(0, 'rgba(255,232,190,0.10)');
+    rayGrad.addColorStop(0.5, 'rgba(255,214,170,0.05)');
+    rayGrad.addColorStop(1, 'rgba(255,214,170,0)');
+
+    // Pre-bake static background gradient + warm ground glow once per resize
+    if (!bgCacheCanvas) bgCacheCanvas = document.createElement('canvas');
+    bgCacheCanvas.width = Math.max(1, Math.round(W * dpr));
+    bgCacheCanvas.height = Math.max(1, Math.round(H * dpr));
+    const bgC = bgCacheCanvas.getContext('2d');
+    bgC.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bgC.fillStyle = bgGrad;
+    bgC.fillRect(0, 0, W, H);
+    bgC.globalCompositeOperation = 'lighter';
+    bgC.fillStyle = groundGrad;
+    bgC.fillRect(0, 0, W, H);
 
     for (let i = 0; i < 11; i++) {
       orbs.push({
@@ -1828,6 +1898,10 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
 
   function drawBackground() {
     ctx.globalAlpha = 1;
+    if (bgCacheCanvas) {
+      ctx.drawImage(bgCacheCanvas, 0, 0, W, H);
+      return;
+    }
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
     ctx.save();
@@ -1839,26 +1913,26 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   }
 
   function drawGodRays(t, intensity) {
-    if (intensity <= 0) return;
+    if (intensity <= 0 || !rayGrad) return;
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    const ox = cx, oy = cy - ry * 0.35, R = Math.hypot(W, H) * 1.1;
+    ctx.globalAlpha = intensity;
+    const ox = cx, oy = cy - ry * 0.35, R = rayMaxR;
     const rays = 9, sweep = Math.sin(t * 0.07) * 0.18;
+    ctx.translate(ox, oy);
+    ctx.fillStyle = rayGrad;
     for (let i = 0; i < rays; i++) {
       const a = -Math.PI / 2 + sweep + (i - (rays - 1) / 2) * 0.2;
       const hw = 0.035 + 0.02 * (0.5 + 0.5 * Math.sin(t * 0.5 + i * 1.7));
-      const a1 = a - hw, a2 = a + hw;
-      const g = ctx.createLinearGradient(ox, oy, ox + Math.cos(a) * R, oy + Math.sin(a) * R);
-      g.addColorStop(0, `rgba(255,232,190,${0.10 * intensity})`);
-      g.addColorStop(0.5, `rgba(255,214,170,${0.05 * intensity})`);
-      g.addColorStop(1, 'rgba(255,214,170,0)');
-      ctx.fillStyle = g;
+      ctx.save();
+      ctx.rotate(a);
       ctx.beginPath();
-      ctx.moveTo(ox, oy);
-      ctx.lineTo(ox + Math.cos(a1) * R, oy + Math.sin(a1) * R);
-      ctx.lineTo(ox + Math.cos(a2) * R, oy + Math.sin(a2) * R);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(-hw) * R, Math.sin(-hw) * R);
+      ctx.lineTo(Math.cos(hw) * R, Math.sin(hw) * R);
       ctx.closePath();
       ctx.fill();
+      ctx.restore();
     }
     ctx.restore();
   }
@@ -1900,26 +1974,46 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     }
   }
 
-  function drawBranches(t) {
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
+  function renderBranchesToContext(targetCtx, t) {
+    targetCtx.lineCap = 'round';
+    targetCtx.lineJoin = 'round';
     for (const b of branches) {
       const f = clamp01((t - b.t0) / b.dur);
       if (f <= 0) continue;
       const e = easeOutCubic(f);
-      ctx.strokeStyle = b.grad;
-      const steps = 12, last = Math.max(1, Math.ceil(steps * e));
+      targetCtx.strokeStyle = b.grad;
+      const steps = b.depth >= 3 ? 4 : 8;
+      const last = Math.max(1, Math.ceil(steps * e));
       let prev = quad(b, 0);
       for (let i = 1; i <= last; i++) {
         const tt = Math.min(e, i / steps), p = quad(b, tt);
-        ctx.lineWidth = lerp(b.w0, b.w1, tt);
-        ctx.beginPath();
-        ctx.moveTo(prev.x, prev.y);
-        ctx.lineTo(p.x, p.y);
-        ctx.stroke();
+        targetCtx.lineWidth = lerp(b.w0, b.w1, tt);
+        targetCtx.beginPath();
+        targetCtx.moveTo(prev.x, prev.y);
+        targetCtx.lineTo(p.x, p.y);
+        targetCtx.stroke();
         prev = p;
       }
     }
+  }
+
+  function drawBranches(t) {
+    if (t >= TIMINGS.branchSpan) {
+      if (!branchesCached && W > 0 && H > 0) {
+        if (!branchesCacheCanvas) branchesCacheCanvas = document.createElement('canvas');
+        branchesCacheCanvas.width = Math.max(1, Math.round(W * dpr));
+        branchesCacheCanvas.height = Math.max(1, Math.round(H * dpr));
+        const bCtx = branchesCacheCanvas.getContext('2d');
+        bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        renderBranchesToContext(bCtx, TIMINGS.branchSpan + 1);
+        branchesCached = true;
+      }
+      if (branchesCached && branchesCacheCanvas) {
+        ctx.drawImage(branchesCacheCanvas, 0, 0, W, H);
+        return;
+      }
+    }
+    renderBranchesToContext(ctx, t);
   }
 
   function drawHearts(t) {
@@ -2086,7 +2180,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     lastPetal = 0;
     replayArmed = false;
     treeCompleted = false;
-    buildScene();
+    if (treeSceneDirty || !branches.length) buildScene();
     if (!treeRAF) treeRAF = requestAnimationFrame(treeFrame);
   }
 
@@ -2372,6 +2466,14 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   }
 
   let played = false, drawing = false, startPX = 0, startPY = 0, startDraw = 0;
+  let autoFireTween = null, autoFireDelay = null, heroIntroTL = null;
+
+  function cancelHeroFilm() {
+    if (autoFireTween) { autoFireTween.kill(); autoFireTween = null; }
+    if (autoFireDelay) { autoFireDelay.kill(); autoFireDelay = null; }
+    if (heroIntroTL) { heroIntroTL.kill(); heroIntroTL = null; }
+    if (filmTL) { filmTL.kill(); filmTL = null; }
+  }
 
   function fire() {
     if (played) return;
@@ -2393,10 +2495,18 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
 
   function autoFire() {
     if (played) return;
-    gsap.to({ d: curDraw }, {
+    if (autoFireTween) autoFireTween.kill();
+    if (autoFireDelay) autoFireDelay.kill();
+    autoFireTween = gsap.to({ d: curDraw }, {
       d: maxDraw * 0.94, duration: 0.62, ease: 'power2.inOut',
       onUpdate() { setDraw(this.targets()[0].d); },
-      onComplete: () => gsap.delayedCall(0.16, fire),
+      onComplete: () => {
+        autoFireTween = null;
+        autoFireDelay = gsap.delayedCall(0.16, () => {
+          autoFireDelay = null;
+          fire();
+        });
+      },
     });
   }
 
@@ -2438,26 +2548,30 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
 
   function enterHero() {
     currentScene = 2;
+    cancelHeroFilm();
+    played = false;
+    drawing = false;
     if (memoriesBtn) {
       memoriesBtn.classList.remove('is-shown');
       memoriesBtn.hidden = true;
       memoriesBtn.style.display = 'none';
     }
+    gsap.set([flood, field, bloom, loveNote, starEl], { autoAlpha: 0 });
     gsap.set(hero, { autoAlpha: 1 });
     refreshRig();
     setDraw(0);
     gsap.set([eyebrow, hint], { opacity: 0, y: 14 });
-    gsap.set(target, { opacity: 0, y: 10, scaleX: 0.9, scaleY: 0.9 });
+    gsap.set(target, { x: 0, y: 10, opacity: 0, scaleX: 0.9, scaleY: 0.9 });
     gsap.set(archery, { opacity: 0, scale: 0.85 });
     gsap.set(heartGlow, { opacity: 0, scale: 1 });
-    gsap.set(arrow, { opacity: 1 });
+    gsap.set(arrow, { opacity: 1, rotation: 0, scaleY: 1 });
 
-    const tl = gsap.timeline({ onComplete: startBeat });
-    tl.to(target, { opacity: 1, y: 0, scaleX: 1, scaleY: 1, duration: 0.8, ease: 'power3.out' }, 0.1)
-      .to(heartGlow, { opacity: 0.7, duration: 0.8, ease: 'power2.out' }, 0.2)
-      .to(archery, { opacity: 1, scale: 1, duration: 0.8, ease: 'power3.out' }, 0.28)
-      .to(eyebrow, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, 0.4)
-      .to(hint, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, 0.7);
+    heroIntroTL = gsap.timeline({ onComplete: startBeat });
+    heroIntroTL.to(target, { opacity: 1, y: 0, scaleX: 1, scaleY: 1, duration: 0.72, ease: 'power3.out' }, 0.08)
+      .to(heartGlow, { opacity: 0.7, duration: 0.72, ease: 'power2.out' }, 0.16)
+      .to(archery, { opacity: 1, scale: 1, duration: 0.72, ease: 'power3.out' }, 0.22)
+      .to(eyebrow, { opacity: 1, y: 0, duration: 0.62, ease: 'power3.out' }, 0.34)
+      .to(hint, { opacity: 1, y: 0, duration: 0.62, ease: 'power3.out' }, 0.56);
   }
 
   let treeAutoAdvanceTimer = null;
@@ -2476,42 +2590,64 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     // Let viewer explore the living blossom tree smoothly; tap orb, shooting star, or swipe up to ascend
   }
 
-  function resetAll() {
-    gateOpened = false;
+  function resetTreeAndFilmState({ enterArchery = false } = {}) {
+    cancelHeroFilm();
+    stopBeat();
     treeStop();
     showWish(false);
     replayArmed = false;
     treeCompleted = false;
+    played = false;
+    drawing = false;
     if (replay) {
       replay.classList.remove('is-shown');
       replay.hidden = true;
+      replay.style.display = 'none';
     }
     if (memoriesBtn) {
       memoriesBtn.classList.remove('is-shown');
       memoriesBtn.hidden = true;
       memoriesBtn.style.display = 'none';
     }
-    if (filmTL) filmTL.pause(0);
-    gsap.set([flood, bloom], { autoAlpha: 0 });
-    gsap.set(field, { autoAlpha: 0 });
-    gsap.set(arrow, { opacity: 1, scaleY: 1 });
-    played = false;
-    enterHero();
+    gsap.set([flood, field, bloom, loveNote, starEl], { autoAlpha: 0 });
+    loveNote?.classList.remove('is-shown');
+    starEl?.classList.remove('is-shooting');
+    gsap.set(target, { x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 1 });
+    gsap.set(arrow, { opacity: 1, rotation: 0, scaleY: 1 });
+    if (enterArchery) {
+      goToScene(2);
+    }
+  }
+
+  function resetAll() {
+    gateOpened = false;
+    resetTreeAndFilmState({ enterArchery: true });
   }
 
   // Sizing & Canvas Init
+  let lastSizedW = 0, lastSizedH = 0;
   function resize() {
+    const { w: nw, h: nh } = getStageSize();
+    if (nw <= 0 || nh <= 0) return;
+    if (Math.abs(nw - lastSizedW) < 2 && Math.abs(nh - lastSizedH) < 2 && SPR.crisp.length) return;
+    lastSizedW = nw;
+    lastSizedH = nh;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = canvas.clientWidth || window.innerWidth;
-    H = canvas.clientHeight || window.innerHeight;
+    W = nw;
+    H = nh;
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    buildSprites();
-    buildScene();
+    if (!SPR.crisp.length) buildSprites();
+    if (currentScene === 3 || !branches.length) {
+      buildScene();
+    } else {
+      treeSceneDirty = true;
+    }
     if (played && filmTL) {
       const at = filmTL.time();
       const active = filmTL.isActive();
+      filmTL.kill();
       filmTL = buildFilm(shotGeom());
       filmTL.pause(at);
       if (active) filmTL.play(at);
@@ -2527,9 +2663,15 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     resizeRAF = requestAnimationFrame(() => {
       resizeRAF = 0;
       resize();
+      if (master3D && typeof master3D.resize === 'function') master3D.resize();
+      if (currentScene === 4) resizeConstCanvas();
     });
   };
   window.addEventListener('resize', onResize);
+  const stageResizeObserver = typeof ResizeObserver !== 'undefined' && stage
+    ? new ResizeObserver(onResize)
+    : null;
+  if (stageResizeObserver && stage) stageResizeObserver.observe(stage);
 
   resize();
   buildMotes();
@@ -2587,21 +2729,22 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
 
   // --- ACT 0: VIRAL REEL BLOSSOM OPENER ---
   let gateOpened = false;
+  let gateTransitionTimer = null;
+  let makerAutoOpenTimer = null;
   function openGate(e) {
     if (gateOpened) return;
     gateOpened = true;
-    if (e && e.cancelable && e.type === 'touchstart') {
-      try { e.preventDefault(); } catch (_) {}
-    }
 
-    // Auto-enter full screen immediately on opening the celebration
-    try {
-      const docEl = document.documentElement;
-      const fn = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.mozRequestFullScreen || docEl.msRequestFullscreen;
-      if (fn && !document.fullscreenElement && !document.webkitFullscreenElement) {
-        fn.call(docEl).catch(() => {});
-      }
-    } catch (_) {}
+    // Auto-enter full screen on initial opening only in standalone viewer mode
+    if (!isPreviewOrEditor()) {
+      try {
+        const docEl = document.documentElement;
+        const fn = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.mozRequestFullScreen || docEl.msRequestFullscreen;
+        if (fn && !document.fullscreenElement && !document.webkitFullscreenElement) {
+          fn.call(docEl).catch(() => {});
+        }
+      } catch (_) {}
+    }
 
     try {
       chime(660, 880);
@@ -2661,19 +2804,19 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       confetti({ particleCount: 75, spread: 80, origin: { y: 0.45 } });
     } catch (_) {}
 
-    setTimeout(() => {
+    if (gateTransitionTimer) clearTimeout(gateTransitionTimer);
+    gateTransitionTimer = setTimeout(() => {
+      gateTransitionTimer = null;
       if (gate) gate.classList.add('is-open');
-      currentScene = 2;
       enterHero();
-    }, 550);
+    }, 520);
   }
 
-  viralFlowerBtn?.addEventListener('click', openGate);
-  viralFlowerBtn?.addEventListener('pointerdown', openGate);
-  viralFlowerBtn?.addEventListener('touchstart', openGate, { passive: true });
+  viralFlowerBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openGate(e);
+  });
   gate?.addEventListener('click', openGate);
-  gate?.addEventListener('pointerdown', openGate);
-  gate?.addEventListener('touchstart', openGate, { passive: true });
   gate?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
@@ -2682,10 +2825,15 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   });
 
   if (isMakerReview) {
-    setTimeout(openGate, 600);
+    makerAutoOpenTimer = setTimeout(() => {
+      makerAutoOpenTimer = null;
+      openGate();
+    }, 600);
   }
 
-  replay?.addEventListener('click', resetAll);
+  replay?.addEventListener('click', () => {
+    resetTreeAndFilmState({ enterArchery: true });
+  });
 
   // Love note click on tree canvas
   let loveNoteTimer = 0;
@@ -2723,14 +2871,18 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     setMode: () => {},
     dollyForward: (cb) => { if (cb) cb(); },
     releaseLanterns: () => {},
+    pause: () => {},
+    resume: () => {},
+    resize: () => {},
     destroy: () => {}
   };
 
   function initRomanceMaster3D(canvas) {
     if (!canvas || typeof window === 'undefined') return fallbackMaster3D;
     try {
-      let w = window.innerWidth || 400;
-      let h = window.innerHeight || 700;
+      const initial = getStageSize();
+      let w = initial.w;
+      let h = initial.h;
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(60, w / h, 0.1, 1000);
@@ -2855,17 +3007,22 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     let currentMode = 'petals';
     let clock = new THREE.Clock();
     let rafId = 0;
+    let isPaused = false;
+    let isDestroyed = false;
     let mouseX = 0, mouseY = 0;
 
     function onPointerMove(e) {
-      mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
-      mouseY = -(e.clientY / window.innerHeight - 0.5) * 2;
+      const sw = w || window.innerWidth || 1;
+      const sh = h || window.innerHeight || 1;
+      mouseX = (e.clientX / sw - 0.5) * 2;
+      mouseY = -(e.clientY / sh - 0.5) * 2;
     }
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
     function onResize() {
-      w = window.innerWidth;
-      h = window.innerHeight;
+      const sz = getStageSize();
+      w = sz.w;
+      h = sz.h;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -2873,6 +3030,10 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     window.addEventListener('resize', onResize);
 
     function animate() {
+      if (isPaused || isDestroyed) {
+        rafId = 0;
+        return;
+      }
       const time = clock.getElapsedTime();
 
       // Parallax camera tilt
@@ -2924,30 +3085,38 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       rafId = requestAnimationFrame(animate);
     }
 
-    animate();
-
     return {
       setMode(mode) {
         currentMode = mode;
         if (mode === 'cosmos') {
-          // Act IV Stars: Cosmic starry sky unobstructed by drifting petals
           petalsGroup.visible = false;
           starField.visible = true;
           lanternsGroup.visible = false;
           starMat.size = 2.2;
           starMat.color.setHex(0xfbcfe8);
         } else if (mode === 'lanterns') {
-          // Act VIII Lanterns: Twilight sky lanterns ONLY
           petalsGroup.visible = false;
           starField.visible = true;
           lanternsGroup.visible = true;
         } else {
-          // Ambient: Drifting petals in background, NO lanterns, NO stars
           petalsGroup.visible = true;
           starField.visible = false;
           lanternsGroup.visible = false;
         }
       },
+      pause() {
+        isPaused = true;
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      resume() {
+        if (isDestroyed || !isPaused) return;
+        isPaused = false;
+        if (!rafId) rafId = requestAnimationFrame(animate);
+      },
+      resize: onResize,
       dollyForward(callback) {
         gsap.to(camera.position, {
           z: 20,
@@ -2976,7 +3145,10 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
         }
       },
       destroy() {
+        isDestroyed = true;
+        isPaused = true;
         if (rafId) cancelAnimationFrame(rafId);
+        rafId = 0;
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('resize', onResize);
         renderer.dispose();
@@ -2996,6 +3168,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   const master3D = initRomanceMaster3D(master3DCanvas) || fallbackMaster3D;
   if (master3D && typeof master3D.setMode === 'function') {
     master3D.setMode('ambient');
+    master3D.pause(); // Scenes 1-9 render full-bleed opaque backdrops; avoid wasted background WebGL frames
   }
 
   // =========================================================================
@@ -3008,21 +3181,29 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   let starTimer = null;
   let starTimerInterval = null;
   let constRafId = 0;
+  let aviRafId = 0;
   let mixtapeTimer = null;
   let reasonsAutoTimer = null;
   let milestoneTimer = null;
   let letterTimer = null;
+  let letterRevealTimer = null;
+  let warpTimer = null;
   let lanternsTimer = null;
 
   function clearAllSceneTimers() {
+    if (gateTransitionTimer) { clearTimeout(gateTransitionTimer); gateTransitionTimer = null; }
+    if (makerAutoOpenTimer) { clearTimeout(makerAutoOpenTimer); makerAutoOpenTimer = null; }
     if (treeAutoAdvanceTimer) { clearTimeout(treeAutoAdvanceTimer); treeAutoAdvanceTimer = null; }
     if (starTimer) { clearTimeout(starTimer); starTimer = null; }
     if (starTimerInterval) { clearInterval(starTimerInterval); starTimerInterval = null; }
     if (constRafId) { cancelAnimationFrame(constRafId); constRafId = 0; }
+    if (aviRafId) { cancelAnimationFrame(aviRafId); aviRafId = 0; }
     if (mixtapeTimer) { clearTimeout(mixtapeTimer); mixtapeTimer = null; }
     if (reasonsAutoTimer) { clearInterval(reasonsAutoTimer); reasonsAutoTimer = null; }
     if (milestoneTimer) { clearTimeout(milestoneTimer); milestoneTimer = null; }
     if (letterTimer) { clearTimeout(letterTimer); letterTimer = null; }
+    if (letterRevealTimer) { clearTimeout(letterRevealTimer); letterRevealTimer = null; }
+    if (warpTimer) { clearTimeout(warpTimer); warpTimer = null; }
     if (lanternsTimer) { clearTimeout(lanternsTimer); lanternsTimer = null; }
   }
 
@@ -3043,30 +3224,29 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   }
 
   function goToScene(targetScene) {
-    if (targetScene === currentScene && !isTransitioning) return;
+    if (targetScene === currentScene) return;
     if (targetScene < 1 || targetScene > 9) return;
-    gsap.killTweensOf(container.querySelectorAll('.romance-fullscreen-scene'));
-
-    // Ensure edge-to-edge full screen on scene progression
-    try {
-      const docEl = document.documentElement;
-      const fn = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.mozRequestFullScreen || docEl.msRequestFullscreen;
-      if (fn && !document.fullscreenElement && !document.webkitFullscreenElement) {
-        fn.call(docEl).catch(() => {});
-      }
-    } catch (_) {}
+    const prevScene = currentScene;
+    const allFullscreenScenes = container.querySelectorAll('.romance-fullscreen-scene');
+    gsap.killTweensOf(allFullscreenScenes);
+    cancelHeroFilm();
 
     clearAllSceneTimers();
+    if (threeLanternsSky && targetScene !== 8) {
+      threeLanternsSky.pause();
+    }
+
     isTransitioning = true;
     soundFx.whoosh();
     soundFx.sparkle();
-    if (navigator.vibrate) navigator.vibrate([16, 32, 16]);
+    if (navigator.vibrate) navigator.vibrate([14, 24]);
 
-    // Flash portal transition overlay
+    // Subtle soft glow pulse instead of a jarring bright flash
     if (portalFlashOverlay) {
-      gsap.fromTo(portalFlashOverlay, 
-        { opacity: 0 }, 
-        { opacity: 0.65, duration: 0.22, yoyo: true, repeat: 1, ease: 'power2.inOut' }
+      gsap.killTweensOf(portalFlashOverlay);
+      gsap.fromTo(portalFlashOverlay,
+        { opacity: 0 },
+        { opacity: 0.2, duration: 0.18, yoyo: true, repeat: 1, ease: 'power2.inOut' }
       );
     }
 
@@ -3082,51 +3262,70 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       replay.style.display = 'none';
     }
 
-    // 3D Dolly Forward camera motion in Three.js
-    if (master3D) {
-      if (targetScene === 4) master3D.setMode('cosmos');
-      else if (targetScene === 8) master3D.setMode('lanterns');
-      else master3D.setMode('ambient');
-      master3D.dollyForward();
-    }
+    const prevFullscreenEl = prevScene >= 4
+      ? container.querySelector(`.romance-fullscreen-scene[data-scene="${prevScene}"]`)
+      : null;
 
-    // Hide all scenes first to ensure true full-screen isolation
-    container.querySelectorAll('.romance-fullscreen-scene').forEach(sc => {
+    // Hide all non-involved fullscreen scenes cleanly
+    allFullscreenScenes.forEach(sc => {
       const scIdx = parseInt(sc.getAttribute('data-scene') || '0', 10);
-      if (scIdx !== targetScene) {
+      if (scIdx !== targetScene && scIdx !== prevScene) {
         sc.classList.remove('active');
         sc.style.display = 'none';
-        gsap.set(sc, { opacity: 0 });
+        sc.style.zIndex = '';
+        gsap.set(sc, { opacity: 0, clearProps: 'transform' });
       }
     });
 
     if (targetScene === 1) {
+      if (prevFullscreenEl) {
+        prevFullscreenEl.classList.remove('active');
+        prevFullscreenEl.style.display = 'none';
+        gsap.set(prevFullscreenEl, { opacity: 0 });
+      }
+      gateOpened = false;
       gate.classList.remove('is-open');
+      if (viralFlowerBtn) viralFlowerBtn.classList.remove('bloomed');
       gsap.set(gate, { opacity: 1, pointerEvents: 'auto' });
       gsap.set(hero, { autoAlpha: 0 });
       gsap.set(canvas, { opacity: 0 });
-      treeStop();
-      resetAll();
+      resetTreeAndFilmState({ enterArchery: false });
       currentScene = 1;
       isTransitioning = false;
     } else if (targetScene === 2) {
+      if (prevFullscreenEl) {
+        prevFullscreenEl.classList.remove('active');
+        prevFullscreenEl.style.display = 'none';
+        gsap.set(prevFullscreenEl, { opacity: 0 });
+      }
+      gateOpened = true;
       gate.classList.add('is-open');
       gsap.set(gate, { opacity: 0, pointerEvents: 'none' });
       gsap.set(canvas, { opacity: 0 });
-      showWish(false);
-      treeStop();
+      resetTreeAndFilmState({ enterArchery: false });
       enterHero();
       currentScene = 2;
       isTransitioning = false;
     } else if (targetScene === 3) {
+      if (prevFullscreenEl) {
+        prevFullscreenEl.classList.remove('active');
+        prevFullscreenEl.style.display = 'none';
+        gsap.set(prevFullscreenEl, { opacity: 0 });
+      }
+      gateOpened = true;
       gate.classList.add('is-open');
       gsap.set(gate, { opacity: 0, pointerEvents: 'none' });
       gsap.set(hero, { autoAlpha: 0 });
+      gsap.set([flood, field, bloom, loveNote, starEl], { autoAlpha: 0 });
+      loveNote?.classList.remove('is-shown');
+      starEl?.classList.remove('is-shooting');
+      showWish(false);
       gsap.to(canvas, { opacity: 1, duration: 0.4 });
       treeStart(); // Note: armReplay() is called when blooming finishes in treeFrame!
       currentScene = 3;
       isTransitioning = false;
     } else {
+      gateOpened = true;
       gate.classList.add('is-open');
       gsap.set(gate, { opacity: 0, pointerEvents: 'none' });
       gsap.set(hero, { autoAlpha: 0 });
@@ -3140,19 +3339,37 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       const nextEl = container.querySelector(`.romance-fullscreen-scene[data-scene="${targetScene}"]`);
       if (nextEl) {
         currentScene = targetScene;
+        if (prevFullscreenEl && prevFullscreenEl !== nextEl) {
+          prevFullscreenEl.style.zIndex = '10';
+          gsap.to(prevFullscreenEl, {
+            opacity: 0,
+            duration: 0.28,
+            ease: 'power2.out',
+            onComplete: () => {
+              if (currentScene !== prevScene) {
+                prevFullscreenEl.classList.remove('active');
+                prevFullscreenEl.style.display = 'none';
+                prevFullscreenEl.style.zIndex = '';
+              }
+            }
+          });
+        }
+        nextEl.style.zIndex = '12';
         nextEl.style.display = 'flex';
         nextEl.classList.add('active');
         nextEl.scrollTop = 0;
         onSceneEnter(targetScene);
+        const slideDir = targetScene > prevScene ? 18 : -18;
         gsap.fromTo(nextEl,
-          { opacity: 0, y: 26 },
+          { opacity: 0, y: slideDir },
           {
             opacity: 1,
             y: 0,
-            duration: 0.52,
+            duration: 0.42,
             ease: 'power3.out',
             clearProps: 'transform',
             onComplete: () => {
+              nextEl.style.zIndex = '';
               isTransitioning = false;
             }
           }
@@ -3197,21 +3414,25 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   let edgeWheelLockUntil = 0;
   let edgeWheelAccum = 0;
   let edgeWheelResetTimer = null;
+  let lastWheelScrollTop = 0;
+  let edgeDwellUntil = 0;
   function handleStageWheel(e) {
+    if (isTransitioning || isWarping) return;
     if (currentScene < 1 || currentScene > 9) return;
-    if (e.target?.closest?.('.avi-3d-stage, .signature-canvas-wrapper')) return;
+    if (e.target?.closest?.('.signature-canvas-wrapper')) return;
+    if (e.target?.closest?.('.avi-3d-stage') && (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey)) return;
     const now = performance.now();
     if (now < edgeWheelLockUntil) return;
 
     if (edgeWheelResetTimer) clearTimeout(edgeWheelResetTimer);
-    edgeWheelResetTimer = setTimeout(() => { edgeWheelAccum = 0; }, 260);
+    edgeWheelResetTimer = setTimeout(() => { edgeWheelAccum = 0; }, 240);
 
     if (currentScene === 1) {
       if (e.deltaY > 0) {
         edgeWheelAccum += e.deltaY;
-        if (edgeWheelAccum >= 65) {
+        if (edgeWheelAccum >= 95) {
           edgeWheelAccum = 0;
-          edgeWheelLockUntil = now + 750;
+          edgeWheelLockUntil = now + 850;
           openGate();
         }
       }
@@ -3221,17 +3442,17 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     if (currentScene === 2) {
       if (e.deltaY > 0) {
         edgeWheelAccum = Math.max(0, edgeWheelAccum) + e.deltaY;
-        if (edgeWheelAccum >= 65) {
+        if (edgeWheelAccum >= 95) {
           edgeWheelAccum = 0;
-          edgeWheelLockUntil = now + 750;
+          edgeWheelLockUntil = now + 850;
           if (!played) btnTreeQuickShoot?.click();
           else goToScene(3);
         }
       } else if (e.deltaY < 0) {
         edgeWheelAccum = Math.min(0, edgeWheelAccum) + e.deltaY;
-        if (edgeWheelAccum <= -65) {
+        if (edgeWheelAccum <= -95) {
           edgeWheelAccum = 0;
-          edgeWheelLockUntil = now + 750;
+          edgeWheelLockUntil = now + 850;
           goToScene(1);
         }
       }
@@ -3241,16 +3462,16 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     if (currentScene === 3) {
       if (e.deltaY > 0) {
         edgeWheelAccum = Math.max(0, edgeWheelAccum) + e.deltaY;
-        if (edgeWheelAccum >= 65) {
+        if (edgeWheelAccum >= 95) {
           edgeWheelAccum = 0;
-          edgeWheelLockUntil = now + 750;
+          edgeWheelLockUntil = now + 850;
           goToScene(4);
         }
       } else if (e.deltaY < 0) {
         edgeWheelAccum = Math.min(0, edgeWheelAccum) + e.deltaY;
-        if (edgeWheelAccum <= -65) {
+        if (edgeWheelAccum <= -95) {
           edgeWheelAccum = 0;
-          edgeWheelLockUntil = now + 750;
+          edgeWheelLockUntil = now + 850;
           goToScene(2);
         }
       }
@@ -3259,22 +3480,32 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
 
     const activeSec = container.querySelector(`.romance-fullscreen-scene[data-scene="${currentScene}"]`);
     if (!activeSec) return;
-    const atBottom = activeSec.scrollTop + activeSec.clientHeight >= activeSec.scrollHeight - 10;
-    const atTop = activeSec.scrollTop <= 8;
+    const curScrollTop = activeSec.scrollTop;
+    const maxScroll = Math.max(0, activeSec.scrollHeight - activeSec.clientHeight);
+    if (Math.abs(curScrollTop - lastWheelScrollTop) > 2) {
+      lastWheelScrollTop = curScrollTop;
+      edgeWheelAccum = 0;
+      edgeDwellUntil = now + 180;
+      return;
+    }
+    if (now < edgeDwellUntil) return;
+
+    const atBottom = curScrollTop >= maxScroll - 10;
+    const atTop = curScrollTop <= 8;
 
     if (e.deltaY > 0 && atBottom && currentScene < 9) {
       edgeWheelAccum = Math.max(0, edgeWheelAccum) + e.deltaY;
-      if (edgeWheelAccum >= 65) {
+      if (edgeWheelAccum >= 115) {
         edgeWheelAccum = 0;
-        edgeWheelLockUntil = now + 850;
+        edgeWheelLockUntil = now + 900;
         if (currentScene === 4) triggerHyperdriveWarp();
         else goToScene(currentScene + 1);
       }
     } else if (e.deltaY < 0 && atTop && currentScene >= 4) {
       edgeWheelAccum = Math.min(0, edgeWheelAccum) + e.deltaY;
-      if (edgeWheelAccum <= -65) {
+      if (edgeWheelAccum <= -115) {
         edgeWheelAccum = 0;
-        edgeWheelLockUntil = now + 750;
+        edgeWheelLockUntil = now + 900;
         goToScene(currentScene - 1);
       }
     } else {
@@ -3295,39 +3526,41 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   }, { passive: true });
 
   stage?.addEventListener('touchend', (e) => {
+    if (isTransitioning || isWarping) return;
     if (currentScene < 1 || currentScene > 9 || !e.changedTouches || !e.changedTouches[0]) return;
     if (e.target?.closest?.('.avi-3d-stage, .realistic-memory-book-container, .match-interactive-stage, .signature-canvas-wrapper')) return;
     const dy = stageSwipeStartY - e.changedTouches[0].clientY; // positive = swipe up (next chapter), negative = swipe down (prev chapter)
     const dx = Math.abs(stageSwipeStartX - e.changedTouches[0].clientX);
-    if (Math.abs(dy) < 52 || Math.abs(dy) < dx * 1.2) return;
+    if (Math.abs(dy) < 56 || Math.abs(dy) < dx * 1.25) return;
 
     if (currentScene === 1) {
-      if (dy > 52) openGate();
+      if (dy > 56) openGate();
       return;
     }
     if (currentScene === 2) {
-      if (dy > 52) {
+      if (dy > 56) {
         if (!played) btnTreeQuickShoot?.click();
         else goToScene(3);
-      } else if (dy < -52) {
+      } else if (dy < -56) {
         goToScene(1);
       }
       return;
     }
     if (currentScene === 3) {
-      if (dy > 52) goToScene(4);
-      else if (dy < -52) goToScene(2);
+      if (dy > 56) goToScene(4);
+      else if (dy < -56) goToScene(2);
       return;
     }
     const activeSec = container.querySelector(`.romance-fullscreen-scene[data-scene="${currentScene}"]`);
     if (!activeSec) return;
-    const atBottom = activeSec.scrollTop + activeSec.clientHeight >= activeSec.scrollHeight - 20;
+    const maxScroll = Math.max(0, activeSec.scrollHeight - activeSec.clientHeight);
+    const atBottom = stageSwipeStartScrollTop >= maxScroll - 24 && activeSec.scrollTop >= maxScroll - 20;
     const atTop = stageSwipeStartScrollTop <= 14 && activeSec.scrollTop <= 14;
 
-    if (dy > 52 && atBottom && currentScene < 9) {
+    if (dy > 56 && atBottom && currentScene < 9) {
       if (currentScene === 4) triggerHyperdriveWarp();
       else goToScene(currentScene + 1);
-    } else if (dy < -52 && atTop && currentScene >= 4) {
+    } else if (dy < -56 && atTop && currentScene >= 4) {
       goToScene(currentScene - 1);
     }
   }, { passive: true });
@@ -3353,18 +3586,26 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   let warpParticles = [];
   let touchSparks = [];
 
+  const sceneConstellationEl = container.querySelector('#sceneConstellation');
+  let constBgGrad = null;
+
   function resizeConstCanvas() {
     if (!constellationCanvas) return;
-    cW = window.innerWidth || 400;
-    cH = window.innerHeight || 700;
+    const sz = getStageSize();
+    cW = sceneConstellationEl?.clientWidth || sz.w;
+    cH = sceneConstellationEl?.clientHeight || sz.h;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    constellationCanvas.width = cW * dpr;
-    constellationCanvas.height = cH * dpr;
+    constellationCanvas.width = Math.round(cW * dpr);
+    constellationCanvas.height = Math.round(cH * dpr);
     constellationCanvas.style.width = cW + 'px';
     constellationCanvas.style.height = cH + 'px';
     if (!cCtx) cCtx = constellationCanvas.getContext('2d');
-    cCtx.setTransform(1, 0, 0, 1, 0, 0);
-    cCtx.scale(dpr, dpr);
+    cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    constBgGrad = cCtx.createRadialGradient(cW * 0.5, cH * 0.35, 30, cW * 0.5, cH * 0.45, Math.max(cW, cH) * 0.9);
+    constBgGrad.addColorStop(0, '#fff0f5');
+    constBgGrad.addColorStop(0.35, '#fde2ec');
+    constBgGrad.addColorStop(0.70, '#f9a8d4');
+    constBgGrad.addColorStop(1, '#e11d48');
   }
 
   function maybeSpawnShootingStar() {
@@ -3418,10 +3659,13 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       spineGlowLine.style.height = `${Math.max(12, percent)}%`;
     }
 
-    // Scroll active item into view
+    // Scroll active item smoothly inside #sceneConstellation without scrolling outer Studio containers
     const targetItem = container.querySelector(`#starTimelineItem-${idx}`);
-    if (targetItem && smoothScroll) {
-      targetItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (targetItem && smoothScroll && sceneConstellationEl) {
+      const containerRect = sceneConstellationEl.getBoundingClientRect();
+      const itemRect = targetItem.getBoundingClientRect();
+      const desiredTop = sceneConstellationEl.scrollTop + (itemRect.top - containerRect.top) - (sceneConstellationEl.clientHeight - itemRect.height) / 2;
+      sceneConstellationEl.scrollTo({ top: Math.max(0, desiredTop), behavior: 'smooth' });
     }
 
     chime(800 + idx * 80, 1100 + idx * 90);
@@ -3462,7 +3706,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
 
       // Item node / card clicks: tapping an inactive card selects it; tapping active card advances along constellation or warps on final star
       timelineItems.forEach((item, i) => {
-        item.addEventListener('click', (e) => {
+        const handleSelect = (e) => {
           if (e.target?.closest?.('#btnTimelineWarp')) return;
           if (activeConstIdx === i) {
             if (i < constellationsList.length - 1) {
@@ -3473,6 +3717,13 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
           } else {
             selectTimelineStar(i, true);
           }
+        };
+        item.addEventListener('click', handleSelect);
+        item.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+            e.preventDefault();
+            handleSelect(e);
+          }
         });
       });
 
@@ -3482,11 +3733,17 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
         triggerHyperdriveWarp();
       });
 
-      // Click on canvas creates touch sparks
-      constellationCanvas.addEventListener('pointerdown', (e) => {
-        const rect = constellationCanvas.getBoundingClientRect();
+      // Tap anywhere on cosmic backdrop (outside cards/chips) creates touch sparks
+      sceneConstellationEl?.addEventListener('pointerdown', (e) => {
+        if (e.target?.closest?.('.celestial-star-card, .const-star-chip, .scene-flow-cue, button')) return;
+        const rect = sceneConstellationEl.getBoundingClientRect();
         spawnTouchSparks(e.clientX - rect.left, e.clientY - rect.top);
-      });
+      }, { passive: true });
+    }
+
+    if (constRafId) {
+      cancelAnimationFrame(constRafId);
+      constRafId = 0;
     }
 
     isWarping = false;
@@ -3532,13 +3789,10 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       }
 
       // 1. Ethereal Blossom Twilight Cosmos with Sakura Nebula
-      const bgGrad = cCtx.createRadialGradient(cW * 0.5, cH * 0.35, 30, cW * 0.5, cH * 0.45, Math.max(cW, cH) * 0.9);
-      bgGrad.addColorStop(0, '#fff0f5'); // luminous soft blossom dawn
-      bgGrad.addColorStop(0.35, '#fde2ec'); // soft sakura blush
-      bgGrad.addColorStop(0.70, '#f9a8d4'); // glowing rose twilight
-      bgGrad.addColorStop(1, '#e11d48'); // rich cherry blossom dusk
-      cCtx.fillStyle = bgGrad;
-      cCtx.fillRect(0, 0, cW, cH);
+      if (constBgGrad) {
+        cCtx.fillStyle = constBgGrad;
+        cCtx.fillRect(0, 0, cW, cH);
+      }
 
       // Breathing Sakura Nebula Clouds
       const breathe = Math.sin(elapsed * 0.8) * 0.03;
@@ -3646,13 +3900,13 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       colors: ['#fbbf24', '#f43f5e', '#ffffff', '#a855f7']
     });
 
-    if (master3D) master3D.dollyForward();
-
-    setTimeout(() => {
+    if (warpTimer) clearTimeout(warpTimer);
+    warpTimer = setTimeout(() => {
+      warpTimer = null;
       if (hyperdriveWarpOverlay) hyperdriveWarpOverlay.classList.remove('active');
       isWarping = false;
       goToScene(5);
-    }, 850);
+    }, 820);
   }
 
   // =========================================================================
@@ -3679,6 +3933,16 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
 
   let currentReasonIdx = 0;
   let currentTrackIdx = 0;
+  let currentTrackIsExternal = false;
+  const defaultYoutubeEmbedSrc = container.querySelector('#tabPanelYoutube iframe')?.getAttribute('src') || '';
+
+  function stopYoutubeEmbed() {
+    const ytIframe = container.querySelector('#tabPanelYoutube iframe');
+    if (ytIframe && ytIframe.dataset.playingTrack === '1') {
+      ytIframe.dataset.playingTrack = '0';
+      ytIframe.src = defaultYoutubeEmbedSrc || 'about:blank';
+    }
+  }
 
   function formatAudioTime(secs) {
     if (isNaN(secs) || secs < 0) return '0:00';
@@ -3727,9 +3991,10 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     updateCassetteState(isPlaying);
 
     // YouTube track playback
-    const isYt = track.videoId || (track.src && (track.src.includes('youtube.com') || track.src.includes('youtu.be')));
+    const isYt = Boolean(track.videoId || (track.src && (track.src.includes('youtube.com') || track.src.includes('youtu.be'))));
     if (isYt) {
-      if (audioEl && isPlaying) {
+      currentTrackIsExternal = true;
+      if (audioEl && !audioEl.paused) {
         audioEl.pause();
       }
       setPlaying(true);
@@ -3741,7 +4006,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
         if (m) vId = m[1];
       }
 
-      // Switch to YouTube tab & embed player
+      // Switch cleanly to YouTube tab & embed player
       const btnYt = container.querySelector('.source-tab-btn[data-source="youtube"]');
       if (btnYt) {
         container.querySelectorAll('.source-tab-btn').forEach(b => b.classList.remove('active'));
@@ -3749,24 +4014,25 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
         const pNative = container.querySelector('#tabPanelNative');
         const pSpotify = container.querySelector('#tabPanelSpotify');
         const pYoutube = container.querySelector('#tabPanelYoutube');
-        if (pNative) pNative.style.display = 'block';
+        if (pNative) pNative.style.display = 'none';
         if (pSpotify) pSpotify.style.display = 'none';
-        if (pYoutube) {
-          pYoutube.style.display = 'block';
-          pYoutube.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
+        if (pYoutube) pYoutube.style.display = 'block';
       }
 
       const ytIframe = container.querySelector('#tabPanelYoutube iframe');
       if (ytIframe && vId) {
+        ytIframe.dataset.playingTrack = '1';
         ytIframe.src = `https://www.youtube.com/embed/${vId}?autoplay=1&rel=0`;
       }
       return;
     }
 
+    currentTrackIsExternal = false;
+    stopYoutubeEmbed();
+
     if (audioEl) {
       const currentSrc = audioEl.currentSrc || audioEl.src || '';
-      if (!currentSrc.includes(track.src)) {
+      if (track.src && !currentSrc.endsWith(track.src)) {
         audioEl.src = track.src;
       }
       if (shouldAutoplay) {
@@ -3778,18 +4044,26 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     }
   }
 
-  // Bind track clicking in tracklist
+  // Bind track clicking & keyboard activation in tracklist
   container.querySelectorAll('.mixtape-song-row').forEach(row => {
-    row.addEventListener('click', () => {
+    const activateRow = () => {
       soundFx.pop(720);
       if (navigator.vibrate) navigator.vibrate(12);
       const idx = parseInt(row.getAttribute('data-track-idx') || '0', 10);
       if (idx === currentTrackIdx && isPlaying) {
-        audioEl.pause();
+        if (currentTrackIsExternal) stopYoutubeEmbed();
+        if (audioEl) audioEl.pause();
         setPlaying(false);
         updateCassetteState(false);
       } else {
         loadAndPlayTrack(idx, true);
+      }
+    };
+    row.addEventListener('click', activateRow);
+    row.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        activateRow();
       }
     });
   });
@@ -3833,7 +4107,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   cassetteProgressTrack?.addEventListener('click', (e) => {
     if (!audioEl || !audioEl.duration) return;
     const rect = cassetteProgressTrack.getBoundingClientRect();
-    const pos = (e.clientX - rect.left) / rect.width;
+    const pos = clamp01((e.clientX - rect.left) / (rect.width || 1));
     audioEl.currentTime = pos * audioEl.duration;
   });
 
@@ -3841,9 +4115,12 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     e.stopPropagation();
     if (!audioEl) return;
     if (isPlaying) {
+      if (currentTrackIsExternal) stopYoutubeEmbed();
       audioEl.pause();
       setPlaying(false);
       updateCassetteState(false);
+    } else if (currentTrackIsExternal) {
+      loadAndPlayTrack(currentTrackIdx, true);
     } else {
       audioEl.play().then(() => {
         setPlaying(true);
@@ -3864,7 +4141,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     loadAndPlayTrack(currentTrackIdx + 1, true);
   });
 
-  function showReason(idx) {
+  function showReason(idx, animate = true) {
     currentReasonIdx = idx % reasonsList.length;
     if (reasonCardBadge) reasonCardBadge.textContent = `REASON #${currentReasonIdx + 1}`;
     if (reasonCardBody) reasonCardBody.textContent = `"${reasonsList[currentReasonIdx]}"`;
@@ -3873,34 +4150,41 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       pill.classList.toggle('active', i === currentReasonIdx);
     });
 
-    if (reasonHeroCard) {
-      gsap.fromTo(reasonHeroCard, 
-        { rotateY: 90, opacity: 0 }, 
+    if (reasonHeroCard && animate) {
+      gsap.fromTo(reasonHeroCard,
+        { rotateY: 90, opacity: 0 },
         { rotateY: 0, opacity: 1, duration: 0.4, ease: 'power2.out' }
       );
     }
   }
 
-  reasonHeroCard?.addEventListener('click', () => {
+  const cycleReason = () => {
     soundFx.pop(650);
     if (navigator.vibrate) navigator.vibrate(12);
-    showReason(currentReasonIdx + 1);
+    showReason(currentReasonIdx + 1, true);
+  };
+  reasonHeroCard?.addEventListener('click', cycleReason);
+  reasonHeroCard?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+      e.preventDefault();
+      cycleReason();
+    }
   });
 
   reasonPillItems.forEach(pill => {
     pill.addEventListener('click', () => {
       soundFx.pop(720);
       const idx = parseInt(pill.getAttribute('data-reason-idx') || '0', 10);
-      showReason(idx);
+      showReason(idx, true);
     });
   });
 
   function startMixtapeStage() {
     updateCassetteState(isPlaying);
-    showReason(0);
+    showReason(currentReasonIdx, false);
     if (reasonsAutoTimer) clearInterval(reasonsAutoTimer);
     reasonsAutoTimer = setInterval(() => {
-      if (currentScene === 5) showReason(currentReasonIdx + 1);
+      if (currentScene === 5) showReason(currentReasonIdx + 1, true);
     }, 5200);
   }
 
@@ -3920,17 +4204,19 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   const realisticBookContainer = container.querySelector('#realisticBookContainer');
 
   let currentViewMode = 'reel'; // 'reel' (Avi style) or 'book'
-  let aviRafId = 0;
   let targetAngle = 0;
   let smoothedAngle = 0;
   let dragVelocity = 0;
   let isDragging = false;
+  let dragDistance = 0;
+  let justDragged = false;
   let dragStartX = 0;
   let dragStartAngle = 0;
   let dragLastX = 0;
   let dragLastTime = 0;
   let isPointerOver = false;
   let activeReelIdx = 0;
+  let aviCards = [];
 
   // Build cylinder card array: duplicate milestones if length < 8 to ensure seamless 360-degree cylinder
   const cylinderSource = milestonesList.length < 8
@@ -3939,9 +4225,27 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   const totalCylinderCards = cylinderSource.length;
   const cylinderAngleStep = 360 / totalCylinderCards;
 
+  function syncFocusedDrawer(index) {
+    activeReelIdx = index;
+    const realIdx = index % milestonesList.length;
+    const item = milestonesList[realIdx];
+    if (!item) return;
+    if (aviFocusedBadge) aviFocusedBadge.textContent = item.tag || `CHAPTER 0${realIdx + 1}`;
+    if (aviFocusedDate) aviFocusedDate.textContent = (item.date || '').toUpperCase();
+    if (aviFocusedTitle) aviFocusedTitle.textContent = item.title;
+    if (aviFocusedDesc) aviFocusedDesc.textContent = item.desc;
+    aviChapterChips.forEach((chip, i) => {
+      chip.classList.toggle('active', i === realIdx);
+    });
+    aviCards.forEach((c, i) => {
+      c.classList.toggle('active', i === index);
+    });
+  }
+
   function initAvi3dScene() {
-    if (!avi3dScene) return;
+    if (!avi3dScene || aviCards.length > 0) return;
     avi3dScene.innerHTML = '';
+    aviCards = [];
 
     cylinderSource.forEach((item, i) => {
       const realIdx = i % milestonesList.length;
@@ -3966,12 +4270,12 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
         </div>
       `;
 
-      // 3D Card Gyroscope Mouse Tilt (Exact math from Avi Vashishta's portfolio)
+      // 3D Card Gyroscope Mouse Tilt (desktop mouse only)
       const tiltEl = cardEl.querySelector('.avi-card-tilt');
       const glareEl = cardEl.querySelector('.avi-card-glare');
 
       cardEl.addEventListener('pointermove', (e) => {
-        if (isDragging) return;
+        if (isDragging || e.pointerType === 'touch') return;
         const rect = cardEl.getBoundingClientRect();
         const nx = Math.max(-0.5, Math.min(0.5, (e.clientX - rect.left) / rect.width - 0.5));
         const ny = Math.max(-0.5, Math.min(0.5, (e.clientY - rect.top) / rect.height - 0.5));
@@ -3998,8 +4302,9 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       // Tap / Click: first tap centers the 3D memory card; second tap on the focused front card glides into The Sacred Letter
       cardEl.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (Math.abs(dragVelocity) > 25) return;
-        const alreadyFocused = (i === activeReelIdx) && Math.abs(((i * cylinderAngleStep - targetAngle + 180) % 360 + 360) % 360 - 180) < 16;
+        if (justDragged || Math.abs(dragVelocity) > 25) return;
+        const diffDeg = Math.abs(((i * cylinderAngleStep - smoothedAngle + 180) % 360 + 360) % 360 - 180);
+        const alreadyFocused = (i === activeReelIdx) && diffDeg < 20;
         if (alreadyFocused) {
           soundFx.sparkle();
           chime(660, 880);
@@ -4010,33 +4315,17 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       });
 
       avi3dScene.appendChild(cardEl);
+      aviCards.push(cardEl);
     });
   }
 
   function focusCylinderCard(index, userInitiated = true) {
-    activeReelIdx = index;
-    const realIdx = index % milestonesList.length;
-    const item = milestonesList[realIdx];
-
-    // Smoothly align cylinder to face this card
-    targetAngle = index * cylinderAngleStep;
-
-    // Update story drawer
-    if (aviFocusedBadge) aviFocusedBadge.textContent = item.tag || `CHAPTER 0${realIdx + 1}`;
-    if (aviFocusedDate) aviFocusedDate.textContent = (item.date || '').toUpperCase();
-    if (aviFocusedTitle) aviFocusedTitle.textContent = item.title;
-    if (aviFocusedDesc) aviFocusedDesc.textContent = item.desc;
-
-    // Update chips
-    aviChapterChips.forEach((chip, i) => {
-      chip.classList.toggle('active', i === realIdx);
-    });
-
-    // Update card active classes
-    const allCards = avi3dScene?.querySelectorAll('.avi-3d-card');
-    allCards?.forEach((c, i) => {
-      c.classList.toggle('active', i === index);
-    });
+    // Choose nearest rotational wrap so the cylinder takes the shortest path
+    const rawTarget = index * cylinderAngleStep;
+    const delta = ((rawTarget - targetAngle + 180) % 360 + 360) % 360 - 180;
+    targetAngle = targetAngle + delta;
+    dragVelocity = 0;
+    syncFocusedDrawer(index);
 
     if (userInitiated) {
       soundFx.sparkle();
@@ -4047,7 +4336,10 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   let lastFrameTime = performance.now();
 
   function renderAviCylinderLoop() {
-    if (currentScene !== 6 || currentViewMode !== 'reel') return;
+    if (currentScene !== 6 || currentViewMode !== 'reel') {
+      aviRafId = 0;
+      return;
+    }
 
     const now = performance.now();
     const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
@@ -4055,55 +4347,65 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
 
     // 1. Idle auto-drift when not dragging or hovering
     if (!isDragging && !isPointerOver) {
-      targetAngle += 6.5 * dt;
+      targetAngle += 5.5 * dt;
     }
 
     // 2. Drag momentum inertia decay
     if (!isDragging && Math.abs(dragVelocity) > 0.2) {
       targetAngle += dragVelocity * dt;
-      dragVelocity *= Math.exp(-3.2 * dt);
+      dragVelocity *= Math.exp(-3.4 * dt);
       if (Math.abs(dragVelocity) < 0.2) dragVelocity = 0;
     }
 
     // 3. Smooth angle with exponential inertia smoothing
-    smoothedAngle += (targetAngle - smoothedAngle) * (1 - Math.exp(-9 * dt));
+    smoothedAngle += (targetAngle - smoothedAngle) * (1 - Math.exp(-10 * dt));
 
-    // 4. Update each card's 3D transform on cylinder
-    const isMobile = window.innerWidth < 680;
-    const radius = isMobile ? 320 : 480;
-    const allCards = avi3dScene?.querySelectorAll('.avi-3d-card');
+    // 4. Update each card's 3D transform on cylinder & track frontmost card
+    const stageW = avi3dStage?.clientWidth || window.innerWidth;
+    const radius = stageW < 680 ? 320 : 480;
+    let closestIdx = activeReelIdx;
+    let closestAbsDiff = Infinity;
 
-    if (allCards) {
-      allCards.forEach((card, i) => {
-        const theta = i * cylinderAngleStep;
-        const diff = ((theta - smoothedAngle + 180) % 360 + 360) % 360 - 180;
-        const rad = (diff * Math.PI) / 180;
-        const absDiff = Math.abs(diff);
+    for (let i = 0; i < aviCards.length; i++) {
+      const card = aviCards[i];
+      const theta = i * cylinderAngleStep;
+      const diff = ((theta - smoothedAngle + 180) % 360 + 360) % 360 - 180;
+      const absDiff = Math.abs(diff);
 
-        // Visibility culling for rear cards
-        const isVisible = absDiff < 105;
-        card.style.visibility = isVisible ? 'visible' : 'hidden';
-        if (!isVisible) return;
+      if (absDiff < closestAbsDiff) {
+        closestAbsDiff = absDiff;
+        closestIdx = i;
+      }
 
-        const x = Math.sin(rad) * radius;
-        const z = (Math.cos(rad) - 1) * (radius * 0.55) + 95;
-        const rotY = diff;
-        const rotZ = diff * 0.05;
-        const scale = 0.72 + 0.28 * Math.max(0, Math.cos(rad));
-        const opacity = Math.min(1, Math.max(0.28, Math.cos(rad) * 1.15));
+      const isVisible = absDiff < 105;
+      card.style.visibility = isVisible ? 'visible' : 'hidden';
+      if (!isVisible) continue;
 
-        card.style.transform = `translate3d(${x.toFixed(1)}px, 0px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) rotateZ(${rotZ.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
-        card.style.opacity = opacity.toFixed(2);
-        card.style.zIndex = Math.round((z + radius) * 10);
-      });
+      const rad = (diff * Math.PI) / 180;
+      const x = Math.sin(rad) * radius;
+      const z = (Math.cos(rad) - 1) * (radius * 0.55) + 95;
+      const rotY = diff;
+      const rotZ = diff * 0.05;
+      const scale = 0.72 + 0.28 * Math.max(0, Math.cos(rad));
+      const opacity = Math.min(1, Math.max(0.28, Math.cos(rad) * 1.15));
+
+      card.style.transform = `translate3d(${x.toFixed(1)}px, 0px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) rotateZ(${rotZ.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+      card.style.opacity = opacity.toFixed(2);
+      card.style.zIndex = Math.round((z + radius) * 10);
+    }
+
+    if (closestIdx !== activeReelIdx && (isDragging || Math.abs(dragVelocity) > 0.5 || !isPointerOver)) {
+      syncFocusedDrawer(closestIdx);
     }
 
     aviRafId = requestAnimationFrame(renderAviCylinderLoop);
   }
 
-  // Pointer Drag & Inertia on 3D Stage
+  // Unified Pointer Drag & Inertia on 3D Stage (no double touch+pointer events)
   avi3dStage?.addEventListener('pointerdown', (e) => {
     isDragging = true;
+    dragDistance = 0;
+    justDragged = false;
     dragStartX = e.clientX;
     dragStartAngle = targetAngle;
     dragLastX = e.clientX;
@@ -4115,11 +4417,12 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   const onAviPointerMove = (e) => {
     if (!isDragging) return;
     const deltaX = e.clientX - dragStartX;
-    targetAngle = dragStartAngle - deltaX * 0.32;
+    dragDistance = Math.max(dragDistance, Math.abs(deltaX));
+    targetAngle = dragStartAngle - deltaX * 0.34;
 
     const now = performance.now();
-    const dt = Math.max(1, now - dragLastTime) / 1000;
-    dragVelocity = 0.6 * dragVelocity + ((-0.32 * (e.clientX - dragLastX)) / dt) * 0.4;
+    const dt = Math.max(4, now - dragLastTime) / 1000;
+    dragVelocity = 0.6 * dragVelocity + ((-0.34 * (e.clientX - dragLastX)) / dt) * 0.4;
     dragLastX = e.clientX;
     dragLastTime = now;
   };
@@ -4128,6 +4431,10 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   const onPointerEnd = () => {
     if (!isDragging) return;
     isDragging = false;
+    if (dragDistance > 8) {
+      justDragged = true;
+      setTimeout(() => { justDragged = false; }, 120);
+    }
     if (avi3dStage) avi3dStage.style.cursor = 'grab';
   };
   window.addEventListener('pointerup', onPointerEnd);
@@ -4137,28 +4444,14 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   avi3dStage?.addEventListener('pointerenter', () => { isPointerOver = true; });
   avi3dStage?.addEventListener('pointerleave', () => { isPointerOver = false; });
 
-  // Mouse Wheel rotation
+  // Horizontal / Shift Wheel rotation (lets vertical wheel scroll Scene 6 freely)
   avi3dStage?.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    const delta = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX);
-    targetAngle += delta * 0.16;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) {
+      e.preventDefault();
+      const delta = Math.abs(e.deltaX) >= Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      targetAngle += delta * 0.18;
+    }
   }, { passive: false });
-
-  // Touch Swipe for Mobile
-  let touchStartX = 0;
-  avi3dStage?.addEventListener('touchstart', (e) => {
-    if (e.touches && e.touches[0]) {
-      touchStartX = e.touches[0].clientX;
-      dragStartAngle = targetAngle;
-    }
-  }, { passive: true });
-
-  avi3dStage?.addEventListener('touchmove', (e) => {
-    if (e.touches && e.touches[0]) {
-      const deltaX = e.touches[0].clientX - touchStartX;
-      targetAngle = dragStartAngle - deltaX * 0.35;
-    }
-  }, { passive: true });
 
   // Chip clicks
   aviChapterChips.forEach((chip) => {
@@ -4176,6 +4469,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     btnModeBook.classList.remove('active');
     if (aviReelContainer) aviReelContainer.style.display = 'flex';
     if (realisticBookContainer) realisticBookContainer.style.display = 'none';
+    if (aviRafId) cancelAnimationFrame(aviRafId);
     lastFrameTime = performance.now();
     renderAviCylinderLoop();
   });
@@ -4184,6 +4478,10 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     currentViewMode = 'book';
     btnModeBook.classList.add('active');
     btnModeReel.classList.remove('active');
+    if (aviRafId) {
+      cancelAnimationFrame(aviRafId);
+      aviRafId = 0;
+    }
     if (aviReelContainer) aviReelContainer.style.display = 'none';
     if (realisticBookContainer) realisticBookContainer.style.display = 'flex';
     soundFx.paperTurn();
@@ -4306,10 +4604,13 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   }
 
   function startStoryMilestones() {
-    currentMilestoneIdx = 0;
     initAvi3dScene();
-    focusCylinderCard(0, false);
-    updateBookContent(0);
+    if (aviRafId) {
+      cancelAnimationFrame(aviRafId);
+      aviRafId = 0;
+    }
+    focusCylinderCard(activeReelIdx % totalCylinderCards, false);
+    updateBookContent(currentMilestoneIdx);
     lastFrameTime = performance.now();
     if (currentViewMode === 'reel') {
       renderAviCylinderLoop();
@@ -4337,8 +4638,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       e.stopPropagation();
       const targetPage = parseInt(pill.getAttribute('data-page') || '0', 10);
       if (targetPage !== currentMilestoneIdx) {
-        const dir = targetPage > currentMilestoneIdx ? 1 : -1;
-        currentMilestoneIdx = targetPage - dir;
+        const dir = targetPage - currentMilestoneIdx;
         turnBookPage(dir, true);
       }
     });
@@ -4503,7 +4803,9 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
           );
         }
 
-        setTimeout(() => {
+        if (letterRevealTimer) clearTimeout(letterRevealTimer);
+        letterRevealTimer = setTimeout(() => {
+          letterRevealTimer = null;
           // Flame disappears and wax seal dissolves
           if (matchFlame) matchFlame.style.display = 'none';
           if (waxSealWrapper) waxSealWrapper.style.display = 'none';
@@ -4532,30 +4834,33 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     });
   }
 
-  // Bind physical pointer/touch rubbing on matchstick & striker
+  // Bind unified physical pointer rubbing on matchstick & striker (touch-action: none)
+  let rubStartX = 0;
   function handlePointerDown(e) {
     if (matchStriken) return;
     isRubbingMatch = true;
-    lastRubX = e.clientX || (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
+    rubStartX = e.clientX || 0;
+    lastRubX = rubStartX;
     lastRubTime = performance.now();
     initSparksCanvas();
   }
 
   function handlePointerMove(e) {
     if (!isRubbingMatch || matchStriken) return;
-    const clientX = e.clientX || (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
+    const clientX = e.clientX || 0;
     const now = performance.now();
     const dx = clientX - lastRubX;
+    const totalDx = clientX - rubStartX;
     const dt = Math.max(1, now - lastRubTime);
     const velocity = Math.abs(dx) / dt;
 
-    if (Math.abs(dx) > 3) {
-      // Move matchstick relative to rubbing
-      const clampX = Math.max(-25, Math.min(65, dx * 0.8));
-      gsap.to(matchStick, { x: clampX, duration: 0.08, overwrite: 'auto' });
+    if (Math.abs(dx) > 2) {
+      // Smoothly track matchstick displacement across the striker strip
+      const clampX = Math.max(-35, Math.min(95, totalDx * 0.85));
+      gsap.to(matchStick, { x: clampX, duration: 0.06, overwrite: 'auto' });
 
       // If velocity is fast enough, emit sparks and scrape sound
-      if (velocity > 0.12) {
+      if (velocity > 0.1) {
         frictionScore += Math.abs(dx) * 1.25;
         soundFx.matchFriction();
         if (navigator.vibrate) navigator.vibrate(10);
@@ -4586,6 +4891,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   }
 
   function handlePointerUp() {
+    if (!isRubbingMatch) return;
     isRubbingMatch = false;
     if (!matchStriken && matchStick) {
       gsap.to(matchStick, { x: 0, duration: 0.25, ease: 'power2.out' });
@@ -4595,16 +4901,13 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
 
   if (matchStick) {
     matchStick.addEventListener('pointerdown', handlePointerDown);
-    matchStick.addEventListener('touchstart', handlePointerDown, { passive: true });
   }
   if (matchStrikerStrip) {
     matchStrikerStrip.addEventListener('pointerdown', handlePointerDown);
-    matchStrikerStrip.addEventListener('touchstart', handlePointerDown, { passive: true });
   }
   window.addEventListener('pointermove', handlePointerMove);
-  window.addEventListener('touchmove', handlePointerMove, { passive: true });
   window.addEventListener('pointerup', handlePointerUp);
-  window.addEventListener('touchend', handlePointerUp);
+  window.addEventListener('pointercancel', handlePointerUp);
 
   // Quick button tap triggers full realistic stroke and ignition
   btnStrikeMatch?.addEventListener('click', () => {
@@ -4639,13 +4942,20 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     if (!matchStriken) btnStrikeMatch?.click();
   });
 
-  // Tapping the glowing heart signoff at bottom of parchment ignites into Sky Lanterns
-  letterSignoff?.addEventListener('click', (e) => {
+  // Tapping or pressing Enter/Space on the glowing heart signoff ignites into Sky Lanterns
+  const advanceFromLetter = (e) => {
     e.stopPropagation();
     if (!matchStriken) return;
     soundFx.sparkle();
     chime(660, 920);
     goToScene(8);
+  };
+  letterSignoff?.addEventListener('click', advanceFromLetter);
+  letterSignoff?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+      e.preventDefault();
+      advanceFromLetter(e);
+    }
   });
 
   function startMatchLetter() {
@@ -4694,8 +5004,9 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     if (!threeLanternsSky) {
       const mountEl = container.querySelector('#lanternsSkyStage');
       if (mountEl) threeLanternsSky = initThreeLanternsSky(mountEl);
+    } else {
+      threeLanternsSky.resume();
     }
-    if (master3D) master3D.releaseLanterns(6);
     if (threeLanternsSky) threeLanternsSky.releaseBatch(6);
     spawnLanternBatch(4);
   }
@@ -4708,7 +5019,6 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     if (navigator.vibrate) navigator.vibrate(14);
     spawnLanternBatch(2, xPct);
     if (threeLanternsSky) threeLanternsSky.releaseBatch(3);
-    if (master3D) master3D.releaseLanterns(2);
   });
 
   btnReleaseMoreLanterns?.addEventListener('click', (e) => {
@@ -4717,7 +5027,6 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     if (navigator.vibrate) navigator.vibrate(20);
     spawnLanternBatch(5);
     if (threeLanternsSky) threeLanternsSky.releaseBatch(6);
-    if (master3D) master3D.releaseLanterns(6);
   });
 
   // =========================================================================
@@ -4736,19 +5045,11 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   let hasSignedTreaty = false;
   let isTreatyAffixed = false;
   let sigCtx = null;
+  let sigLastWidth = 0;
 
-  function setupSignatureCanvas() {
-    if (!sigCanvas) return;
-    sigCtx = sigCanvas.getContext('2d');
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const rect = sigCanvas.getBoundingClientRect();
-    const w = rect.width || 440;
-    const h = rect.height || 140;
-
-    sigCanvas.width = w * dpr;
-    sigCanvas.height = h * dpr;
-    sigCtx.scale(dpr, dpr);
-
+  function configureSigContext(dpr) {
+    if (!sigCtx) return;
+    sigCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     sigCtx.strokeStyle = '#f59e0b';
     sigCtx.lineWidth = 3.2;
     sigCtx.lineCap = 'round';
@@ -4757,18 +5058,36 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     sigCtx.shadowBlur = 6;
   }
 
+  function setupSignatureCanvas() {
+    if (!sigCanvas) return;
+    if (!sigCtx) sigCtx = sigCanvas.getContext('2d');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = sigCanvas.getBoundingClientRect();
+    const w = Math.round(rect.width || 440);
+    const h = Math.round(rect.height || 140);
+
+    // Avoid wiping an existing user signature when revisiting Scene 9 at the same width
+    if (sigLastWidth > 0 && Math.abs(w - sigLastWidth) < 4) {
+      configureSigContext(dpr);
+      return;
+    }
+
+    sigLastWidth = w;
+    sigCanvas.width = w * dpr;
+    sigCanvas.height = h * dpr;
+    configureSigContext(dpr);
+  }
+
   function getSigPos(e) {
     const rect = sigCanvas.getBoundingClientRect();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-    return { x: clientX - rect.left, y: clientY - rect.top };
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   }
 
   function startSigDraw(e) {
     if (isTreatyAffixed || !sigCtx) return;
-    if (e.type === 'touchstart') e.preventDefault();
     isDrawingSig = true;
     hasSignedTreaty = true;
+    try { sigCanvas.setPointerCapture(e.pointerId); } catch (_) {}
     if (sigWatermark) sigWatermark.style.opacity = '0';
     const pos = getSigPos(e);
     sigCtx.beginPath();
@@ -4777,7 +5096,6 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
 
   function doSigDraw(e) {
     if (!isDrawingSig || isTreatyAffixed || !sigCtx) return;
-    if (e.type === 'touchmove') e.preventDefault();
     const pos = getSigPos(e);
     sigCtx.lineTo(pos.x, pos.y);
     sigCtx.stroke();
@@ -4788,12 +5106,10 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   }
 
   if (sigCanvas) {
-    sigCanvas.addEventListener('mousedown', startSigDraw);
-    sigCanvas.addEventListener('mousemove', doSigDraw);
-    window.addEventListener('mouseup', endSigDraw);
-    sigCanvas.addEventListener('touchstart', startSigDraw, { passive: false });
-    sigCanvas.addEventListener('touchmove', doSigDraw, { passive: false });
-    sigCanvas.addEventListener('touchend', endSigDraw);
+    sigCanvas.addEventListener('pointerdown', startSigDraw);
+    sigCanvas.addEventListener('pointermove', doSigDraw);
+    sigCanvas.addEventListener('pointerup', endSigDraw);
+    sigCanvas.addEventListener('pointercancel', endSigDraw);
   }
 
   btnClearTreatySig?.addEventListener('click', () => {
@@ -4847,6 +5163,10 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     matchStriken = false;
     currentMilestoneIdx = 0;
     activeConstIdx = 0;
+    activeReelIdx = 0;
+    targetAngle = 0;
+    smoothedAngle = 0;
+    dragVelocity = 0;
 
     if (sigCtx && sigCanvas) {
       sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
@@ -4854,21 +5174,39 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     if (sigWatermark) sigWatermark.style.opacity = '0.6';
     if (goldenWaxStamp) goldenWaxStamp.classList.remove('stamped');
     if (signatureStatusBadge) signatureStatusBadge.style.display = 'none';
+    if (masterpieceThankYouCard) {
+      gsap.killTweensOf(masterpieceThankYouCard);
+      gsap.set(masterpieceThankYouCard, { clearProps: 'opacity,transform' });
+      masterpieceThankYouCard.style.display = 'none';
+    }
     if (btnAffixTreaty) {
-      btnAffixTreaty.innerHTML = 'Affix Royal Seal &amp; Sign Treaty ✦';
+      btnAffixTreaty.innerHTML = '💍 Affix Royal Seal &amp; Sign Treaty';
       btnAffixTreaty.disabled = false;
     }
     if (waxSealStamp) waxSealStamp.classList.remove('burned');
     if (matchFlame) matchFlame.style.display = 'none';
     if (waxSealWrapper) waxSealWrapper.style.display = 'flex';
-    if (parchmentLetter) parchmentLetter.classList.remove('visible');
-    if (letterForwardAction) letterForwardAction.style.display = 'none';
-    if (matchStick) {
-      matchStick.style.opacity = '1';
-      matchStick.style.transform = 'none';
+    if (parchmentLetter) {
+      gsap.killTweensOf(parchmentLetter);
+      gsap.set(parchmentLetter, { clearProps: 'opacity,transform' });
+      parchmentLetter.classList.remove('visible');
     }
-    if (matchHead) matchHead.style.filter = '';
+    if (letterForwardAction) {
+      gsap.killTweensOf(letterForwardAction);
+      gsap.set(letterForwardAction, { clearProps: 'opacity,transform' });
+      letterForwardAction.style.display = 'none';
+    }
+    if (matchStick) {
+      gsap.killTweensOf(matchStick);
+      gsap.set(matchStick, { clearProps: 'all' });
+      matchStick.style.opacity = '1';
+    }
+    if (matchHead) {
+      matchHead.style.filter = '';
+      matchHead.style.boxShadow = '';
+    }
     if (envelopeBurnMask) {
+      gsap.killTweensOf(envelopeBurnMask);
       envelopeBurnMask.style.display = 'none';
       envelopeBurnMask.style.opacity = '0';
     }
@@ -4883,14 +5221,16 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     container.querySelectorAll('.romance-fullscreen-scene').forEach(sc => {
       sc.classList.remove('active');
       sc.style.display = 'none';
-      gsap.set(sc, { opacity: 0 });
+      gsap.set(sc, { opacity: 0, clearProps: 'transform' });
     });
 
     // 3. Transition smoothly back to Scene 1 (Blossom Gate)
     goToScene(1);
 
-    // 4. Rewind audio to 0:00 and autoplay
-    if (audioEl) {
+    // 4. Rewind audio to 0:00 and autoplay (skip in editor/preview mode)
+    if (audioEl && !isPreviewOrEditor()) {
+      currentTrackIsExternal = false;
+      stopYoutubeEmbed();
       audioEl.currentTime = 0;
       audioEl.play().then(() => {
         setPlaying(true);
@@ -4909,22 +5249,24 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
 
   return function cleanup() {
     clearAllSceneTimers();
+    cancelHeroFilm();
     if (pillTimer) clearTimeout(pillTimer);
+    if (edgeWheelResetTimer) clearTimeout(edgeWheelResetTimer);
+    if (loveNoteTimer) clearTimeout(loveNoteTimer);
+    if (resizeRAF) cancelAnimationFrame(resizeRAF);
+    stageResizeObserver?.disconnect();
     window.removeEventListener('resize', onResize);
     window.removeEventListener('resize', resizeConstCanvas);
     window.removeEventListener('pointermove', onAviPointerMove);
     window.removeEventListener('pointerup', onPointerEnd);
     window.removeEventListener('pointercancel', onPointerEnd);
     window.removeEventListener('pointermove', handlePointerMove);
-    window.removeEventListener('touchmove', handlePointerMove);
     window.removeEventListener('pointerup', handlePointerUp);
-    window.removeEventListener('touchend', handlePointerUp);
-    window.removeEventListener('mouseup', endSigDraw);
+    window.removeEventListener('pointercancel', handlePointerUp);
     document.removeEventListener('fullscreenchange', updateFsButton);
     document.removeEventListener('webkitfullscreenchange', updateFsButton);
     try { treeStop(); } catch (_) {}
     try { stopBeat(); } catch (_) {}
-    if (filmTL) try { filmTL.kill(); } catch (_) {}
     if (audioEl) try { audioEl.pause(); } catch (_) {}
     try { destroyLenisScroll(); } catch (_) {}
     if (aviRafId) cancelAnimationFrame(aviRafId);
