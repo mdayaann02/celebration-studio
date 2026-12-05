@@ -219,7 +219,7 @@ export function renderLandingPage(root, onOpenEditor) {
               <div class="gz-phone-screen">
                 <div class="gz-phone-cover">
                   <span class="gz-phone-kicker">A LITTLE WORLD FOR</span>
-                  <span class="gz-phone-name">Ayesha ♡</span>
+                  <span class="gz-phone-name">Duha ♡</span>
                   <span class="gz-phone-pill">Tap to open</span>
                 </div>
                 <div class="gz-phone-body">

@@ -1158,6 +1158,39 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     return { w, h };
   }
 
+  // Shared template state hoisted before any initialization calls to avoid TDZ errors
+  let currentScene = 1;
+  let isTransitioning = false;
+  let gateOpened = false;
+  let played = false;
+  let drawing = false;
+  let startPX = 0;
+  let startPY = 0;
+  let startDraw = 0;
+  let filmTL = null;
+  let autoFireTween = null;
+  let autoFireDelay = null;
+  let heroIntroTL = null;
+  let master3D = null;
+  let isWarping = false;
+  let isPlaying = false;
+  let pillTimer = null;
+  let zoomInstance = null;
+  let gateTransitionTimer = null;
+  let makerAutoOpenTimer = null;
+  let treeAutoAdvanceTimer = null;
+  let starTimer = null;
+  let starTimerInterval = null;
+  let constRafId = 0;
+  let aviRafId = 0;
+  let mixtapeTimer = null;
+  let reasonsAutoTimer = null;
+  let milestoneTimer = null;
+  let letterTimer = null;
+  let letterRevealTimer = null;
+  let warpTimer = null;
+  let lanternsTimer = null;
+
   // Keep Acts 1 & 4 hidden behind Scene 1's opening gate until entered
   if (hero) gsap.set(hero, { autoAlpha: 0 });
   if (canvas) gsap.set(canvas, { opacity: 0 });
@@ -2381,7 +2414,6 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     };
   }
 
-  let filmTL = null;
   function buildFilm(m) {
     const t = gsap.timeline({
       paused: true,
@@ -2464,9 +2496,6 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
 
     return t;
   }
-
-  let played = false, drawing = false, startPX = 0, startPY = 0, startDraw = 0;
-  let autoFireTween = null, autoFireDelay = null, heroIntroTL = null;
 
   function cancelHeroFilm() {
     if (autoFireTween) { autoFireTween.kill(); autoFireTween = null; }
@@ -2574,7 +2603,6 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       .to(hint, { opacity: 1, y: 0, duration: 0.62, ease: 'power3.out' }, 0.56);
   }
 
-  let treeAutoAdvanceTimer = null;
   function armReplay() {
     currentScene = 3;
     if (replay) {
@@ -2678,10 +2706,6 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
 
 
   // Corner Mini Spinning CD Music Player & Safe Globals
-  let zoomInstance = null;
-  let isPlaying = false;
-  let pillTimer = null;
-
   function showPill() {
     if (!trackPill) return;
     trackPill.classList.add('visible');
@@ -2706,11 +2730,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
 
   function startMusicAutoplay() {
     try {
-      const isEditorMode = Boolean(window.isCelebrationEditorMode) ||
-                           Boolean(document.querySelector('.studio-layout')) ||
-                           Boolean(container.closest('.studio-layout')) ||
-                           Boolean(container.closest('#previewContainer'));
-      if (isEditorMode) return;
+      if (isPreviewOrEditor()) return;
       if (!audioEl || isPlaying) return;
       audioEl.play().then(() => setPlaying(true)).catch(() => {});
     } catch (_) {}
@@ -2728,9 +2748,6 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   });
 
   // --- ACT 0: VIRAL REEL BLOSSOM OPENER ---
-  let gateOpened = false;
-  let gateTransitionTimer = null;
-  let makerAutoOpenTimer = null;
   function openGate(e) {
     if (gateOpened) return;
     gateOpened = true;
@@ -3165,7 +3182,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
     }
   }
 
-  const master3D = initRomanceMaster3D(master3DCanvas) || fallbackMaster3D;
+  master3D = initRomanceMaster3D(master3DCanvas) || fallbackMaster3D;
   if (master3D && typeof master3D.setMode === 'function') {
     master3D.setMode('ambient');
     master3D.pause(); // Scenes 1-9 render full-bleed opaque backdrops; avoid wasted background WebGL frames
@@ -3174,22 +3191,6 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   // =========================================================================
   // ACTS IV - X: FULL-SCREEN CINEMATIC SCENE TRANSITIONS (CONTINUOUS & DYNAMIC)
   // =========================================================================
-  let currentScene = 1;
-  let isTransitioning = false;
-
-  // Global transition & scene progression timers
-  let starTimer = null;
-  let starTimerInterval = null;
-  let constRafId = 0;
-  let aviRafId = 0;
-  let mixtapeTimer = null;
-  let reasonsAutoTimer = null;
-  let milestoneTimer = null;
-  let letterTimer = null;
-  let letterRevealTimer = null;
-  let warpTimer = null;
-  let lanternsTimer = null;
-
   function clearAllSceneTimers() {
     if (gateTransitionTimer) { clearTimeout(gateTransitionTimer); gateTransitionTimer = null; }
     if (makerAutoOpenTimer) { clearTimeout(makerAutoOpenTimer); makerAutoOpenTimer = null; }
@@ -3582,7 +3583,6 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
   let cW = 0, cH = 0;
   let bgStars = [];
   let shootingStars = [];
-  let isWarping = false;
   let warpParticles = [];
   let touchSparks = [];
 
