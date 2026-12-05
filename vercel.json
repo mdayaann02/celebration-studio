@@ -21,7 +21,7 @@
     },
     {
       "source": "/api/verify-payment",
-      "destination": "/api/payments?route=verify-payment"
+      "destination": "/api/payments?route=verify"
     },
     {
       "source": "/api/payments/(.*)",
