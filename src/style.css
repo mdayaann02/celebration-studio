@@ -24724,6 +24724,22 @@ body:has(.floating-creator-back-pill) .playful-reaction-dock {
   transform: translateX(-50%) translateY(-2px) scale(1.03) !important;
   box-shadow: 0 14px 36px rgba(225, 29, 72, 0.34), 0 0 24px rgba(251, 191, 36, 0.42) !important;
 }
+.tree-film-stage .replay {
+  left: 18px;
+  right: auto;
+  bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 14px));
+}
+@media (max-width: 640px) {
+  .romance-orb-cta {
+    bottom: max(68px, calc(env(safe-area-inset-bottom, 0px) + 64px)) !important;
+    font-size: 12px !important;
+    padding: 9px 16px !important;
+  }
+  .tree-film-stage .wish {
+    bottom: 122px;
+    max-width: 82%;
+  }
+}
 .orb-cta-pulse {
   display: inline-flex;
   align-items: center;

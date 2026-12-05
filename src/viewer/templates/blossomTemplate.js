@@ -2208,6 +2208,11 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
 
   function treeStart() {
     currentScene = 3;
+    if (W <= 0 || H <= 0) resize();
+    if (canvas) {
+      gsap.killTweensOf(canvas);
+      gsap.set(canvas, { opacity: 1 });
+    }
     treeStartT = 0;
     treeLastT = 0;
     lastPetal = 0;
@@ -2419,6 +2424,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
       paused: true,
       onComplete: () => {
         gsap.set(field, { autoAlpha: 0 });
+        if (canvas) gsap.set(canvas, { opacity: 1 });
         currentScene = 3;
         treeStart();
         gsap.to(bloom, { autoAlpha: 0, duration: 1.15, ease: 'power2.out' });
