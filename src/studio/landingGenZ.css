@@ -17,9 +17,14 @@
   --cs-font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
+html {
+  scroll-padding-top: 78px;
+}
+
 .cs-landing {
   position: relative;
   min-height: 100vh;
+  padding-top: 66px;
   background: var(--cs-bg);
   color: var(--cs-white);
   font-family: var(--cs-font-sans);
@@ -59,13 +64,15 @@
   z-index: 1;
 }
 
-/* ---------- Sticky Navbar ---------- */
+/* ---------- Fixed Top Navbar ---------- */
 .cs-nav-wrap {
-  position: sticky;
+  position: fixed;
   top: 0;
-  z-index: 50;
+  left: 0;
+  right: 0;
+  z-index: 60;
   border-bottom: 1px solid var(--cs-line);
-  background: rgba(14, 14, 12, 0.88);
+  background: rgba(14, 14, 12, 0.9);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 }
@@ -1724,7 +1731,19 @@ body.gz-preview-open {
 }
 
 .cs-occ-icon {
-  font-size: 26px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-grid;
+  place-items: center;
+  background: rgba(217, 255, 74, 0.12);
+  border: 1px solid rgba(217, 255, 74, 0.34);
+  color: var(--cs-lime);
+}
+
+.cs-occ-icon svg {
+  width: 20px;
+  height: 20px;
 }
 
 .cs-occ-tag {

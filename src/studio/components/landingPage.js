@@ -30,11 +30,11 @@ const FILTERS = [
 ];
 
 const OCCASIONS = [
-  { id: 'birthday', icon: '🎂', title: 'Birthday', sub: 'Janam Din · 3D & Music', tag: 'Most Popular' },
-  { id: 'romance', icon: '💌', title: 'Romance', sub: 'Dil Se · Long Distance', tag: '9-Scene Flow' },
-  { id: 'wedding', icon: '💍', title: 'Wedding', sub: 'Shaadi · Itinerary & RSVP', tag: 'Bilingual' },
-  { id: 'sorry', icon: '🏮', title: 'Apology', sub: 'Maafi · Lanterns & Treaty', tag: 'Sincere' },
-  { id: '3d', icon: '🏛️', title: '3D Worlds', sub: 'Virtual Museum & Island', tag: 'Multiplayer' }
+  { id: 'birthday', icon: 'cake', title: 'Birthday', sub: 'Janam Din · 3D & Music', tag: 'Most Popular' },
+  { id: 'romance', icon: 'heart', title: 'Romance', sub: 'Dil Se · Long Distance', tag: '9-Scene Flow' },
+  { id: 'wedding', icon: 'gem', title: 'Wedding', sub: 'Shaadi · Itinerary & RSVP', tag: 'Bilingual' },
+  { id: 'sorry', icon: 'flame', title: 'Apology', sub: 'Maafi · Lanterns & Treaty', tag: 'Sincere' },
+  { id: '3d', icon: 'globe', title: '3D Worlds', sub: 'Virtual Museum & Island', tag: 'Multiplayer' }
 ];
 
 const STORY_CARDS = [
@@ -344,7 +344,7 @@ export function renderLandingPage(root, onOpenEditor) {
             ${OCCASIONS.map((occ) => `
               <button type="button" class="cs-occasion-tile" data-jump-filter="${esc(occ.id)}">
                 <span class="cs-occ-top">
-                  <span class="cs-occ-icon">${occ.icon}</span>
+                  <span class="cs-occ-icon"><i data-lucide="${esc(occ.icon)}"></i></span>
                   <span class="cs-occ-tag">${esc(occ.tag)}</span>
                 </span>
                 <strong>${esc(occ.title)}</strong>
