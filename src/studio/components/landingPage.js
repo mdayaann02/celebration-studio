@@ -1,14 +1,16 @@
 /**
  * @file src/studio/components/landingPage.js
- * @description Celebration Studio Nocturne + Acid-Lime brand landing page, showcase gallery,
- * dynamic Razorpay pricing badges, and full-screen interactive theme preview controller.
+ * @description Celebration Studio storefront (SubhSandesh-inspired conversion flow in Nocturne + Acid-Lime brand),
+ * featuring Shop by Occasion, comparison block, template price strips, Add to Cart, Cart Drawer, and full-screen previews.
  */
 
 import { TEMPLATES } from '../../models/templateRegistry.js';
 import { getActiveCelebrationData } from '../../services/sitePersistenceService.js';
-import { fetchPaymentConfig } from '../../services/paymentService.js';
+import { fetchPaymentConfig, getTemplatePricingDisplay } from '../../services/paymentService.js';
+import { cartStore } from '../../state/cartStore.js';
 import { studioStore, setEditorModeFlag } from '../../state/studioStore.js';
 import { renderViewerApp } from '../../viewer/viewerApp.js';
+import { openCartDrawer } from '../cartDrawer.js';
 import { renderStudioIcons } from '../icons.js';
 
 const esc = (value) => String(value ?? '')
@@ -25,6 +27,14 @@ const FILTERS = [
   { id: 'wedding', label: 'Wedding' },
   { id: 'sorry', label: 'Apology' },
   { id: '3d', label: '3D Worlds' }
+];
+
+const OCCASIONS = [
+  { id: 'birthday', icon: '🎂', title: 'Birthday', sub: 'Janam Din · 3D & Music', tag: 'Most Popular' },
+  { id: 'romance', icon: '💌', title: 'Romance', sub: 'Dil Se · Long Distance', tag: '9-Scene Flow' },
+  { id: 'wedding', icon: '💍', title: 'Wedding', sub: 'Shaadi · Itinerary & RSVP', tag: 'Bilingual' },
+  { id: 'sorry', icon: '🏮', title: 'Apology', sub: 'Maafi · Lanterns & Treaty', tag: 'Sincere' },
+  { id: '3d', icon: '🏛️', title: '3D Worlds', sub: 'Virtual Museum & Island', tag: 'Multiplayer' }
 ];
 
 const STORY_CARDS = [
@@ -53,14 +63,6 @@ function uniqueTemplates() {
   return Array.from(new Map(Object.values(TEMPLATES).map((t) => [t.id, t])).values());
 }
 
-function getTemplatePriceLabel(tid, paymentConfig) {
-  if (!paymentConfig || !paymentConfig.paywallEnabled) return { label: 'Free', isFree: true };
-  if ((paymentConfig.freeTemplates || []).includes(tid)) return { label: 'Free', isFree: true };
-  const price = paymentConfig.templatePrices?.[tid] ?? paymentConfig.defaultPriceInr ?? 99;
-  if (Number(price) <= 0) return { label: 'Free', isFree: true };
-  return { label: `₹${price}`, isFree: false };
-}
-
 function renderThemeCard(tmpl, paymentConfig) {
   const accent = tmpl.defaultTheme?.primary || '#d9ff4a';
   const bgGrad = tmpl.defaultTheme?.bgGradient || 'linear-gradient(135deg, #171713, #23231c)';
@@ -69,7 +71,8 @@ function renderThemeCard(tmpl, paymentConfig) {
     .map((tag) => tag.trim())
     .filter(Boolean)
     .slice(0, 2);
-  const priceInfo = getTemplatePriceLabel(tmpl.id, paymentConfig);
+  const price = getTemplatePricingDisplay(tmpl.id, paymentConfig);
+  const inCart = cartStore.hasTemplate(tmpl.id);
 
   return `
     <article class="cs-theme-card" data-tid="${esc(tmpl.id)}">
@@ -78,14 +81,29 @@ function renderThemeCard(tmpl, paymentConfig) {
         aria-label="Preview ${esc(tmpl.name)}">
         <span class="cs-theme-cover-top">
           <span class="cs-theme-emoji" aria-hidden="true">${tmpl.icon || '✦'}</span>
-          <span class="cs-theme-price-pill ${priceInfo.isFree ? 'is-free' : ''}">${esc(priceInfo.label)}</span>
+          <span class="cs-theme-cover-play"><i data-lucide="play"></i> Preview</span>
         </span>
-        <span class="cs-theme-cover-play"><i data-lucide="play"></i> Live Preview</span>
         <span class="cs-theme-cover-bottom">
           <span class="cs-theme-badge">${esc(tmpl.badge || 'Interactive')}</span>
           <span class="cs-theme-name">${esc(tmpl.name)}</span>
         </span>
       </button>
+
+      <!-- SubhSandesh-style continuous price strip -->
+      <div class="cs-tpl-price-strip ${price.isFree ? 'is-free' : ''}">
+        ${price.isFree ? `
+          <div class="cs-tpl-price-main">
+            <strong class="cs-tpl-now is-free">Free</strong>
+            <span class="cs-tpl-free-note">· no payment needed</span>
+          </div>
+        ` : `
+          <div class="cs-tpl-price-main">
+            <strong class="cs-tpl-now">₹${price.salePrice}</strong>
+            <s class="cs-tpl-was">₹${price.mrp}</s>
+          </div>
+          <span class="cs-tpl-off">${price.offPercent}% OFF</span>
+        `}
+      </div>
 
       <div class="cs-theme-body">
         <p class="cs-theme-desc">${esc(tmpl.description || '')}</p>
@@ -94,12 +112,12 @@ function renderThemeCard(tmpl, paymentConfig) {
         </div>
         <div class="cs-theme-actions">
           <button type="button" class="cs-btn-card-primary" data-act="customize" data-tid="${esc(tmpl.id)}">
-            <span>Make this one</span>
+            <span>Customize</span>
             <i data-lucide="arrow-up-right"></i>
           </button>
-          <button type="button" class="cs-btn-card-ghost" data-act="preview" data-tid="${esc(tmpl.id)}">
-            <i data-lucide="eye"></i>
-            <span>Preview</span>
+          <button type="button" class="cs-btn-card-cart ${inCart ? 'is-in-cart' : ''}" data-act="add-cart" data-tid="${esc(tmpl.id)}" title="Add to Cart">
+            <i data-lucide="${inCart ? 'check' : 'shopping-cart'}"></i>
+            <span>${inCart ? 'In Cart' : 'Add'}</span>
           </button>
         </div>
       </div>
@@ -108,7 +126,7 @@ function renderThemeCard(tmpl, paymentConfig) {
 }
 
 /**
- * Renders the Celebration Studio brand landing page and full-screen theme preview controller.
+ * Renders the Celebration Studio landing page and full-screen theme preview flow.
  * @param {HTMLElement} root
  * @param {(templateId: string) => void} onOpenEditor
  */
@@ -140,7 +158,7 @@ export function renderLandingPage(root, onOpenEditor) {
           </button>
           <span class="gz-preview-hint">Press Esc to exit</span>
           <button type="button" class="gz-preview-customize" id="btnPreviewCustomize">
-            Make this one <i data-lucide="arrow-up-right"></i>
+            Customize <i data-lucide="arrow-up-right"></i>
           </button>
         </div>
       </div>
@@ -189,7 +207,7 @@ export function renderLandingPage(root, onOpenEditor) {
     <div class="cs-landing" id="studioLanding">
       <div class="cs-ambient-glow" aria-hidden="true"></div>
 
-      <!-- Top Sticky Brand Navbar -->
+      <!-- Top Sticky Brand Navbar with Cart -->
       <header class="cs-nav-wrap">
         <div class="cs-nav">
           <a class="cs-brand" href="/" aria-label="Celebration Studio home">
@@ -200,16 +218,21 @@ export function renderLandingPage(root, onOpenEditor) {
           </a>
 
           <nav class="cs-nav-links" aria-label="Primary sections">
-            <a href="#overview">OVERVIEW</a>
-            <a href="#values">VALUES</a>
-            <a href="#products">PRODUCTS</a>
-            <a href="#themes">THEMES</a>
-            <a href="#experience">EXPERIENCE</a>
+            <a href="#occasions">OCCASIONS</a>
+            <a href="#themes">TEMPLATES</a>
+            <a href="#how">HOW IT WORKS</a>
+            <a href="#bundles">BUNDLES</a>
+            <a href="#faq">FAQ</a>
           </nav>
 
-          <div class="cs-nav-cta-group">
+          <div class="cs-nav-cta-group" style="display:flex; align-items:center; gap:10px;">
+            <button type="button" class="cs-nav-cart-btn" id="btnNavCart" aria-label="Open Cart">
+              <i data-lucide="shopping-bag"></i>
+              <span class="hide-mobile">Cart</span>
+              <span class="cs-cart-badge" id="navCartCount">${cartStore.getCount()}</span>
+            </button>
             <button type="button" class="cs-btn-lime-pop cs-btn-sm" id="btnLandingStart">
-              <span>Create Yours</span>
+              <span>Create Page</span>
               <i data-lucide="arrow-right"></i>
             </button>
           </div>
@@ -223,35 +246,35 @@ export function renderLandingPage(root, onOpenEditor) {
             <div class="cs-hero-copy">
               <div class="cs-eyebrow-pill">
                 <i data-lucide="sparkles"></i>
-                <span>BEYOND E-CARDS</span>
+                <span>PERSONALIZED DIGITAL CELEBRATIONS</span>
               </div>
 
               <h1 class="cs-hero-title" id="csHeroTitle">
-                Make them<br />
-                <span class="cs-hero-gradient">feel something.</span>
+                Every wish becomes a<br />
+                <span class="cs-hero-gradient">beautiful memory.</span>
               </h1>
 
               <p class="cs-hero-desc">
-                Celebration Studio is an online platform that enables users to create personalized,
-                interactive micro-websites for birthdays, anniversaries, apologies, and special occasions.
+                Celebration Studio lets you craft interactive micro-websites for birthdays, weddings,
+                anniversaries, and apologies — complete with 3D worlds, photos, custom songs &amp; instant WhatsApp links.
               </p>
 
               <div class="cs-hero-pills">
-                <span class="cs-feature-pill"><i data-lucide="layers"></i> 3D Visual Worlds</span>
-                <span class="cs-feature-pill"><i data-lucide="music"></i> Music Integration</span>
-                <span class="cs-feature-pill"><i data-lucide="smartphone"></i> No App Required</span>
-                <span class="cs-feature-pill"><i data-lucide="zap"></i> No Sign-Up Needed</span>
+                <span class="cs-feature-pill"><i data-lucide="layers"></i> ${templateCount} Handcrafted Worlds</span>
+                <span class="cs-feature-pill"><i data-lucide="music"></i> Custom Soundtrack</span>
+                <span class="cs-feature-pill"><i data-lucide="smartphone"></i> Try Free in Editor</span>
+                <span class="cs-feature-pill"><i data-lucide="shopping-bag"></i> Bundle &amp; Save 15%</span>
               </div>
 
               <div class="cs-hero-actions">
-                <button type="button" class="cs-btn-lime-pop" id="btnHeroStart">
-                  <span>Start Creating</span>
-                  <i data-lucide="arrow-right"></i>
-                </button>
-                <a class="cs-btn-dark-outline" href="#themes">
-                  <span>Explore ${templateCount} Themes</span>
+                <a class="cs-btn-lime-pop" href="#themes">
+                  <span>Browse Templates</span>
                   <i data-lucide="arrow-down"></i>
                 </a>
+                <button type="button" class="cs-btn-dark-outline" id="btnHeroStart">
+                  <span>Open Studio Editor</span>
+                  <i data-lucide="arrow-right"></i>
+                </button>
               </div>
             </div>
 
@@ -265,148 +288,149 @@ export function renderLandingPage(root, onOpenEditor) {
                   <i data-lucide="flame"></i>
                   <span>EXPRESSIVE &amp; BOLD</span>
                 </div>
-                <p>Custom letters, photo scrapbooks, &amp; immersive narrative environments built to resonate.</p>
+                <p>Try any theme free in the editor, see live pricing, add to cart or unlock &amp; share in seconds.</p>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- CORE PRINCIPLES SECTION -->
-        <section class="cs-section" id="values" aria-labelledby="csValuesTitle">
+        <!-- SUBHSANDESH-STYLE: THE PROBLEM VS CELEBRATION STUDIO -->
+        <section class="cs-section cs-compare-section" aria-labelledby="csCompareTitle">
           <div class="cs-section-head cs-head-centered">
             <div class="cs-eyebrow-pill">
               <i data-lucide="zap"></i>
-              <span>CORE PRINCIPLES</span>
+              <span>THE PROBLEM</span>
             </div>
-            <h2 class="cs-section-title" id="csValuesTitle">Designed Around What Matters</h2>
+            <h2 class="cs-section-title" id="csCompareTitle">Celebrations deserve more than forwarded texts</h2>
             <p class="cs-section-sub">
-              We combine hyper-digital polish with multimedia nostalgia to turn memories into lasting interactive experiences.
+              Mass-forwarded WhatsApp messages vanish in seconds. Turn your moment into an interactive world they’ll revisit forever.
             </p>
           </div>
 
-          <div class="cs-principles-grid">
-            <article class="cs-principle-card">
-              <span class="cs-principle-icon is-pink"><i data-lucide="heart"></i></span>
-              <h3>Emotional Connection</h3>
-              <p>Crafted to evoke genuine warmth, intimacy, and feeling through thoughtful multimedia storytelling.</p>
+          <div class="cs-compare-grid">
+            <article class="cs-compare-card is-old">
+              <span class="cs-compare-tag">Plain E-Cards &amp; Texts</span>
+              <h3>“Happy birthday, wishing you the best!”</h3>
+              <ul>
+                <li><i data-lucide="x"></i> Sent to 12 other people today</li>
+                <li><i data-lucide="x"></i> No music, no shared photos, no 3D stage</li>
+                <li><i data-lucide="x"></i> Buried in group chat in 5 minutes</li>
+              </ul>
             </article>
 
-            <article class="cs-principle-card">
-              <span class="cs-principle-icon is-lime"><i data-lucide="wand-2"></i></span>
-              <h3>Simplicity</h3>
-              <p>Effortlessly create and share rich digital worlds without complex software or steep learning curves.</p>
-            </article>
-
-            <article class="cs-principle-card">
-              <span class="cs-principle-icon is-cyan"><i data-lucide="accessibility"></i></span>
-              <h3>Accessibility</h3>
-              <p>Instant access for recipients on any web browser with no app downloads or user accounts required.</p>
-            </article>
-
-            <article class="cs-principle-card">
-              <span class="cs-principle-icon is-violet"><i data-lucide="sliders"></i></span>
-              <h3>Personalization</h3>
-              <p>Tailor every photo, letter, song, and 3D environment to reflect your unique shared memories.</p>
+            <article class="cs-compare-card is-new">
+              <span class="cs-compare-tag is-lime">Celebration Studio</span>
+              <h3>A whole living website built for one person</h3>
+              <ul>
+                <li><i data-lucide="check"></i> Interactive 3D rooms, Polaroid books &amp; sky lanterns</li>
+                <li><i data-lucide="check"></i> Plays their favorite Spotify / YouTube / custom song</li>
+                <li><i data-lucide="check"></i> Countdown-locked reveal + permanent WhatsApp link</li>
+              </ul>
             </article>
           </div>
         </section>
 
-        <!-- INTERACTIVE MICRO-WEBSITES (01 - 04) -->
-        <section class="cs-section" id="products" aria-labelledby="csProductsTitle">
+        <!-- SHOP BY OCCASION -->
+        <section class="cs-section" id="occasions" aria-labelledby="csOccTitle">
           <div class="cs-section-head cs-head-centered">
             <div class="cs-eyebrow-pill">
-              <i data-lucide="flame"></i>
-              <span>WHAT YOU CAN BUILD</span>
+              <i data-lucide="sparkles"></i>
+              <span>SHOP BY OCCASION</span>
             </div>
-            <h2 class="cs-section-title" id="csProductsTitle">Interactive Micro-Websites</h2>
+            <h2 class="cs-section-title" id="csOccTitle">Pick the Moment You’re Celebrating</h2>
+          </div>
+
+          <div class="cs-occasions-grid">
+            ${OCCASIONS.map((occ) => `
+              <button type="button" class="cs-occasion-tile" data-jump-filter="${esc(occ.id)}">
+                <span class="cs-occ-top">
+                  <span class="cs-occ-icon">${occ.icon}</span>
+                  <span class="cs-occ-tag">${esc(occ.tag)}</span>
+                </span>
+                <strong>${esc(occ.title)}</strong>
+                <small>${esc(occ.sub)}</small>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- TEMPLATE STOREFRONT GRID -->
+        <section class="cs-section" id="themes" aria-labelledby="csThemesTitle">
+          <div class="cs-section-head cs-head-centered">
+            <div class="cs-eyebrow-pill">
+              <i data-lucide="grid"></i>
+              <span>FEATURED TEMPLATES</span>
+            </div>
+            <h2 class="cs-section-title" id="csThemesTitle">Choose, Customize &amp; Add to Cart</h2>
             <p class="cs-section-sub">
-              Explore customized digital creations made for every heartfelt milestone and expressive gesture.
+              Preview any world live, customize it free in the editor, and add to cart or unlock with Razorpay when ready.
             </p>
           </div>
 
-          <div class="cs-showcase-stack">
-            <!-- 01 -->
-            <article class="cs-showcase-row" data-jump-filter="birthday">
-              <div class="cs-showcase-media">
-                <img src="/images/showcase/celebration-gift.png" alt="Interactive Celebration Website Creation" loading="lazy" />
-              </div>
-              <div class="cs-showcase-copy">
-                <span class="cs-showcase-num">01</span>
-                <h3>Interactive Celebration Website Creation</h3>
-                <p>
-                  Create personalized interactive websites featuring photos, songs, letters, and 3D environments
-                  for birthdays, anniversaries, long-distance relationships, and special occasions.
-                </p>
-                <div class="cs-hash-pills">
-                  <span>#Birthdays</span>
-                  <span>#Anniversaries</span>
-                  <span>#LongDistance</span>
-                  <span>#CustomSongs</span>
-                </div>
-              </div>
-            </article>
+          <div class="cs-filters" id="gzFilters" role="tablist" aria-label="Filter themes">
+            ${FILTERS.map((filter) => `
+              <button type="button" role="tab" aria-selected="${filter.id === activeFilter}"
+                class="cs-filter ${filter.id === activeFilter ? 'is-active' : ''}" data-filter="${filter.id}">
+                <span>${filter.label}</span>
+                <span class="cs-filter-count">${filter.id === 'all' ? templateCount : templates.filter((t) => getTemplateCategories(t.id).includes(filter.id)).length}</span>
+              </button>
+            `).join('')}
+          </div>
 
-            <!-- 02 -->
-            <article class="cs-showcase-row is-reversed" data-jump-filter="3d">
-              <div class="cs-showcase-media">
-                <img src="/images/showcase/enter-world.png" alt="Virtual 3D Memory Gallery Creation" loading="lazy" />
-              </div>
-              <div class="cs-showcase-copy">
-                <span class="cs-showcase-num">02</span>
-                <h3>Virtual 3D Memory Gallery Creation</h3>
-                <p>
-                  Build interactive 3D virtual art museums and sunlit galleries to showcase spotlighted photos,
-                  memory plaques, and interactive proposal centerpieces.
-                </p>
-                <div class="cs-hash-pills">
-                  <span>#3DMuseums</span>
-                  <span>#SunlitGalleries</span>
-                  <span>#MemoryPlaques</span>
-                  <span>#Proposals</span>
-                </div>
-              </div>
-            </article>
+          <div class="cs-themes-grid" id="gzGrid">
+            ${templates.map((t) => renderThemeCard(t, paymentConfig)).join('')}
+          </div>
+        </section>
 
-            <!-- 03 -->
-            <article class="cs-showcase-row" data-jump-filter="wedding">
-              <div class="cs-showcase-media">
-                <img src="/images/showcase/party-toast.png" alt="Digital Wedding Invitation Website Creation" loading="lazy" />
+        <!-- BUNDLE & SAVE BANNER -->
+        <section class="cs-section" id="bundles" aria-labelledby="csBundleTitle">
+          <div class="cs-bundle-banner">
+            <div>
+              <div class="cs-eyebrow-pill" style="margin-bottom:12px;">
+                <i data-lucide="gift"></i>
+                <span>BUNDLE &amp; SAVE</span>
               </div>
-              <div class="cs-showcase-copy">
-                <span class="cs-showcase-num">03</span>
-                <h3>Digital Wedding Invitation Website Creation</h3>
-                <p>
-                  Design interactive digital wedding invitation websites complete with multi-event itineraries,
-                  live countdown clocks, romantic photo galleries, and RSVP functionality.
-                </p>
-                <div class="cs-hash-pills">
-                  <span>#WeddingItineraries</span>
-                  <span>#LiveCountdown</span>
-                  <span>#PhotoGalleries</span>
-                  <span>#RSVP</span>
-                </div>
-              </div>
-            </article>
+              <h2 id="csBundleTitle" style="margin:0 0 8px; font-family:var(--cs-font-serif); font-size:clamp(1.6rem,3.4vw,2.35rem);">
+                Planning multiple surprises? Save <span id="bundlePctText">15%</span> automatically.
+              </h2>
+              <p style="margin:0; color:var(--cs-muted); font-size:14.5px; max-width:600px; line-height:1.6;">
+                Add any 2 or more celebration templates to your cart — your bundle discount applies automatically on top of sale prices at Razorpay checkout.
+              </p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" class="cs-btn-lime-pop" id="btnOpenBundleCart">
+                <i data-lucide="shopping-bag"></i>
+                <span>View Cart (<span id="bundleCartCount">${cartStore.getCount()}</span>)</span>
+              </button>
+            </div>
+          </div>
+        </section>
 
-            <!-- 04 -->
-            <article class="cs-showcase-row is-reversed" data-jump-filter="sorry">
-              <div class="cs-showcase-media">
-                <img src="/images/showcase/memory-sphere.png" alt="Custom Apology Website Creation" loading="lazy" />
-              </div>
-              <div class="cs-showcase-copy">
-                <span class="cs-showcase-num">04</span>
-                <h3>Custom Apology Website Creation</h3>
-                <p>
-                  Craft interactive multi-act digital apology journeys featuring lanterns, customizable promises,
-                  and interactive story themes.
-                </p>
-                <div class="cs-hash-pills">
-                  <span>#ApologyJourneys</span>
-                  <span>#FloatingLanterns</span>
-                  <span>#Promises</span>
-                  <span>#StoryThemes</span>
-                </div>
-              </div>
+        <!-- HOW IT WORKS (3 STEPS) -->
+        <section class="cs-section" id="how" aria-labelledby="csHowTitle">
+          <div class="cs-section-head cs-head-centered">
+            <div class="cs-eyebrow-pill">
+              <i data-lucide="wand-2"></i>
+              <span>HOW IT WORKS</span>
+            </div>
+            <h2 class="cs-section-title" id="csHowTitle">Three Steps. One Unforgettable Link.</h2>
+          </div>
+
+          <div class="cs-steps-grid">
+            <article class="cs-step-card">
+              <span class="cs-step-pill">STEP ONE</span>
+              <h3>Choose Your Occasion</h3>
+              <p>Browse ${templateCount} custom-built worlds for birthdays, romance, weddings, or apologies and preview them full-screen.</p>
+            </article>
+            <article class="cs-step-card">
+              <span class="cs-step-pill">STEP TWO</span>
+              <h3>Customize in Live Editor</h3>
+              <p>Add photos, write letters, pick your soundtrack, and see live pricing right inside the studio editor.</p>
+            </article>
+            <article class="cs-step-card">
+              <span class="cs-step-pill">STEP THREE</span>
+              <h3>Add to Cart &amp; Share</h3>
+              <p>Pay securely via Razorpay (UPI, Cards, Netbanking) or apply a promo code to get your permanent WhatsApp-ready link.</p>
             </article>
           </div>
         </section>
@@ -451,7 +475,7 @@ export function renderLandingPage(root, onOpenEditor) {
           </div>
         </section>
 
-        <!-- DOWNLOADED VISUAL STORIES CAROUSEL -->
+        <!-- VISUAL MOODBOARD RAIL -->
         <section class="cs-section cs-stories-section" aria-labelledby="csStoriesTitle">
           <div class="cs-section-head">
             <div class="cs-eyebrow-pill">
@@ -459,7 +483,7 @@ export function renderLandingPage(root, onOpenEditor) {
               <span>VISUAL MOODBOARD</span>
             </div>
             <h2 class="cs-section-title" id="csStoriesTitle">Moments Built to Be Felt</h2>
-            <p class="cs-section-sub">Swipe through real scenes and celebration moods you can craft in under two minutes.</p>
+            <p class="cs-section-sub">Swipe through scenes and moods you can craft in under two minutes.</p>
           </div>
 
           <div class="cs-stories-rail" role="region" aria-label="Celebration moodboard gallery">
@@ -468,34 +492,6 @@ export function renderLandingPage(root, onOpenEditor) {
                 <img src="${esc(card.src)}" alt="${esc(card.label)}" loading="lazy" />
               </figure>
             `).join('')}
-          </div>
-        </section>
-
-        <!-- ALL 14 INTERACTIVE THEMES CATALOG -->
-        <section class="cs-section" id="themes" aria-labelledby="csThemesTitle">
-          <div class="cs-section-head cs-head-centered">
-            <div class="cs-eyebrow-pill">
-              <i data-lucide="grid"></i>
-              <span>PICK YOUR WORLD</span>
-            </div>
-            <h2 class="cs-section-title" id="csThemesTitle">Choose &amp; Preview Any Experience</h2>
-            <p class="cs-section-sub">
-              Every theme is its own interactive world — preview any of them live before customizing or unlocking your share link.
-            </p>
-          </div>
-
-          <div class="cs-filters" id="gzFilters" role="tablist" aria-label="Filter themes">
-            ${FILTERS.map((filter) => `
-              <button type="button" role="tab" aria-selected="${filter.id === activeFilter}"
-                class="cs-filter ${filter.id === activeFilter ? 'is-active' : ''}" data-filter="${filter.id}">
-                <span>${filter.label}</span>
-                <span class="cs-filter-count">${filter.id === 'all' ? templateCount : templates.filter((t) => getTemplateCategories(t.id).includes(filter.id)).length}</span>
-              </button>
-            `).join('')}
-          </div>
-
-          <div class="cs-themes-grid" id="gzGrid">
-            ${templates.map((t) => renderThemeCard(t, paymentConfig)).join('')}
           </div>
         </section>
 
@@ -511,24 +507,20 @@ export function renderLandingPage(root, onOpenEditor) {
 
           <div class="cs-faq-list">
             <details>
-              <summary>How do I build and preview a celebration?</summary>
-              <p>Pick any of the ${templateCount} interactive themes, customize names, photos, letters, and music in the live side-by-side studio, and preview the full experience before publishing.</p>
+              <summary>Can I customize and preview before paying?</summary>
+              <p>Yes! You can preview every theme and customize all photos, names, letters, and music inside the studio editor for free. You see the exact price inside the editor and only pay when publishing or checking out your cart.</p>
             </details>
             <details>
-              <summary>How does checkout &amp; publishing work?</summary>
-              <p>Once your celebration is ready, unlock your permanent share link securely via Razorpay (UPI, Cards, Netbanking, Wallets) or apply an active promo code. You get an instant WhatsApp-ready link immediately.</p>
+              <summary>How does Add to Cart &amp; Bundle pricing work?</summary>
+              <p>Add any celebration template from the storefront or after customizing in the editor. When your cart has 2 or more templates, an automatic bundle discount is applied at checkout.</p>
             </details>
             <details>
-              <summary>Can I use my own photos and custom song?</summary>
-              <p>Yes — upload your favorite photos and audio tracks directly, or paste a Spotify or YouTube link. Everything is embedded straight into your theme.</p>
+              <summary>What payment methods are accepted?</summary>
+              <p>Checkout is powered by Razorpay, supporting UPI (GPay, PhonePe, Paytm, BHIM, super.money), Debit/Credit Cards, Netbanking, and Wallets.</p>
             </details>
             <details>
               <summary>Will the recipient need an app or account?</summary>
-              <p>Never. They tap one web link and step straight into the experience on any phone or desktop browser.</p>
-            </details>
-            <details>
-              <summary>Can I lock the reveal until midnight?</summary>
-              <p>Yes! Enable the countdown lock in the editor and the site stays sealed with a live timer until the exact celebration date, while giving you a creator early-review link.</p>
+              <p>Never. They tap one WhatsApp-ready link and step straight into the interactive experience in any mobile or desktop browser.</p>
             </details>
           </div>
         </section>
@@ -581,6 +573,32 @@ export function renderLandingPage(root, onOpenEditor) {
   root.querySelector('#btnHeroStart')?.addEventListener('click', startEditor);
   root.querySelector('#btnFinalStart')?.addEventListener('click', startEditor);
 
+  const openCart = () => openCartDrawer({
+    onEditItem: (item) => {
+      studioStore.selectTemplate(item.templateId);
+      onOpenEditor(item.templateId);
+    }
+  });
+  root.querySelector('#btnNavCart')?.addEventListener('click', openCart);
+  root.querySelector('#btnOpenBundleCart')?.addEventListener('click', openCart);
+
+  function syncCartBadges() {
+    const count = cartStore.getCount();
+    const navBadge = root.querySelector('#navCartCount');
+    const bundleBadge = root.querySelector('#bundleCartCount');
+    if (navBadge) navBadge.textContent = String(count);
+    if (bundleBadge) bundleBadge.textContent = String(count);
+  }
+
+  const unsubCart = cartStore.subscribe(() => {
+    if (!document.contains(root)) {
+      unsubCart();
+      return;
+    }
+    syncCartBadges();
+    paintGrid();
+  });
+
   root.querySelectorAll('[data-jump-filter]').forEach((row) => {
     row.addEventListener('click', () => {
       const targetFilter = row.getAttribute('data-jump-filter');
@@ -611,6 +629,12 @@ export function renderLandingPage(root, onOpenEditor) {
         if (navigator.vibrate) navigator.vibrate(12);
         if (action === 'preview') {
           renderFullScreenPreview(tid);
+        } else if (action === 'add-cart') {
+          if (cartStore.hasTemplate(tid)) {
+            openCart();
+          } else {
+            cartStore.addItem({ templateId: tid });
+          }
         } else {
           studioStore.selectTemplate(tid);
           onOpenEditor(tid);
@@ -640,6 +664,10 @@ export function renderLandingPage(root, onOpenEditor) {
   fetchPaymentConfig().then((cfg) => {
     if (!cfg || !document.contains(root)) return;
     paymentConfig = cfg;
+    const pctEl = root.querySelector('#bundlePctText');
+    if (pctEl && cfg.bundleDiscountPercent !== undefined) {
+      pctEl.textContent = `${cfg.bundleDiscountPercent}%`;
+    }
     paintGrid();
   });
 }

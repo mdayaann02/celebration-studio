@@ -354,10 +354,14 @@ export function renderDevDashboard(root) {
                   <option value="sandbox" ${config.mode === 'sandbox' ? 'selected' : ''}>Sandbox Demo Simulator</option>
                 </select>
               </div>
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
                 <div class="cs-pay-field">
                   <label>Default Price (INR)</label>
                   <input type="number" id="cfgDefaultPrice" class="cs-pay-input" min="0" value="${Number(config.defaultPriceInr ?? 99)}" />
+                </div>
+                <div class="cs-pay-field">
+                  <label>2+ Cart Bundle Off %</label>
+                  <input type="number" id="cfgBundleDiscount" class="cs-pay-input" min="0" max="80" value="${Number(config.bundleDiscountPercent ?? 15)}" />
                 </div>
                 <div class="cs-pay-field">
                   <label>Currency</label>
@@ -444,6 +448,7 @@ export function renderDevDashboard(root) {
             mode: panel.querySelector('#cfgMode').value,
             allowSandboxFallback: panel.querySelector('#cfgSandboxFallback').checked,
             defaultPriceInr: Number(panel.querySelector('#cfgDefaultPrice').value || 99),
+            bundleDiscountPercent: Number(panel.querySelector('#cfgBundleDiscount').value ?? 15),
             currency: panel.querySelector('#cfgCurrency').value.trim() || 'INR',
             templatePrices,
             freeTemplates,

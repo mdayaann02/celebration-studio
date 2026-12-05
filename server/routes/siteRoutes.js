@@ -31,7 +31,7 @@ siteRouter.post('/api/sites', writeLimiter, asyncHandler(async (req, res) => {
   };
 
   if (config.paywallEnabled && !pricing.isFree) {
-    const verifiedToken = paymentService.verifyUnlockToken(unlockToken);
+    const verifiedToken = paymentService.verifyUnlockToken(unlockToken, canonicalId);
     if (!verifiedToken) {
       return res.status(402).json({
         success: false,

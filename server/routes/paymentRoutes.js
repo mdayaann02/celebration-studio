@@ -18,8 +18,10 @@ paymentRouter.get('/api/payments/config', (_req, res) => {
 });
 
 paymentRouter.post('/api/payments/quote', paymentLimiter, (req, res) => {
-  const { templateId, couponCode } = req.body || {};
-  const quote = paymentService.calculatePrice(templateId, couponCode);
+  const { templateId, items, couponCode } = req.body || {};
+  const quote = Array.isArray(items) && items.length > 0
+    ? paymentService.calculateCartPrice(items, couponCode)
+    : paymentService.calculatePrice(templateId, couponCode);
   return res.json({
     success: true,
     ...quote,
@@ -28,12 +30,13 @@ paymentRouter.post('/api/payments/quote', paymentLimiter, (req, res) => {
 });
 
 paymentRouter.post('/api/payments/create-order', paymentLimiter, asyncHandler(async (req, res) => {
-  const { templateId, recipientName, customerName, customerEmail, customerPhone, couponCode } = req.body || {};
-  if (!templateId) {
-    return res.status(400).json({ success: false, error: 'templateId is required' });
+  const { templateId, items, recipientName, customerName, customerEmail, customerPhone, couponCode } = req.body || {};
+  if (!templateId && (!Array.isArray(items) || items.length === 0)) {
+    return res.status(400).json({ success: false, error: 'templateId or items is required' });
   }
   const result = await paymentService.createOrder({
     templateId,
+    items,
     recipientName,
     customerName,
     customerEmail,

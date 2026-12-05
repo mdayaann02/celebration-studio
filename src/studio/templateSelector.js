@@ -1,10 +1,12 @@
 // src/studio/templateSelector.js - Ultra-Aesthetic Occasion Bento Gallery with Instant Actions
 
 import { TEMPLATES } from '../models/templateRegistry.js';
+import { fetchPaymentConfig, getTemplatePricingDisplay } from '../services/paymentService.js';
 import { renderStudioIcons } from './icons.js';
 
 export function renderTemplateSelector(container, activeTemplateId, onSelectTemplate, initialCategory = 'all') {
   let activeFilter = initialCategory === 'museum' ? '3d' : initialCategory;
+  let paymentConfig = null;
 
   const uniqueAll = Array.from(new Map(Object.values(TEMPLATES).map(t => [t.id, t])).values());
 
@@ -70,12 +72,15 @@ export function renderTemplateSelector(container, activeTemplateId, onSelectTemp
             const isSel = tmpl.id === activeTemplateId;
             const accent = tmpl.defaultTheme?.primary || '#f43f5e';
             const bgGrad = tmpl.defaultTheme?.bgGradient || 'linear-gradient(135deg, #1a1d26, #212530)';
+            const price = getTemplatePricingDisplay(tmpl.id, paymentConfig);
             return `
               <div class="template-bento-card ${isSel ? 'selected' : ''}" data-tid="${tmpl.id}" style="--card-accent:${accent};">
                 <div class="tmpl-card-banner" style="background:${bgGrad};">
                   <span class="tmpl-banner-glow" style="background:${accent};"></span>
                   <span class="tmpl-badge">${tmpl.badge}</span>
-                  ${isSel ? '<span class="tmpl-active-badge"><i data-lucide="check-circle-2"></i> Selected</span>' : ''}
+                  <span class="tmpl-active-badge" style="background:${price.isFree ? '#157a4f' : '#d9ff4a'}; color:${price.isFree ? '#fff' : '#0e0e0c'};">
+                    ${price.isFree ? 'FREE' : `₹${price.salePrice}`}
+                  </span>
                 </div>
 
                 <div class="tmpl-card-main">
@@ -153,6 +158,12 @@ export function renderTemplateSelector(container, activeTemplateId, onSelectTemp
   }
 
   render();
+
+  fetchPaymentConfig().then((cfg) => {
+    if (!cfg || !document.contains(container)) return;
+    paymentConfig = cfg;
+    render();
+  });
 
   return {
     setCategory: (cat) => {

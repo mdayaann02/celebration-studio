@@ -11,7 +11,8 @@ import {
   Gem, Landmark, Cake, Mail, Key, RefreshCw, Globe, MessageCircle, Zap, MoreHorizontal,
   AlertCircle, PartyPopper, Flame, Link2, MousePointerClick, Star, Clock, HeartHandshake, Quote, BadgeCheck,
   Flower2, CreditCard, Receipt, Ticket, Settings, Activity, TrendingUp, Terminal, Unlock,
-  Accessibility, Search, IndianRupee, BadgePercent, Database, Server, LogOut, Ban, AlertTriangle, BarChart3
+  Accessibility, Search, IndianRupee, BadgePercent, Database, Server, LogOut, Ban, AlertTriangle, BarChart3,
+  ShoppingBag, ShoppingCart, Tag, Gift, Percent, Minus
 } from 'lucide';
 
 export const STUDIO_ICONS = {
@@ -24,7 +25,8 @@ export const STUDIO_ICONS = {
   Gem, Landmark, Cake, Mail, Key, RefreshCw, Globe, MessageCircle, Zap, MoreHorizontal,
   AlertCircle, PartyPopper, Flame, ArrowUpRight, Link2, MousePointerClick, Star, Clock, HeartHandshake, Quote, BadgeCheck,
   Flower2, CreditCard, Receipt, Ticket, Settings, Activity, TrendingUp, Terminal, Unlock,
-  Accessibility, Search, IndianRupee, BadgePercent, Database, Server, LogOut, Ban, AlertTriangle, BarChart3
+  Accessibility, Search, IndianRupee, BadgePercent, Database, Server, LogOut, Ban, AlertTriangle, BarChart3,
+  ShoppingBag, ShoppingCart, Tag, Gift, Percent, Minus
 };
 
 export function renderStudioIcons(root = document) {

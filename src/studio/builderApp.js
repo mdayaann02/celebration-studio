@@ -11,6 +11,9 @@ import { renderTemplateSelector } from './templateSelector.js';
 import { renderVisualEditor } from './visualEditor.js';
 import { openShareModal } from './shareModal.js';
 import { ensurePaidAndOpenShare } from './paymentModal.js';
+import { openCartDrawer } from './cartDrawer.js';
+import { cartStore } from '../state/cartStore.js';
+import { fetchPaymentConfig, getTemplatePricingDisplay } from '../services/paymentService.js';
 import { renderCreatorGuide } from './creatorGuide.js';
 import { renderStudioIcons } from './icons.js';
 import { renderLandingPage } from './components/landingPage.js';
@@ -83,6 +86,8 @@ export function renderStudioApp(root) {
                 <span class="nav-tmpl-name" id="navTmplName">Long Romance</span>
                 <i data-lucide="chevron-down" style="width:13px; height:13px; opacity:0.7;"></i>
               </button>
+
+              <span class="cs-editor-price-pill" id="editorPriceBadge" title="Current template price">₹99</span>
             </div>
 
             <div class="navbar-actions-group">
@@ -96,15 +101,23 @@ export function renderStudioApp(root) {
               </button>
               <a href="/?template=${encodeURIComponent(activeTemplateId)}&mode=view&review=true" class="btn-nav-glass btn-nav-recipient neu-btn" id="btnRecipientViewLink" title="Open full-screen recipient preview">
                 <i data-lucide="eye"></i>
-                <span class="hide-mobile">Recipient View</span>
+                <span class="hide-mobile">Preview</span>
               </a>
               <button type="button" class="btn-nav-glass btn-nav-save neu-btn" id="btnHeaderSave" title="Save celebration website">
                 <i data-lucide="save"></i>
                 <span class="hide-mobile">Save</span>
               </button>
-              <button type="button" class="btn-nav-share neu-btn-primary" id="btnSharePublish" title="Get permanent shareable link">
+              <button type="button" class="btn-nav-glass btn-nav-add-cart neu-btn" id="btnHeaderAddToCart" title="Save & add customized celebration to cart">
+                <i data-lucide="shopping-cart"></i>
+                <span class="hide-mobile" id="lblAddToCart">Add to Cart</span>
+              </button>
+              <button type="button" class="btn-nav-glass neu-btn" id="btnHeaderCart" title="Open Celebration Cart">
+                <i data-lucide="shopping-bag"></i>
+                <span class="cs-cart-badge" id="editorCartCount">${cartStore.getCount()}</span>
+              </button>
+              <button type="button" class="btn-nav-share neu-btn-primary" id="btnSharePublish" title="Unlock & get permanent shareable link">
                 <i data-lucide="share-2"></i>
-                <span class="hide-mobile">Share Link</span>
+                <span class="hide-mobile" id="lblSharePublish">Publish</span>
               </button>
             </div>
           </div>
@@ -152,9 +165,9 @@ export function renderStudioApp(root) {
 
               <div id="creatorGuideMount"></div>
 
-              <div class="customizer-subheading">
-                <i data-lucide="sliders"></i>
-                <span>STEP 2: PERSONALIZE CELEBRATION</span>
+              <div class="customizer-subheading" style="justify-content:space-between;">
+                <span style="display:inline-flex; align-items:center; gap:7px;"><i data-lucide="sliders"></i> <span>STEP 2: PERSONALIZE CELEBRATION</span></span>
+                <span class="cs-editor-price-pill" id="sidebarPriceBadge">₹99</span>
               </div>
 
               <div id="visualEditorMount"></div>
@@ -232,11 +245,15 @@ export function renderStudioApp(root) {
           </button>
           <button type="button" class="btn-dock-item btn-dock-preview neu-dock-btn" id="btnDockPreviewToggle">
             <span class="dock-btn-icon"><i data-lucide="eye"></i></span>
-            <span class="dock-btn-label">Live Preview</span>
+            <span class="dock-btn-label">Preview</span>
+          </button>
+          <button type="button" class="btn-dock-item neu-dock-btn" id="btnDockAddToCart">
+            <span class="dock-btn-icon"><i data-lucide="shopping-cart"></i></span>
+            <span class="dock-btn-label" id="lblDockCartPrice">Add ₹99</span>
           </button>
           <button type="button" class="btn-dock-item btn-dock-primary neu-dock-btn-primary" id="btnDockPublish">
             <span class="dock-btn-icon"><i data-lucide="share-2"></i></span>
-            <span class="dock-btn-label">Share Link</span>
+            <span class="dock-btn-label">Publish</span>
           </button>
         </div>
 
@@ -426,11 +443,56 @@ export function renderStudioApp(root) {
       if (previewContainer) previewContainer.scrollTop = 0;
     }
 
+    let editorPaymentConfig = null;
+
+    function refreshEditorPricingUI() {
+      const { activeTemplateId: curId } = studioStore.getState();
+      const info = getTemplatePricingDisplay(curId, editorPaymentConfig);
+      const pillHtml = info.isFree
+        ? 'FREE'
+        : `₹${info.salePrice} <s>₹${info.mrp}</s>`;
+
+      [root.querySelector('#editorPriceBadge'), root.querySelector('#sidebarPriceBadge')].forEach((el) => {
+        if (!el) return;
+        el.innerHTML = pillHtml;
+        el.classList.toggle('is-free', info.isFree);
+      });
+
+      const addLabel = root.querySelector('#lblAddToCart');
+      if (addLabel) addLabel.textContent = info.isFree ? 'Add Free' : `Add to Cart (₹${info.salePrice})`;
+
+      const dockLbl = root.querySelector('#lblDockCartPrice');
+      if (dockLbl) dockLbl.textContent = info.isFree ? 'Add Free' : `Cart ₹${info.salePrice}`;
+
+      const shareLbl = root.querySelector('#lblSharePublish');
+      if (shareLbl) shareLbl.textContent = info.isFree ? 'Share Link' : `Unlock ₹${info.salePrice}`;
+    }
+
+    function refreshCartBadgeUI() {
+      const el = root.querySelector('#editorCartCount');
+      if (el) el.textContent = String(cartStore.getCount());
+    }
+
+    const unsubEditorCart = cartStore.subscribe(() => {
+      if (!document.contains(root)) {
+        unsubEditorCart();
+        return;
+      }
+      refreshCartBadgeUI();
+    });
+
+    fetchPaymentConfig().then((cfg) => {
+      if (!cfg || !document.contains(root)) return;
+      editorPaymentConfig = cfg;
+      refreshEditorPricingUI();
+    });
+
     function selectAndMountTemplate(newTid, action = 'customize') {
       studioStore.selectTemplate(newTid);
       closeOccasionModal();
       resetScrollPositions();
       occasionStrip.refresh();
+      refreshEditorPricingUI();
       mountTemplateSelector();
       mountEditor();
       previewController.scheduleUpdate(true);
@@ -508,6 +570,31 @@ export function renderStudioApp(root) {
       });
     }
 
+    function handleAddToCart() {
+      studioStore.saveNow();
+      const { activeTemplateId: curId, activeData } = studioStore.getState();
+      const info = getTemplatePricingDisplay(curId, editorPaymentConfig);
+      cartStore.addItem({
+        templateId: curId,
+        data: activeData,
+        recipientName: activeData?.recipientName || 'Someone Special',
+        fromEditor: true
+      });
+      studioStore.notify({
+        type: 'success',
+        title: 'Added to Cart!',
+        subtitle: info.isFree
+          ? 'Saved in your cart — ready to publish free.'
+          : `Saved (${info.label}) — open Cart anytime for Razorpay checkout & bundle discounts.`
+      });
+    }
+
+    function handleOpenCart() {
+      openCartDrawer({
+        onEditItem: (item) => selectAndMountTemplate(item.templateId, 'customize')
+      });
+    }
+
     function triggerShare() {
       studioStore.saveNow();
       guideController?.setStep(4);
@@ -519,10 +606,14 @@ export function renderStudioApp(root) {
 
     root.querySelector('#btnHeaderSave')?.addEventListener('click', handleSaveWebsite);
     root.querySelector('#btnDockSaveDefault')?.addEventListener('click', handleSaveWebsite);
+    root.querySelector('#btnHeaderAddToCart')?.addEventListener('click', handleAddToCart);
+    root.querySelector('#btnDockAddToCart')?.addEventListener('click', handleAddToCart);
+    root.querySelector('#btnHeaderCart')?.addEventListener('click', handleOpenCart);
     root.querySelector('#btnSharePublish')?.addEventListener('click', triggerShare);
     root.querySelector('#btnDockPublish')?.addEventListener('click', triggerShare);
     root.querySelector('#btnMobilePreviewShare')?.addEventListener('click', triggerShare);
 
+    refreshEditorPricingUI();
     mountTemplateSelector();
     mountEditor();
     previewController.scheduleUpdate(true);

@@ -1,0 +1,379 @@
+/**
+ * @file src/studio/cartDrawer.js
+ * @description Nocturne + Acid-Lime slide-over Cart Drawer supporting multi-item bundle discounts,
+ * promo codes, direct item editing, Razorpay checkout, and publishing all unlocked share links.
+ */
+
+import confetti from 'canvas-confetti';
+import { cartStore } from '../state/cartStore.js';
+import { studioStore } from '../state/studioStore.js';
+import { CLIENT_ENV } from '../config/env.js';
+import {
+  fetchPaymentConfig,
+  fetchCartQuote,
+  createPaymentOrder,
+  verifyPaymentOrder,
+  loadRazorpayCheckoutScript,
+  getTemplatePricingDisplay,
+  saveUnlockToken
+} from '../services/paymentService.js';
+import { publishSiteToServer, encodeSiteToUrl, getOccasionWhatsAppMessage } from '../services/shareService.js';
+import { renderStudioIcons } from './icons.js';
+
+const esc = (v) => String(v ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
+
+/**
+ * Opens the slide-over Cart Drawer.
+ * @param {{ onEditItem?: (item: object) => void }} [options]
+ */
+export async function openCartDrawer(options = {}) {
+  document.getElementById('csCartDrawerOverlay')?.remove();
+
+  let paymentConfig = await fetchPaymentConfig();
+  let activeCoupon = '';
+  let quote = null;
+  let publishedResults = null;
+  let statusMsg = '';
+  let statusErr = false;
+
+  const overlay = document.createElement('div');
+  overlay.id = 'csCartDrawerOverlay';
+  overlay.className = 'cs-drawer-overlay';
+  document.body.appendChild(overlay);
+
+  const closeDrawer = () => {
+    document.removeEventListener('keydown', onKeyDown);
+    overlay.remove();
+  };
+  const onKeyDown = (e) => {
+    if (e.key === 'Escape') closeDrawer();
+  };
+  document.addEventListener('keydown', onKeyDown);
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) closeDrawer();
+  });
+
+  async function refreshQuote() {
+    const items = cartStore.getItems();
+    if (items.length === 0) {
+      quote = null;
+      return;
+    }
+    try {
+      quote = await fetchCartQuote(items, activeCoupon);
+      if (quote.couponError) {
+        statusMsg = quote.couponError;
+        statusErr = true;
+        activeCoupon = '';
+      } else if (quote.appliedCoupon) {
+        statusMsg = `✓ ${quote.appliedCoupon.code} applied (-₹${quote.couponDiscountInr})`;
+        statusErr = false;
+      }
+    } catch {
+      quote = null;
+    }
+  }
+
+  function render() {
+    const items = cartStore.getItems();
+
+    if (publishedResults) {
+      overlay.innerHTML = `
+        <aside class="cs-drawer-panel" role="dialog" aria-modal="true" aria-label="Unlocked Celebrations">
+          <div class="cs-drawer-head">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <img src="/images/brand/logo-square.png" alt="Celebration Studio" style="width:30px; height:30px; border-radius:8px;" />
+              <div>
+                <h2 style="margin:0; font-family:'Fraunces',Georgia,serif; font-size:20px;">Unlocked &amp; Live!</h2>
+                <span style="font-size:11.5px; color:#d9ff4a; font-weight:700;">Ready to share on WhatsApp</span>
+              </div>
+            </div>
+            <button type="button" class="cs-pay-close" id="btnCloseCartDrawer" aria-label="Close"><i data-lucide="x"></i></button>
+          </div>
+
+          <div class="cs-drawer-body">
+            ${publishedResults.map((res) => `
+              <div class="cs-cart-item" style="flex-direction:column; align-items:stretch; gap:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <strong>${esc(res.icon)} ${esc(res.templateName)} — ${esc(res.recipientName)}</strong>
+                  <span class="cs-badge is-green">Published</span>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <input type="text" readonly class="cs-pay-input" value="${esc(res.url)}" style="font-size:12px;" />
+                  <button type="button" class="cs-coupon-btn" data-copy-url="${esc(res.url)}">Copy</button>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <a href="https://wa.me/?text=${encodeURIComponent(res.whatsappMsg)}" target="_blank" rel="noopener noreferrer" class="cs-btn-card-primary" style="text-decoration:none; background:#25D366; border-color:#25D366; color:#fff;">
+                    <i data-lucide="share-2"></i><span>WhatsApp</span>
+                  </a>
+                  <a href="${esc(res.url)}" target="_blank" class="cs-btn-card-ghost" style="text-decoration:none;">
+                    <i data-lucide="external-link"></i><span>Open</span>
+                  </a>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="cs-drawer-foot">
+            <button type="button" class="cs-btn-lime-pop cs-pay-submit" id="btnDonePublished">Done</button>
+          </div>
+        </aside>
+      `;
+      renderStudioIcons(overlay);
+      overlay.querySelector('#btnCloseCartDrawer')?.addEventListener('click', closeDrawer);
+      overlay.querySelector('#btnDonePublished')?.addEventListener('click', closeDrawer);
+      overlay.querySelectorAll('[data-copy-url]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          navigator.clipboard?.writeText(btn.getAttribute('data-copy-url') || '');
+          btn.textContent = 'Copied ✓';
+          setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+        });
+      });
+      return;
+    }
+
+    const fallbackTotal = items.reduce((sum, it) => sum + getTemplatePricingDisplay(it.templateId, paymentConfig).salePrice, 0);
+    const baseTotal = quote ? quote.baseAmountInr : fallbackTotal;
+    const bundleDisc = quote ? quote.bundleDiscountInr : 0;
+    const couponDisc = quote ? quote.couponDiscountInr : 0;
+    const finalTotal = quote ? quote.finalAmountInr : fallbackTotal;
+    const bundlePct = paymentConfig?.bundleDiscountPercent ?? 15;
+
+    overlay.innerHTML = `
+      <aside class="cs-drawer-panel" role="dialog" aria-modal="true" aria-label="Celebration Cart">
+        <div class="cs-drawer-head">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="cs-cart-head-icon"><i data-lucide="shopping-bag"></i></span>
+            <div>
+              <h2 style="margin:0; font-family:'Fraunces',Georgia,serif; font-size:20px;">Your Cart (${items.length})</h2>
+              <span style="font-size:11.5px; color:rgba(246,241,230,0.65);">
+                ${bundlePct > 0 ? `Add 2+ themes for automatic ${bundlePct}% bundle discount` : 'Unlock & publish instant links'}
+              </span>
+            </div>
+          </div>
+          <button type="button" class="cs-pay-close" id="btnCloseCartDrawer" aria-label="Close cart"><i data-lucide="x"></i></button>
+        </div>
+
+        <div class="cs-drawer-body">
+          ${items.length === 0 ? `
+            <div style="text-align:center; padding:44px 18px;">
+              <div style="font-size:38px; margin-bottom:10px;">🎁</div>
+              <h3 style="margin:0 0 8px; font-size:18px;">Your celebration cart is empty</h3>
+              <p style="margin:0 0 20px; font-size:13px; color:rgba(246,241,230,0.65); line-height:1.5;">
+                Customize a theme in the editor or click <strong>Add to Cart</strong> on any celebration card.
+              </p>
+              <button type="button" class="cs-btn-lime-pop cs-btn-sm" id="btnCartBrowse">Browse Themes</button>
+            </div>
+          ` : items.map((item) => {
+            const p = getTemplatePricingDisplay(item.templateId, paymentConfig);
+            return `
+              <div class="cs-cart-item" data-cid="${esc(item.cartItemId)}">
+                <div class="cs-cart-item-icon">${item.icon || '✦'}</div>
+                <div class="cs-cart-item-info">
+                  <div class="cs-cart-item-title">${esc(item.templateName)}</div>
+                  <div class="cs-cart-item-meta">
+                    For: <strong>${esc(item.recipientName)}</strong>
+                    ${item.customized ? ' · <span style="color:#d9ff4a;">Customized</span>' : ''}
+                  </div>
+                  <div class="cs-cart-item-price">
+                    ${p.isFree
+                      ? '<span style="color:#d9ff4a; font-weight:800;">FREE</span>'
+                      : `<strong>₹${p.salePrice}</strong> <s>₹${p.mrp}</s> <span class="cs-cart-off">${p.offPercent}% OFF</span>`}
+                  </div>
+                </div>
+                <div class="cs-cart-item-acts">
+                  <button type="button" class="cs-dev-mini-btn" data-edit-item="${esc(item.cartItemId)}" title="Edit this celebration">
+                    Edit
+                  </button>
+                  <button type="button" class="cs-dev-mini-btn is-danger" data-rm-item="${esc(item.cartItemId)}" aria-label="Remove">
+                    <i data-lucide="trash-2" style="width:13px; height:13px;"></i>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        ${items.length > 0 ? `
+          <div class="cs-drawer-foot">
+            <div class="cs-coupon-row" style="margin-bottom:12px;">
+              <input type="text" id="inpCartCoupon" class="cs-pay-input" placeholder="Promo code (e.g. LAUNCH50)" value="${esc(activeCoupon)}" />
+              <button type="button" class="cs-coupon-btn" id="btnApplyCartCoupon">Apply</button>
+            </div>
+
+            ${statusMsg ? `<div class="cs-pay-status ${statusErr ? 'is-error' : ''}" style="margin:0 0 10px;">${esc(statusMsg)}</div>` : ''}
+
+            <div class="cs-pay-summary" style="margin-bottom:14px;">
+              <div class="cs-pay-summary-row">
+                <span>Items Subtotal (${items.length})</span>
+                <span>₹${baseTotal}</span>
+              </div>
+              ${bundleDisc > 0 ? `
+                <div class="cs-pay-summary-row" style="color:#4ade80;">
+                  <span>Bundle Discount (${bundlePct}% OFF)</span>
+                  <span>-₹${bundleDisc}</span>
+                </div>
+              ` : ''}
+              ${couponDisc > 0 ? `
+                <div class="cs-pay-summary-row" style="color:#4ade80;">
+                  <span>Coupon (${esc(quote?.appliedCoupon?.code || '')})</span>
+                  <span>-₹${couponDisc}</span>
+                </div>
+              ` : ''}
+              <div class="cs-pay-summary-row">
+                <span>Total Payable</span>
+                <span>${finalTotal <= 0 ? 'FREE' : `₹${finalTotal}`}</span>
+              </div>
+            </div>
+
+            <button type="button" class="cs-btn-lime-pop cs-pay-submit" id="btnCartCheckout">
+              <i data-lucide="credit-card"></i>
+              <span>${finalTotal <= 0 ? 'Unlock & Publish All Free →' : `Checkout ₹${finalTotal} with Razorpay`}</span>
+            </button>
+          </div>
+        ` : ''}
+      </aside>
+    `;
+
+    renderStudioIcons(overlay);
+
+    overlay.querySelector('#btnCloseCartDrawer')?.addEventListener('click', closeDrawer);
+    overlay.querySelector('#btnCartBrowse')?.addEventListener('click', closeDrawer);
+
+    overlay.querySelectorAll('[data-rm-item]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        cartStore.removeItem(btn.getAttribute('data-rm-item'));
+        await refreshQuote();
+        render();
+      });
+    });
+
+    overlay.querySelectorAll('[data-edit-item]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cid = btn.getAttribute('data-edit-item');
+        const found = cartStore.getItems().find((i) => i.cartItemId === cid);
+        if (!found) return;
+        closeDrawer();
+        studioStore.selectTemplate(found.templateId);
+        if (found.data) studioStore.updateCelebrationData(found.data);
+        if (typeof options.onEditItem === 'function') {
+          options.onEditItem(found);
+        } else {
+          window.location.href = `/?template=${encodeURIComponent(found.templateId)}&edit=true`;
+        }
+      });
+    });
+
+    overlay.querySelector('#btnApplyCartCoupon')?.addEventListener('click', async () => {
+      const code = (overlay.querySelector('#inpCartCoupon')?.value || '').trim().toUpperCase();
+      activeCoupon = code;
+      statusMsg = '';
+      await refreshQuote();
+      render();
+    });
+
+    overlay.querySelector('#btnCartCheckout')?.addEventListener('click', async () => {
+      const btn = overlay.querySelector('#btnCartCheckout');
+      if (btn) btn.disabled = true;
+      statusMsg = 'Creating secure checkout order...';
+      statusErr = false;
+
+      async function finalizeCartPublish(unlockToken) {
+        const results = [];
+        for (const it of items) {
+          saveUnlockToken(it.templateId, unlockToken);
+          const pub = await publishSiteToServer(it.templateId, it.data || {}, undefined, unlockToken);
+          const url = pub?.slug
+            ? `${CLIENT_ENV.publicSiteUrl}/s/${pub.slug}`
+            : encodeSiteToUrl(it.templateId, it.data || {}, false);
+          results.push({
+            ...it,
+            url,
+            whatsappMsg: getOccasionWhatsAppMessage(it.templateId, it.data || {}, url)
+          });
+        }
+        cartStore.clear();
+        publishedResults = results;
+        confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+        render();
+      }
+
+      try {
+        const orderRes = await createPaymentOrder({
+          items: items.map((i) => ({
+            cartItemId: i.cartItemId,
+            templateId: i.templateId,
+            recipientName: i.recipientName
+          })),
+          couponCode: activeCoupon
+        });
+
+        if (orderRes.freeUnlock && orderRes.unlockToken) {
+          await finalizeCartPublish(orderRes.unlockToken);
+          return;
+        }
+
+        if (orderRes.mode === 'sandbox') {
+          const verified = await verifyPaymentOrder({
+            razorpay_order_id: orderRes.order.id,
+            sandbox: true
+          });
+          if (verified.unlockToken) {
+            await finalizeCartPublish(verified.unlockToken);
+            return;
+          }
+          throw new Error('Sandbox verification failed');
+        }
+
+        const RazorpayCtor = await loadRazorpayCheckoutScript();
+        const rzp = new RazorpayCtor({
+          key: orderRes.keyId,
+          amount: orderRes.order.amount,
+          currency: orderRes.order.currency || 'INR',
+          name: 'Celebration Studio',
+          description: `${items.length} Celebration Website${items.length > 1 ? 's' : ''}`,
+          image: `${window.location.origin}/images/brand/logo-square.png`,
+          order_id: orderRes.order.id,
+          theme: { color: '#d9ff4a' },
+          handler: async (resp) => {
+            try {
+              const verified = await verifyPaymentOrder({
+                razorpay_order_id: resp.razorpay_order_id,
+                razorpay_payment_id: resp.razorpay_payment_id,
+                razorpay_signature: resp.razorpay_signature
+              });
+              if (verified.unlockToken) {
+                await finalizeCartPublish(verified.unlockToken);
+              }
+            } catch (verErr) {
+              statusMsg = verErr.message;
+              statusErr = true;
+              render();
+            }
+          },
+          modal: {
+            ondismiss: () => {
+              if (btn) btn.disabled = false;
+              statusMsg = 'Checkout cancelled. Your cart items are saved.';
+              statusErr = false;
+              render();
+            }
+          }
+        });
+        rzp.open();
+      } catch (err) {
+        statusMsg = err.message || 'Unable to start checkout';
+        statusErr = true;
+        render();
+      }
+    });
+  }
+
+  await refreshQuote();
+  render();
+}

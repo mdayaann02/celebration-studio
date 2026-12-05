@@ -35,6 +35,8 @@ function createDefaultConfig() {
     allowSandboxFallback: true,
     currency: 'INR',
     defaultPriceInr: 99,
+    mrpMultiplier: 2.5,
+    bundleDiscountPercent: 15,
     freeTemplates: [],
     templatePrices: {
       our_museum: 149,
@@ -203,27 +205,35 @@ class PaymentService {
       razorpayConfigured: Boolean(keyId),
       currency: this.config.currency || 'INR',
       defaultPriceInr: Number(this.config.defaultPriceInr || 99),
+      mrpMultiplier: Number(this.config.mrpMultiplier || 2.5),
+      bundleDiscountPercent: Number(this.config.bundleDiscountPercent ?? 15),
       freeTemplates: this.config.freeTemplates || [],
       templatePrices: this.config.templatePrices || {},
       couponsEnabled: true
     };
   }
 
-  calculatePrice(rawTemplateId, couponCode = '') {
+  getItemPricing(rawTemplateId) {
     this.init();
     const templateId = resolveTemplateId(rawTemplateId, rawTemplateId || 'long_romance');
     const isFreeTemplate = !this.config.paywallEnabled || (this.config.freeTemplates || []).includes(templateId);
     const configuredPrice = this.config.templatePrices?.[templateId];
-    const baseAmountInr = isFreeTemplate
+    const salePriceInr = isFreeTemplate
       ? 0
       : Number(configuredPrice !== undefined ? configuredPrice : (this.config.defaultPriceInr ?? 99));
+    const mult = Math.max(1.1, Number(this.config.mrpMultiplier || 2.5));
+    const mrpInr = salePriceInr > 0 ? Math.max(salePriceInr + 50, Math.round((salePriceInr * mult) / 10) * 10 - 1) : 0;
+    const offPercent = mrpInr > salePriceInr ? Math.round(((mrpInr - salePriceInr) / mrpInr) * 100) : 0;
+    return { templateId, salePriceInr, mrpInr, offPercent, isFree: salePriceInr <= 0 };
+  }
 
+  applyCouponToAmount(amountInr, couponCode = '') {
     let discountInr = 0;
     let appliedCoupon = null;
     let couponError = null;
 
     const cleanCode = String(couponCode || '').trim().toUpperCase();
-    if (cleanCode && baseAmountInr > 0) {
+    if (cleanCode && amountInr > 0) {
       const coupon = (this.config.coupons || []).find((c) => c.code === cleanCode);
       if (!coupon) {
         couponError = 'Invalid coupon code';
@@ -233,9 +243,9 @@ class PaymentService {
         couponError = 'Coupon redemption limit reached';
       } else {
         if (coupon.type === 'percent') {
-          discountInr = Math.round((baseAmountInr * Math.min(100, Math.max(0, Number(coupon.value)))) / 100);
+          discountInr = Math.round((amountInr * Math.min(100, Math.max(0, Number(coupon.value)))) / 100);
         } else {
-          discountInr = Math.min(baseAmountInr, Math.max(0, Number(coupon.value)));
+          discountInr = Math.min(amountInr, Math.max(0, Number(coupon.value)));
         }
         appliedCoupon = {
           code: coupon.code,
@@ -245,12 +255,65 @@ class PaymentService {
         };
       }
     }
+    return { discountInr, appliedCoupon, couponError };
+  }
 
+  calculatePrice(rawTemplateId, couponCode = '') {
+    const item = this.getItemPricing(rawTemplateId);
+    const baseAmountInr = item.salePriceInr;
+    const { discountInr, appliedCoupon, couponError } = this.applyCouponToAmount(baseAmountInr, couponCode);
     const finalAmountInr = Math.max(0, baseAmountInr - discountInr);
     return {
-      templateId,
+      templateId: item.templateId,
+      mrpInr: item.mrpInr,
+      offPercent: item.offPercent,
       baseAmountInr,
+      bundleDiscountInr: 0,
       discountInr,
+      finalAmountInr,
+      finalAmountPaise: Math.round(finalAmountInr * 100),
+      appliedCoupon,
+      couponError,
+      isFree: finalAmountInr <= 0
+    };
+  }
+
+  calculateCartPrice(rawItems = [], couponCode = '') {
+    this.init();
+    const list = Array.isArray(rawItems) ? rawItems : [];
+    const pricedItems = list.map((entry) => {
+      const itemInfo = this.getItemPricing(entry.templateId || entry);
+      return {
+        cartItemId: entry.cartItemId || null,
+        templateId: itemInfo.templateId,
+        recipientName: entry.recipientName || 'Someone Special',
+        salePriceInr: itemInfo.salePriceInr,
+        mrpInr: itemInfo.mrpInr,
+        offPercent: itemInfo.offPercent,
+        isFree: itemInfo.isFree
+      };
+    });
+
+    const paidCount = pricedItems.filter((i) => !i.isFree).length;
+    const baseAmountInr = pricedItems.reduce((sum, i) => sum + i.salePriceInr, 0);
+    const mrpTotalInr = pricedItems.reduce((sum, i) => sum + i.mrpInr, 0);
+    const bundlePct = paidCount >= 2 ? Math.min(80, Math.max(0, Number(this.config.bundleDiscountPercent ?? 15))) : 0;
+    const bundleDiscountInr = bundlePct > 0 ? Math.round((baseAmountInr * bundlePct) / 100) : 0;
+    const afterBundleInr = Math.max(0, baseAmountInr - bundleDiscountInr);
+
+    const { discountInr: couponDiscountInr, appliedCoupon, couponError } = this.applyCouponToAmount(afterBundleInr, couponCode);
+    const finalAmountInr = Math.max(0, afterBundleInr - couponDiscountInr);
+    const totalDiscountInr = bundleDiscountInr + couponDiscountInr;
+
+    return {
+      items: pricedItems,
+      templateIds: [...new Set(pricedItems.map((i) => i.templateId))],
+      mrpTotalInr,
+      baseAmountInr,
+      bundleDiscountPercent: bundlePct,
+      bundleDiscountInr,
+      couponDiscountInr,
+      discountInr: totalDiscountInr,
       finalAmountInr,
       finalAmountPaise: Math.round(finalAmountInr * 100),
       appliedCoupon,
@@ -269,7 +332,7 @@ class PaymentService {
     return `${data}.${sig}`;
   }
 
-  verifyUnlockToken(token) {
+  verifyUnlockToken(token, requiredTemplateId = null) {
     this.init();
     if (!token || typeof token !== 'string' || !token.includes('.')) return null;
     const [data, sig] = token.split('.');
@@ -284,6 +347,15 @@ class PaymentService {
       if (order && (order.status === 'revoked' || order.status === 'refunded')) {
         return null;
       }
+      if (requiredTemplateId) {
+        const canonicalReq = resolveTemplateId(requiredTemplateId, requiredTemplateId);
+        const allowed = Array.isArray(parsed.templateIds)
+          ? parsed.templateIds
+          : [parsed.templateId].filter(Boolean);
+        if (!allowed.includes(canonicalReq)) {
+          return null;
+        }
+      }
       return parsed;
     } catch {
       return null;
@@ -292,6 +364,7 @@ class PaymentService {
 
   async createOrder({
     templateId,
+    items = null,
     recipientName = 'Someone Special',
     customerName = '',
     customerEmail = '',
@@ -299,7 +372,17 @@ class PaymentService {
     couponCode = ''
   }) {
     this.init();
-    const pricing = this.calculatePrice(templateId, couponCode);
+    const isCartOrder = Array.isArray(items) && items.length > 0;
+    const pricing = isCartOrder
+      ? this.calculateCartPrice(items, couponCode)
+      : this.calculatePrice(templateId, couponCode);
+    const primaryTemplateId = isCartOrder
+      ? (pricing.templateIds[0] || 'cart_bundle')
+      : pricing.templateId;
+    const coveredTemplates = isCartOrder ? pricing.templateIds : [pricing.templateId];
+    const summaryRecipient = isCartOrder
+      ? (items.length > 1 ? `${items[0].recipientName || 'Special'} +${items.length - 1} more` : (items[0].recipientName || recipientName))
+      : recipientName;
     const receipt = `cs_${Date.now().toString(36)}_${crypto.randomBytes(3).toString('hex')}`;
     const now = new Date().toISOString();
 
@@ -316,7 +399,8 @@ class PaymentService {
       const unlockToken = this.signUnlockToken({
         orderId,
         paymentId,
-        templateId: pricing.templateId,
+        templateId: primaryTemplateId,
+        templateIds: coveredTemplates,
         mode: 'free',
         issuedAt: now
       });
@@ -326,8 +410,10 @@ class PaymentService {
         paymentId,
         receipt,
         mode: pricing.appliedCoupon ? 'coupon_free' : 'free',
-        templateId: pricing.templateId,
-        recipientName,
+        templateId: primaryTemplateId,
+        itemsCount: isCartOrder ? items.length : 1,
+        items: isCartOrder ? pricing.items : undefined,
+        recipientName: summaryRecipient,
         customerName,
         customerEmail,
         customerPhone,
@@ -343,7 +429,7 @@ class PaymentService {
         paidAt: now
       };
       this.db.orders.unshift(orderRecord);
-      this.addLog('order_free_unlock', `Free unlock issued for ${pricing.templateId}`, { orderId, couponCode: orderRecord.couponCode });
+      this.addLog('order_free_unlock', `Free unlock issued for ${primaryTemplateId}`, { orderId, couponCode: orderRecord.couponCode });
       await this.persistDb();
 
       return {
@@ -367,8 +453,9 @@ class PaymentService {
         currency: this.config.currency || 'INR',
         receipt,
         notes: {
-          templateId: pricing.templateId,
-          recipientName: String(recipientName).slice(0, 80),
+          templateId: primaryTemplateId,
+          itemsCount: String(isCartOrder ? items.length : 1),
+          recipientName: String(summaryRecipient).slice(0, 80),
           couponCode: pricing.appliedCoupon?.code || ''
         }
       });
@@ -378,8 +465,11 @@ class PaymentService {
         paymentId: null,
         receipt,
         mode: keyId.startsWith('rzp_live_') ? 'razorpay_live' : 'razorpay_test',
-        templateId: pricing.templateId,
-        recipientName,
+        templateId: primaryTemplateId,
+        templateIds: coveredTemplates,
+        itemsCount: isCartOrder ? items.length : 1,
+        items: isCartOrder ? pricing.items : undefined,
+        recipientName: summaryRecipient,
         customerName,
         customerEmail,
         customerPhone,
@@ -398,7 +488,8 @@ class PaymentService {
       this.db.orders.unshift(orderRecord);
       this.addLog('order_created', `Razorpay order ${rzpOrder.id} created (₹${pricing.finalAmountInr})`, {
         orderId: rzpOrder.id,
-        templateId: pricing.templateId
+        templateId: primaryTemplateId,
+        itemsCount: orderRecord.itemsCount
       });
       await this.persistDb();
 
@@ -419,8 +510,11 @@ class PaymentService {
       paymentId: null,
       receipt,
       mode: 'sandbox',
-      templateId: pricing.templateId,
-      recipientName,
+      templateId: primaryTemplateId,
+      templateIds: coveredTemplates,
+      itemsCount: isCartOrder ? items.length : 1,
+      items: isCartOrder ? pricing.items : undefined,
+      recipientName: summaryRecipient,
       customerName,
       customerEmail,
       customerPhone,
@@ -439,7 +533,8 @@ class PaymentService {
     this.db.orders.unshift(orderRecord);
     this.addLog('order_created', `Sandbox order ${sbxOrderId} created (₹${pricing.finalAmountInr})`, {
       orderId: sbxOrderId,
-      templateId: pricing.templateId
+      templateId: primaryTemplateId,
+      itemsCount: orderRecord.itemsCount
     });
     await this.persistDb();
 
@@ -465,11 +560,16 @@ class PaymentService {
       throw new Error('Order not found');
     }
 
+    const coveredTemplates = Array.isArray(order.templateIds) && order.templateIds.length
+      ? order.templateIds
+      : [order.templateId];
+
     if (order.status === 'captured' && order.paymentId) {
       const unlockToken = this.signUnlockToken({
         orderId: order.orderId,
         paymentId: order.paymentId,
         templateId: order.templateId,
+        templateIds: coveredTemplates,
         mode: order.mode,
         issuedAt: order.paidAt || new Date().toISOString()
       });
@@ -537,6 +637,7 @@ class PaymentService {
       orderId: order.orderId,
       paymentId: order.paymentId,
       templateId: order.templateId,
+      templateIds: coveredTemplates,
       mode: order.mode,
       issuedAt: now
     });
@@ -685,6 +786,8 @@ class PaymentService {
         allowSandboxFallback: Boolean(this.config.allowSandboxFallback),
         currency: this.config.currency,
         defaultPriceInr: Number(this.config.defaultPriceInr),
+        mrpMultiplier: Number(this.config.mrpMultiplier || 2.5),
+        bundleDiscountPercent: Number(this.config.bundleDiscountPercent ?? 15),
         freeTemplates: this.config.freeTemplates || [],
         templatePrices: this.config.templatePrices || {},
         razorpay: {
@@ -721,6 +824,10 @@ class PaymentService {
     if (patch.defaultPriceInr !== undefined) {
       const val = Number(patch.defaultPriceInr);
       if (Number.isFinite(val) && val >= 0) this.config.defaultPriceInr = Math.round(val);
+    }
+    if (patch.bundleDiscountPercent !== undefined) {
+      const b = Number(patch.bundleDiscountPercent);
+      if (Number.isFinite(b) && b >= 0 && b <= 80) this.config.bundleDiscountPercent = Math.round(b);
     }
     if (Array.isArray(patch.freeTemplates)) {
       this.config.freeTemplates = patch.freeTemplates.map((t) => String(t).trim()).filter(Boolean);

@@ -90,6 +90,58 @@ export async function fetchPaymentQuote(templateId, couponCode = '') {
   return json;
 }
 
+export async function fetchCartQuote(items = [], couponCode = '') {
+  const res = await fetch(buildApiUrl('/api/payments/quote'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      items: items.map((i) => ({
+        cartItemId: i.cartItemId,
+        templateId: i.templateId,
+        recipientName: i.recipientName
+      })),
+      couponCode
+    })
+  });
+  const json = await res.json();
+  if (!res.ok || !json.success) {
+    throw new Error(json.error || 'Failed to compute cart quote');
+  }
+  return json;
+}
+
+/**
+ * Computes display pricing (sale price, MRP strikethrough, % off) from payment config.
+ */
+export function getTemplatePricingDisplay(templateId, paymentConfig) {
+  if (paymentConfig && !paymentConfig.paywallEnabled) {
+    return { salePrice: 0, mrp: 0, offPercent: 0, isFree: true, label: 'Free' };
+  }
+  if (paymentConfig && (paymentConfig.freeTemplates || []).includes(templateId)) {
+    return { salePrice: 0, mrp: 0, offPercent: 0, isFree: true, label: 'Free' };
+  }
+  const fallbackMap = {
+    our_museum: 149,
+    ever_tide: 149,
+    wedding_invite: 149,
+    long_romance: 129,
+    'paigaam-bloom-birthday': 129,
+    bloom_reveal: 79,
+    sorry: 79,
+    kitten_wish: 49,
+    kitten_sorry: 49
+  };
+  const configured = paymentConfig?.templatePrices?.[templateId];
+  const salePrice = Number(configured !== undefined ? configured : (paymentConfig?.defaultPriceInr ?? fallbackMap[templateId] ?? 99));
+  if (salePrice <= 0) {
+    return { salePrice: 0, mrp: 0, offPercent: 0, isFree: true, label: 'Free' };
+  }
+  const mult = Number(paymentConfig?.mrpMultiplier || 2.5);
+  const mrp = Math.max(salePrice + 50, Math.round((salePrice * mult) / 10) * 10 - 1);
+  const offPercent = Math.round(((mrp - salePrice) / mrp) * 100);
+  return { salePrice, mrp, offPercent, isFree: false, label: `₹${salePrice}` };
+}
+
 export async function createPaymentOrder(payload) {
   const res = await fetch(buildApiUrl('/api/payments/create-order'), {
     method: 'POST',
