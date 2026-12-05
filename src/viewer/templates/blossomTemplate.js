@@ -3179,10 +3179,18 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
 
   // Continuous Scroll Up / Down & Flow Cues across Chapters 3..9
   container.querySelectorAll('.scene-flow-cue').forEach(cue => {
-    cue.addEventListener('click', (e) => {
+    const advance = (e) => {
       e.stopPropagation();
       const target = parseInt(cue.getAttribute('data-flow-target') || '0', 10);
       if (target) goToScene(target);
+    };
+    cue.addEventListener('click', advance);
+    // Keyboard parity for role="button" flow cues
+    cue.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        advance(e);
+      }
     });
   });
 
