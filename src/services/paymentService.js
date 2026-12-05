@@ -168,6 +168,14 @@ export async function verifyPaymentOrder(payload) {
   return json;
 }
 
+export function reportPaymentFailure(payload) {
+  fetch(buildApiUrl('/api/payments/failed'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }).catch(() => {});
+}
+
 // ============================================================================
 // Developer Dashboard Admin API Client
 // ============================================================================

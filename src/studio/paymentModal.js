@@ -10,6 +10,7 @@ import {
   fetchPaymentQuote,
   createPaymentOrder,
   verifyPaymentOrder,
+  reportPaymentFailure,
   loadRazorpayCheckoutScript,
   getSavedUnlockToken,
   saveUnlockToken
@@ -306,6 +307,13 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
         payBtn.disabled = false;
         statusEl.classList.add('is-error');
         statusEl.textContent = resp?.error?.description || 'Razorpay payment failed. Please try again.';
+        reportPaymentFailure({
+          orderId: resp?.error?.metadata?.order_id || orderRes.order.id,
+          paymentId: resp?.error?.metadata?.payment_id || null,
+          code: resp?.error?.code,
+          description: resp?.error?.description,
+          reason: resp?.error?.reason
+        });
       });
 
       rzp.open();

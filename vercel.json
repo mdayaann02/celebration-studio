@@ -16,6 +16,14 @@
       "destination": "http://155.248.255.29:3000/api/museum/$1"
     },
     {
+      "source": "/api/create-order",
+      "destination": "/api/payments?route=create-order"
+    },
+    {
+      "source": "/api/verify-payment",
+      "destination": "/api/payments?route=verify-payment"
+    },
+    {
       "source": "/api/payments/(.*)",
       "destination": "/api/payments?route=$1"
     },

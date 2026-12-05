@@ -4,6 +4,7 @@
  * All secrets, origins, paths, and scaling limits live here instead of being hardcoded in route handlers.
  */
 
+import 'dotenv/config';
 import path from 'path';
 import { fileURLToPath } from 'url';
 

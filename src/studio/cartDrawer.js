@@ -13,6 +13,7 @@ import {
   fetchCartQuote,
   createPaymentOrder,
   verifyPaymentOrder,
+  reportPaymentFailure,
   loadRazorpayCheckoutScript,
   getTemplatePricingDisplay,
   saveUnlockToken
@@ -364,6 +365,19 @@ export async function openCartDrawer(options = {}) {
               render();
             }
           }
+        });
+        rzp.on('payment.failed', (resp) => {
+          if (btn) btn.disabled = false;
+          statusMsg = resp?.error?.description || 'Razorpay payment failed. Please try again.';
+          statusErr = true;
+          reportPaymentFailure({
+            orderId: resp?.error?.metadata?.order_id || orderRes.order.id,
+            paymentId: resp?.error?.metadata?.payment_id || null,
+            code: resp?.error?.code,
+            description: resp?.error?.description,
+            reason: resp?.error?.reason
+          });
+          render();
         });
         rzp.open();
       } catch (err) {

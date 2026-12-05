@@ -29,14 +29,30 @@ paymentRouter.post('/api/payments/quote', paymentLimiter, (req, res) => {
   });
 });
 
-paymentRouter.post('/api/payments/create-order', paymentLimiter, asyncHandler(async (req, res) => {
-  const { templateId, items, recipientName, customerName, customerEmail, customerPhone, couponCode } = req.body || {};
-  if (!templateId && (!Array.isArray(items) || items.length === 0)) {
-    return res.status(400).json({ success: false, error: 'templateId or items is required' });
+paymentRouter.post(['/api/payments/create-order', '/api/create-order'], paymentLimiter, asyncHandler(async (req, res) => {
+  const {
+    templateId,
+    items,
+    amount,
+    currency,
+    receipt,
+    notes,
+    recipientName,
+    customerName,
+    customerEmail,
+    customerPhone,
+    couponCode
+  } = req.body || {};
+  if (!templateId && amount === undefined && (!Array.isArray(items) || items.length === 0)) {
+    return res.status(400).json({ success: false, error: 'templateId, items, or amount (in paise) is required' });
   }
   const result = await paymentService.createOrder({
     templateId,
     items,
+    amount,
+    currency,
+    receipt,
+    notes,
     recipientName,
     customerName,
     customerEmail,
@@ -46,7 +62,7 @@ paymentRouter.post('/api/payments/create-order', paymentLimiter, asyncHandler(as
   return res.json({ success: true, ...result });
 }));
 
-paymentRouter.post('/api/payments/verify', paymentLimiter, asyncHandler(async (req, res) => {
+paymentRouter.post(['/api/payments/verify', '/api/verify-payment'], paymentLimiter, asyncHandler(async (req, res) => {
   const { razorpay_order_id, razorpay_payment_id, razorpay_signature, sandbox } = req.body || {};
   if (!razorpay_order_id) {
     return res.status(400).json({ success: false, error: 'razorpay_order_id is required' });
@@ -57,6 +73,12 @@ paymentRouter.post('/api/payments/verify', paymentLimiter, asyncHandler(async (r
     razorpay_signature,
     sandbox: Boolean(sandbox)
   });
+  return res.json({ success: true, ...result });
+}));
+
+paymentRouter.post('/api/payments/failed', paymentLimiter, asyncHandler(async (req, res) => {
+  const { orderId, paymentId, code, description, reason } = req.body || {};
+  const result = await paymentService.recordPaymentFailure({ orderId, paymentId, code, description, reason });
   return res.json({ success: true, ...result });
 }));
 

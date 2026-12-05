@@ -8,6 +8,7 @@ import fs from 'fs';
 import fsp from 'fs/promises';
 import crypto from 'crypto';
 import Razorpay from 'razorpay';
+import { validatePaymentVerification, validateWebhookSignature } from 'razorpay/dist/utils/razorpay-utils.js';
 import { SERVER_ENV } from '../../config/serverEnv.js';
 import { resolveTemplateId } from '../../shared/templateAliases.js';
 import { siteRepository } from './siteRepository.js';
@@ -29,9 +30,10 @@ function maskSecret(secret) {
 }
 
 function createDefaultConfig() {
+  const hasEnvKeys = Boolean(SERVER_ENV.razorpay.keyId && SERVER_ENV.razorpay.keySecret);
   return {
     paywallEnabled: true,
-    mode: 'sandbox', // 'razorpay' | 'sandbox'
+    mode: hasEnvKeys ? 'razorpay' : 'sandbox', // 'razorpay' | 'sandbox'
     allowSandboxFallback: true,
     currency: 'INR',
     defaultPriceInr: 99,
@@ -365,6 +367,10 @@ class PaymentService {
   async createOrder({
     templateId,
     items = null,
+    amount = undefined,
+    currency = undefined,
+    receipt: customReceipt = undefined,
+    notes: customNotes = undefined,
     recipientName = 'Someone Special',
     customerName = '',
     customerEmail = '',
@@ -372,10 +378,28 @@ class PaymentService {
     couponCode = ''
   }) {
     this.init();
+    const isDirectAmount = amount !== undefined && !templateId && (!Array.isArray(items) || items.length === 0);
+    if (isDirectAmount) {
+      const amtPaise = Number(amount);
+      if (!Number.isFinite(amtPaise) || amtPaise < 100) {
+        throw Object.assign(new Error('Minimum amount is 100 paise (₹1).'), { statusCode: 400 });
+      }
+    }
+
     const isCartOrder = Array.isArray(items) && items.length > 0;
-    const pricing = isCartOrder
-      ? this.calculateCartPrice(items, couponCode)
-      : this.calculatePrice(templateId, couponCode);
+    const pricing = isDirectAmount
+      ? {
+          templateId: 'custom_order',
+          baseAmountInr: Math.round(Number(amount) / 100),
+          discountInr: 0,
+          finalAmountInr: Math.round(Number(amount) / 100),
+          finalAmountPaise: Math.round(Number(amount)),
+          appliedCoupon: null,
+          isFree: false
+        }
+      : (isCartOrder
+          ? this.calculateCartPrice(items, couponCode)
+          : this.calculatePrice(templateId, couponCode));
     const primaryTemplateId = isCartOrder
       ? (pricing.templateIds[0] || 'cart_bundle')
       : pricing.templateId;
@@ -383,7 +407,8 @@ class PaymentService {
     const summaryRecipient = isCartOrder
       ? (items.length > 1 ? `${items[0].recipientName || 'Special'} +${items.length - 1} more` : (items[0].recipientName || recipientName))
       : recipientName;
-    const receipt = `cs_${Date.now().toString(36)}_${crypto.randomBytes(3).toString('hex')}`;
+    const receipt = customReceipt || `cs_${Date.now().toString(36)}_${crypto.randomBytes(3).toString('hex')}`;
+    const orderCurrency = (currency || this.config.currency || 'INR').toUpperCase();
     const now = new Date().toISOString();
 
     if (pricing.isFree) {
@@ -440,25 +465,38 @@ class PaymentService {
       };
     }
 
+    if (pricing.finalAmountPaise < 100) {
+      throw Object.assign(new Error('Minimum paid Razorpay order amount is 100 paise (₹1).'), { statusCode: 400 });
+    }
+
     const effectiveMode = this.getEffectiveMode();
     if (effectiveMode === 'razorpay_unconfigured') {
-      throw new Error('Razorpay keys are not configured yet. Configure them in the Developer Dashboard or enable Sandbox Mode.');
+      throw Object.assign(new Error('Razorpay keys are not configured yet. Configure them in .env or Developer Dashboard.'), { statusCode: 401 });
     }
 
     if (effectiveMode === 'razorpay') {
       const rzp = this.getRazorpayClient();
       const { keyId } = this.getActiveRazorpayCredentials();
-      const rzpOrder = await rzp.orders.create({
-        amount: pricing.finalAmountPaise,
-        currency: this.config.currency || 'INR',
-        receipt,
-        notes: {
-          templateId: primaryTemplateId,
-          itemsCount: String(isCartOrder ? items.length : 1),
-          recipientName: String(summaryRecipient).slice(0, 80),
-          couponCode: pricing.appliedCoupon?.code || ''
-        }
-      });
+      let rzpOrder;
+      try {
+        rzpOrder = await rzp.orders.create({
+          amount: pricing.finalAmountPaise,
+          currency: orderCurrency,
+          receipt,
+          notes: customNotes || {
+            templateId: primaryTemplateId,
+            itemsCount: String(isCartOrder ? items.length : 1),
+            recipientName: String(summaryRecipient).slice(0, 80),
+            couponCode: pricing.appliedCoupon?.code || ''
+          }
+        });
+      } catch (err) {
+        const status = err?.statusCode === 401 ? 401 : 500;
+        const msg = err?.error?.description || err?.message || 'Razorpay order creation failed';
+        this.addLog('order_error', `Razorpay API error (${status}): ${msg}`);
+        await this.persistDb();
+        throw Object.assign(new Error(msg), { statusCode: status });
+      }
 
       const orderRecord = {
         orderId: rzpOrder.id,
@@ -478,7 +516,7 @@ class PaymentService {
         amountInr: pricing.finalAmountInr,
         amountPaise: pricing.finalAmountPaise,
         refundedPaise: 0,
-        currency: rzpOrder.currency || 'INR',
+        currency: rzpOrder.currency || orderCurrency,
         couponCode: pricing.appliedCoupon?.code || null,
         status: 'created',
         createdAt: now,
@@ -497,6 +535,9 @@ class PaymentService {
         freeUnlock: false,
         mode: 'razorpay',
         keyId,
+        order_id: rzpOrder.id,
+        amount: rzpOrder.amount,
+        currency: rzpOrder.currency,
         order: rzpOrder,
         record: orderRecord,
         pricing
@@ -542,6 +583,9 @@ class PaymentService {
       freeUnlock: false,
       mode: 'sandbox',
       keyId: 'rzp_sandbox_demo',
+      order_id: sbxOrderId,
+      amount: pricing.finalAmountPaise,
+      currency: orderRecord.currency,
       order: {
         id: sbxOrderId,
         amount: pricing.finalAmountPaise,
@@ -555,9 +599,12 @@ class PaymentService {
 
   async verifyPayment({ razorpay_order_id, razorpay_payment_id, razorpay_signature, sandbox = false }) {
     this.init();
+    if (!razorpay_order_id) {
+      throw Object.assign(new Error('razorpay_order_id is required'), { statusCode: 400 });
+    }
     const order = this.db.orders.find((o) => o.orderId === razorpay_order_id);
     if (!order) {
-      throw new Error('Order not found');
+      throw Object.assign(new Error('Order not found'), { statusCode: 404 });
     }
 
     const coveredTemplates = Array.isArray(order.templateIds) && order.templateIds.length
@@ -580,27 +627,36 @@ class PaymentService {
 
     if (order.mode === 'sandbox' || sandbox) {
       if (order.mode !== 'sandbox') {
-        throw new Error('Sandbox verification rejected for live Razorpay order');
+        throw Object.assign(new Error('Sandbox verification rejected for live Razorpay order'), { statusCode: 400 });
       }
       const payId = razorpay_payment_id || `pay_sbx_${crypto.randomBytes(6).toString('hex')}`;
       order.paymentId = payId;
       order.status = 'captured';
       order.paidAt = now;
     } else {
+      if (!razorpay_payment_id || !razorpay_signature) {
+        throw Object.assign(new Error('Missing razorpay_payment_id or razorpay_signature'), { statusCode: 400 });
+      }
       const { keySecret } = this.getActiveRazorpayCredentials();
       if (!keySecret) {
-        throw new Error('Razorpay key secret missing on server');
+        throw Object.assign(new Error('Razorpay key secret missing on server'), { statusCode: 500 });
       }
       const expected = crypto
         .createHmac('sha256', keySecret)
         .update(`${razorpay_order_id}|${razorpay_payment_id}`)
         .digest('hex');
 
-      if (!timingSafeHexEqual(expected, razorpay_signature)) {
+      const sdkValid = validatePaymentVerification(
+        { order_id: razorpay_order_id, payment_id: razorpay_payment_id },
+        razorpay_signature,
+        keySecret
+      );
+
+      if (!sdkValid || !timingSafeHexEqual(expected, razorpay_signature)) {
         order.status = 'failed';
         this.addLog('verify_failed', `Invalid Razorpay signature for ${razorpay_order_id}`, { razorpay_payment_id });
         await this.persistDb();
-        throw new Error('Payment signature verification failed');
+        throw Object.assign(new Error('Payment signature verification failed'), { statusCode: 400 });
       }
 
       // Optionally double-check payment state via Razorpay API
@@ -656,16 +712,13 @@ class PaymentService {
     this.init();
     const { webhookSecret } = this.getActiveRazorpayCredentials();
     if (!webhookSecret) {
-      throw new Error('Webhook secret not configured');
+      throw Object.assign(new Error('Webhook secret not configured'), { statusCode: 400 });
     }
-    const expected = crypto
-      .createHmac('sha256', webhookSecret)
-      .update(rawBodyString)
-      .digest('hex');
-    if (!timingSafeHexEqual(expected, signature)) {
+    const valid = validateWebhookSignature(rawBodyString, signature, webhookSecret);
+    if (!valid) {
       this.addLog('webhook_rejected', 'Invalid Razorpay webhook signature');
       await this.persistDb();
-      throw new Error('Invalid webhook signature');
+      throw Object.assign(new Error('Invalid webhook signature'), { statusCode: 400 });
     }
 
     const event = JSON.parse(rawBodyString);
@@ -701,6 +754,25 @@ class PaymentService {
     });
     await this.persistDb();
     return { ok: true, event: eventName };
+  }
+
+  async recordPaymentFailure({ orderId, paymentId, code, description, reason }) {
+    this.init();
+    if (orderId) {
+      const order = this.db.orders.find((o) => o.orderId === orderId);
+      if (order && order.status !== 'captured') {
+        order.status = 'failed';
+        order.paymentId = paymentId || order.paymentId;
+        order.errorDescription = description || reason || code || 'Payment failed';
+      }
+    }
+    this.addLog('payment_failed', `Payment failed for ${orderId || 'order'}: ${description || reason || 'Unknown error'}`, {
+      orderId,
+      paymentId,
+      code
+    });
+    await this.persistDb();
+    return { recorded: true };
   }
 
   async attachSlugToOrder(orderId, slug) {
