@@ -23,7 +23,7 @@
   background: var(--cs-bg);
   color: var(--cs-white);
   font-family: var(--cs-font-sans);
-  overflow-x: hidden;
+  overflow-x: clip;
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
 }
