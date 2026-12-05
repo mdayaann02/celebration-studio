@@ -12,6 +12,8 @@ import {
   toWhatsAppSafeUrl,
   getOccasionWhatsAppMessage
 } from '../services/shareService.js';
+import { getSavedUnlockToken, clearUnlockToken } from '../services/paymentService.js';
+import { resolveTemplateId } from '../../shared/templateAliases.js';
 import { renderStudioIcons } from './icons.js';
 
 export { toWhatsAppSafeUrl, getOccasionWhatsAppMessage };
@@ -191,7 +193,15 @@ export function openShareModal(templateId, data) {
     this.href = `https://wa.me/?text=${encodeURIComponent(shareMsg)}`;
   });
 
-  publishSiteToServer(templateId, data).then((res) => {
+  const canonicalId = resolveTemplateId(templateId, templateId);
+  const unlockToken = getSavedUnlockToken(canonicalId);
+
+  publishSiteToServer(templateId, data, undefined, unlockToken).then((res) => {
+    if (res?.paymentRequired) {
+      clearUnlockToken(canonicalId);
+      if (lblType) lblType.innerHTML = '(Payment required to generate permanent short link)';
+      return;
+    }
     if (res?.slug) {
       cloudDirectUrl = `${cloudBase}/s/${res.slug}`;
       vercelDirectUrl = `${vercelBase}/s/${res.slug}`;

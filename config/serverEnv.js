@@ -54,8 +54,18 @@ export const SERVER_ENV = Object.freeze({
     tempUploadsDir: path.join(uploadsDir, 'temp'),
     dataDir,
     sitesDbFile: path.join(dataDir, 'sites.json'),
-    defaultSiteFile: path.join(dataDir, 'default_site.json')
+    defaultSiteFile: path.join(dataDir, 'default_site.json'),
+    paymentConfigFile: path.join(dataDir, 'payment_config.json'),
+    paymentsDbFile: path.join(dataDir, 'payments.json')
   }),
+
+  // Razorpay & Developer Dashboard Auth
+  razorpay: Object.freeze({
+    keyId: process.env.RAZORPAY_KEY_ID || '',
+    keySecret: process.env.RAZORPAY_KEY_SECRET || '',
+    webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || ''
+  }),
+  devAdminKey: process.env.DEV_ADMIN_KEY || 'celebration-dev-2026',
 
   // Upload & payload limits
   limits: Object.freeze({

@@ -1,0 +1,318 @@
+/**
+ * @file src/studio/paymentModal.js
+ * @description Branded Razorpay Checkout modal & paywall gate before publishing shareable links.
+ */
+
+import { TEMPLATES } from '../models/templateRegistry.js';
+import { resolveTemplateId } from '../../shared/templateAliases.js';
+import {
+  fetchPaymentConfig,
+  fetchPaymentQuote,
+  createPaymentOrder,
+  verifyPaymentOrder,
+  loadRazorpayCheckoutScript,
+  getSavedUnlockToken,
+  saveUnlockToken
+} from '../services/paymentService.js';
+import { renderStudioIcons } from './icons.js';
+
+const esc = (v) => String(v ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
+
+/**
+ * Checks whether payment is required for the template; if not, runs `onUnlocked()` immediately.
+ * Otherwise opens the branded Razorpay Checkout modal.
+ * @param {string} templateId
+ * @param {object} data
+ * @param {Function} onUnlocked
+ */
+export async function ensurePaidAndOpenShare(templateId, data, onUnlocked) {
+  const canonicalId = resolveTemplateId(templateId, templateId);
+  const existingToken = getSavedUnlockToken(canonicalId);
+  if (existingToken) {
+    onUnlocked(templateId, data);
+    return;
+  }
+
+  const cfg = await fetchPaymentConfig();
+  if (!cfg || !cfg.paywallEnabled) {
+    onUnlocked(templateId, data);
+    return;
+  }
+
+  if ((cfg.freeTemplates || []).includes(canonicalId)) {
+    onUnlocked(templateId, data);
+    return;
+  }
+
+  const configuredPrice = cfg.templatePrices?.[canonicalId] ?? cfg.defaultPriceInr ?? 99;
+  if (Number(configuredPrice) <= 0) {
+    onUnlocked(templateId, data);
+    return;
+  }
+
+  openRazorpayCheckoutModal(canonicalId, data, cfg, onUnlocked);
+}
+
+/**
+ * Opens the Nocturne + Acid-Lime Razorpay Checkout Modal.
+ */
+export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlocked) {
+  document.getElementById('razorpayCheckoutOverlay')?.remove();
+
+  const tmpl = TEMPLATES[templateId] || { name: templateId, icon: '✦' };
+  const recipientName = data?.recipientName || 'Someone Special';
+  const basePrice = Number(initialCfg?.templatePrices?.[templateId] ?? initialCfg?.defaultPriceInr ?? 99);
+  let activeQuote = {
+    baseAmountInr: basePrice,
+    discountInr: 0,
+    finalAmountInr: basePrice,
+    appliedCoupon: null,
+    isFree: basePrice <= 0
+  };
+  let activeCouponCode = '';
+
+  const overlay = document.createElement('div');
+  overlay.id = 'razorpayCheckoutOverlay';
+  overlay.className = 'cs-pay-overlay';
+  overlay.innerHTML = `
+    <div class="cs-pay-card" role="dialog" aria-modal="true" aria-labelledby="csPayTitle">
+      <div class="cs-pay-header">
+        <div class="cs-pay-brand">
+          <img src="/images/brand/logo-wordmark.png" alt="Celebration Studio" />
+        </div>
+        <button type="button" class="cs-pay-close" id="btnClosePayModal" aria-label="Close checkout">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <h2 id="csPayTitle" style="margin:0 0 6px; font-family:'Fraunces',Georgia,serif; font-size:24px; font-weight:800;">
+        Unlock &amp; Publish Link
+      </h2>
+      <p style="margin:0 0 16px; font-size:13px; color:rgba(246,241,230,0.72); line-height:1.5;">
+        Get your permanent WhatsApp-ready link for <strong>${esc(recipientName)}</strong> (${esc(tmpl.name)}).
+      </p>
+
+      <div class="cs-pay-summary">
+        <div class="cs-pay-summary-row">
+          <span>${esc(tmpl.icon || '✦')} ${esc(tmpl.name)}</span>
+          <span id="payBaseAmt">₹${basePrice}</span>
+        </div>
+        <div class="cs-pay-summary-row" id="payDiscountRow" style="display:none; color:#4ade80;">
+          <span id="payCouponLabel">Promo Discount</span>
+          <span id="payDiscountAmt">-₹0</span>
+        </div>
+        <div class="cs-pay-summary-row">
+          <span>Total Payable</span>
+          <span id="payFinalAmt">₹${basePrice}</span>
+        </div>
+      </div>
+
+      <div class="cs-pay-field">
+        <label for="inpPayCoupon">Promo / VIP Code (Optional)</label>
+        <div class="cs-coupon-row">
+          <input type="text" id="inpPayCoupon" class="cs-pay-input" placeholder="e.g. LAUNCH50 or CELEBRATE100" autocomplete="off" />
+          <button type="button" class="cs-coupon-btn" id="btnApplyCoupon">Apply</button>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="cs-pay-field">
+          <label for="inpPayName">Your Name</label>
+          <input type="text" id="inpPayName" class="cs-pay-input" placeholder="Optional" value="${esc(data?.senderName || '')}" />
+        </div>
+        <div class="cs-pay-field">
+          <label for="inpPayPhone">Phone / Email</label>
+          <input type="text" id="inpPayPhone" class="cs-pay-input" placeholder="For receipt" />
+        </div>
+      </div>
+
+      <div class="cs-pay-status" id="payStatusMsg">
+        ${initialCfg?.effectiveMode === 'sandbox'
+          ? '⚡ Razorpay Sandbox Mode active (configure live keys in Dev Console anytime).'
+          : '🔒 UPI, Cards, Netbanking & Wallets supported via Razorpay.'}
+      </div>
+
+      <button type="button" class="cs-btn-lime-pop cs-pay-submit" id="btnProceedRazorpay">
+        <i data-lucide="credit-card"></i>
+        <span id="btnPayText">Pay ₹${basePrice} with Razorpay</span>
+      </button>
+
+      <div class="cs-pay-foot">
+        <i data-lucide="shield-check" style="width:14px; height:14px; color:#d9ff4a;"></i>
+        <span>256-bit HMAC Verified · Powered by Razorpay</span>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+  renderStudioIcons(overlay);
+
+  const closeModal = () => {
+    document.removeEventListener('keydown', onKeyDown);
+    overlay.remove();
+  };
+  const onKeyDown = (e) => {
+    if (e.key === 'Escape') closeModal();
+  };
+  document.addEventListener('keydown', onKeyDown);
+  overlay.querySelector('#btnClosePayModal')?.addEventListener('click', closeModal);
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) closeModal();
+  });
+
+  const statusEl = overlay.querySelector('#payStatusMsg');
+  const payBtn = overlay.querySelector('#btnProceedRazorpay');
+  const payTextEl = overlay.querySelector('#btnPayText');
+  const inpCoupon = overlay.querySelector('#inpPayCoupon');
+
+  function updateSummaryUI() {
+    overlay.querySelector('#payBaseAmt').textContent = `₹${activeQuote.baseAmountInr}`;
+    const discRow = overlay.querySelector('#payDiscountRow');
+    if (activeQuote.discountInr > 0) {
+      discRow.style.display = 'flex';
+      overlay.querySelector('#payCouponLabel').textContent = `Coupon (${activeQuote.appliedCoupon?.code || ''})`;
+      overlay.querySelector('#payDiscountAmt').textContent = `-₹${activeQuote.discountInr}`;
+    } else {
+      discRow.style.display = 'none';
+    }
+    overlay.querySelector('#payFinalAmt').textContent = activeQuote.isFree ? 'FREE' : `₹${activeQuote.finalAmountInr}`;
+    if (payTextEl) {
+      payTextEl.textContent = activeQuote.isFree
+        ? 'Unlock & Publish Free →'
+        : `Pay ₹${activeQuote.finalAmountInr} with Razorpay`;
+    }
+  }
+
+  overlay.querySelector('#btnApplyCoupon')?.addEventListener('click', async () => {
+    const code = (inpCoupon?.value || '').trim().toUpperCase();
+    statusEl.classList.remove('is-error');
+    statusEl.textContent = 'Checking coupon...';
+    try {
+      const q = await fetchPaymentQuote(templateId, code);
+      activeQuote = q;
+      if (q.couponError) {
+        activeCouponCode = '';
+        statusEl.classList.add('is-error');
+        statusEl.textContent = q.couponError;
+      } else if (q.appliedCoupon) {
+        activeCouponCode = q.appliedCoupon.code;
+        statusEl.textContent = `✓ ${activeCouponCode} applied — saved ₹${q.discountInr}!`;
+      } else {
+        activeCouponCode = '';
+        statusEl.textContent = 'Enter a coupon code to apply discount.';
+      }
+      updateSummaryUI();
+    } catch (err) {
+      statusEl.classList.add('is-error');
+      statusEl.textContent = err.message;
+    }
+  });
+
+  payBtn?.addEventListener('click', async () => {
+    const customerName = overlay.querySelector('#inpPayName')?.value?.trim() || '';
+    const contactRaw = overlay.querySelector('#inpPayPhone')?.value?.trim() || '';
+    const isEmail = contactRaw.includes('@');
+
+    payBtn.disabled = true;
+    statusEl.classList.remove('is-error');
+    statusEl.textContent = 'Creating secure Razorpay order...';
+
+    try {
+      const orderRes = await createPaymentOrder({
+        templateId,
+        recipientName,
+        customerName,
+        customerEmail: isEmail ? contactRaw : '',
+        customerPhone: !isEmail ? contactRaw : '',
+        couponCode: activeCouponCode
+      });
+
+      if (orderRes.freeUnlock && orderRes.unlockToken) {
+        saveUnlockToken(templateId, orderRes.unlockToken);
+        closeModal();
+        onUnlocked(templateId, data);
+        return;
+      }
+
+      if (orderRes.mode === 'sandbox') {
+        statusEl.textContent = 'Simulating Razorpay Sandbox verification...';
+        const verified = await verifyPaymentOrder({
+          razorpay_order_id: orderRes.order.id,
+          sandbox: true
+        });
+        if (verified.unlockToken) {
+          saveUnlockToken(templateId, verified.unlockToken);
+          closeModal();
+          onUnlocked(templateId, data);
+          return;
+        }
+        throw new Error('Sandbox verification did not return an unlock token');
+      }
+
+      // Official Razorpay Standard Checkout
+      const RazorpayCtor = await loadRazorpayCheckoutScript();
+      const rzp = new RazorpayCtor({
+        key: orderRes.keyId,
+        amount: orderRes.order.amount,
+        currency: orderRes.order.currency || 'INR',
+        name: 'Celebration Studio',
+        description: `${tmpl.name} for ${recipientName}`,
+        image: `${window.location.origin}/images/brand/logo-square.png`,
+        order_id: orderRes.order.id,
+        prefill: {
+          name: customerName || undefined,
+          email: isEmail ? contactRaw : undefined,
+          contact: !isEmail && contactRaw ? contactRaw : undefined
+        },
+        theme: {
+          color: '#d9ff4a'
+        },
+        handler: async (response) => {
+          try {
+            statusEl.textContent = 'Verifying payment signature with server...';
+            const verified = await verifyPaymentOrder({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature
+            });
+            if (verified.unlockToken) {
+              saveUnlockToken(templateId, verified.unlockToken);
+              closeModal();
+              onUnlocked(templateId, data);
+            } else {
+              throw new Error('Verification succeeded without unlock token');
+            }
+          } catch (verifyErr) {
+            payBtn.disabled = false;
+            statusEl.classList.add('is-error');
+            statusEl.textContent = verifyErr.message;
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            payBtn.disabled = false;
+            statusEl.classList.remove('is-error');
+            statusEl.textContent = 'Payment cancelled. You can retry whenever ready.';
+          }
+        }
+      });
+
+      rzp.on('payment.failed', (resp) => {
+        payBtn.disabled = false;
+        statusEl.classList.add('is-error');
+        statusEl.textContent = resp?.error?.description || 'Razorpay payment failed. Please try again.';
+      });
+
+      rzp.open();
+    } catch (err) {
+      payBtn.disabled = false;
+      statusEl.classList.add('is-error');
+      statusEl.textContent = err.message || 'Unable to initiate Razorpay payment.';
+    }
+  });
+}

@@ -23,24 +23,24 @@
 .studio-layout.studio-theme-dark,
 .studio-landing.studio-theme-dark,
 .neu-modal-overlay.studio-theme-dark {
-  --bg-canvas: #0b0c10;
-  --bg-surface: #13151c;
-  --bg-elevated: #1a1d26;
-  --bg-subtle: #212530;
-  --text-primary: #f5f6fa;
-  --text-secondary: #b4b9c7;
-  --text-muted: #8b91a3;
+  --bg-canvas: #0e0e0c;
+  --bg-surface: #151512;
+  --bg-elevated: #1c1c17;
+  --bg-subtle: #24241e;
+  --text-primary: #ffffff;
+  --text-secondary: rgba(246, 241, 230, 0.78);
+  --text-muted: rgba(246, 241, 230, 0.56);
   --border-subtle: rgba(255, 255, 255, 0.1);
   --border-strong: rgba(255, 255, 255, 0.18);
-  --accent-primary: #f43f5e;
-  --accent-primary-hover: #e11d48;
-  --accent-on-primary: #ffffff;
-  --focus-ring: 0 0 0 3px rgba(244, 63, 94, 0.32);
+  --accent-primary: #d9ff4a;
+  --accent-primary-hover: #e4ff73;
+  --accent-on-primary: #0e0e0c;
+  --focus-ring: 0 0 0 3px rgba(217, 255, 74, 0.34);
 
   /* Map legacy vars to semantic tokens */
-  --primary: #f43f5e;
-  --primary-accent: #f43f5e;
-  --gold-accent: #fbbf24;
+  --primary: #d9ff4a;
+  --primary-accent: #d9ff4a;
+  --gold-accent: #ff2e93;
   --text-main: var(--text-primary);
   --text-dim: var(--text-secondary);
   --neu-bg: var(--bg-canvas);

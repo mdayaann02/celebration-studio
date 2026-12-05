@@ -10,6 +10,7 @@ import { studioStore, setEditorModeFlag } from '../state/studioStore.js';
 import { renderTemplateSelector } from './templateSelector.js';
 import { renderVisualEditor } from './visualEditor.js';
 import { openShareModal } from './shareModal.js';
+import { ensurePaidAndOpenShare } from './paymentModal.js';
 import { renderCreatorGuide } from './creatorGuide.js';
 import { renderStudioIcons } from './icons.js';
 import { renderLandingPage } from './components/landingPage.js';
@@ -65,8 +66,8 @@ export function renderStudioApp(root) {
           <div class="navbar-glass-inner neu-raised-card">
             <div class="navbar-left-group">
               <a href="/" class="studio-brand-link" id="btnBrandHome" title="Back to all themes">
-                <div class="studio-brand-gem neu-convex-gem">
-                  <i data-lucide="sparkles"></i>
+                <div class="studio-brand-gem neu-convex-gem" style="padding:2px; background:#080807; overflow:hidden;">
+                  <img src="/images/brand/logo-square.png" alt="Celebration Studio" style="width:100%; height:100%; object-fit:cover; transform:scale(1.3);" />
                 </div>
                 <div class="studio-brand-meta">
                   <div class="brand-title-row">
@@ -511,7 +512,9 @@ export function renderStudioApp(root) {
       studioStore.saveNow();
       guideController?.setStep(4);
       const { activeTemplateId: curId, activeData } = studioStore.getState();
-      openShareModal(curId, activeData);
+      ensurePaidAndOpenShare(curId, activeData, (tid, siteData) => {
+        openShareModal(tid, siteData);
+      });
     }
 
     root.querySelector('#btnHeaderSave')?.addEventListener('click', handleSaveWebsite);

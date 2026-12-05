@@ -9,22 +9,52 @@ import { Router } from 'express';
 import { SERVER_ENV } from '../../config/serverEnv.js';
 import { resolveTemplateId } from '../../shared/templateAliases.js';
 import { siteRepository } from '../services/siteRepository.js';
+import { paymentService } from '../services/paymentService.js';
 import { asyncHandler, createRateLimiter } from '../middleware/errorHandler.js';
 
 export const siteRouter = Router();
 const writeLimiter = createRateLimiter();
 
 siteRouter.post('/api/sites', writeLimiter, asyncHandler(async (req, res) => {
-  const { templateId, data, customSlug } = req.body || {};
+  const { templateId, data, customSlug, unlockToken } = req.body || {};
   if (!templateId || !data || typeof data !== 'object') {
     return res.status(400).json({ success: false, error: 'Missing templateId or data' });
   }
 
+  const canonicalId = resolveTemplateId(templateId);
+  const pricing = paymentService.calculatePrice(canonicalId);
+  const config = paymentService.getPublicConfig();
+
+  let paymentMeta = {
+    paymentStatus: 'free',
+    paymentOrderId: null
+  };
+
+  if (config.paywallEnabled && !pricing.isFree) {
+    const verifiedToken = paymentService.verifyUnlockToken(unlockToken);
+    if (!verifiedToken) {
+      return res.status(402).json({
+        success: false,
+        paymentRequired: true,
+        error: 'Payment verification required before publishing this celebration link.'
+      });
+    }
+    paymentMeta = {
+      paymentStatus: verifiedToken.mode === 'free' ? 'free' : 'paid',
+      paymentOrderId: verifiedToken.orderId || null
+    };
+  }
+
   const record = await siteRepository.saveSite({
-    templateId: resolveTemplateId(templateId),
+    templateId: canonicalId,
     data,
     customSlug
   });
+
+  await siteRepository.updateSiteMeta(record.slug, paymentMeta);
+  if (paymentMeta.paymentOrderId) {
+    await paymentService.attachSlugToOrder(paymentMeta.paymentOrderId, record.slug);
+  }
 
   const rawHost = req.get('host') || '';
   const cloudHost = SERVER_ENV.publicCloudOrigin.replace(/^https?:\/\//, '');
@@ -42,7 +72,8 @@ siteRouter.post('/api/sites', writeLimiter, asyncHandler(async (req, res) => {
     path: `/s/${record.slug}`,
     fullUrl,
     directIpUrl,
-    vercelUrl
+    vercelUrl,
+    paymentStatus: paymentMeta.paymentStatus
   });
 }));
 
@@ -50,6 +81,13 @@ siteRouter.get('/api/sites/:slug', (req, res) => {
   const site = siteRepository.getSiteBySlug(req.params.slug);
   if (!site) {
     return res.status(404).json({ success: false, error: 'Website not found' });
+  }
+  if (site.accessRevoked) {
+    return res.status(403).json({
+      success: false,
+      revoked: true,
+      error: 'This celebration link has been paused by the administrator.'
+    });
   }
   return res.json({ success: true, site });
 });

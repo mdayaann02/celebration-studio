@@ -1,0 +1,922 @@
+/**
+ * @file server/services/paymentService.js
+ * @description Razorpay payment gateway service (official razorpay-node SDK), HMAC verification,
+ * coupons, dynamic paywall/pricing config, webhooks, and developer dashboard controls.
+ */
+
+import fs from 'fs';
+import fsp from 'fs/promises';
+import crypto from 'crypto';
+import Razorpay from 'razorpay';
+import { SERVER_ENV } from '../../config/serverEnv.js';
+import { resolveTemplateId } from '../../shared/templateAliases.js';
+import { siteRepository } from './siteRepository.js';
+
+const sha256Hex = (val) => crypto.createHash('sha256').update(String(val ?? '')).digest('hex');
+
+function timingSafeHexEqual(a, b) {
+  const bufA = Buffer.from(String(a || ''), 'utf8');
+  const bufB = Buffer.from(String(b || ''), 'utf8');
+  if (bufA.length === 0 || bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+function maskSecret(secret) {
+  const s = String(secret || '').trim();
+  if (!s) return '';
+  if (s.length <= 6) return '••••••';
+  return `${s.slice(0, 4)}••••${s.slice(-4)}`;
+}
+
+function createDefaultConfig() {
+  return {
+    paywallEnabled: true,
+    mode: 'sandbox', // 'razorpay' | 'sandbox'
+    allowSandboxFallback: true,
+    currency: 'INR',
+    defaultPriceInr: 99,
+    freeTemplates: [],
+    templatePrices: {
+      our_museum: 149,
+      ever_tide: 149,
+      wedding_invite: 149,
+      long_romance: 129,
+      'paigaam-bloom-birthday': 129,
+      kintsugi_apology: 99,
+      birthday_paigaam: 99,
+      birthday: 99,
+      blossom: 99,
+      tree: 99,
+      bloom_reveal: 79,
+      sorry: 79,
+      kitten_wish: 49,
+      kitten_sorry: 49
+    },
+    coupons: [
+      {
+        code: 'CELEBRATE100',
+        type: 'percent',
+        value: 100,
+        maxUses: 100,
+        uses: 0,
+        active: true,
+        note: 'Developer VIP Free Unlock'
+      },
+      {
+        code: 'LAUNCH50',
+        type: 'percent',
+        value: 50,
+        maxUses: 500,
+        uses: 0,
+        active: true,
+        note: 'Launch 50% Discount'
+      }
+    ],
+    razorpay: {
+      keyId: '',
+      keySecret: '',
+      webhookSecret: ''
+    },
+    adminPasscodeHash: sha256Hex(SERVER_ENV.devAdminKey),
+    adminTokenSecret: crypto.randomBytes(32).toString('hex'),
+    unlockTokenSecret: crypto.randomBytes(32).toString('hex'),
+    updatedAt: new Date().toISOString()
+  };
+}
+
+class PaymentService {
+  constructor() {
+    this.initialized = false;
+    this.config = null;
+    this.db = {
+      orders: [],
+      logs: []
+    };
+    this.writeQueue = Promise.resolve();
+  }
+
+  init() {
+    if (this.initialized) return;
+    const { dataDir, paymentConfigFile, paymentsDbFile } = SERVER_ENV.paths;
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+
+    if (!fs.existsSync(paymentConfigFile)) {
+      this.config = createDefaultConfig();
+      fs.writeFileSync(paymentConfigFile, JSON.stringify(this.config, null, 2), 'utf-8');
+    } else {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(paymentConfigFile, 'utf-8') || '{}');
+        this.config = { ...createDefaultConfig(), ...parsed };
+        this.config.razorpay = { ...createDefaultConfig().razorpay, ...(parsed.razorpay || {}) };
+      } catch (err) {
+        console.warn('[PaymentService] Failed parsing payment_config.json, resetting defaults:', err.message);
+        this.config = createDefaultConfig();
+      }
+    }
+
+    if (!fs.existsSync(paymentsDbFile)) {
+      fs.writeFileSync(paymentsDbFile, JSON.stringify(this.db, null, 2), 'utf-8');
+    } else {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(paymentsDbFile, 'utf-8') || '{}');
+        this.db = {
+          orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+          logs: Array.isArray(parsed.logs) ? parsed.logs : []
+        };
+      } catch (err) {
+        console.warn('[PaymentService] Failed parsing payments.json:', err.message);
+      }
+    }
+
+    this.initialized = true;
+  }
+
+  enqueueWrite(targetPath, dataObj) {
+    const payload = JSON.stringify(dataObj, null, 2);
+    const tmpPath = `${targetPath}.${process.pid}.${Date.now()}.tmp`;
+    this.writeQueue = this.writeQueue.then(async () => {
+      await fsp.writeFile(tmpPath, payload, 'utf-8');
+      await fsp.rename(tmpPath, targetPath);
+    }).catch((err) => {
+      console.error(`[PaymentService] Atomic write failed (${targetPath}):`, err);
+    });
+    return this.writeQueue;
+  }
+
+  async persistConfig() {
+    this.config.updatedAt = new Date().toISOString();
+    await this.enqueueWrite(SERVER_ENV.paths.paymentConfigFile, this.config);
+  }
+
+  async persistDb() {
+    if (this.db.logs.length > 250) {
+      this.db.logs = this.db.logs.slice(0, 250);
+    }
+    await this.enqueueWrite(SERVER_ENV.paths.paymentsDbFile, this.db);
+  }
+
+  addLog(type, message, meta = {}) {
+    this.init();
+    this.db.logs.unshift({
+      id: `log_${crypto.randomBytes(5).toString('hex')}`,
+      type,
+      message,
+      meta,
+      at: new Date().toISOString()
+    });
+  }
+
+  getActiveRazorpayCredentials() {
+    this.init();
+    const keyId = (this.config.razorpay?.keyId || SERVER_ENV.razorpay.keyId || '').trim();
+    const keySecret = (this.config.razorpay?.keySecret || SERVER_ENV.razorpay.keySecret || '').trim();
+    const webhookSecret = (this.config.razorpay?.webhookSecret || SERVER_ENV.razorpay.webhookSecret || '').trim();
+    return { keyId, keySecret, webhookSecret };
+  }
+
+  getRazorpayClient() {
+    const { keyId, keySecret } = this.getActiveRazorpayCredentials();
+    if (!keyId || !keySecret) return null;
+    return new Razorpay({ key_id: keyId, key_secret: keySecret });
+  }
+
+  getEffectiveMode() {
+    this.init();
+    if (!this.config.paywallEnabled) return 'free';
+    const { keyId, keySecret } = this.getActiveRazorpayCredentials();
+    if (this.config.mode === 'razorpay' && keyId && keySecret) {
+      return 'razorpay';
+    }
+    return this.config.allowSandboxFallback ? 'sandbox' : 'razorpay_unconfigured';
+  }
+
+  getPublicConfig() {
+    this.init();
+    const { keyId } = this.getActiveRazorpayCredentials();
+    const effectiveMode = this.getEffectiveMode();
+    return {
+      paywallEnabled: Boolean(this.config.paywallEnabled),
+      configuredMode: this.config.mode,
+      effectiveMode,
+      razorpayConfigured: Boolean(keyId),
+      keyId: effectiveMode === 'razorpay' ? keyId : '',
+      currency: this.config.currency || 'INR',
+      defaultPriceInr: Number(this.config.defaultPriceInr || 99),
+      freeTemplates: this.config.freeTemplates || [],
+      templatePrices: this.config.templatePrices || {},
+      couponsEnabled: true
+    };
+  }
+
+  calculatePrice(rawTemplateId, couponCode = '') {
+    this.init();
+    const templateId = resolveTemplateId(rawTemplateId, rawTemplateId || 'long_romance');
+    const isFreeTemplate = !this.config.paywallEnabled || (this.config.freeTemplates || []).includes(templateId);
+    const configuredPrice = this.config.templatePrices?.[templateId];
+    const baseAmountInr = isFreeTemplate
+      ? 0
+      : Number(configuredPrice !== undefined ? configuredPrice : (this.config.defaultPriceInr ?? 99));
+
+    let discountInr = 0;
+    let appliedCoupon = null;
+    let couponError = null;
+
+    const cleanCode = String(couponCode || '').trim().toUpperCase();
+    if (cleanCode && baseAmountInr > 0) {
+      const coupon = (this.config.coupons || []).find((c) => c.code === cleanCode);
+      if (!coupon) {
+        couponError = 'Invalid coupon code';
+      } else if (!coupon.active) {
+        couponError = 'This coupon is paused';
+      } else if (coupon.maxUses > 0 && (coupon.uses || 0) >= coupon.maxUses) {
+        couponError = 'Coupon redemption limit reached';
+      } else {
+        if (coupon.type === 'percent') {
+          discountInr = Math.round((baseAmountInr * Math.min(100, Math.max(0, Number(coupon.value)))) / 100);
+        } else {
+          discountInr = Math.min(baseAmountInr, Math.max(0, Number(coupon.value)));
+        }
+        appliedCoupon = {
+          code: coupon.code,
+          type: coupon.type,
+          value: coupon.value,
+          discountInr
+        };
+      }
+    }
+
+    const finalAmountInr = Math.max(0, baseAmountInr - discountInr);
+    return {
+      templateId,
+      baseAmountInr,
+      discountInr,
+      finalAmountInr,
+      finalAmountPaise: Math.round(finalAmountInr * 100),
+      appliedCoupon,
+      couponError,
+      isFree: finalAmountInr <= 0
+    };
+  }
+
+  signUnlockToken(payload) {
+    this.init();
+    const data = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+    const sig = crypto
+      .createHmac('sha256', this.config.unlockTokenSecret)
+      .update(data)
+      .digest('base64url');
+    return `${data}.${sig}`;
+  }
+
+  verifyUnlockToken(token) {
+    this.init();
+    if (!token || typeof token !== 'string' || !token.includes('.')) return null;
+    const [data, sig] = token.split('.');
+    const expectedSig = crypto
+      .createHmac('sha256', this.config.unlockTokenSecret)
+      .update(data)
+      .digest('base64url');
+    if (!timingSafeHexEqual(sig, expectedSig)) return null;
+    try {
+      const parsed = JSON.parse(Buffer.from(data, 'base64url').toString('utf8'));
+      const order = this.db.orders.find((o) => o.orderId === parsed.orderId);
+      if (order && (order.status === 'revoked' || order.status === 'refunded')) {
+        return null;
+      }
+      return parsed;
+    } catch {
+      return null;
+    }
+  }
+
+  async createOrder({
+    templateId,
+    recipientName = 'Someone Special',
+    customerName = '',
+    customerEmail = '',
+    customerPhone = '',
+    couponCode = ''
+  }) {
+    this.init();
+    const pricing = this.calculatePrice(templateId, couponCode);
+    const receipt = `cs_${Date.now().toString(36)}_${crypto.randomBytes(3).toString('hex')}`;
+    const now = new Date().toISOString();
+
+    if (pricing.isFree) {
+      const orderId = `order_free_${crypto.randomBytes(6).toString('hex')}`;
+      const paymentId = `pay_free_${crypto.randomBytes(6).toString('hex')}`;
+      if (pricing.appliedCoupon) {
+        const c = this.config.coupons.find((item) => item.code === pricing.appliedCoupon.code);
+        if (c) {
+          c.uses = (c.uses || 0) + 1;
+          await this.persistConfig();
+        }
+      }
+      const unlockToken = this.signUnlockToken({
+        orderId,
+        paymentId,
+        templateId: pricing.templateId,
+        mode: 'free',
+        issuedAt: now
+      });
+
+      const orderRecord = {
+        orderId,
+        paymentId,
+        receipt,
+        mode: pricing.appliedCoupon ? 'coupon_free' : 'free',
+        templateId: pricing.templateId,
+        recipientName,
+        customerName,
+        customerEmail,
+        customerPhone,
+        baseAmountInr: pricing.baseAmountInr,
+        discountInr: pricing.discountInr,
+        amountInr: 0,
+        amountPaise: 0,
+        refundedPaise: 0,
+        currency: this.config.currency || 'INR',
+        couponCode: pricing.appliedCoupon?.code || null,
+        status: 'captured',
+        createdAt: now,
+        paidAt: now
+      };
+      this.db.orders.unshift(orderRecord);
+      this.addLog('order_free_unlock', `Free unlock issued for ${pricing.templateId}`, { orderId, couponCode: orderRecord.couponCode });
+      await this.persistDb();
+
+      return {
+        freeUnlock: true,
+        unlockToken,
+        order: orderRecord,
+        pricing
+      };
+    }
+
+    const effectiveMode = this.getEffectiveMode();
+    if (effectiveMode === 'razorpay_unconfigured') {
+      throw new Error('Razorpay keys are not configured yet. Configure them in the Developer Dashboard or enable Sandbox Mode.');
+    }
+
+    if (effectiveMode === 'razorpay') {
+      const rzp = this.getRazorpayClient();
+      const { keyId } = this.getActiveRazorpayCredentials();
+      const rzpOrder = await rzp.orders.create({
+        amount: pricing.finalAmountPaise,
+        currency: this.config.currency || 'INR',
+        receipt,
+        notes: {
+          templateId: pricing.templateId,
+          recipientName: String(recipientName).slice(0, 80),
+          couponCode: pricing.appliedCoupon?.code || ''
+        }
+      });
+
+      const orderRecord = {
+        orderId: rzpOrder.id,
+        paymentId: null,
+        receipt,
+        mode: keyId.startsWith('rzp_live_') ? 'razorpay_live' : 'razorpay_test',
+        templateId: pricing.templateId,
+        recipientName,
+        customerName,
+        customerEmail,
+        customerPhone,
+        baseAmountInr: pricing.baseAmountInr,
+        discountInr: pricing.discountInr,
+        amountInr: pricing.finalAmountInr,
+        amountPaise: pricing.finalAmountPaise,
+        refundedPaise: 0,
+        currency: rzpOrder.currency || 'INR',
+        couponCode: pricing.appliedCoupon?.code || null,
+        status: 'created',
+        createdAt: now,
+        paidAt: null
+      };
+
+      this.db.orders.unshift(orderRecord);
+      this.addLog('order_created', `Razorpay order ${rzpOrder.id} created (₹${pricing.finalAmountInr})`, {
+        orderId: rzpOrder.id,
+        templateId: pricing.templateId
+      });
+      await this.persistDb();
+
+      return {
+        freeUnlock: false,
+        mode: 'razorpay',
+        keyId,
+        order: rzpOrder,
+        record: orderRecord,
+        pricing
+      };
+    }
+
+    // Sandbox order
+    const sbxOrderId = `order_sbx_${crypto.randomBytes(6).toString('hex')}`;
+    const orderRecord = {
+      orderId: sbxOrderId,
+      paymentId: null,
+      receipt,
+      mode: 'sandbox',
+      templateId: pricing.templateId,
+      recipientName,
+      customerName,
+      customerEmail,
+      customerPhone,
+      baseAmountInr: pricing.baseAmountInr,
+      discountInr: pricing.discountInr,
+      amountInr: pricing.finalAmountInr,
+      amountPaise: pricing.finalAmountPaise,
+      refundedPaise: 0,
+      currency: this.config.currency || 'INR',
+      couponCode: pricing.appliedCoupon?.code || null,
+      status: 'created',
+      createdAt: now,
+      paidAt: null
+    };
+
+    this.db.orders.unshift(orderRecord);
+    this.addLog('order_created', `Sandbox order ${sbxOrderId} created (₹${pricing.finalAmountInr})`, {
+      orderId: sbxOrderId,
+      templateId: pricing.templateId
+    });
+    await this.persistDb();
+
+    return {
+      freeUnlock: false,
+      mode: 'sandbox',
+      keyId: 'rzp_sandbox_demo',
+      order: {
+        id: sbxOrderId,
+        amount: pricing.finalAmountPaise,
+        currency: orderRecord.currency,
+        receipt
+      },
+      record: orderRecord,
+      pricing
+    };
+  }
+
+  async verifyPayment({ razorpay_order_id, razorpay_payment_id, razorpay_signature, sandbox = false }) {
+    this.init();
+    const order = this.db.orders.find((o) => o.orderId === razorpay_order_id);
+    if (!order) {
+      throw new Error('Order not found');
+    }
+
+    if (order.status === 'captured' && order.paymentId) {
+      const unlockToken = this.signUnlockToken({
+        orderId: order.orderId,
+        paymentId: order.paymentId,
+        templateId: order.templateId,
+        mode: order.mode,
+        issuedAt: order.paidAt || new Date().toISOString()
+      });
+      return { verified: true, order, unlockToken };
+    }
+
+    const now = new Date().toISOString();
+
+    if (order.mode === 'sandbox' || sandbox) {
+      if (order.mode !== 'sandbox') {
+        throw new Error('Sandbox verification rejected for live Razorpay order');
+      }
+      const payId = razorpay_payment_id || `pay_sbx_${crypto.randomBytes(6).toString('hex')}`;
+      order.paymentId = payId;
+      order.status = 'captured';
+      order.paidAt = now;
+    } else {
+      const { keySecret } = this.getActiveRazorpayCredentials();
+      if (!keySecret) {
+        throw new Error('Razorpay key secret missing on server');
+      }
+      const expected = crypto
+        .createHmac('sha256', keySecret)
+        .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+        .digest('hex');
+
+      if (!timingSafeHexEqual(expected, razorpay_signature)) {
+        order.status = 'failed';
+        this.addLog('verify_failed', `Invalid Razorpay signature for ${razorpay_order_id}`, { razorpay_payment_id });
+        await this.persistDb();
+        throw new Error('Payment signature verification failed');
+      }
+
+      // Optionally double-check payment state via Razorpay API
+      try {
+        const rzp = this.getRazorpayClient();
+        if (rzp) {
+          const rzpPayment = await rzp.payments.fetch(razorpay_payment_id);
+          order.method = rzpPayment.method || null;
+          order.email = rzpPayment.email || order.customerEmail;
+          order.contact = rzpPayment.contact || order.customerPhone;
+          if (rzpPayment.status === 'authorized') {
+            await rzp.payments.capture(razorpay_payment_id, order.amountPaise, order.currency);
+          }
+        }
+      } catch (err) {
+        console.warn('[PaymentService] Post-verify Razorpay fetch note:', err.message);
+      }
+
+      order.paymentId = razorpay_payment_id;
+      order.signature = razorpay_signature;
+      order.status = 'captured';
+      order.paidAt = now;
+    }
+
+    if (order.couponCode) {
+      const c = this.config.coupons.find((item) => item.code === order.couponCode);
+      if (c) {
+        c.uses = (c.uses || 0) + 1;
+        await this.persistConfig();
+      }
+    }
+
+    const unlockToken = this.signUnlockToken({
+      orderId: order.orderId,
+      paymentId: order.paymentId,
+      templateId: order.templateId,
+      mode: order.mode,
+      issuedAt: now
+    });
+
+    this.addLog('payment_captured', `Payment ${order.paymentId} captured for ${order.orderId} (₹${order.amountInr})`, {
+      orderId: order.orderId,
+      paymentId: order.paymentId,
+      mode: order.mode
+    });
+    await this.persistDb();
+
+    return { verified: true, order, unlockToken };
+  }
+
+  async handleWebhook(rawBodyString, signature) {
+    this.init();
+    const { webhookSecret } = this.getActiveRazorpayCredentials();
+    if (!webhookSecret) {
+      throw new Error('Webhook secret not configured');
+    }
+    const expected = crypto
+      .createHmac('sha256', webhookSecret)
+      .update(rawBodyString)
+      .digest('hex');
+    if (!timingSafeHexEqual(expected, signature)) {
+      this.addLog('webhook_rejected', 'Invalid Razorpay webhook signature');
+      await this.persistDb();
+      throw new Error('Invalid webhook signature');
+    }
+
+    const event = JSON.parse(rawBodyString);
+    const eventName = event.event || 'unknown';
+    const paymentEntity = event.payload?.payment?.entity;
+    const refundEntity = event.payload?.refund?.entity;
+
+    if (paymentEntity?.order_id) {
+      const order = this.db.orders.find((o) => o.orderId === paymentEntity.order_id);
+      if (order) {
+        order.paymentId = paymentEntity.id || order.paymentId;
+        order.method = paymentEntity.method || order.method;
+        if (eventName === 'payment.captured') {
+          order.status = 'captured';
+          order.paidAt = order.paidAt || new Date().toISOString();
+        } else if (eventName === 'payment.failed') {
+          order.status = 'failed';
+          order.errorDescription = paymentEntity.error_description || 'Payment failed';
+        }
+      }
+    }
+
+    if (refundEntity?.payment_id) {
+      const order = this.db.orders.find((o) => o.paymentId === refundEntity.payment_id);
+      if (order) {
+        order.refundedPaise = (order.refundedPaise || 0) + Number(refundEntity.amount || 0);
+        order.status = order.refundedPaise >= order.amountPaise ? 'refunded' : 'partial_refund';
+      }
+    }
+
+    this.addLog('webhook_received', `Webhook ${eventName}`, {
+      paymentId: paymentEntity?.id || refundEntity?.payment_id || null
+    });
+    await this.persistDb();
+    return { ok: true, event: eventName };
+  }
+
+  async attachSlugToOrder(orderId, slug) {
+    this.init();
+    if (!orderId || !slug) return;
+    const order = this.db.orders.find((o) => o.orderId === orderId);
+    if (order) {
+      order.slug = slug;
+      await this.persistDb();
+    }
+  }
+
+  // ============================================================================
+  // Developer / Admin Authentication & Controls
+  // ============================================================================
+
+  authenticateAdmin(passcode) {
+    this.init();
+    const candidateHash = sha256Hex(String(passcode || ''));
+    const envHash = sha256Hex(SERVER_ENV.devAdminKey);
+    const validStored = timingSafeHexEqual(candidateHash, this.config.adminPasscodeHash);
+    const validEnv = timingSafeHexEqual(candidateHash, envHash);
+    if (!validStored && !validEnv) {
+      this.addLog('admin_auth_failed', 'Invalid developer dashboard login attempt');
+      this.persistDb().catch(() => {});
+      return null;
+    }
+
+    const exp = Date.now() + 24 * 60 * 60 * 1000;
+    const payload = Buffer.from(JSON.stringify({ role: 'developer', exp }), 'utf8').toString('base64url');
+    const sig = crypto
+      .createHmac('sha256', this.config.adminTokenSecret)
+      .update(payload)
+      .digest('base64url');
+    return `${payload}.${sig}`;
+  }
+
+  verifyAdminToken(token) {
+    this.init();
+    if (!token || typeof token !== 'string' || !token.includes('.')) return false;
+    const [payload, sig] = token.split('.');
+    const expected = crypto
+      .createHmac('sha256', this.config.adminTokenSecret)
+      .update(payload)
+      .digest('base64url');
+    if (!timingSafeHexEqual(sig, expected)) return false;
+    try {
+      const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+      return parsed.role === 'developer' && Number(parsed.exp) > Date.now();
+    } catch {
+      return false;
+    }
+  }
+
+  getAdminDashboardState() {
+    this.init();
+    const orders = this.db.orders;
+    const capturedOrders = orders.filter((o) => o.status === 'captured' || o.status === 'partial_refund');
+    const grossPaise = capturedOrders.reduce((acc, o) => acc + Number(o.amountPaise || 0), 0);
+    const refundedPaise = orders.reduce((acc, o) => acc + Number(o.refundedPaise || 0), 0);
+    const livePaise = capturedOrders
+      .filter((o) => o.mode === 'razorpay_live')
+      .reduce((acc, o) => acc + Number(o.amountPaise || 0), 0);
+
+    const { keyId, keySecret, webhookSecret } = this.getActiveRazorpayCredentials();
+
+    return {
+      stats: {
+        grossRevenueInr: Math.round(grossPaise / 100),
+        netRevenueInr: Math.max(0, Math.round((grossPaise - refundedPaise) / 100)),
+        refundedInr: Math.round(refundedPaise / 100),
+        liveRevenueInr: Math.round(livePaise / 100),
+        totalOrders: orders.length,
+        capturedCount: capturedOrders.length,
+        failedCount: orders.filter((o) => o.status === 'failed').length,
+        refundedCount: orders.filter((o) => o.status === 'refunded' || o.status === 'partial_refund').length,
+        totalSites: siteRepository.getCount(),
+        effectiveMode: this.getEffectiveMode()
+      },
+      config: {
+        paywallEnabled: Boolean(this.config.paywallEnabled),
+        mode: this.config.mode,
+        allowSandboxFallback: Boolean(this.config.allowSandboxFallback),
+        currency: this.config.currency,
+        defaultPriceInr: Number(this.config.defaultPriceInr),
+        freeTemplates: this.config.freeTemplates || [],
+        templatePrices: this.config.templatePrices || {},
+        razorpay: {
+          keyId,
+          hasKeySecret: Boolean(keySecret),
+          keySecretMasked: maskSecret(keySecret),
+          hasWebhookSecret: Boolean(webhookSecret),
+          webhookSecretMasked: maskSecret(webhookSecret)
+        },
+        updatedAt: this.config.updatedAt
+      },
+      coupons: this.config.coupons || [],
+      orders: orders.slice(0, 200),
+      sites: siteRepository.listSitesMeta(),
+      logs: this.db.logs.slice(0, 100)
+    };
+  }
+
+  async updateConfig(patch = {}) {
+    this.init();
+    if (typeof patch.paywallEnabled === 'boolean') {
+      this.config.paywallEnabled = patch.paywallEnabled;
+    }
+    if (patch.mode === 'razorpay' || patch.mode === 'sandbox') {
+      this.config.mode = patch.mode;
+    }
+    if (typeof patch.allowSandboxFallback === 'boolean') {
+      this.config.allowSandboxFallback = patch.allowSandboxFallback;
+    }
+    if (patch.currency) {
+      this.config.currency = String(patch.currency).toUpperCase().slice(0, 6);
+    }
+    if (patch.defaultPriceInr !== undefined) {
+      const val = Number(patch.defaultPriceInr);
+      if (Number.isFinite(val) && val >= 0) this.config.defaultPriceInr = Math.round(val);
+    }
+    if (Array.isArray(patch.freeTemplates)) {
+      this.config.freeTemplates = patch.freeTemplates.map((t) => String(t).trim()).filter(Boolean);
+    }
+    if (patch.templatePrices && typeof patch.templatePrices === 'object') {
+      const cleaned = {};
+      for (const [k, v] of Object.entries(patch.templatePrices)) {
+        const n = Number(v);
+        if (Number.isFinite(n) && n >= 0) cleaned[k] = Math.round(n);
+      }
+      this.config.templatePrices = { ...this.config.templatePrices, ...cleaned };
+    }
+    if (patch.razorpay && typeof patch.razorpay === 'object') {
+      if (typeof patch.razorpay.keyId === 'string') {
+        this.config.razorpay.keyId = patch.razorpay.keyId.trim();
+      }
+      if (typeof patch.razorpay.keySecret === 'string' && patch.razorpay.keySecret.trim() && !patch.razorpay.keySecret.includes('••••')) {
+        this.config.razorpay.keySecret = patch.razorpay.keySecret.trim();
+      }
+      if (typeof patch.razorpay.webhookSecret === 'string' && patch.razorpay.webhookSecret.trim() && !patch.razorpay.webhookSecret.includes('••••')) {
+        this.config.razorpay.webhookSecret = patch.razorpay.webhookSecret.trim();
+      }
+    }
+    if (typeof patch.newAdminPasscode === 'string' && patch.newAdminPasscode.trim().length >= 6) {
+      this.config.adminPasscodeHash = sha256Hex(patch.newAdminPasscode.trim());
+    }
+
+    this.addLog('admin_config_updated', 'Developer updated payment gateway configuration', {
+      paywallEnabled: this.config.paywallEnabled,
+      mode: this.config.mode,
+      defaultPriceInr: this.config.defaultPriceInr
+    });
+    await this.persistConfig();
+    await this.persistDb();
+    return this.getAdminDashboardState();
+  }
+
+  async upsertCoupon(couponInput) {
+    this.init();
+    const code = String(couponInput?.code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+    if (!code) throw new Error('Coupon code is required');
+    const type = couponInput.type === 'flat' ? 'flat' : 'percent';
+    const value = Math.max(1, Number(couponInput.value || 0));
+    const maxUses = Math.max(0, Number(couponInput.maxUses ?? 100));
+    const active = couponInput.active !== false;
+    const note = String(couponInput.note || '').slice(0, 80);
+
+    const existingIdx = this.config.coupons.findIndex((c) => c.code === code);
+    const next = {
+      code,
+      type,
+      value: type === 'percent' ? Math.min(100, value) : value,
+      maxUses,
+      uses: existingIdx >= 0 ? (this.config.coupons[existingIdx].uses || 0) : 0,
+      active,
+      note
+    };
+
+    if (existingIdx >= 0) this.config.coupons[existingIdx] = next;
+    else this.config.coupons.unshift(next);
+
+    this.addLog('coupon_saved', `Coupon ${code} saved (${type} ${value})`, next);
+    await this.persistConfig();
+    await this.persistDb();
+    return this.config.coupons;
+  }
+
+  async deleteCoupon(code) {
+    this.init();
+    const target = String(code || '').trim().toUpperCase();
+    this.config.coupons = this.config.coupons.filter((c) => c.code !== target);
+    this.addLog('coupon_deleted', `Coupon ${target} deleted`);
+    await this.persistConfig();
+    await this.persistDb();
+    return this.config.coupons;
+  }
+
+  async syncPaymentWithRazorpay(orderId) {
+    this.init();
+    const order = this.db.orders.find((o) => o.orderId === orderId);
+    if (!order) throw new Error('Order not found');
+    const rzp = this.getRazorpayClient();
+    if (!rzp) throw new Error('Razorpay credentials are not configured');
+
+    if (order.paymentId && order.paymentId.startsWith('pay_') && !order.paymentId.startsWith('pay_sbx_')) {
+      const p = await rzp.payments.fetch(order.paymentId);
+      order.status = p.status === 'refunded' ? 'refunded' : (p.status === 'captured' ? 'captured' : p.status);
+      order.method = p.method || order.method;
+      order.refundedPaise = p.amount_refunded || order.refundedPaise;
+      this.addLog('razorpay_sync', `Synced payment ${order.paymentId} -> ${p.status}`);
+      await this.persistDb();
+      return order;
+    }
+
+    const rzpPayments = await rzp.orders.fetchPayments(order.orderId);
+    const items = rzpPayments?.items || [];
+    const latest = items.find((p) => p.status === 'captured') || items[0];
+    if (latest) {
+      order.paymentId = latest.id;
+      order.status = latest.status;
+      order.method = latest.method || order.method;
+      order.refundedPaise = latest.amount_refunded || 0;
+      if (latest.status === 'captured' && !order.paidAt) {
+        order.paidAt = new Date().toISOString();
+      }
+      this.addLog('razorpay_sync', `Synced order ${order.orderId} -> ${latest.status}`);
+      await this.persistDb();
+    }
+    return order;
+  }
+
+  async capturePayment(orderId) {
+    this.init();
+    const order = this.db.orders.find((o) => o.orderId === orderId);
+    if (!order) throw new Error('Order not found');
+    if (order.mode === 'sandbox') {
+      order.status = 'captured';
+      order.paidAt = order.paidAt || new Date().toISOString();
+      order.paymentId = order.paymentId || `pay_sbx_${crypto.randomBytes(6).toString('hex')}`;
+      this.addLog('admin_capture', `Sandbox payment captured for ${orderId}`);
+      await this.persistDb();
+      return order;
+    }
+    const rzp = this.getRazorpayClient();
+    if (!rzp || !order.paymentId) throw new Error('Razorpay client or paymentId unavailable');
+    const captured = await rzp.payments.capture(order.paymentId, order.amountPaise, order.currency || 'INR');
+    order.status = captured.status || 'captured';
+    order.paidAt = order.paidAt || new Date().toISOString();
+    this.addLog('razorpay_capture', `Captured ${order.paymentId} via Razorpay API`);
+    await this.persistDb();
+    return order;
+  }
+
+  async refundPayment(orderId, amountInr = null, reason = 'Developer dashboard refund') {
+    this.init();
+    const order = this.db.orders.find((o) => o.orderId === orderId);
+    if (!order) throw new Error('Order not found');
+    const remainingPaise = Math.max(0, Number(order.amountPaise || 0) - Number(order.refundedPaise || 0));
+    if (remainingPaise <= 0) throw new Error('Nothing left to refund');
+
+    const refundPaise = amountInr !== null && Number(amountInr) > 0
+      ? Math.min(remainingPaise, Math.round(Number(amountInr) * 100))
+      : remainingPaise;
+
+    if (order.mode === 'sandbox' || order.mode === 'free' || order.mode === 'coupon_free') {
+      order.refundedPaise = (order.refundedPaise || 0) + refundPaise;
+      order.status = order.refundedPaise >= order.amountPaise ? 'refunded' : 'partial_refund';
+      order.refundNote = reason;
+      if (order.slug && order.status === 'refunded') {
+        await siteRepository.updateSiteMeta(order.slug, { paymentStatus: 'refunded', accessRevoked: true });
+      }
+      this.addLog('admin_refund', `Refunded ₹${Math.round(refundPaise / 100)} for ${orderId} (${order.mode})`, { reason });
+      await this.persistDb();
+      return order;
+    }
+
+    const rzp = this.getRazorpayClient();
+    if (!rzp || !order.paymentId) throw new Error('Razorpay client or paymentId unavailable');
+    const refundRes = await rzp.payments.refund(order.paymentId, {
+      amount: refundPaise,
+      notes: { reason }
+    });
+    order.refundedPaise = (order.refundedPaise || 0) + Number(refundRes.amount || refundPaise);
+    order.status = order.refundedPaise >= order.amountPaise ? 'refunded' : 'partial_refund';
+    order.refundId = refundRes.id;
+    order.refundNote = reason;
+    if (order.slug && order.status === 'refunded') {
+      await siteRepository.updateSiteMeta(order.slug, { paymentStatus: 'refunded', accessRevoked: true });
+    }
+    this.addLog('razorpay_refund', `Razorpay refund ${refundRes.id} (₹${Math.round(refundPaise / 100)}) for ${order.paymentId}`, { reason });
+    await this.persistDb();
+    return order;
+  }
+
+  async manualOverrideOrder(orderId, action) {
+    this.init();
+    const order = this.db.orders.find((o) => o.orderId === orderId);
+    if (!order) throw new Error('Order not found');
+    if (action === 'mark_paid') {
+      order.status = 'captured';
+      order.paidAt = order.paidAt || new Date().toISOString();
+      if (order.slug) await siteRepository.updateSiteMeta(order.slug, { paymentStatus: 'paid', accessRevoked: false });
+    } else if (action === 'revoke') {
+      order.status = 'revoked';
+      if (order.slug) await siteRepository.updateSiteMeta(order.slug, { paymentStatus: 'revoked', accessRevoked: true });
+    } else {
+      throw new Error('Unknown override action');
+    }
+    this.addLog('admin_override', `Manual override ${action} on ${orderId}`);
+    await this.persistDb();
+    return order;
+  }
+
+  async flush() {
+    await this.writeQueue;
+  }
+}
+
+export const paymentService = new PaymentService();

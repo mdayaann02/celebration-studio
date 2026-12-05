@@ -25,9 +25,14 @@ export async function proxyJsonToBackend(req, res, {
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
+    const forwardHeaders = { 'Content-Type': 'application/json' };
+    for (const h of ['x-admin-token', 'authorization', 'x-razorpay-signature']) {
+      if (req.headers?.[h]) forwardHeaders[h] = req.headers[h];
+    }
+
     const fetchOptions = {
       method: req.method,
-      headers: { 'Content-Type': 'application/json' },
+      headers: forwardHeaders,
       signal: controller.signal
     };
 

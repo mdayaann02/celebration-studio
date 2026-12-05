@@ -17,7 +17,7 @@ import { reportError } from './errorService.js';
  * @param {string} [customSlug]
  * @returns {Promise<{ success: boolean, slug: string, path: string, fullUrl: string } | null>}
  */
-export async function publishSiteToServer(templateId, data, customSlug) {
+export async function publishSiteToServer(templateId, data, customSlug, unlockToken = null) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), UPLOAD_CONFIG.publishTimeoutMs);
 
@@ -28,16 +28,20 @@ export async function publishSiteToServer(templateId, data, customSlug) {
       body: JSON.stringify({
         templateId: resolveTemplateId(templateId),
         data,
-        customSlug
+        customSlug,
+        unlockToken
       }),
       signal: controller.signal
     });
 
+    const json = await res.json().catch(() => ({}));
+    if (res.status === 402 || json.paymentRequired) {
+      return { success: false, paymentRequired: true, error: json.error || 'Payment required' };
+    }
     if (!res.ok) {
       throw new Error(`Publish request failed with HTTP ${res.status}`);
     }
 
-    const json = await res.json();
     return json.success ? json : null;
   } catch (err) {
     reportError(err, 'shareService.publishSiteToServer', { silent: true });

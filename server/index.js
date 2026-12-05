@@ -10,16 +10,20 @@ import express from 'express';
 import cors from 'cors';
 import { SERVER_ENV } from '../config/serverEnv.js';
 import { siteRepository } from './services/siteRepository.js';
+import { paymentService } from './services/paymentService.js';
 import { ensureUploadDirectories, startTempUploadCleanup } from './services/uploadService.js';
 import { securityHeaders, errorHandler } from './middleware/errorHandler.js';
 import { healthRouter } from './routes/healthRoutes.js';
 import { siteRouter } from './routes/siteRoutes.js';
 import { mediaRouter } from './routes/mediaRoutes.js';
 import { museumRouter } from './routes/museumRoutes.js';
+import { paymentRouter } from './routes/paymentRoutes.js';
+import { adminRouter } from './routes/adminRoutes.js';
 import { attachMuseumWebSocket } from './ws/museumSocketServer.js';
 
 ensureUploadDirectories();
 siteRepository.init();
+paymentService.init();
 startTempUploadCleanup();
 
 const app = express();
@@ -27,7 +31,14 @@ app.set('trust proxy', 1);
 
 app.use(securityHeaders);
 app.use(cors({ origin: SERVER_ENV.corsOrigin }));
-app.use(express.json({ limit: SERVER_ENV.limits.maxJsonLimit }));
+app.use(express.json({
+  limit: SERVER_ENV.limits.maxJsonLimit,
+  verify: (req, _res, buf) => {
+    if (req.originalUrl && req.originalUrl.startsWith('/api/payments/webhook')) {
+      req.rawBody = buf.toString('utf8');
+    }
+  }
+}));
 app.use(express.urlencoded({ extended: true }));
 
 // Static uploaded assets with sensible cache headers
@@ -41,6 +52,8 @@ app.use(healthRouter);
 app.use(mediaRouter);
 app.use(siteRouter);
 app.use(museumRouter);
+app.use(paymentRouter);
+app.use(adminRouter);
 
 // Serve Vite built frontend
 if (fs.existsSync(SERVER_ENV.paths.distDir)) {

@@ -154,6 +154,59 @@ class SiteRepository {
   }
 
   /**
+   * Lists metadata for all published sites (for Developer Dashboard).
+   * @returns {Array<object>}
+   */
+  listSitesMeta() {
+    this.init();
+    return Array.from(this.sitesMap.values())
+      .map((site) => ({
+        slug: site.slug,
+        templateId: site.templateId,
+        recipientName: site.data?.recipientName || 'Someone Special',
+        senderName: site.data?.senderName || '',
+        createdAt: site.createdAt || null,
+        paymentOrderId: site.paymentOrderId || null,
+        paymentStatus: site.paymentStatus || 'free',
+        accessRevoked: Boolean(site.accessRevoked)
+      }))
+      .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+  }
+
+  /**
+   * Updates payment/access metadata on a saved site.
+   * @param {string} slug
+   * @param {object} patch
+   * @returns {Promise<object | null>}
+   */
+  async updateSiteMeta(slug, patch) {
+    this.init();
+    const key = String(slug || '').trim().toLowerCase();
+    const existing = this.sitesMap.get(key);
+    if (!existing) return null;
+    const updated = { ...existing, ...patch, updatedAt: new Date().toISOString() };
+    this.sitesMap.set(key, updated);
+    const serialized = JSON.stringify(Object.fromEntries(this.sitesMap.entries()), null, 2);
+    await this.enqueueAtomicWrite(SERVER_ENV.paths.sitesDbFile, serialized);
+    return updated;
+  }
+
+  /**
+   * Deletes a published site by slug.
+   * @param {string} slug
+   * @returns {Promise<boolean>}
+   */
+  async deleteSite(slug) {
+    this.init();
+    const key = String(slug || '').trim().toLowerCase();
+    if (!this.sitesMap.has(key)) return false;
+    this.sitesMap.delete(key);
+    const serialized = JSON.stringify(Object.fromEntries(this.sitesMap.entries()), null, 2);
+    await this.enqueueAtomicWrite(SERVER_ENV.paths.sitesDbFile, serialized);
+    return true;
+  }
+
+  /**
    * Flushes any pending disk writes before process shutdown.
    * @returns {Promise<void>}
    */

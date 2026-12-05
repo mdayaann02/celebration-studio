@@ -1,0 +1,211 @@
+/**
+ * @file src/services/paymentService.js
+ * @description Frontend client for Razorpay payment config, pricing quotes, Checkout.js launch,
+ * signature verification, unlock tokens, and Developer Dashboard admin APIs.
+ */
+
+import { buildApiUrl } from '../config/env.js';
+
+const UNLOCK_STORAGE_KEY = 'cs_unlock_tokens_v1';
+const ADMIN_TOKEN_STORAGE_KEY = 'cs_dev_admin_token_v1';
+
+let razorpayScriptPromise = null;
+
+export function loadRazorpayCheckoutScript() {
+  if (typeof window === 'undefined') return Promise.reject(new Error('Window unavailable'));
+  if (window.Razorpay) return Promise.resolve(window.Razorpay);
+  if (razorpayScriptPromise) return razorpayScriptPromise;
+
+  razorpayScriptPromise = new Promise((resolve, reject) => {
+    const existing = document.querySelector('script[src*="checkout.razorpay.com/v1/checkout.js"]');
+    if (existing) {
+      existing.addEventListener('load', () => resolve(window.Razorpay));
+      existing.addEventListener('error', () => reject(new Error('Failed to load Razorpay Checkout')));
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.onload = () => {
+      if (window.Razorpay) resolve(window.Razorpay);
+      else reject(new Error('Razorpay SDK unavailable after load'));
+    };
+    script.onerror = () => reject(new Error('Failed to load Razorpay Checkout SDK'));
+    document.head.appendChild(script);
+  });
+
+  return razorpayScriptPromise;
+}
+
+export function getSavedUnlockToken(templateId) {
+  try {
+    const map = JSON.parse(sessionStorage.getItem(UNLOCK_STORAGE_KEY) || '{}');
+    return map[templateId] || null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveUnlockToken(templateId, token) {
+  if (!templateId || !token) return;
+  try {
+    const map = JSON.parse(sessionStorage.getItem(UNLOCK_STORAGE_KEY) || '{}');
+    map[templateId] = token;
+    sessionStorage.setItem(UNLOCK_STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function clearUnlockToken(templateId) {
+  try {
+    const map = JSON.parse(sessionStorage.getItem(UNLOCK_STORAGE_KEY) || '{}');
+    delete map[templateId];
+    sessionStorage.setItem(UNLOCK_STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    // ignore
+  }
+}
+
+export async function fetchPaymentConfig() {
+  try {
+    const res = await fetch(buildApiUrl('/api/payments/config'));
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchPaymentQuote(templateId, couponCode = '') {
+  const res = await fetch(buildApiUrl('/api/payments/quote'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ templateId, couponCode })
+  });
+  const json = await res.json();
+  if (!res.ok || !json.success) {
+    throw new Error(json.error || 'Failed to compute price quote');
+  }
+  return json;
+}
+
+export async function createPaymentOrder(payload) {
+  const res = await fetch(buildApiUrl('/api/payments/create-order'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  const json = await res.json();
+  if (!res.ok || !json.success) {
+    throw new Error(json.error || 'Unable to create Razorpay order');
+  }
+  return json;
+}
+
+export async function verifyPaymentOrder(payload) {
+  const res = await fetch(buildApiUrl('/api/payments/verify'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  const json = await res.json();
+  if (!res.ok || !json.success) {
+    throw new Error(json.error || 'Payment verification failed');
+  }
+  return json;
+}
+
+// ============================================================================
+// Developer Dashboard Admin API Client
+// ============================================================================
+
+export function getAdminSessionToken() {
+  try {
+    return sessionStorage.getItem(ADMIN_TOKEN_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function setAdminSessionToken(token) {
+  try {
+    if (token) sessionStorage.setItem(ADMIN_TOKEN_STORAGE_KEY, token);
+    else sessionStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+async function adminFetch(path, options = {}) {
+  const token = getAdminSessionToken();
+  const res = await fetch(buildApiUrl(path), {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      'x-admin-token': token,
+      ...(options.headers || {})
+    }
+  });
+  const json = await res.json().catch(() => ({}));
+  if (res.status === 401) {
+    setAdminSessionToken('');
+    throw Object.assign(new Error(json.error || 'Session expired'), { status: 401 });
+  }
+  if (!res.ok || !json.success) {
+    throw new Error(json.error || `Request failed (${res.status})`);
+  }
+  return json;
+}
+
+export async function adminLogin(passcode) {
+  const res = await fetch(buildApiUrl('/api/admin/login'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ passcode })
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || !json.success || !json.token) {
+    throw new Error(json.error || 'Invalid developer passcode');
+  }
+  setAdminSessionToken(json.token);
+  return json.token;
+}
+
+export const fetchAdminDashboard = () => adminFetch('/api/admin/dashboard');
+
+export const updateAdminConfig = (patch) =>
+  adminFetch('/api/admin/config', { method: 'PUT', body: JSON.stringify(patch) });
+
+export const upsertAdminCoupon = (coupon) =>
+  adminFetch('/api/admin/coupons', { method: 'POST', body: JSON.stringify(coupon) });
+
+export const deleteAdminCoupon = (code) =>
+  adminFetch(`/api/admin/coupons/${encodeURIComponent(code)}`, { method: 'DELETE' });
+
+export const syncAdminPayment = (orderId) =>
+  adminFetch(`/api/admin/payments/${encodeURIComponent(orderId)}/sync`, { method: 'POST' });
+
+export const captureAdminPayment = (orderId) =>
+  adminFetch(`/api/admin/payments/${encodeURIComponent(orderId)}/capture`, { method: 'POST' });
+
+export const refundAdminPayment = (orderId, amountInr, reason) =>
+  adminFetch(`/api/admin/payments/${encodeURIComponent(orderId)}/refund`, {
+    method: 'POST',
+    body: JSON.stringify({ amountInr, reason })
+  });
+
+export const overrideAdminOrder = (orderId, action) =>
+  adminFetch(`/api/admin/payments/${encodeURIComponent(orderId)}/override`, {
+    method: 'POST',
+    body: JSON.stringify({ action })
+  });
+
+export const toggleAdminSiteAccess = (slug, revoked) =>
+  adminFetch(`/api/admin/sites/${encodeURIComponent(slug)}/access`, {
+    method: 'POST',
+    body: JSON.stringify({ revoked })
+  });
+
+export const deleteAdminSite = (slug) =>
+  adminFetch(`/api/admin/sites/${encodeURIComponent(slug)}`, { method: 'DELETE' });

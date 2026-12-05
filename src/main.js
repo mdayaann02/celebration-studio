@@ -21,6 +21,7 @@ import {
 import { installGlobalErrorHandlers, reportError } from './services/errorService.js';
 import { setEditorModeFlag } from './state/studioStore.js';
 import { renderStudioApp } from './studio/builderApp.js';
+import { renderDevDashboard } from './studio/devDashboard.js';
 import { renderViewerApp } from './viewer/viewerApp.js';
 
 installGlobalErrorHandlers();
@@ -116,6 +117,19 @@ async function initApp() {
       return;
     }
 
+    // 3.5 Developer Payment & Control Dashboard (/dev-dashboard, /admin, #dev-dashboard, ?dev=true)
+    const isDevConsole =
+      pathname === '/dev-dashboard' ||
+      pathname === '/admin' ||
+      hash === 'dev-dashboard' ||
+      hash === 'admin' ||
+      searchParams.get('dev') === 'true';
+
+    if (isDevConsole) {
+      renderDevDashboard(root);
+      return;
+    }
+
     // 4. Default route: Celebration Studio Editor
     setEditorModeFlag(true);
     renderStudioApp(root);
@@ -125,7 +139,22 @@ async function initApp() {
   }
 }
 
-window.addEventListener('hashchange', initApp);
+window.addEventListener('hashchange', () => {
+  const h = window.location.hash.replace(/^#/, '');
+  const isRouteHash =
+    h === 'dev-dashboard' ||
+    h === 'admin' ||
+    h === 'view' ||
+    h === 'recipient' ||
+    h.startsWith('site=') ||
+    h.startsWith('data=') ||
+    h.startsWith('template=') ||
+    h.startsWith('view=') ||
+    h.startsWith('recipient=');
+  if (isRouteHash) {
+    initApp();
+  }
+});
 
 /**
  * Enters fullscreen on viewer interaction (never in studio editor or on interactive controls).
