@@ -1,18 +1,64 @@
 // src/viewer/templates/sorryTemplate.js
-// Editorial "Rain to Warmth" Keepsake for Heartfelt Apology ('sorry')
-// Preserves all saved data fields with safe defaults, 60fps Canvas rain/motes,
-// scroll-illuminated confession, interactive Kintsugi ceramic heart, taped 3D flip polaroids,
-// optional Vent Room (default OFF), tear-off peace coupons, and signed Peace Treaty.
+// "The Lighthouse" — an immersive apology kept in eight lights.
+// A storm, a letter, a compass of reasons, promises set adrift, keepsakes,
+// an optional storm jar, small reparations, and a peace treaty signed at dawn.
+// Uses Three.js for the living world, GSAP for choreography, and keeps every
+// existing `sorry` editor field intact.
 
 import gsap from 'gsap';
 import confetti from 'canvas-confetti';
 import html2canvas from 'html2canvas';
 import { initMusicPlayer } from '../../components/musicPlayer.js';
-import { mountContinuous3DBackdrop } from '../shared/continuousBackdrop.js';
+import { createSorryThreeScene } from './sorryThreeScene.js';
 import './sorry.css';
 
-function esc(str) {
-  return String(str ?? '')
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+
+const FALLBACK = {
+  heroTitle: "I Let the Storm Get Loud",
+  heroSubtitle: "I'm not here to explain myself. I'm here to listen.",
+  apologyMessage:
+    "Dearest,\n\nI know I hurt you. Not in the way a storm hurts a house — slowly, loudly, and then all at once. I've replayed the moment more times than I can count, and every version ends the same way: you deserved softer, and I gave you louder.\n\nI'm not writing this to talk you out of being upset. I'm writing it because you were right to be. I should have listened before I defended, stayed before I left, and chosen you before I chose being right.\n\nSo this is me, putting the light back where you can see it. No excuses. No hurry. Just the truth: you matter to me more than my pride ever will.",
+  reasonsToForgive: [
+    'Because you have never once been too much — and I made you feel like you were.',
+    'Because I would rather learn how to love you better than win an argument.',
+    'Because your laughter is the sound my whole life is tuned to.',
+    'Because you deserve someone who protects your peace, not someone who tests it.',
+  ],
+  promises: [
+    'I will ask what you need before I explain what I meant.',
+    'I will take your hurt seriously, even when I do not understand it yet.',
+    'I will come back and repair, not disappear until it feels easier.',
+    'I will choose us on the days it costs me something.',
+  ],
+  penances: [
+    'Your favourite boba, delivered before you have to ask 🧋',
+    'A full evening with no phone, no defence, no clock 💛',
+    'The massage, the takeaway, and the film you pick 🎬',
+    'One handwritten note for every day I made you feel small 📝',
+  ],
+  treatyClauses: [
+    'Party A is declared right in all past, present, and future disputes. Party B will listen before he defends.',
+    'Hurt will never be met with silence. We will come back to each other, even when it is hard.',
+    'The hoodie, the jacket, and the last bite of dessert belong to Party A, without complaint.',
+    'No going to sleep angry. We talk, we breathe, we repair. Cuddles are mandatory.',
+    'This treaty does not require forgiveness today. It only promises that tomorrow will be gentler.',
+  ],
+  polaroids: [
+    { image: '/images/sunset.jpg', caption: 'That evening we stayed until the sky went quiet', note: 'I remember thinking: whatever happens, I want to keep coming back to this person. I still do.' },
+    { image: '/images/always_you.jpg', caption: 'The laugh I can hear through a phone', note: 'You make the world feel less heavy just by being in it. I am sorry I made yours heavier.' },
+    { image: '/images/pretty.jpg', caption: 'You, completely at peace', note: 'This is the version of you I want to protect. I will do better by her.' },
+  ],
+  coupons: [
+    { icon: '🎟️', title: 'One Free "You Were Right"', desc: 'Win any future argument instantly. No rebuttal. No footnote.' },
+    { icon: '🍫', title: 'Midnight Craving Pass', desc: 'Redeemable 24/7 for chocolate, snacks, or a very late drive.' },
+    { icon: '🧸', title: 'Unlimited Bear Hugs', desc: 'Non-expiring. Long, tight, and absolutely no questions asked.' },
+    { icon: '👑', title: 'Queen For A Day', desc: 'Your every gentle wish becomes his command for twenty-four hours.' },
+  ],
+};
+
+function esc(value) {
+  return String(value ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -20,955 +66,1398 @@ function esc(str) {
     .replace(/'/g, '&#39;');
 }
 
-function findScrollParent(el) {
-  let cur = el ? el.parentElement : null;
-  while (cur && cur !== document.body && cur !== document.documentElement) {
-    const ovY = window.getComputedStyle(cur).overflowY;
-    if (ovY === 'auto' || ovY === 'scroll') {
-      return cur;
-    }
-    cur = cur.parentElement;
-  }
-  return window;
+function cleanList(list) {
+  return (Array.isArray(list) ? list : [])
+    .map((item) => String(item ?? '').trim())
+    .filter(Boolean);
 }
 
-// 8 rose petal layers around the botanical rose center (mapped to reasons + promises)
-const ROSE_PETAL_PATHS = [
-  { d: 'M100 114 C72 88 74 44 100 32 C126 44 128 88 100 114 Z', rot: '-14deg', fill: 'url(#srPetalRose1)' },
-  { d: 'M100 114 C64 96 52 54 78 36 C104 44 114 82 100 114 Z', rot: '18deg', fill: 'url(#srPetalRose2)' },
-  { d: 'M100 114 C136 96 148 54 122 36 C96 44 86 82 100 114 Z', rot: '-18deg', fill: 'url(#srPetalRose2)' },
-  { d: 'M100 114 C54 106 38 72 62 52 C88 54 104 86 100 114 Z', rot: '22deg', fill: 'url(#srPetalRose1)' },
-  { d: 'M100 114 C146 106 162 72 138 52 C112 54 96 86 100 114 Z', rot: '-22deg', fill: 'url(#srPetalRose1)' },
-  { d: 'M100 114 C62 126 44 102 64 78 C86 76 102 96 100 114 Z', rot: '16deg', fill: 'url(#srPetalGold)' },
-  { d: 'M100 114 C138 126 156 102 136 78 C114 76 98 96 100 114 Z', rot: '-16deg', fill: 'url(#srPetalGold)' },
-  { d: 'M100 116 C82 96 84 62 100 54 C116 62 118 96 100 116 Z', rot: '10deg', fill: 'url(#srPetalRose1)' }
-];
+function listOr(list, fallback) {
+  const cleaned = cleanList(list);
+  return cleaned.length ? cleaned : fallback;
+}
 
-const POLAROID_TILTS = [-3, 2.5, -2, 3, -1.5, 2];
+function photoList(list) {
+  const cleaned = (Array.isArray(list) ? list : [])
+    .filter((p) => p && (p.image || p.caption || p.note))
+    .map((p) => ({
+      image: p.image || '/images/sunset.jpg',
+      caption: p.caption || 'A memory I keep close',
+      note: p.note || p.caption || 'You mean more to me than I know how to say.',
+    }));
+  return cleaned.length ? cleaned : FALLBACK.polaroids;
+}
 
-export function renderSorryTemplate(container, data = {}) {
+function couponList(list) {
+  const cleaned = (Array.isArray(list) ? list : [])
+    .filter((c) => c && (c.title || c.desc))
+    .map((c) => ({
+      icon: c.icon || '✦',
+      title: c.title || 'A small kindness',
+      desc: c.desc || 'Redeemable whenever you need it.',
+    }));
+  return cleaned.length ? cleaned : FALLBACK.coupons;
+}
+
+function toParagraphs(text) {
+  return String(text || '')
+    .trim()
+    .split(/\n{2,}/)
+    .map((p) => `<p>${p.split(/(\s+)/).map((tok) => (/\s/.test(tok) ? tok : `<span class="sr-word">${esc(tok)}</span>`)).join('')}</p>`)
+    .join('');
+}
+
+function romanFor(index) {
+  return ROMAN[index] || String(index + 1);
+}
+
+function ordinal(index) {
+  return String(index + 1).padStart(2, '0');
+}
+
+export function renderSorryTemplate(container, rawData = {}) {
+  if (!container) return () => {};
   if (container._cleanup) {
     try { container._cleanup(); } catch {}
   }
 
-  const recipientName = data.recipientName || 'My Dearest';
-  const senderName = data.senderName || 'Sincerely Yours';
-  const heroTitle = data.heroTitle || "I'm Really Sorry";
-  const heroSubtitle = data.heroSubtitle || 'Even the quietest rain eventually clears into morning warmth.';
-  const apologyMessage =
-    data.apologyMessage ||
-    "I know I messed up, and seeing you upset hurts me more than anything. My intention was never to make you feel hurt or unheard. You mean everything to me, and I take full accountability. I promise to listen with an open heart, protect your peace above my pride, and cherish you better every single day.";
+  const data = rawData || {};
+  const recipient = String(data.recipientName || 'My Dearest').trim();
+  const sender = String(data.senderName || 'Sincerely Yours').trim();
   const creatorPhoto = data.creatorPhoto || '/images/always_you.jpg';
-  const includeVentRoom = Boolean(data.includeVentRoom);
+  const includeVent = Boolean(data.includeVentRoom);
+  const heroTitle = String(data.heroTitle || FALLBACK.heroTitle).trim();
+  const heroSubtitle = String(data.heroSubtitle || FALLBACK.heroSubtitle).trim();
+  const apologyMessage = String(data.apologyMessage || FALLBACK.apologyMessage).trim();
+  const reasons = listOr(data.reasonsToForgive, FALLBACK.reasonsToForgive);
+  const promises = listOr(data.promises, FALLBACK.promises);
+  const penances = listOr(data.penances, FALLBACK.penances);
+  const treatyClauses = listOr(data.treatyClauses, FALLBACK.treatyClauses);
+  const polaroids = photoList(data.polaroids);
+  const coupons = couponList(data.coupons);
+  const rawAccent = String(data.primaryColor || '');
+  const accent = /^#[0-9a-fA-F]{6}$/.test(rawAccent) && rawAccent.toLowerCase() !== '#d4235c'
+    ? rawAccent
+    : '#c96b74';
+  const isEditor = Boolean(window.isCelebrationEditorMode);
+  const reduceMotion = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
 
-  const reasonsToForgive = (Array.isArray(data.reasonsToForgive) && data.reasonsToForgive.length > 0)
-    ? data.reasonsToForgive
-    : [
-        'Because our bond is bigger and more precious than any silly mistake.',
-        'Because I am genuinely learning and committed to being better for you.',
-        'Because life is too short to let misunderstandings steal our joy.',
-        'Because your smile is my favorite thing in the universe, and I miss it.'
-      ];
+  const order = ['gate', 'letter', 'stars', 'lanterns', 'memories'];
+  if (includeVent) order.push('vent');
+  order.push('offerings', 'treaty');
+  const nextOf = (key) => order[order.indexOf(key) + 1] || '';
 
-  const promises = (Array.isArray(data.promises) && data.promises.length > 0)
-    ? data.promises
-    : [
-        'To listen first and understand before reacting.',
-        'To never take your patience and love for granted.',
-        'To communicate openly with gentleness and honesty.'
-      ];
+  // Compass positions: one star per reason, radiating from "you" at the centre.
+  const compassPoints = reasons.map((_, i) => {
+    const count = reasons.length;
+    const angle = -Math.PI / 2 + (i * Math.PI * 2) / Math.max(1, count);
+    const radius = count <= 4 ? 32 : (i % 2 === 0 ? 29 : 37);
+    return {
+      x: 50 + Math.cos(angle) * radius,
+      y: 50 + Math.sin(angle) * radius * 0.9,
+    };
+  });
 
-  const kintsugiItems = [
-    ...reasonsToForgive.map((text, idx) => ({ kind: 'Why We Matter', num: idx + 1, text })),
-    ...promises.map((text, idx) => ({ kind: 'Sacred Promise', num: idx + 1, text }))
-  ];
+  const starButtons = reasons.map((reason, i) => `
+    <button class="sr-star" type="button" data-star="${i}" style="--x:${compassPoints[i].x.toFixed(2)}%;--y:${compassPoints[i].y.toFixed(2)}%;--star-delay:${(i * 0.23).toFixed(2)}s" aria-pressed="false" aria-label="Light reason ${i + 1}">
+      <span class="sr-star-halo" aria-hidden="true"></span>
+      <span class="sr-star-glyph" aria-hidden="true">✦</span>
+      <span class="sr-star-index">${ordinal(i)}</span>
+      <span class="sr-star-hidden">${esc(reason)}</span>
+    </button>
+  `).join('');
 
-  const penances = (Array.isArray(data.penances) && data.penances.length > 0)
-    ? data.penances
-    : [
-        'Buy your favorite Iced Boba / Treat right now 🧋',
-        '30-minute soothing massage whenever you ask 💆‍♀️',
-        'Order whatever food you are craving tonight, my treat 🍕',
-        'Watch 3 chick flicks / K-dramas with zero groaning 🍿'
-      ];
+  const starLines = reasons.map((_, i) => `
+    <line class="sr-compass-line" x1="500" y1="360" x2="${(compassPoints[i].x * 10).toFixed(1)}" y2="${(compassPoints[i].y * 7.2).toFixed(1)}" pathLength="1" data-line="${i}" />
+  `).join('');
 
-  const treatyClauses = (Array.isArray(data.treatyClauses) && data.treatyClauses.length > 0)
-    ? data.treatyClauses
-    : [
-        'Party A is officially declared 100% Right in all past, present, and future disputes.',
-        'Party B must deliver hugs, forehead kisses, and warm comfort upon demand.',
-        'Permanent hoodie and jacket theft rights are granted with zero retaliation.',
-        'No going to sleep angry ever again — dessert & comfort come first.'
-      ];
+  const ticks = Array.from({ length: 24 }, (_, i) => {
+    const a = (i / 24) * Math.PI * 2;
+    const x1 = 500 + Math.cos(a) * 372;
+    const y1 = 360 + Math.sin(a) * 306;
+    const x2 = 500 + Math.cos(a) * (i % 6 === 0 ? 344 : 358);
+    const y2 = 360 + Math.sin(a) * (i % 6 === 0 ? 283 : 295);
+    return `<line class="sr-compass-tick${i % 6 === 0 ? ' is-major' : ''}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" />`;
+  }).join('');
 
-  const polaroids = (Array.isArray(data.polaroids) && data.polaroids.length > 0)
-    ? data.polaroids
-    : [
-        { image: '/images/sunset.jpg', caption: 'Our sunset walk... I miss your laugh 🌅', note: 'The peace I feel next to you is unmatched. I promise to protect it forever.' },
-        { image: '/images/always_you.jpg', caption: 'You are my safest home 🫶', note: 'One smile from you puts my whole chaotic world back together.' },
-        { image: '/images/pretty.jpg', caption: 'Forever the one I adore ✨', note: 'You deserve the softest, purest love in this universe.' }
-      ];
+  const promiseCards = promises.map((text, i) => `
+    <button class="sr-promise" type="button" data-promise="${i}" style="--tilt:${((i % 4) - 1.5) * 1.1}deg;--float-delay:${(i * 0.7).toFixed(1)}s" aria-pressed="false">
+      <span class="sr-promise-aura" aria-hidden="true"></span>
+      <span class="sr-promise-head">
+        <span class="sr-promise-num">${ordinal(i)}</span>
+        <span class="sr-promise-flame" aria-hidden="true"></span>
+      </span>
+      <span class="sr-promise-text">${esc(text)}</span>
+      <span class="sr-promise-stamp" aria-hidden="true">released</span>
+      <span class="sr-promise-tassel" aria-hidden="true"></span>
+    </button>
+  `).join('');
 
-  const coupons = (Array.isArray(data.coupons) && data.coupons.length > 0)
-    ? data.coupons
-    : [
-        { icon: '🎟️', title: 'Get Out of Jail Free', desc: 'Win any future argument instantly with zero rebuttal!' },
-        { icon: '🍫', title: 'Midnight Craving Pass', desc: 'Redeemable 24/7 for chocolates, snacks, or boba.' },
-        { icon: '🧸', title: 'Unlimited Bear Hugs', desc: 'Non-expiring voucher for long, tight, comforting hugs.' },
-        { icon: '👑', title: 'Queen For A Day', desc: 'Your every cute wish is my command for 24 hours.' }
-      ];
+  const photoCards = polaroids.map((p, i) => `
+    <button class="sr-photo" type="button" data-photo="${i}" style="--tilt:${[-1.8, 1.4, -1, 2][i % 4]}deg;--sway-delay:${(i * 0.8).toFixed(1)}s" aria-label="Read the note on memory ${i + 1}" aria-expanded="false">
+      <span class="sr-photo-string" aria-hidden="true"></span>
+      <span class="sr-photo-peg" aria-hidden="true"></span>
+      <span class="sr-photo-card">
+        <span class="sr-photo-face sr-photo-front">
+          <span class="sr-photo-image-wrap">
+            <img src="${esc(p.image)}" alt="${esc(p.caption)}" loading="lazy" onerror="this.src='/images/sunset.jpg'" />
+          </span>
+          <span class="sr-photo-caption">${esc(p.caption)}</span>
+        </span>
+        <span class="sr-photo-face sr-photo-back">
+          <span class="sr-photo-back-mark" aria-hidden="true">✦</span>
+          <span class="sr-photo-note">${esc(p.note)}</span>
+          <span class="sr-photo-signed">— ${esc(sender)}</span>
+        </span>
+      </span>
+    </button>
+  `).join('');
 
-  const customRose = data.primaryColor && data.primaryColor !== '#d4235c' ? data.primaryColor : '#C85A72';
-  const letterWords = apologyMessage.trim().split(/\s+/);
-  const isEditorMode = Boolean(window.isCelebrationEditorMode);
+  const penanceTickets = penances.map((text, i) => `
+    <button class="sr-ticket sr-ticket--penance" type="button" data-offer="penance-${i}" aria-pressed="false">
+      <span class="sr-ticket-punch" aria-hidden="true"></span>
+      <span class="sr-ticket-text">${esc(text)}</span>
+      <span class="sr-ticket-stamp" aria-hidden="true">claimed</span>
+    </button>
+  `).join('');
+
+  const couponTickets = coupons.map((c, i) => `
+    <button class="sr-ticket sr-ticket--coupon" type="button" data-offer="coupon-${i}" data-desc="${esc(c.desc)}" aria-pressed="false">
+      <span class="sr-ticket-icon" aria-hidden="true">${esc(c.icon)}</span>
+      <span class="sr-ticket-copy">
+        <strong>${esc(c.title)}</strong>
+        <small>${esc(c.desc)}</small>
+      </span>
+      <span class="sr-ticket-stamp" aria-hidden="true">claimed</span>
+    </button>
+  `).join('');
+
+  const treatyList = treatyClauses.map((clause, i) => `
+    <li><span>${ordinal(i)}</span><p>${esc(clause)}</p></li>
+  `).join('');
 
   container.innerHTML = `
-    <div class="sr-root" id="srRoot" data-warmth="0" data-prevent-swipe="true" style="--sr-rose: ${esc(customRose)};">
-      <div class="sr-aurora-layer" aria-hidden="true">
-        <span class="sr-aurora-orb sr-aurora-orb--1"></span>
-        <span class="sr-aurora-orb sr-aurora-orb--2"></span>
-        <span class="sr-aurora-orb sr-aurora-orb--3"></span>
+    <div class="sr-root" id="srRoot" data-chapter="gate" data-weather="storm" data-prevent-swipe="true" style="--sr-accent:${accent}">
+      <div class="sr-fallback-sky" aria-hidden="true"></div>
+      <div class="sr-world" id="srWorld" aria-hidden="true"></div>
+      <div class="sr-atmosphere" aria-hidden="true">
+        <div class="sr-vignette"></div>
+        <div class="sr-grain"></div>
+        <div class="sr-lightning" id="srLightning"></div>
+        <div class="sr-beam-wash" id="srBeamWash"></div>
       </div>
-      <div class="sr-paper-grain" aria-hidden="true"></div>
-      <div class="sr-webgl-host" id="srWebglHost" aria-hidden="true"></div>
-      <canvas class="sr-ambient-canvas" id="srAmbientCanvas" aria-hidden="true"></canvas>
 
-      <div class="sr-music-dock" id="srMusicMount"></div>
+      <div class="sr-music-mount" id="srMusicMount"></div>
 
-      <!-- CHAPTER 1: THE SEALED LETTER (PAGE 0) -->
-      <section class="sr-gate-layer" id="srGateLayer" data-sr-page="0">
-        <div class="sr-frosted-mist" id="srFrostedMist" aria-hidden="true"></div>
-        <div class="sr-gate-card">
-          <span class="sr-kicker">A Quiet Note • For ${esc(recipientName)}</span>
-          <h1 class="sr-hero-title">${esc(heroTitle)}</h1>
-          <p class="sr-hero-sub">${esc(heroSubtitle)}</p>
-
-          <div class="sr-envelope" id="srEnvelope">
-            <div class="sr-envelope-flap"></div>
-            <button type="button" class="sr-wax-seal" id="srWaxSeal" aria-label="Break the wax seal and open letter">🕊️</button>
-            <div class="sr-envelope-to">For ${esc(recipientName)}</div>
-            <div class="sr-envelope-from">Written with sincerity by ${esc(senderName)}</div>
-            <button type="button" class="sr-cta-primary" id="srBreakSealBtn">
-              <span>Break Wax Seal &amp; Read</span>
-            </button>
-          </div>
+      <header class="sr-topbar">
+        <div class="sr-brand" aria-label="A letter from ${esc(sender)} for ${esc(recipient)}">
+          <span class="sr-brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>
+              <circle cx="12" cy="12" r="3.1"/>
+            </svg>
+          </span>
+          <span class="sr-brand-copy">
+            <span class="sr-brand-line">A letter from ${esc(sender)}</span>
+            <span class="sr-brand-for">for ${esc(recipient)}</span>
+          </span>
         </div>
-      </section>
+        <nav class="sr-dots" id="srDots" aria-label="Chapters"></nav>
+      </header>
 
-      <!-- MULTI-PAGE EDITORIAL KEEPSAKE JOURNEY (FORWARD-ONLY, NO PROGRESS BAR) -->
-      <main class="sr-story-layer" id="srStoryLayer">
-        <!-- CHAPTER 2: THE UNHURRIED CONFESSION (PAGE 1) -->
-        <section class="sr-letter-scroll-sec sr-page" id="srLetterScrollSec" data-sr-page="1">
-          <div class="sr-letter-sticky" id="srLetterSticky">
-            <article class="sr-stationery">
-              <div class="sr-stationery-top">
-                <div class="sr-salutation">Dearest ${esc(recipientName)},</div>
-                <button type="button" class="sr-cta-secondary" id="srRevealLetterBtn">Illuminate All</button>
-              </div>
-              <p class="sr-letter-words" id="srLetterWords">
-                ${letterWords.map((w) => `<span class="sr-word">${esc(w)}</span>`).join('')}
-              </p>
-              <div class="sr-signoff">
-                <span>Always sincerely,</span>
-                <strong>${esc(senderName)}</strong>
-              </div>
-            </article>
-            <div class="sr-page-actions">
-              <button type="button" class="sr-cta-primary" data-sr-next="2">Continue →</button>
-            </div>
-          </div>
-        </section>
-
-        <!-- CHAPTER 3: BLOOMING ROSE & WARMING SKY (PAGE 2) -->
-        <section class="sr-section sr-section-alt sr-page" id="srKintsugiSec" data-sr-page="2">
-          <div class="sr-wrap">
-            <div class="sr-section-head">
-              <span class="sr-chapter-tag">Clearing the Rain</span>
-              <h2 class="sr-h2">Opening Every Petal With Care</h2>
-              <p class="sr-lead">Tap each promise or reminder below to unfurl a rose petal and bring morning sunlight back into the sky.</p>
+      <main class="sr-scenes" id="srScenes">
+        <section class="sr-scene sr-gate is-active" data-chapter="gate" aria-label="Chapter one, the storm">
+          <div class="sr-gate-inner">
+            <div class="sr-gate-copy">
+              <p class="sr-kicker"><span class="sr-kicker-line"></span>For ${esc(recipient)} <span class="sr-kicker-dot">·</span> a letter after the storm</p>
+              <h1 class="sr-gate-title">${esc(heroTitle)}</h1>
+              <p class="sr-gate-sub">${esc(heroSubtitle)}</p>
             </div>
 
-            <div class="sr-kintsugi-layout">
-              <div class="sr-heart-stage">
-                <svg class="sr-kintsugi-svg" id="srKintsugiHeart" viewBox="0 0 200 190" role="button" tabindex="0" aria-label="Tap to bloom a rose petal">
-                  <defs>
-                    <radialGradient id="srRoseHalo" cx="50%" cy="48%" r="50%">
-                      <stop offset="0%" stop-color="#FCE7EA" />
-                      <stop offset="65%" stop-color="#FAF2E6" stop-opacity="0.4" />
-                      <stop offset="100%" stop-color="transparent" />
-                    </radialGradient>
-                    <linearGradient id="srPetalRose1" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="#F6B8C5" />
-                      <stop offset="55%" stop-color="#D9748A" />
-                      <stop offset="100%" stop-color="#A63D55" />
-                    </linearGradient>
-                    <linearGradient id="srPetalRose2" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="#FCE1E7" />
-                      <stop offset="55%" stop-color="#E496A8" />
-                      <stop offset="100%" stop-color="#C85A72" />
-                    </linearGradient>
-                    <linearGradient id="srPetalGold" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="#FFF2DC" />
-                      <stop offset="55%" stop-color="#E8C68D" />
-                      <stop offset="100%" stop-color="#C59B5F" />
-                    </linearGradient>
-                  </defs>
-                  <circle cx="100" cy="94" r="78" fill="url(#srRoseHalo)" />
-                  <path d="M100 116 C99 138 99 156 100 174" stroke="#5F7A61" stroke-width="4" stroke-linecap="round" fill="none" />
-                  <path d="M100 144 C84 134 72 138 72 148 C80 154 92 152 100 144 Z" fill="#6E8B70" />
-                  <path d="M100 152 C116 142 128 146 128 156 C120 162 108 160 100 152 Z" fill="#5F7A61" />
-                  ${kintsugiItems.map((_, idx) => {
-                    const p = ROSE_PETAL_PATHS[idx % ROSE_PETAL_PATHS.length];
-                    return `<path class="sr-rose-petal" data-crack-idx="${idx}" style="--closed-rot:${p.rot};" d="${p.d}" fill="${p.fill}" stroke="rgba(255,255,255,0.55)" stroke-width="1" />`;
-                  }).join('')}
-                  <circle cx="100" cy="86" r="10" fill="#E5C585" stroke="#FFF9F2" stroke-width="2" />
+            <div class="sr-lamp-wrap">
+              <button class="sr-lamp" type="button" id="srLampBtn" aria-label="Press and hold to keep the light on" aria-describedby="srLampHint">
+                <span class="sr-lamp-aura" aria-hidden="true"></span>
+                <span class="sr-lamp-glass" aria-hidden="true">
+                  <span class="sr-lamp-wick"></span>
+                  <span class="sr-lamp-flame"></span>
+                </span>
+                <svg class="sr-lamp-progress" viewBox="0 0 120 120" aria-hidden="true">
+                  <circle class="sr-lamp-track" cx="60" cy="60" r="52" />
+                  <circle class="sr-lamp-arc" id="srLampArc" cx="60" cy="60" r="52" pathLength="1" />
                 </svg>
-                <div class="sr-mend-status" id="srMendStatus">0 of ${kintsugiItems.length} petals bloomed</div>
-                <button type="button" class="sr-cta-secondary" id="srMendAllBtn">🌹 Bloom All Petals</button>
-              </div>
+                <span class="sr-lamp-ring" aria-hidden="true"></span>
+                <span class="sr-lamp-caption">press &amp; hold</span>
+              </button>
+              <p class="sr-lamp-hint" id="srLampHint">Keep the light on for me.</p>
+              <button class="sr-gate-skip" type="button" id="srSkipGate">or open the letter <span aria-hidden="true">→</span></button>
+            </div>
 
-              <div class="sr-mend-cards" id="srMendCards">
-                ${kintsugiItems.map((item, idx) => `
-                  <button type="button" class="sr-mend-card" data-mend-idx="${idx}">
-                    <div>
-                      <div class="sr-mend-badge">${esc(item.kind)} • 0${item.num}</div>
-                      <p class="sr-mend-text">${esc(item.text)}</p>
-                    </div>
-                    <span class="sr-mend-seal" aria-hidden="true">✦</span>
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-            <div class="sr-page-actions">
-              <button type="button" class="sr-cta-primary" data-sr-next="3">Continue to Memories →</button>
-            </div>
+            <p class="sr-gate-footnote"><span aria-hidden="true">✦</span> Some things are easier to say with the lights on.</p>
           </div>
         </section>
 
-        <!-- CHAPTER 4: CHERISHED TAPED POLAROIDS (PAGE 3) -->
-        <section class="sr-section sr-page" id="srPolaroidsSec" data-sr-page="3">
-          <div class="sr-wrap">
-            <div class="sr-section-head">
-              <span class="sr-chapter-tag">Held Close</span>
-              <h2 class="sr-h2">Moments I Never Take For Granted</h2>
-              <p class="sr-lead">Tap any taped polaroid to turn it over and read the note written on the back.</p>
+        <section class="sr-scene sr-letter-scene" data-chapter="letter" aria-label="Chapter two, the letter" aria-hidden="true">
+          <div class="sr-shell">
+            <div class="sr-scene-head sr-head-center">
+              <p class="sr-kicker"><span class="sr-kicker-line"></span>Chapter <span class="sr-roman" data-roman></span> <span class="sr-kicker-dot">·</span> the letter</p>
+              <h2 class="sr-h2">I've been holding<br /><em>the wrong words.</em></h2>
             </div>
-            <div class="sr-pol-grid">
-              ${polaroids.map((p, idx) => `
-                <div class="sr-pol" style="--pol-tilt: ${POLAROID_TILTS[idx % POLAROID_TILTS.length]}deg;" tabindex="0" role="button" aria-label="Flip memory photo ${idx + 1}">
-                  <div class="sr-pol-tape" aria-hidden="true"></div>
-                  <div class="sr-pol-inner">
-                    <div class="sr-pol-face sr-pol-front">
-                      <img src="${esc(p.image || '/images/sunset.jpg')}" alt="${esc(p.caption || 'Memory')}" onerror="this.src='/images/sunset.jpg'" loading="lazy" />
-                      <div class="sr-pol-caption">${esc(p.caption || 'Always You 🫶')}</div>
-                    </div>
-                    <div class="sr-pol-face sr-pol-back">
-                      <div style="font-size:22px; margin-bottom:10px;">💌</div>
-                      <p>${esc(p.note || p.caption || 'You mean everything to me.')}</p>
-                    </div>
+            <div class="sr-scene-body sr-letter-body">
+              <div class="sr-letter-stack">
+                <article class="sr-letter">
+                  <div class="sr-letter-top">
+                    <span class="sr-letter-kicker">The keeper's letter</span>
+                    <span class="sr-letter-no" data-chapter-no>No. 02</span>
                   </div>
-                </div>
-              `).join('')}
+                  <p class="sr-letter-to">Dearest ${esc(recipient)},</p>
+                  <div class="sr-letter-text" id="srLetterText">${toParagraphs(apologyMessage)}</div>
+                  <div class="sr-letter-sign">
+                    <span>Always,</span>
+                    <strong>${esc(sender)}</strong>
+                  </div>
+                  <p class="sr-letter-ps">P.S. You don't have to decide anything tonight. I'll be here.</p>
+                  <span class="sr-wax" aria-hidden="true"><span>✦</span></span>
+                </article>
+                <p class="sr-letter-caption">Written the night the rain came.</p>
+              </div>
             </div>
-            <div class="sr-page-actions">
-              <button type="button" class="sr-cta-primary" data-sr-next="${includeVentRoom ? '4' : '5'}">Continue →</button>
-            </div>
+            <footer class="sr-scene-foot">
+              <span class="sr-foot-note">Take your time with it.</span>
+              <button class="sr-btn sr-btn--primary" type="button" data-next="${nextOf('letter')}">I'm still listening <span aria-hidden="true">→</span></button>
+            </footer>
           </div>
         </section>
 
-        ${includeVentRoom ? `
-          <!-- CHAPTER 5: OPTIONAL PLAYFUL VENT ROOM (PAGE 4) -->
-          <section class="sr-section sr-section-alt sr-page" id="srVentSec" data-sr-page="4">
-            <div class="sr-wrap">
-              <div class="sr-section-head">
-                <span class="sr-chapter-tag">Optional Stress Relief</span>
-                <h2 class="sr-h2">Need to Vent First? Go Right Ahead</h2>
-                <p class="sr-lead">Tap the photo or choose a playful prop until you feel a little lighter.</p>
+        <section class="sr-scene sr-stars-scene" data-chapter="stars" aria-label="Chapter three, true north" aria-hidden="true">
+          <div class="sr-shell">
+            <div class="sr-scene-head sr-head-center">
+              <p class="sr-kicker"><span class="sr-kicker-line"></span>Chapter <span class="sr-roman" data-roman></span> <span class="sr-kicker-dot">·</span> true north</p>
+              <h2 class="sr-h2">I lost my bearings.<br /><em>You were my true north.</em></h2>
+              <p class="sr-lead">Each star is a reason I should have found my way back sooner. Tap them to light the sky.</p>
+            </div>
+            <div class="sr-scene-body sr-stars-body">
+              <div class="sr-compass" id="srCompass">
+                <svg class="sr-compass-svg" viewBox="0 0 1000 720" preserveAspectRatio="none" aria-hidden="true">
+                  <ellipse class="sr-compass-ring" cx="500" cy="360" rx="374" ry="308" />
+                  <ellipse class="sr-compass-ring sr-compass-ring--inner" cx="500" cy="360" rx="232" ry="191" />
+                  <g class="sr-compass-ticks">${ticks}</g>
+                  <g class="sr-compass-rose">
+                    <line class="sr-compass-axis" x1="500" y1="42" x2="500" y2="678" />
+                    <line class="sr-compass-axis" x1="116" y1="360" x2="884" y2="360" />
+                  </g>
+                  <g class="sr-compass-lines" id="srCompassLines">${starLines}</g>
+                  <text class="sr-compass-letter" x="500" y="28" text-anchor="middle">N</text>
+                  <text class="sr-compass-letter" x="500" y="708" text-anchor="middle">S</text>
+                  <text class="sr-compass-letter" x="896" y="368" text-anchor="middle">E</text>
+                  <text class="sr-compass-letter" x="104" y="368" text-anchor="middle">W</text>
+                </svg>
+                <div class="sr-compass-core" aria-hidden="true"><span>✦</span><small>you</small></div>
+                ${starButtons}
               </div>
-              <div class="sr-vent-card">
-                <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:var(--sr-muted);">
-                  <span>FRUSTRATION METER</span>
-                  <span id="srAngerVal" style="color:var(--sr-rose);">100%</span>
-                </div>
-                <div class="sr-meter"><div class="sr-meter-fill" id="srAngerFill" style="width:100%;"></div></div>
-                <div class="sr-target-wrap" id="srTargetWrap">
-                  <div class="sr-target" id="srTarget" title="Tap to vent">
-                    <img src="${esc(creatorPhoto)}" alt="${esc(senderName)}" onerror="this.src='/images/always_you.jpg'" />
-                    <div class="sr-decal-layer" id="srDecals"></div>
-                  </div>
-                </div>
-                <div id="srVentQuote" style="font-family:var(--sr-serif); font-style:italic; font-size:1.05rem; color:var(--sr-muted); margin-bottom:10px;">
-                  "I'm right here listening... let it out."
-                </div>
-                <button type="button" class="sr-cta-secondary" id="srWipe" style="padding:6px 14px; min-height:34px; font-size:11.5px;">🧻 Wipe Clean</button>
-                <div class="sr-arsenal">
-                  <button type="button" class="sr-arsenal-btn" data-fx="punch" data-emoji="💥" data-label="BONK!">🥊 Punch</button>
-                  <button type="button" class="sr-arsenal-btn" data-fx="splat" data-emoji="🍅" data-label="SPLAT!">🍅 Tomato</button>
-                  <button type="button" class="sr-arsenal-btn" data-fx="whack" data-emoji="🩴" data-label="WHACK!">🩴 Chappal</button>
-                  <button type="button" class="sr-arsenal-btn" data-fx="splat" data-emoji="🧋" data-label="SPLASH!">🧋 Boba</button>
-                  <button type="button" class="sr-arsenal-btn" data-fx="boing" data-emoji="🧸" data-label="BOOP!">🧸 Teddy</button>
-                </div>
-              </div>
-              <div class="sr-page-actions">
-                <button type="button" class="sr-cta-primary" data-sr-next="5">Continue to Peace Treaty →</button>
+              <div class="sr-reason-card" id="srReasonCard" aria-live="polite">
+                <span class="sr-reason-label" id="srReasonLabel">A reason, not an excuse</span>
+                <p id="srReasonText">Every star here is something I should have said before the storm. Tap one.</p>
               </div>
             </div>
-          </section>
+            <footer class="sr-scene-foot">
+              <span class="sr-foot-note" id="srStarProgress">0 of ${reasons.length} stars lit</span>
+              <div class="sr-foot-actions">
+                <button class="sr-btn sr-btn--ghost" type="button" id="srLightAll">Light them all</button>
+                <button class="sr-btn sr-btn--primary" type="button" data-next="${nextOf('stars')}" id="srStarsNext" disabled>Send up a promise <span aria-hidden="true">→</span></button>
+              </div>
+            </footer>
+          </div>
+        </section>
+
+        <section class="sr-scene sr-lanterns-scene" data-chapter="lanterns" aria-label="Chapter four, promises" aria-hidden="true">
+          <div class="sr-shell">
+            <div class="sr-scene-head sr-head-center">
+              <p class="sr-kicker"><span class="sr-kicker-line"></span>Chapter <span class="sr-roman" data-roman></span> <span class="sr-kicker-dot">·</span> what I'll do</p>
+              <h2 class="sr-h2">Promises,<br /><em>set adrift.</em></h2>
+              <p class="sr-lead">I can't fix the weather with words. So here is what I'll do when the sky clears.</p>
+            </div>
+            <div class="sr-scene-body sr-promises-body">
+              <div class="sr-promise-field" id="srPromiseField">${promiseCards}</div>
+            </div>
+            <footer class="sr-scene-foot">
+              <span class="sr-foot-note" id="srPromiseProgress">0 of ${promises.length} promises in the sky</span>
+              <div class="sr-foot-actions">
+                <button class="sr-btn sr-btn--ghost" type="button" id="srReleaseAll">Release them all</button>
+                <button class="sr-btn sr-btn--primary" type="button" data-next="${nextOf('lanterns')}" id="srPromisesNext" disabled>To the keepsakes <span aria-hidden="true">→</span></button>
+              </div>
+            </footer>
+          </div>
+        </section>
+
+        <section class="sr-scene sr-memories-scene" data-chapter="memories" aria-label="Chapter five, keepsakes" aria-hidden="true">
+          <div class="sr-shell">
+            <div class="sr-scene-head sr-head-center">
+              <p class="sr-kicker"><span class="sr-kicker-line"></span>Chapter <span class="sr-roman" data-roman></span> <span class="sr-kicker-dot">·</span> keepsakes</p>
+              <h2 class="sr-h2">The things I'd grab<br /><em>if the water rose.</em></h2>
+              <p class="sr-lead">Tap a photograph. The note on the back is the part I don't say enough.</p>
+            </div>
+            <div class="sr-scene-body sr-memories-body">
+              <div class="sr-photo-scroll" id="srPhotoScroll">
+                <div class="sr-photo-row">${photoCards}</div>
+              </div>
+              <p class="sr-memory-note">Some memories don't need words. These ones do.</p>
+            </div>
+            <footer class="sr-scene-foot">
+              <span class="sr-foot-note">Held, not framed.</span>
+              <button class="sr-btn sr-btn--primary" type="button" data-next="${nextOf('memories')}">Keep going <span aria-hidden="true">→</span></button>
+            </footer>
+          </div>
+        </section>
+
+        ${includeVent ? `
+        <section class="sr-scene sr-vent-scene" data-chapter="vent" aria-label="Optional chapter, the storm jar" aria-hidden="true">
+          <div class="sr-shell">
+            <div class="sr-scene-head sr-head-center">
+              <p class="sr-kicker"><span class="sr-kicker-line"></span>Chapter <span class="sr-roman" data-roman></span> <span class="sr-kicker-dot">·</span> optional</p>
+              <h2 class="sr-h2">The storm<br /><em>I made.</em></h2>
+              <p class="sr-lead">You don't have to be gentle with it. Take it out on the weather. I'll wait.</p>
+            </div>
+            <div class="sr-scene-body sr-vent-body">
+              <div class="sr-vent-stage">
+                <div class="sr-jar" id="srJar">
+                  <span class="sr-jar-lid" aria-hidden="true"></span>
+                  <div class="sr-jar-glass" role="button" tabindex="0" aria-label="Tap the storm jar to let the weather out">
+                    <div class="sr-jar-cloud" aria-hidden="true">
+                      <span></span><span></span><span></span>
+                      <b>☹</b>
+                    </div>
+                    <div class="sr-jar-rain" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                    <span class="sr-jar-bolt" id="srJarBolt" aria-hidden="true">ϟ</span>
+                    <div class="sr-jar-rainbow" aria-hidden="true"><span></span><span></span><span></span></div>
+                    <div class="sr-jar-decals" id="srJarDecals" aria-hidden="true"></div>
+                    <div class="sr-jar-shine" aria-hidden="true"></div>
+                  </div>
+                  <span class="sr-jar-label">the storm I made</span>
+                  <div class="sr-jar-me">
+                    <img src="${esc(creatorPhoto)}" alt="${esc(sender)}" loading="lazy" onerror="this.src='/images/always_you.jpg'" />
+                    <span>still sorry</span>
+                  </div>
+                </div>
+
+                <div class="sr-vent-panel">
+                  <div class="sr-vent-meter-top"><span>storm pressure</span><strong id="srVentVal">100%</strong></div>
+                  <div class="sr-vent-meter"><span id="srVentFill"></span></div>
+                  <p class="sr-vent-quote" id="srVentQuote">"I'm right here. Let it out."</p>
+                  <div class="sr-vent-props">
+                    <button type="button" class="sr-prop" data-fx="thunder" data-emoji="💥" data-label="THUNDER!"><span>🥊</span> thunder jab</button>
+                    <button type="button" class="sr-prop" data-fx="splat" data-emoji="🍅" data-label="SPLAT!"><span>🍅</span> tomato</button>
+                    <button type="button" class="sr-prop" data-fx="thwack" data-emoji="🩴" data-label="THWACK!"><span>🩴</span> chappal</button>
+                    <button type="button" class="sr-prop" data-fx="splash" data-emoji="🧋" data-label="SPLASH!"><span>🧋</span> boba</button>
+                    <button type="button" class="sr-prop" data-fx="boop" data-emoji="🧸" data-label="BOOP!"><span>🧸</span> teddy</button>
+                  </div>
+                  <p class="sr-vent-fine">Nothing here can be hurt. Only the weather.</p>
+                </div>
+              </div>
+            </div>
+            <footer class="sr-scene-foot">
+              <span class="sr-foot-note">However loud it gets, I'm not going anywhere.</span>
+              <button class="sr-btn sr-btn--primary" type="button" data-next="${nextOf('vent')}">The weather's clearing <span aria-hidden="true">→</span></button>
+            </footer>
+          </div>
+        </section>
         ` : ''}
 
-        <!-- CHAPTER 6: TEAR-OFF PEACE OFFERINGS & SIGNED TREATY (FINAL PAGE) -->
-        <section class="sr-section sr-page" id="srTreatySec" data-sr-page="5">
-          <div class="sr-wrap">
-            <div class="sr-section-head">
-              <span class="sr-chapter-tag">Peace Offerings</span>
-              <h2 class="sr-h2">Tear-Off Coupons &amp; Peace Treaty</h2>
-              <p class="sr-lead">Tap any perforated offering to stamp it claimed, then sign our treaty whenever your heart feels ready.</p>
+        <section class="sr-scene sr-offerings-scene" data-chapter="offerings" aria-label="Chapter six, small reparations" aria-hidden="true">
+          <div class="sr-shell">
+            <div class="sr-scene-head sr-head-center">
+              <p class="sr-kicker"><span class="sr-kicker-line"></span>Chapter <span class="sr-roman" data-roman></span> <span class="sr-kicker-dot">·</span> small reparations</p>
+              <h2 class="sr-h2">Sorry is a verb.<br /><em>Here's the proof.</em></h2>
+              <p class="sr-lead">These don't buy your forgiveness. They're just love with a receipt.</p>
             </div>
-
-            <div class="sr-coupons-grid">
-              ${penances.map((pen) => `
-                <button type="button" class="sr-coupon">
-                  <span class="sr-coupon-text">${esc(pen)}</span>
-                  <span class="sr-coupon-stamp">Claim</span>
-                </button>
-              `).join('')}
+            <div class="sr-scene-body sr-offerings-body">
+              <div class="sr-offerings">
+                <section class="sr-offer-col">
+                  <header><span>little penances</span><small>claim one</small></header>
+                  <div class="sr-ticket-list">${penanceTickets}</div>
+                </section>
+                <section class="sr-offer-col">
+                  <header><span>no-expiry coupons</span><small>redeem anytime</small></header>
+                  <div class="sr-ticket-list">${couponTickets}</div>
+                </section>
+              </div>
+              <p class="sr-offer-note">No expiration dates. No fine print. Just say the word.</p>
             </div>
+            <footer class="sr-scene-foot">
+              <span class="sr-foot-note" id="srClaimCount">0 claimed</span>
+              <button class="sr-btn sr-btn--primary" type="button" data-next="${nextOf('offerings')}">To the peace treaty <span aria-hidden="true">→</span></button>
+            </footer>
+          </div>
+        </section>
 
-            ${coupons.length > 0 ? `
-              <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-bottom:28px;">
-                ${coupons.map((cp) => `
-                  <button type="button" class="sr-arsenal-btn sr-bonus-coupon" title="${esc(cp.desc || '')}">
-                    ${esc(cp.icon || '🎟️')} ${esc(cp.title)}
-                  </button>
-                `).join('')}
-              </div>
-            ` : ''}
-
-            <div class="sr-treaty-parchment" id="srTreatyCard">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
-                <span style="font-size:11px; font-weight:800; letter-spacing:0.16em; text-transform:uppercase; color:var(--sr-rose);">Official Peace Treaty</span>
-                <span style="font-size:12px; color:#566370;">Between ${esc(recipientName)} &amp; ${esc(senderName)}</span>
-              </div>
-              <h3 style="font-family:var(--sr-display); font-size:1.5rem; margin:0 0 14px; color:#2B343D;">A Gentle Pact Moving Forward</h3>
-
-              ${treatyClauses.map((c, i) => `
-                <div class="sr-treaty-clause">
-                  <strong style="color:var(--sr-gold);">${i + 1}.</strong>
-                  <span>${esc(c)}</span>
-                </div>
-              `).join('')}
-
-              <div class="sr-sig-wrap">
-                <canvas class="sr-sig-canvas" id="srSigCanvas"></canvas>
-                <div class="sr-sig-hint" id="srSigHint">Sign softly here in ink (or tap Sign &amp; Seal below)</div>
-              </div>
-
-              <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
-                <div style="display:flex; gap:8px;">
-                  <button type="button" class="sr-cta-secondary" id="srSigClear">Clear</button>
-                  <button type="button" class="sr-cta-secondary" id="srQuickSign">✍️ Quick Sign</button>
-                </div>
-                <button type="button" class="sr-cta-primary" id="srSealTreatyBtn">🕊️ Seal Our Peace Treaty</button>
-              </div>
-
-              <div class="sr-sealed-banner" id="srSealedBanner" style="display:none;">
-                <div style="font-size:28px; margin-bottom:6px;">🕊️✨🌹</div>
-                <div style="font-family:var(--sr-display); font-size:1.35rem; font-weight:700; color:#2B343D; margin-bottom:6px;">
-                  Peace Sealed With Warmth
-                </div>
-                <p style="font-family:var(--sr-serif); font-style:italic; font-size:1.08rem; color:#566370; margin:0 0 14px;">
-                  Thank you for your grace, ${esc(recipientName)}. The rain has cleared — ${esc(senderName)} is always in your corner.
-                </p>
-                <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-                  <button type="button" class="sr-cta-primary" id="srSaveKeepsakeBtn">Save Peace Keepsake</button>
-                  <button type="button" class="sr-cta-secondary" id="srReplayBtn">↺ Replay From Start</button>
-                </div>
-              </div>
+        <section class="sr-scene sr-treaty-scene" data-chapter="treaty" aria-label="Final chapter, dawn and the peace treaty" aria-hidden="true">
+          <div class="sr-shell">
+            <div class="sr-scene-head sr-head-center">
+              <p class="sr-kicker"><span class="sr-kicker-line"></span>Chapter <span class="sr-roman" data-roman></span> <span class="sr-kicker-dot">·</span> dawn</p>
+              <h2 class="sr-h2">If you'll have it,<br /><em>a peace treaty.</em></h2>
+              <p class="sr-lead">Not to sign away how you feel. Just a promise in writing, for the days words get loud.</p>
             </div>
-            <div class="sr-page-actions">
-              <button type="button" class="sr-cta-secondary" id="srFinalReplayBtn">↺ Replay Keepsake</button>
+            <div class="sr-scene-body sr-treaty-body">
+              <article class="sr-treaty" id="srTreatyCard">
+                <div class="sr-treaty-top">
+                  <span class="sr-treaty-mark" aria-hidden="true">✦</span>
+                  <div>
+                    <span class="sr-treaty-eyebrow">The Peace Treaty</span>
+                    <span class="sr-treaty-parties">between ${esc(recipient)} &amp; ${esc(sender)}</span>
+                  </div>
+                  <span class="sr-treaty-no" data-chapter-no>No. 08</span>
+                </div>
+                <p class="sr-treaty-preamble">On this night, after the rain, we agree to the following — not because we are perfect, but because we are worth repairing.</p>
+                <ol class="sr-treaty-clauses">${treatyList}</ol>
+                <div class="sr-treaty-signatures">
+                  <div class="sr-sig-block">
+                    <span class="sr-sig-script">${esc(sender)}</span>
+                    <span class="sr-sig-line"></span>
+                    <span class="sr-sig-label">offered by</span>
+                  </div>
+                  <div class="sr-sig-block sr-sig-block--accept">
+                    <canvas class="sr-sig-canvas" id="srSigCanvas" aria-label="Sign your name if you want to"></canvas>
+                    <span class="sr-sig-line"></span>
+                    <span class="sr-sig-label">accepted by ${esc(recipient)}</span>
+                  </div>
+                </div>
+                <div class="sr-treaty-actions" id="srTreatyActions">
+                  <button class="sr-btn sr-btn--ghost sr-btn--small" type="button" id="srSigClear">Clear</button>
+                  <button class="sr-btn sr-btn--ghost sr-btn--small" type="button" id="srQuickSign">Use my name</button>
+                  <button class="sr-btn sr-btn--primary" type="button" id="srSealTreaty">Seal the treaty</button>
+                </div>
+                <div class="sr-treaty-sealed" id="srSealedBanner" hidden>
+                  <span class="sr-sealed-star" aria-hidden="true">✦</span>
+                  <h3>The light is back on.</h3>
+                  <p>Not because the storm never happened — because you stayed long enough to see it pass.</p>
+                  <p class="sr-sealed-small">Whatever you decide next, thank you for reading this far.</p>
+                  <div class="sr-sealed-actions">
+                    <button class="sr-btn sr-btn--primary" type="button" id="srSaveKeepsake">Save the keepsake</button>
+                    <button class="sr-btn sr-btn--ghost" type="button" id="srReplay">Read it again</button>
+                  </div>
+                </div>
+                <span class="sr-treaty-wax" aria-hidden="true">✦</span>
+              </article>
             </div>
+            <footer class="sr-scene-foot sr-scene-foot--quiet">
+              <span class="sr-foot-note">No pressure. Only presence.</span>
+            </footer>
           </div>
         </section>
       </main>
+
+      <div class="sr-sr-only" id="srAnnouncer" aria-live="polite"></div>
+      <div class="sr-toast" id="srToast" role="status" aria-live="polite"></div>
     </div>
   `;
 
-  const rootEl = container.querySelector('#srRoot');
-  const gateLayer = container.querySelector('#srGateLayer');
-  const storyLayer = container.querySelector('#srStoryLayer');
-  const envelope = container.querySelector('#srEnvelope');
-  const frostedMist = container.querySelector('#srFrostedMist');
+  const root = container.querySelector('#srRoot');
+  const worldHost = container.querySelector('#srWorld');
   const musicMount = container.querySelector('#srMusicMount');
+  const announcer = container.querySelector('#srAnnouncer');
+  const toast = container.querySelector('#srToast');
+  const scenes = Array.from(container.querySelectorAll('.sr-scene'));
+  const dotsNav = container.querySelector('#srDots');
 
-  // Music Player
+  // Convert page coordinates into the WebGL canvas's clip space, so effects
+  // land in the right place inside the studio preview as well as full-screen.
+  function toSceneNdc(clientX, clientY) {
+    const r = worldHost?.getBoundingClientRect();
+    if (!r || r.width < 2 || r.height < 2) return [0, 0];
+    return [
+      ((clientX - r.left) / r.width) * 2 - 1,
+      -(((clientY - r.top) / r.height) * 2 - 1),
+    ];
+  }
+
+  const keyToIndex = new Map(scenes.map((el, i) => [el.getAttribute('data-chapter'), i]));
+  const totalScenes = scenes.length;
+
+  // Number the chapters and dots from the actual scenes present.
+  scenes.forEach((scene, i) => {
+    const num = romanFor(i);
+    const key = scene.getAttribute('data-chapter');
+    scene.querySelectorAll('[data-roman]').forEach((el) => { el.textContent = num; });
+    scene.querySelectorAll('[data-chapter-no]').forEach((el) => { el.textContent = `No. ${ordinal(i)}`; });
+    scene.setAttribute('aria-label', `Chapter ${i + 1}, ${chapterName(key)}`);
+  });
+
+  scenes.forEach((scene, i) => {
+    const key = scene.getAttribute('data-chapter');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `sr-dot${i === 0 ? ' is-active' : ''}`;
+    btn.setAttribute('data-goto', key);
+    btn.setAttribute('aria-label', `Chapter ${romanFor(i)}, ${chapterName(key)}`);
+    btn.setAttribute('aria-current', i === 0 ? 'step' : 'false');
+    btn.disabled = i !== 0;
+    dotsNav.appendChild(btn);
+  });
+
+  function chapterName(key) {
+    return {
+      gate: 'the storm',
+      letter: 'the letter',
+      stars: 'true north',
+      lanterns: 'promises',
+      memories: 'keepsakes',
+      vent: 'the storm jar',
+      offerings: 'small reparations',
+      treaty: 'dawn',
+    }[key] || 'chapter';
+  }
+
+  // Music player (kept from the original template; same saved fields).
   initMusicPlayer(musicMount, {
     src: data.audioSrc || '/audio/alfaaz.mp3',
     title: data.audioTitle || 'Alfaaz - Hamza Malik & Zain Zohaib',
-    subtitle: data.audioSubtitle || "I'M SO SORRY"
+    subtitle: data.audioSubtitle || "I'M SO SORRY",
+    polaroids,
   });
 
-  // Shared Web Audio chime/vent SFX
+  // Three.js world
+  const engine = createSorryThreeScene(worldHost, {
+    onLightning: (strength) => {
+      if (isEditor) return;
+      const el = container.querySelector('#srLightning');
+      if (!el) return;
+      gsap.killTweensOf(el);
+      gsap.fromTo(el, { opacity: 0 }, {
+        opacity: Math.min(0.72, 0.3 + strength * 0.32),
+        duration: 0.06,
+        yoyo: true,
+        repeat: 1,
+        ease: 'power2.out',
+      });
+    },
+  });
+  if (engine.isFallback) root.setAttribute('data-webgl', 'off');
+
   let audioCtx = null;
-  function playFx(kind = 'chime') {
+  function ensureAudio() {
+    if (isEditor) return null;
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
+      if (!Ctx) return null;
       if (!audioCtx) audioCtx = new Ctx();
       if (audioCtx.state === 'suspended') audioCtx.resume();
-      const now = audioCtx.currentTime;
-      if (kind === 'chime' || kind === 'victory') {
-        const freqs = kind === 'victory' ? [440, 554.37, 659.25, 880] : [523.25, 659.25, 783.99];
-        freqs.forEach((f, i) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(f, now + i * 0.06);
-          gain.gain.setValueAtTime(0.08, now + i * 0.06);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.06 + 0.45);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now + i * 0.06);
-          osc.stop(now + i * 0.06 + 0.5);
-        });
-      } else {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = kind === 'whack' ? 'sawtooth' : 'triangle';
-        osc.frequency.setValueAtTime(kind === 'punch' ? 140 : 320, now);
-        osc.frequency.exponentialRampToValueAtTime(kind === 'boing' ? 400 : 65, now + 0.16);
-        gain.gain.setValueAtTime(0.18, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.2);
-      }
-    } catch {}
-  }
-
-  // Lightweight 60fps Canvas: Cool Raindrops -> Warm Golden Light Motes
-  const ambientCanvas = container.querySelector('#srAmbientCanvas');
-  const ctx = ambientCanvas?.getContext('2d');
-  let warmthLevel = 0;
-  let rafId = null;
-  const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
-  const drops = Array.from({ length: 42 }, () => ({
-    x: Math.random(),
-    y: Math.random(),
-    len: 10 + Math.random() * 16,
-    speed: 0.45 + Math.random() * 0.55,
-    alpha: 0.14 + Math.random() * 0.2
-  }));
-
-  const motes = Array.from({ length: 34 }, () => ({
-    x: Math.random(),
-    y: Math.random(),
-    r: 1.5 + Math.random() * 3.2,
-    vy: 0.08 + Math.random() * 0.16,
-    vx: (Math.random() - 0.5) * 0.08,
-    phase: Math.random() * Math.PI * 2,
-    alpha: 0.2 + Math.random() * 0.45
-  }));
-
-  function resizeAmbient() {
-    if (!ambientCanvas) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = ambientCanvas.clientWidth || window.innerWidth;
-    const h = ambientCanvas.clientHeight || window.innerHeight;
-    ambientCanvas.width = Math.max(1, Math.floor(w * dpr));
-    ambientCanvas.height = Math.max(1, Math.floor(h * dpr));
-    ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  resizeAmbient();
-  window.addEventListener('resize', resizeAmbient);
-
-  let lastTime = performance.now();
-  function tickAmbient(now) {
-    rafId = requestAnimationFrame(tickAmbient);
-    if (!ctx || !ambientCanvas) return;
-    const dt = Math.min(0.05, (now - lastTime) / 1000);
-    lastTime = now;
-    const w = ambientCanvas.clientWidth || window.innerWidth;
-    const h = ambientCanvas.clientHeight || window.innerHeight;
-    ctx.clearRect(0, 0, w, h);
-
-    // Rain fades out as warmth increases
-    const rainOpacity = Math.max(0, 1 - warmthLevel * 0.45);
-    if (rainOpacity > 0.05) {
-      ctx.strokeStyle = 'rgba(138, 155, 168, 0.48)';
-      ctx.lineWidth = 1.1;
-      for (const d of drops) {
-        if (!prefersReducedMotion) {
-          d.y += d.speed * dt;
-          d.x -= d.speed * 0.12 * dt;
-          if (d.y > 1.05) { d.y = -0.05; d.x = Math.random(); }
-          if (d.x < -0.05) d.x = 1.05;
-        }
-        ctx.globalAlpha = d.alpha * rainOpacity;
-        ctx.beginPath();
-        ctx.moveTo(d.x * w, d.y * h);
-        ctx.lineTo(d.x * w - 3, d.y * h + d.len);
-        ctx.stroke();
-      }
-    }
-
-    // Warm golden light motes emerge as warmth grows
-    const moteOpacity = Math.min(1, warmthLevel * 0.35);
-    if (moteOpacity > 0.05) {
-      for (const m of motes) {
-        if (!prefersReducedMotion) {
-          m.y -= m.vy * dt;
-          m.x += Math.sin(now * 0.001 + m.phase) * 0.02 * dt + m.vx * dt;
-          if (m.y < -0.05) { m.y = 1.05; m.x = Math.random(); }
-        }
-        ctx.globalAlpha = m.alpha * moteOpacity;
-        ctx.fillStyle = m.phase > 3.1 ? '#C85A72' : '#C59B5F';
-        ctx.beginPath();
-        ctx.arc(m.x * w, m.y * h, m.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    ctx.globalAlpha = 1;
-  }
-  rafId = requestAnimationFrame(tickAmbient);
-
-  // Persistent continuous 3D depth backdrop (morphs from cool rain slate to warm sunrise rose/gold)
-  const backdrop3d = mountContinuous3DBackdrop(container.querySelector('#srWebglHost'), {
-    alpha: true,
-    isDark: false,
-    bgHex: 0xeef1f4,
-    fogHex: 0xeef1f4,
-    keyHex: 0xcbd5e1,
-    fillHex: 0x5e82ad,
-    particleHex: 0x7b96b8,
-    accentHex: 0xb089c4,
-    particleCount: 150,
-    particleSize: 0.34,
-    particleOpacity: 0.72,
-    orbRadius: 3.4,
-    orbOpacity: 0.22
-  });
-
-  function setWarmth(level) {
-    warmthLevel = Math.max(warmthLevel, Math.min(4, level));
-    rootEl?.setAttribute('data-warmth', String(warmthLevel));
-    backdrop3d.setChapter(warmthLevel);
-    if (warmthLevel >= 3) {
-      backdrop3d.setPalette({ bgHex: 0xfff7ee, keyHex: 0xffe4bd, fillHex: 0xe59a4c, particleHex: 0xd98a2b, accentHex: 0xc85a72 });
-    } else if (warmthLevel >= 2) {
-      backdrop3d.setPalette({ bgHex: 0xf9f2ec, keyHex: 0xf7e6dc, fillHex: 0xc85a72, particleHex: 0xda788f, accentHex: 0xe5a46c });
-    } else if (warmthLevel >= 1) {
-      backdrop3d.setPalette({ bgHex: 0xeff0f5, keyHex: 0xd8dce8, fillHex: 0x8f9cc4, particleHex: 0x9aa6c8, accentHex: 0xd495a8 });
+      return audioCtx;
+    } catch {
+      return null;
     }
   }
 
-  // Letter illumination (auto-plays smoothly on Confession Page entry + stationery scroll + Illuminate All button)
-  const stationeryBox = container.querySelector('.sr-stationery');
-  const wordEls = Array.from(container.querySelectorAll('.sr-word'));
-  const scrollParent = findScrollParent(container);
-  const isWindowScroll = scrollParent === window;
-  let letterAutoTimer = null;
-  let letterForceLit = false;
-
-  function playLetterIllumination() {
-    clearInterval(letterAutoTimer);
-    if (letterForceLit) {
-      wordEls.forEach((w) => w.classList.add('lit'));
-      return;
-    }
-    let idx = 0;
-    const step = Math.max(1, Math.ceil(wordEls.length / 42));
-    letterAutoTimer = setInterval(() => {
-      if (letterForceLit) {
-        clearInterval(letterAutoTimer);
-        return;
-      }
-      idx = Math.min(wordEls.length, idx + step);
-      for (let i = 0; i < idx; i++) wordEls[i]?.classList.add('lit');
-      if (idx >= wordEls.length) clearInterval(letterAutoTimer);
-    }, 45);
-  }
-
-  stationeryBox?.addEventListener('scroll', () => {
-    if (letterForceLit || !stationeryBox) return;
-    const maxS = Math.max(1, stationeryBox.scrollHeight - stationeryBox.clientHeight);
-    const p = Math.min(1, Math.max(0.25, stationeryBox.scrollTop / maxS));
-    const litCount = Math.round(p * wordEls.length);
-    wordEls.forEach((w, i) => { if (i < litCount) w.classList.add('lit'); });
-  }, { passive: true });
-
-  container.querySelector('#srRevealLetterBtn')?.addEventListener('click', () => {
-    letterForceLit = true;
-    clearInterval(letterAutoTimer);
-    wordEls.forEach((w) => w.classList.add('lit'));
-    playFx('chime');
-  });
-
-  // Dynamic Multi-Page Controller (No Progress Bar, Forward-Only, Replay at Last)
-  const srPages = Array.from(container.querySelectorAll('[data-sr-page]'));
-  let currentSrPage = 0;
-  let srTransitioning = false;
-
-  function getSrPageEl(pageNum) {
-    return srPages.find((el) => Number(el.getAttribute('data-sr-page')) === Number(pageNum)) || null;
-  }
-
-  function goToSrPage(targetNum, allowReplay = false) {
-    const nextNum = Number(targetNum);
-    const nextEl = getSrPageEl(nextNum);
-    const prevEl = getSrPageEl(currentSrPage);
-    if (!nextEl || srTransitioning || nextNum === currentSrPage) return;
-    if (!allowReplay && nextNum < currentSrPage) return;
-
-    srTransitioning = true;
-    currentSrPage = nextNum;
-
-    if (nextNum === 0) {
-      warmthLevel = 0;
-      rootEl?.setAttribute('data-warmth', '0');
-      backdrop3d.setChapter(0);
-      backdrop3d.setPalette({ bgHex: 0xeef1f4, keyHex: 0xcbd5e1, fillHex: 0x5e82ad, particleHex: 0x7b96b8, accentHex: 0xb089c4 });
-      frostedMist?.classList.remove('cleared');
-      envelope?.classList.remove('is-opening');
-    } else {
-      setWarmth(Math.min(4, Math.max(warmthLevel, nextNum === 5 ? 4 : Math.min(3, nextNum))));
-      backdrop3d.triggerPulse(1.1);
-    }
-
-    const scrollTopNow = () => {
-      if (isWindowScroll) window.scrollTo({ top: 0 });
-      else scrollParent.scrollTop = 0;
+  function playFx(kind = 'soft') {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const note = (freq, at, dur = 0.7, type = 'sine', level = 0.05) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now + at);
+      gain.gain.setValueAtTime(0.0001, now + at);
+      gain.gain.exponentialRampToValueAtTime(level, now + at + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + at + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + at);
+      osc.stop(now + at + dur + 0.05);
     };
+    if (kind === 'gate') {
+      [261.63, 329.63, 392, 523.25, 659.25].forEach((f, i) => note(f, i * 0.09, 1.1, 'sine', 0.045));
+    } else if (kind === 'star') {
+      note(523.25, 0, 0.8, 'sine', 0.035);
+      note(783.99, 0.04, 0.9, 'sine', 0.025);
+    } else if (kind === 'lantern') {
+      note(392, 0, 0.9, 'sine', 0.035);
+      note(587.33, 0.07, 1.0, 'sine', 0.02);
+    } else if (kind === 'stamp') {
+      note(196, 0, 0.16, 'triangle', 0.06);
+      note(146.83, 0.03, 0.2, 'sine', 0.04);
+    } else if (kind === 'thud') {
+      note(110, 0, 0.18, 'sawtooth', 0.045);
+      note(82, 0.02, 0.22, 'triangle', 0.05);
+    } else if (kind === 'seal') {
+      [261.63, 329.63, 392, 523.25].forEach((f, i) => note(f, i * 0.12, 1.4, 'sine', 0.045));
+    } else {
+      note(440, 0, 0.4, 'sine', 0.03);
+    }
+  }
 
-    gsap.to(prevEl, {
+  function announce(message) {
+    if (announcer) announcer.textContent = message;
+  }
+
+  let toastTimer = null;
+  function showToast(message) {
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2600);
+  }
+
+  // Navigation state
+  let currentKey = 'gate';
+  let currentIndex = 0;
+  let maxIndex = 0;
+  let transitioning = false;
+  let visited = new Set(['gate']);
+
+  function envFor(key) {
+    return {
+      gate: { storm: 1, warmth: 0 },
+      letter: { storm: 0.08, warmth: 0.18 },
+      stars: { storm: 0.02, warmth: 0.24 },
+      lanterns: { storm: 0.02, warmth: 0.34 },
+      memories: { storm: 0, warmth: 0.44 },
+      vent: { storm: 0.22, warmth: 0.34 },
+      offerings: { storm: 0, warmth: 0.58 },
+      treaty: { storm: 0, warmth: 1 },
+    }[key] || { storm: 0, warmth: 0.4 };
+  }
+
+  function applyEnv(key) {
+    const env = envFor(key);
+    engine.setStorm(env.storm);
+    engine.setWarmth(env.warmth);
+    engine.setChapter(key);
+  }
+
+  function updateDots() {
+    Array.from(dotsNav.children).forEach((btn, i) => {
+      btn.classList.toggle('is-active', i === currentIndex);
+      btn.classList.toggle('is-visited', visited.has(scenes[i].getAttribute('data-chapter')));
+      btn.disabled = !visited.has(scenes[i].getAttribute('data-chapter')) && i > maxIndex;
+      btn.setAttribute('aria-current', i === currentIndex ? 'step' : 'false');
+    });
+  }
+
+  function prepareScene(key) {
+    const scene = scenes.find((s) => s.getAttribute('data-chapter') === key);
+    if (!scene) return;
+    scene.querySelectorAll('.sr-scene-body').forEach((b) => { b.scrollTop = 0; });
+    if (key === 'letter') revealLetter();
+    if (key === 'stars') {
+      updateStarProgress();
+      if (litStars.size === reasons.length) {
+        const nextBtn = scene.querySelector('[data-next]');
+        if (nextBtn) nextBtn.disabled = false;
+      }
+    }
+    if (key === 'lanterns') updatePromiseProgress();
+    if (key === 'offerings') updateClaimCount();
+    if (key === 'treaty') {
+      requestAnimationFrame(() => {
+        resizeSigCanvas();
+        try { document.fonts?.ready?.then(() => { if (sigMode === 'name') drawNameSignature(); }); } catch {}
+      });
+    }
+  }
+
+  function goToKey(key, options = {}) {
+    if (!key || transitioning) return;
+    const nextIndex = keyToIndex.get(key);
+    if (typeof nextIndex !== 'number') return;
+    if (!options.force && nextIndex <= currentIndex && key !== currentKey) return;
+    if (nextIndex === currentIndex) return;
+
+    const oldScene = scenes[currentIndex];
+    const newScene = scenes[nextIndex];
+    transitioning = true;
+    oldScene.style.pointerEvents = 'none';
+    currentKey = key;
+    currentIndex = nextIndex;
+    maxIndex = Math.max(maxIndex, nextIndex);
+    visited.add(key);
+    root.setAttribute('data-chapter', key);
+    root.setAttribute('data-weather', key === 'gate' ? 'storm' : (envFor(key).warmth > 0.6 ? 'dawn' : 'calm'));
+    applyEnv(key);
+
+    const wash = container.querySelector('#srBeamWash');
+    if (wash && !reduceMotion) {
+      gsap.killTweensOf(wash);
+      gsap.fromTo(wash, { opacity: 0, xPercent: -35 }, {
+        opacity: 1,
+        xPercent: 35,
+        duration: 0.8,
+        ease: 'power2.inOut',
+        onComplete: () => gsap.to(wash, { opacity: 0, duration: 0.35 }),
+      });
+    }
+
+    gsap.killTweensOf(oldScene);
+    gsap.to(oldScene, {
       opacity: 0,
-      y: allowReplay ? 18 : -22,
-      scale: 0.96,
-      duration: 0.28,
+      y: -22,
+      filter: 'blur(6px)',
+      duration: reduceMotion ? 0.01 : 0.42,
       ease: 'power2.in',
       onComplete: () => {
-        if (prevEl === gateLayer) gateLayer.style.display = 'none';
-        else prevEl.classList.remove('is-active-page');
-        prevEl.style.opacity = '';
-        prevEl.style.transform = '';
-
-        if (nextEl === gateLayer) gateLayer.style.display = 'flex';
-        else nextEl.classList.add('is-active-page');
-
-        scrollTopNow();
-        if (nextNum === 1) playLetterIllumination();
-        if (nextNum === 5) resizeSigCanvas();
-
-        gsap.fromTo(
-          nextEl,
-          { opacity: 0, y: allowReplay ? -16 : 30, scale: 1.02 },
-          {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            duration: 0.5,
-            ease: 'power3.out',
-            onComplete: () => {
-              srTransitioning = false;
-            }
-          }
-        );
-      }
+        oldScene.classList.remove('is-active');
+        oldScene.setAttribute('aria-hidden', 'true');
+        oldScene.style.pointerEvents = 'none';
+      },
     });
-  }
 
-  // Chapter 1: Open Sealed Letter (Wax Seal click, mist wipe, or fallback button)
-  let isOpened = false;
-  function openKeepsake() {
-    if (isOpened) return;
-    isOpened = true;
-    playFx('chime');
-    setWarmth(1);
-    frostedMist?.classList.add('cleared');
-    envelope?.classList.add('is-opening');
-
-    const audioEl = musicMount?.querySelector('audio');
-    if (audioEl && audioEl.paused && !isEditorMode) {
-      audioEl.play().catch(() => {});
+    newScene.classList.add('is-active');
+    newScene.setAttribute('aria-hidden', 'false');
+    newScene.style.pointerEvents = 'auto';
+    gsap.fromTo(newScene, { opacity: 0, y: 28 }, {
+      opacity: 1,
+      y: 0,
+      filter: 'blur(0px)',
+      duration: reduceMotion ? 0.01 : 0.75,
+      delay: reduceMotion ? 0 : 0.16,
+      ease: 'power3.out',
+      onComplete: () => {
+        transitioning = false;
+        prepareScene(key);
+      },
+    });
+    updateDots();
+    announce(`Chapter ${romanFor(nextIndex)}. ${chapterName(key)}.`);
+    if (options.focus !== false) {
+      try { newScene.querySelector('button:not([disabled]), canvas')?.focus?.({ preventScroll: true }); } catch {}
     }
-    setTimeout(() => goToSrPage(1), 420);
   }
 
-  container.querySelector('#srWaxSeal')?.addEventListener('click', openKeepsake);
-  container.querySelector('#srBreakSealBtn')?.addEventListener('click', openKeepsake);
-  container.querySelectorAll('[data-sr-next]').forEach((btn) => {
+  dotsNav.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-goto]');
+    if (!btn || btn.disabled) return;
+    const key = btn.getAttribute('data-goto');
+    const idx = keyToIndex.get(key);
+    if (typeof idx === 'number' && idx < currentIndex) goToKey(key, { force: true });
+  });
+
+  container.querySelectorAll('[data-next]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      playFx('chime');
-      goToSrPage(Number(btn.getAttribute('data-sr-next')));
+      const next = btn.getAttribute('data-next');
+      if (next) goToKey(next);
     });
   });
 
-  // Wipe mist gesture on envelope
-  let mistWipeDistance = 0;
-  envelope?.addEventListener('pointermove', (e) => {
-    if (e.buttons === 0 && e.pointerType === 'mouse') return;
-    mistWipeDistance += Math.abs(e.movementX || 4) + Math.abs(e.movementY || 4);
-    if (mistWipeDistance > 90 && !isOpened) {
-      openKeepsake();
+  // Start the world in the storm.
+  engine.setChapter('gate');
+  engine.setStorm(1);
+  engine.setWarmth(0);
+  engine.setStarsLit(0);
+  const lanternTimer = setTimeout(() => engine.setLanterns(true), 3200);
+
+  // ------- Gate: press and hold to keep the light -------
+  const lampBtn = container.querySelector('#srLampBtn');
+  const lampArc = container.querySelector('#srLampArc');
+  const lampHint = container.querySelector('#srLampHint');
+  const skipGate = container.querySelector('#srSkipGate');
+  let holdProgress = 0;
+  let holding = false;
+  let gateOpen = false;
+  let holdRaf = 0;
+  let lastHoldTime = 0;
+  let gateTimer = null;
+  let gateClickTimer = null;
+  let skipTimer = null;
+
+  function renderHold() {
+    if (lampArc) lampArc.style.strokeDashoffset = String(1 - holdProgress);
+    if (lampBtn) lampBtn.style.setProperty('--hold', holdProgress.toFixed(3));
+    engine.setStorm(Math.max(0, 1 - holdProgress * 0.96));
+    engine.setWarmth(holdProgress * 0.14);
+    if (lampHint) {
+      lampHint.textContent = holdProgress >= 1
+        ? 'There you are.'
+        : holdProgress > 0.55
+          ? 'Almost. Stay with me.'
+          : holdProgress > 0.12
+            ? 'Keep holding. The rain is thinning.'
+            : 'Keep the light on for me.';
     }
-  });
-
-  // Chapter 3: Botanical Blooming Rose & Warming Sky
-  const mendedSet = new Set();
-  const mendCards = Array.from(container.querySelectorAll('.sr-mend-card'));
-  const rosePetals = Array.from(container.querySelectorAll('.sr-rose-petal'));
-  const mendStatusEl = container.querySelector('#srMendStatus');
-
-  function mendIndex(idx) {
-    if (idx < 0 || idx >= kintsugiItems.length || mendedSet.has(idx)) return;
-    mendedSet.add(idx);
-    mendCards[idx]?.classList.add('mended');
-    rosePetals[idx]?.classList.add('is-bloomed');
-    playFx('chime');
-    backdrop3d.triggerPulse(1.1);
-
-    const count = mendedSet.size;
-    if (mendStatusEl) {
-      mendStatusEl.textContent = count === kintsugiItems.length
-        ? 'The rose is in full bloom 🌹'
-        : `${count} of ${kintsugiItems.length} petals bloomed`;
-    }
-
-    const ratio = count / Math.max(1, kintsugiItems.length);
-    if (ratio >= 0.75) setWarmth(3);
-    else if (ratio >= 0.25) setWarmth(2);
-
-    // Extra warm motes burst
-    motes.forEach((m) => { m.alpha = Math.min(0.85, m.alpha + 0.12); });
   }
 
-  mendCards.forEach((card) => {
-    card.addEventListener('click', () => {
-      mendIndex(Number(card.getAttribute('data-mend-idx')));
-    });
-  });
+  function holdTick(now) {
+    if (!holding) return;
+    if (!lastHoldTime) lastHoldTime = now;
+    const dt = Math.min(0.05, (now - lastHoldTime) / 1000);
+    lastHoldTime = now;
+    holdProgress = Math.min(1, holdProgress + dt / 1.7);
+    renderHold();
+    if (holdProgress >= 1) {
+      finishGate();
+      return;
+    }
+    holdRaf = requestAnimationFrame(holdTick);
+  }
 
-  container.querySelector('#srKintsugiHeart')?.addEventListener('click', () => {
-    const nextIdx = kintsugiItems.findIndex((_, i) => !mendedSet.has(i));
-    if (nextIdx !== -1) mendIndex(nextIdx);
-  });
+  function startHold(e) {
+    if (gateOpen) return;
+    if (e?.type === 'keydown' && e.repeat) return;
+    if (e?.button !== undefined && e.button !== 0 && e.pointerType !== 'touch') return;
+    if (e?.cancelable) e.preventDefault();
+    holding = true;
+    lastHoldTime = 0;
+    lampBtn?.classList.add('is-holding');
+    playFx('soft');
+    if (!holdRaf) holdRaf = requestAnimationFrame(holdTick);
+  }
 
-  container.querySelector('#srMendAllBtn')?.addEventListener('click', () => {
-    kintsugiItems.forEach((_, idx) => {
-      setTimeout(() => mendIndex(idx), idx * 120);
-    });
-  });
+  function stopHold() {
+    if (!holding) return;
+    holding = false;
+    holdRaf = 0;
+    lampBtn?.classList.remove('is-holding');
+    if (!gateOpen) {
+      holdProgress = 0;
+      if (lampArc) lampArc.style.strokeDashoffset = '1';
+      if (lampBtn) lampBtn.style.setProperty('--hold', '0');
+      engine.setStorm(1);
+      engine.setWarmth(0);
+      if (lampHint) lampHint.textContent = 'Keep the light on for me.';
+    }
+  }
 
-  // Chapter 4: Taped Flip Polaroids
-  container.querySelectorAll('.sr-pol').forEach((pol) => {
-    pol.addEventListener('click', () => {
-      pol.classList.toggle('flipped');
-      playFx('chime');
-    });
-    pol.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        pol.classList.toggle('flipped');
-        playFx('chime');
+  function finishGate() {
+    if (gateOpen) return;
+    gateOpen = true;
+    holding = false;
+    holdRaf = 0;
+    holdProgress = 1;
+    renderHold();
+    lampBtn?.classList.add('is-open');
+    root.setAttribute('data-weather', 'clearing');
+    engine.setStorm(0);
+    engine.setWarmth(0.16);
+    engine.setLanterns(true);
+    playFx('gate');
+    announce('The light is on. The letter is waiting.');
+    if (lampHint) lampHint.textContent = 'There you are.';
+    if (skipGate) {
+      skipGate.innerHTML = 'open the letter <span aria-hidden="true">→</span>';
+      skipGate.classList.add('is-ready');
+    }
+    washOnce();
+    gateTimer = setTimeout(() => goToKey('letter'), 2900);
+  }
+
+  function washOnce() {
+    const wash = container.querySelector('#srBeamWash');
+    if (!wash) return false;
+    gsap.fromTo(wash, { opacity: 0 }, { opacity: 0.9, duration: 0.18, yoyo: true, repeat: 1 });
+    return true;
+  }
+
+  function skipGateNow() {
+    if (gateOpen) return;
+    holdProgress = 1;
+    renderHold();
+    finishGate();
+  }
+
+  lampBtn?.addEventListener('pointerdown', startHold);
+  lampBtn?.addEventListener('keydown', (e) => {
+    if (e.key === ' ' || e.key === 'Enter') startHold(e);
+  });
+  lampBtn?.addEventListener('keyup', (e) => {
+    if (e.key === ' ' || e.key === 'Enter') stopHold();
+  });
+  window.addEventListener('pointerup', stopHold);
+  window.addEventListener('pointercancel', stopHold);
+  lampBtn?.addEventListener('contextmenu', (e) => e.preventDefault());
+  skipGate?.addEventListener('click', () => {
+    if (gateOpen) {
+      clearTimeout(gateTimer);
+      goToKey('letter');
+    } else {
+      skipGateNow();
+      gateClickTimer = setTimeout(() => { if (currentKey === 'gate') goToKey('letter'); }, 700);
+    }
+  });
+  skipTimer = setTimeout(() => skipGate?.classList.add('is-visible'), 3600);
+
+  // ------- Letter illumination -------
+  const letterText = container.querySelector('#srLetterText');
+  let letterRevealed = false;
+  function revealLetter() {
+    if (letterRevealed || !letterText) return;
+    letterRevealed = true;
+    const words = Array.from(letterText.querySelectorAll('.sr-word'));
+    if (!words.length) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      gsap.set(words, { opacity: 1, color: '#392d24' });
+      return;
+    }
+    const step = Math.min(0.016, 2.2 / Math.max(1, words.length));
+    gsap.fromTo(words,
+      { opacity: 0.14, color: '#8a7663' },
+      {
+        opacity: 1,
+        color: '#392d24',
+        duration: 0.55,
+        stagger: step,
+        ease: 'power1.out',
       }
+    );
+  }
+
+  // ------- Stars -------
+  const starNodes = Array.from(container.querySelectorAll('.sr-star'));
+  const starLinesEls = Array.from(container.querySelectorAll('.sr-compass-line'));
+  const reasonLabel = container.querySelector('#srReasonLabel');
+  const reasonText = container.querySelector('#srReasonText');
+  const starProgress = container.querySelector('#srStarProgress');
+  const starsNext = container.querySelector('#srStarsNext');
+  const lightAllBtn = container.querySelector('#srLightAll');
+  const litStars = new Set();
+  let activeStar = -1;
+
+  function updateStarProgress() {
+    if (starProgress) {
+      starProgress.textContent = litStars.size === reasons.length
+        ? 'The whole sky is lit.'
+        : `${litStars.size} of ${reasons.length} stars lit`;
+    }
+    if (starsNext) starsNext.disabled = litStars.size < reasons.length;
+  }
+
+  function lightStar(idx, silent = false) {
+    if (idx < 0 || idx >= reasons.length) return;
+    const already = litStars.has(idx);
+    litStars.add(idx);
+    activeStar = idx;
+    const node = starNodes[idx];
+    const line = starLinesEls[idx];
+    if (node) {
+      node.classList.add('is-lit');
+      node.setAttribute('aria-pressed', 'true');
+      if (!already) {
+        const rect = node.getBoundingClientRect();
+        const [nx, ny] = toSceneNdc(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        engine.burstAt(nx, ny, 0xffd18a, 10);
+      }
+    }
+    if (line) line.classList.add('is-lit');
+    if (reasonLabel) reasonLabel.textContent = `Reason ${ordinal(idx)}`;
+    if (reasonText) {
+      reasonText.textContent = reasons[idx];
+      gsap.fromTo(reasonText, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' });
+    }
+    engine.setStarsLit(litStars.size / Math.max(1, reasons.length));
+    if (!silent) playFx('star');
+    if (!already && litStars.size === reasons.length) {
+      if (starProgress) starProgress.textContent = 'The whole sky is lit.';
+      container.querySelector('#srCompass')?.classList.add('is-complete');
+      engine.setStarsLit(1);
+      playFx('gate');
+      announce('Every star is lit. You are my true north.');
+    }
+    updateStarProgress();
+  }
+
+  starNodes.forEach((node) => {
+    node.addEventListener('click', () => lightStar(Number(node.getAttribute('data-star'))));
+  });
+  lightAllBtn?.addEventListener('click', () => {
+    reasons.forEach((_, i) => {
+      setTimeout(() => lightStar(i, i !== reasons.length - 1), i * 170);
     });
   });
 
-  // Chapter 5: Optional Playful Vent Room
-  if (includeVentRoom) {
-    let anger = 100;
-    const angerVal = container.querySelector('#srAngerVal');
-    const angerFill = container.querySelector('#srAngerFill');
-    const decals = container.querySelector('#srDecals');
-    const target = container.querySelector('#srTarget');
-    const targetWrap = container.querySelector('#srTargetWrap');
+  // ------- Promises / lanterns -------
+  const promiseBtns = Array.from(container.querySelectorAll('.sr-promise'));
+  const promiseProgress = container.querySelector('#srPromiseProgress');
+  const promisesNext = container.querySelector('#srPromisesNext');
+  const releaseAllBtn = container.querySelector('#srReleaseAll');
+  const releasedPromises = new Set();
+
+  function updatePromiseProgress() {
+    if (promiseProgress) {
+      promiseProgress.textContent = releasedPromises.size === promises.length
+        ? 'Every promise is in the sky.'
+        : `${releasedPromises.size} of ${promises.length} promises in the sky`;
+    }
+    if (promisesNext) promisesNext.disabled = releasedPromises.size < promises.length;
+  }
+
+  function releasePromise(idx, silent = false) {
+    if (idx < 0 || idx >= promises.length || releasedPromises.has(idx)) return;
+    releasedPromises.add(idx);
+    const btn = promiseBtns[idx];
+    if (btn) {
+      btn.classList.add('is-released');
+      btn.setAttribute('aria-pressed', 'true');
+      const rect = btn.getBoundingClientRect();
+      const [nx, ny] = toSceneNdc(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      engine.releaseLantern(nx, ny, idx);
+      const spark = document.createElement('span');
+      spark.className = 'sr-release-spark';
+      spark.textContent = '✦';
+      const rootRect = root.getBoundingClientRect();
+      spark.style.left = `${rect.left + rect.width / 2 - rootRect.left}px`;
+      spark.style.top = `${rect.top + rect.height / 2 - rootRect.top}px`;
+      root.appendChild(spark);
+      gsap.to(spark, {
+        y: -90,
+        opacity: 0,
+        scale: 1.8,
+        duration: 1.15,
+        ease: 'power2.out',
+        onComplete: () => spark.remove(),
+      });
+    }
+    if (!silent) playFx('lantern');
+    updatePromiseProgress();
+    if (releasedPromises.size === promises.length) {
+      if (promiseProgress) promiseProgress.textContent = 'Every promise is in the sky.';
+      playFx('gate');
+      announce('Every promise has been released.');
+    }
+  }
+
+  promiseBtns.forEach((btn) => {
+    btn.addEventListener('click', () => releasePromise(Number(btn.getAttribute('data-promise'))));
+  });
+  releaseAllBtn?.addEventListener('click', () => {
+    promises.forEach((_, i) => {
+      setTimeout(() => releasePromise(i, i !== promises.length - 1), i * 260);
+    });
+  });
+
+  // ------- Photos -------
+  container.querySelectorAll('.sr-photo').forEach((photo) => {
+    photo.addEventListener('click', () => {
+      const flipped = photo.classList.toggle('is-flipped');
+      photo.setAttribute('aria-expanded', flipped ? 'true' : 'false');
+      playFx('soft');
+    });
+  });
+
+  // ------- Vent jar -------
+  if (includeVent) {
+    const jar = container.querySelector('#srJar');
+    const ventFill = container.querySelector('#srVentFill');
+    const ventVal = container.querySelector('#srVentVal');
     const ventQuote = container.querySelector('#srVentQuote');
-    const quotes = [
-      '"Okay, I deserved that 🥺"',
-      '"Still sorry, still right here."',
-      '"Feeling a little lighter?"',
-      '"Take all the time you need 🕊️"'
+    const decals = container.querySelector('#srJarDecals');
+    const jarBolt = container.querySelector('#srJarBolt');
+    const props = Array.from(container.querySelectorAll('.sr-prop'));
+    const ventQuotes = [
+      '"I deserved that."',
+      '"Still here. Still sorry."',
+      '"Take your time. I\'m not leaving."',
+      '"The weather\'s allowed to be loud."',
+      '"Okay. Breathe. I\'ve got you."',
     ];
+    let pressure = 100;
+    let ventDone = false;
 
-    function applyVentHit(emoji, fx, label) {
-      playFx(fx);
-      anger = Math.max(0, anger - 16);
-      if (angerFill) angerFill.style.width = `${anger}%`;
-      if (angerVal) angerVal.textContent = anger === 0 ? '0% CALM 🕊️' : `${anger}%`;
-
+    function ventHit(btn) {
+      if (!jar) return;
+      const emoji = btn?.getAttribute('data-emoji') || '💥';
+      const label = btn?.getAttribute('data-label') || 'BONK!';
+      engine.flashLightning(0.5);
+      playFx('thud');
+      jar.classList.remove('is-hit');
+      void jar.offsetWidth;
+      jar.classList.add('is-hit');
+      setTimeout(() => jar.classList.remove('is-hit'), 420);
+      if (jarBolt) {
+        gsap.killTweensOf(jarBolt);
+        gsap.fromTo(jarBolt, { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1.15, duration: 0.1, yoyo: true, repeat: 1, onComplete: () => gsap.to(jarBolt, { opacity: 0, duration: 0.2 }) });
+      }
       if (decals) {
         const d = document.createElement('span');
-        d.className = 'sr-decal';
         d.textContent = emoji;
         d.style.left = `${18 + Math.random() * 64}%`;
-        d.style.top = `${18 + Math.random() * 64}%`;
+        d.style.top = `${18 + Math.random() * 56}%`;
         decals.appendChild(d);
+        if (decals.children.length > 9) decals.removeChild(decals.firstElementChild);
       }
+      const float = document.createElement('span');
+      float.className = 'sr-vent-float';
+      float.textContent = label;
+      float.style.left = `${34 + Math.random() * 32}%`;
+      jar.appendChild(float);
+      gsap.to(float, { y: -46, opacity: 0, duration: 0.8, ease: 'power2.out', onComplete: () => float.remove() });
 
-      if (targetWrap) {
-        const pop = document.createElement('div');
-        pop.className = 'sr-hit-float';
-        pop.textContent = label || '-16%';
-        pop.style.left = `${30 + Math.random() * 38}%`;
-        pop.style.top = '12%';
-        targetWrap.appendChild(pop);
-        gsap.to(pop, { y: -38, opacity: 0, duration: 0.7, ease: 'power2.out', onComplete: () => pop.remove() });
+      if (ventDone) {
+        if (ventQuote) ventQuote.textContent = '"The storm\'s already out. You can just rest now."';
+        return;
       }
-      if (target) {
-        gsap.fromTo(target, { x: -8, rotation: -3 }, { x: 0, rotation: 0, duration: 0.34, ease: 'elastic.out(1, 0.35)' });
+      pressure = Math.max(0, pressure - 15);
+      if (ventFill) ventFill.style.width = `${pressure}%`;
+      if (ventVal) ventVal.textContent = pressure === 0 ? '0% — clear skies' : `${pressure}%`;
+      if (ventQuote) ventQuote.textContent = ventQuotes[Math.floor(Math.random() * ventQuotes.length)];
+      if (pressure <= 0) {
+        ventDone = true;
+        jar.classList.add('is-cleared');
+        engine.setStorm(0);
+        engine.setWarmth(0.5);
+        playFx('gate');
+        announce('The storm is out. The jar is quiet.');
       }
-      if (ventQuote) ventQuote.textContent = quotes[Math.floor(Math.random() * quotes.length)];
     }
 
-    container.querySelectorAll('.sr-arsenal-btn[data-fx]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        applyVentHit(btn.getAttribute('data-emoji'), btn.getAttribute('data-fx'), btn.getAttribute('data-label'));
-      });
-    });
-    target?.addEventListener('click', () => applyVentHit('💥', 'punch', 'BONK!'));
-    container.querySelector('#srWipe')?.addEventListener('click', () => {
-      if (decals) decals.innerHTML = '';
-      playFx('chime');
+    props.forEach((btn) => btn.addEventListener('click', () => ventHit(btn)));
+    const jarGlass = container.querySelector('.sr-jar-glass');
+    jarGlass?.addEventListener('click', () => ventHit(null));
+    jarGlass?.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      ventHit(null);
     });
   }
 
-  // Chapter 6: Tear-off Coupons & Peace Treaty
-  container.querySelectorAll('.sr-coupon').forEach((coupon) => {
-    coupon.addEventListener('click', () => {
-      const isClaimed = coupon.classList.toggle('claimed');
-      const stamp = coupon.querySelector('.sr-coupon-stamp');
-      if (stamp) stamp.textContent = isClaimed ? 'CLAIMED ✓' : 'Claim';
-      playFx('chime');
+  // ------- Offers -------
+  const offerBtns = Array.from(container.querySelectorAll('.sr-ticket'));
+  const claimCount = container.querySelector('#srClaimCount');
+  function updateClaimCount() {
+    if (!claimCount) return;
+    const n = offerBtns.filter((b) => b.classList.contains('is-claimed')).length;
+    claimCount.textContent = `${n} claimed`;
+  }
+  offerBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const claimed = btn.classList.toggle('is-claimed');
+      btn.setAttribute('aria-pressed', claimed ? 'true' : 'false');
+      playFx('stamp');
+      updateClaimCount();
+      if (claimed) {
+        const rect = btn.getBoundingClientRect();
+        const spark = document.createElement('span');
+        spark.className = 'sr-release-spark';
+        spark.textContent = '✦';
+        const rootRect = root.getBoundingClientRect();
+        spark.style.left = `${rect.left + rect.width - 18 - rootRect.left}px`;
+        spark.style.top = `${rect.top + 14 - rootRect.top}px`;
+        root.appendChild(spark);
+        gsap.to(spark, { y: -40, opacity: 0, duration: 0.8, onComplete: () => spark.remove() });
+      }
     });
   });
 
-  container.querySelectorAll('.sr-bonus-coupon').forEach((b) => {
-    b.addEventListener('click', () => {
-      b.style.borderColor = '#C59B5F';
-      b.style.background = '#FDF5E8';
-      playFx('chime');
-    });
-  });
-
+  // ------- Treaty + signature -------
+  const treatyCard = container.querySelector('#srTreatyCard');
   const sigCanvas = container.querySelector('#srSigCanvas');
-  const sigHint = container.querySelector('#srSigHint');
+  const sigHint = container.querySelector('.sr-sig-block--accept .sr-sig-label');
+  const sealBtn = container.querySelector('#srSealTreaty');
+  const sealedBanner = container.querySelector('#srSealedBanner');
+  const treatyActions = container.querySelector('#srTreatyActions');
   let sigCtx = null;
-  let drawingSig = false;
-  let hasSigned = false;
+  let sigDrawing = false;
+  let sigStrokes = [];
+  let sigCurrent = null;
+  let sigMode = 'draw';
+  let sealed = false;
+  let sigDpr = 1;
 
   function resizeSigCanvas() {
     if (!sigCanvas) return;
     const rect = sigCanvas.getBoundingClientRect();
-    if (rect.width > 0 && rect.height > 0) {
-      sigCanvas.width = rect.width;
-      sigCanvas.height = rect.height;
-      sigCtx = sigCanvas.getContext('2d');
-      if (sigCtx) {
-        sigCtx.strokeStyle = '#96344B';
-        sigCtx.lineWidth = 2.4;
-        sigCtx.lineCap = 'round';
-        sigCtx.lineJoin = 'round';
-      }
+    if (rect.width < 10 || rect.height < 10) return;
+    sigDpr = Math.min(window.devicePixelRatio || 1, 2);
+    sigCanvas.width = Math.floor(rect.width * sigDpr);
+    sigCanvas.height = Math.floor(rect.height * sigDpr);
+    sigCtx = sigCanvas.getContext('2d');
+    if (!sigCtx) return;
+    sigCtx.setTransform(sigDpr, 0, 0, sigDpr, 0, 0);
+    sigCtx.lineWidth = 2.2;
+    sigCtx.lineCap = 'round';
+    sigCtx.lineJoin = 'round';
+    sigCtx.strokeStyle = '#5b3a2a';
+    if (sigMode === 'name') drawNameSignature(false);
+    else redrawStrokes();
+  }
+
+  let sigResizeTimer = null;
+  const onSigResize = () => {
+    if (!sigCanvas?.isConnected) return;
+    clearTimeout(sigResizeTimer);
+    sigResizeTimer = setTimeout(() => {
+      if (sigCanvas?.isConnected) resizeSigCanvas();
+    }, 140);
+  };
+  window.addEventListener('resize', onSigResize);
+
+  function redrawStrokes() {
+    if (!sigCtx || !sigCanvas) return;
+    const rect = sigCanvas.getBoundingClientRect();
+    sigCtx.clearRect(0, 0, rect.width, rect.height);
+    sigCtx.strokeStyle = '#5b3a2a';
+    sigCtx.lineWidth = 2.2;
+    sigCtx.lineCap = 'round';
+    sigCtx.lineJoin = 'round';
+    for (const stroke of sigStrokes) {
+      if (!stroke.length) continue;
+      sigCtx.beginPath();
+      sigCtx.moveTo(stroke[0].x, stroke[0].y);
+      for (let i = 1; i < stroke.length; i++) sigCtx.lineTo(stroke[i].x, stroke[i].y);
+      sigCtx.stroke();
     }
   }
 
-  function getSigPos(e) {
-    const r = sigCanvas.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  function drawNameSignature(playSound = true) {
+    if (!sigCanvas) return;
+    const rect = sigCanvas.getBoundingClientRect();
+    if (rect.width < 10) return;
+    sigMode = 'name';
+    sigStrokes = [];
+    const ctx = sigCanvas.getContext('2d');
+    if (!ctx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    sigCanvas.width = Math.floor(rect.width * dpr);
+    sigCanvas.height = Math.floor(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+    const fontSize = Math.max(28, Math.min(52, rect.width * 0.12));
+    ctx.font = `600 ${fontSize}px "Great Vibes", "Dancing Script", cursive`;
+    ctx.fillStyle = '#5b3a2a';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const text = recipient;
+    // Keep long names inside the signature box.
+    const maxTextWidth = rect.width * 0.8;
+    const measured = ctx.measureText(text).width;
+    if (measured > maxTextWidth) {
+      const fitted = Math.max(18, fontSize * (maxTextWidth / measured));
+      ctx.font = `600 ${fitted}px "Great Vibes", "Dancing Script", cursive`;
+    }
+    ctx.save();
+    ctx.translate(rect.width / 2, rect.height * 0.48);
+    ctx.rotate(-0.025);
+    ctx.fillText(text, 0, 0);
+    ctx.beginPath();
+    ctx.moveTo(rect.width * 0.22, rect.height * 0.72);
+    ctx.bezierCurveTo(rect.width * 0.36, rect.height * 0.6, rect.width * 0.58, rect.height * 0.8, rect.width * 0.8, rect.height * 0.64);
+    ctx.strokeStyle = '#5b3a2a';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+    if (sigHint) sigHint.textContent = `accepted by ${recipient}`;
+    if (playSound) playFx('soft');
+  }
+
+  function getSigPoint(e) {
+    const rect = sigCanvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   }
 
   sigCanvas?.addEventListener('pointerdown', (e) => {
     if (!sigCtx) resizeSigCanvas();
     if (!sigCtx) return;
-    drawingSig = true;
-    hasSigned = true;
-    if (sigHint) sigHint.style.opacity = '0';
-    sigCanvas.setPointerCapture?.(e.pointerId);
-    const pt = getSigPos(e);
+    e.preventDefault();
+    sigMode = 'draw';
+    sigDrawing = true;
+    sigCurrent = [];
+    sigStrokes.push(sigCurrent);
+    const p = getSigPoint(e);
+    sigCurrent.push(p);
     sigCtx.beginPath();
-    sigCtx.moveTo(pt.x, pt.y);
+    sigCtx.moveTo(p.x, p.y);
+    sigCanvas.setPointerCapture?.(e.pointerId);
   });
   sigCanvas?.addEventListener('pointermove', (e) => {
-    if (!drawingSig || !sigCtx) return;
-    const pt = getSigPos(e);
-    sigCtx.lineTo(pt.x, pt.y);
+    if (!sigDrawing || !sigCtx || !sigCurrent) return;
+    const p = getSigPoint(e);
+    sigCurrent.push(p);
+    sigCtx.lineTo(p.x, p.y);
     sigCtx.stroke();
   });
-  const stopSig = () => { drawingSig = false; };
+  const stopSig = () => { sigDrawing = false; sigCurrent = null; };
   sigCanvas?.addEventListener('pointerup', stopSig);
   sigCanvas?.addEventListener('pointercancel', stopSig);
-
-  function drawFlourishSig() {
-    if (!sigCtx) resizeSigCanvas();
-    if (!sigCtx || !sigCanvas) return;
-    hasSigned = true;
-    if (sigHint) sigHint.style.opacity = '0';
-    const w = sigCanvas.width || 300;
-    const h = sigCanvas.height || 100;
-    sigCtx.beginPath();
-    sigCtx.moveTo(w * 0.22, h * 0.65);
-    sigCtx.bezierCurveTo(w * 0.35, h * 0.25, w * 0.55, h * 0.85, w * 0.78, h * 0.42);
-    sigCtx.stroke();
-  }
+  sigCanvas?.addEventListener('pointerleave', stopSig);
 
   container.querySelector('#srSigClear')?.addEventListener('click', () => {
-    if (sigCtx && sigCanvas) sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
-    hasSigned = false;
-    if (sigHint) sigHint.style.opacity = '1';
+    sigStrokes = [];
+    sigMode = 'draw';
+    if (sigCtx && sigCanvas) {
+      const rect = sigCanvas.getBoundingClientRect();
+      sigCtx.clearRect(0, 0, rect.width, rect.height);
+    }
+    playFx('soft');
   });
-  container.querySelector('#srQuickSign')?.addEventListener('click', () => {
-    drawFlourishSig();
-    playFx('chime');
-  });
+  container.querySelector('#srQuickSign')?.addEventListener('click', () => drawNameSignature(true));
 
-  const sealTreatyBtn = container.querySelector('#srSealTreatyBtn');
-  const sealedBanner = container.querySelector('#srSealedBanner');
-  sealTreatyBtn?.addEventListener('click', () => {
-    if (!hasSigned) drawFlourishSig();
-    setWarmth(4);
-    playFx('victory');
-    sealTreatyBtn.textContent = `🕊️ Sealed by ${recipientName} & ${senderName}`;
-    if (sealedBanner) sealedBanner.style.display = 'block';
-    confetti({
-      particleCount: 65,
-      spread: 75,
-      origin: { y: 0.7 },
-      colors: ['#C85A72', '#C59B5F', '#F7D8C4', '#FFFFFF']
-    });
-  });
-
-  container.querySelector('#srSaveKeepsakeBtn')?.addEventListener('click', async () => {
+  sealBtn?.addEventListener('click', () => {
+    if (sealed) return;
+    sealed = true;
+    if (sigMode !== 'name' && sigStrokes.every((s) => s.length < 2)) drawNameSignature(false);
+    treatyActions?.classList.add('is-hidden');
+    if (sealedBanner) {
+      sealedBanner.hidden = false;
+      gsap.fromTo(sealedBanner, { opacity: 0, y: 16, scale: 0.98 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: 'power3.out' });
+    }
+    treatyCard?.classList.add('is-sealed');
+    engine.setStorm(0);
+    engine.setWarmth(1);
+    engine.setStarsLit(1);
+    engine.celebrate();
+    playFx('seal');
+    announce('The treaty is sealed. The light is back on.');
     try {
-      const card = container.querySelector('#srTreatyCard');
-      if (!card) return;
-      const canvas = await html2canvas(card, { backgroundColor: '#FFF9F2', scale: 2 });
-      const link = document.createElement('a');
-      link.download = `peace-keepsake-${recipientName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
+      confetti({
+        particleCount: 90,
+        spread: 80,
+        origin: { y: 0.62 },
+        colors: ['#f3d9ae', '#e8b27a', accent, '#fff6e6'],
+        zIndex: 80,
+        disableForReducedMotion: true,
+      });
     } catch {}
   });
 
-  function resetSorryReplay() {
-    isOpened = false;
-    mistWipeDistance = 0;
-    letterForceLit = false;
-    clearInterval(letterAutoTimer);
-    wordEls.forEach((w) => w.classList.remove('lit'));
-    if (sealedBanner) sealedBanner.style.display = 'none';
-    if (sealTreatyBtn) sealTreatyBtn.textContent = '🕊️ Seal Our Peace Treaty';
-    goToSrPage(0, true);
-  }
-  container.querySelector('#srReplayBtn')?.addEventListener('click', resetSorryReplay);
-  container.querySelector('#srFinalReplayBtn')?.addEventListener('click', resetSorryReplay);
+  container.querySelector('#srSaveKeepsake')?.addEventListener('click', async () => {
+    if (!treatyCard) return;
+    try {
+      const canvas = await html2canvas(treatyCard, {
+        backgroundColor: '#f6edda',
+        scale: Math.min(2, window.devicePixelRatio || 1.5),
+        useCORS: true,
+        logging: false,
+      });
+      const link = document.createElement('a');
+      const safe = (recipient || 'us').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      link.download = `peace-treaty-${safe || 'us'}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      playFx('soft');
+    } catch {
+      showToast('The keepsake could not be saved on this device.');
+    }
+  });
 
+  container.querySelector('#srReplay')?.addEventListener('click', () => {
+    try {
+      container._cleanup?.();
+    } catch {}
+    renderSorryTemplate(container, data);
+  });
+
+  // ------- Cleanup -------
+  let cleanedUp = false;
   const cleanup = () => {
-    clearInterval(letterAutoTimer);
-    if (rafId) cancelAnimationFrame(rafId);
-    backdrop3d.destroy();
-    window.removeEventListener('resize', resizeAmbient);
+    if (cleanedUp) return;
+    cleanedUp = true;
+    clearTimeout(gateTimer);
+    clearTimeout(gateClickTimer);
+    clearTimeout(skipTimer);
+    clearTimeout(toastTimer);
+    clearTimeout(lanternTimer);
+    if (holdRaf) cancelAnimationFrame(holdRaf);
+    clearTimeout(sigResizeTimer);
+    window.removeEventListener('pointerup', stopHold);
+    window.removeEventListener('pointercancel', stopHold);
+    window.removeEventListener('resize', onSigResize);
+    // The shared music player has no teardown API; stopping the audio here
+    // prevents a previous track from surviving a replay or template switch.
+    container.querySelectorAll('audio').forEach((a) => {
+      try {
+        a.pause();
+        a.removeAttribute('src');
+        a.load();
+      } catch {}
+    });
+    gsap.killTweensOf(container.querySelectorAll('.sr-scene, #srBeamWash, #srLightning'));
+    engine.destroy();
     if (audioCtx && audioCtx.state !== 'closed') {
       audioCtx.close().catch(() => {});
       audioCtx = null;

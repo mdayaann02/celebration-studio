@@ -385,14 +385,14 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
 
   sorry: {
     id: "sorry",
-    name: "Heartfelt Apology ('I'm Sorry')",
-    badge: "Rain to Warmth Keepsake 🌧️🕯️",
-    icon: "🕊️",
-    description: "Editorial Rain-to-Warmth keepsake: rain-washed linen wax-seal opener, scroll-illuminated confession letter, interactive Kintsugi gold-mended ceramic heart, 3D flip taped polaroids, optional Vent Room, tear-off peace coupons & signed parchment treaty.",
+    name: "Heartfelt Apology ('The Lighthouse')",
+    badge: "A Sorry in Eight Lights 🕯️🌅",
+    icon: "🕯️",
+    description: "Cinematic storm-to-dawn apology: hold a lantern to calm the sea, read a letter that illuminates word by word, light a constellation of reasons, release promises as sky lanterns, flip hanging keepsakes, visit an optional storm jar, claim small reparations, and sign a peace treaty at dawn.",
     defaultTheme: {
-      primary: "#C85A72",
-      bgGradient: "linear-gradient(135deg, #EEF1F4 0%, #FFF9F2 100%)",
-      accent: "#C59B5F"
+      primary: "#C96B74",
+      bgGradient: "linear-gradient(135deg, #040C14 0%, #0D2A38 58%, #3A2A24 100%)",
+      accent: "#FFC37A"
     },
     defaultData: {
       recipientName: "My Dearest",
@@ -405,45 +405,44 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
       audioTitle: "Alfaaz - Hamza Malik & Zain Zohaib",
       audioSubtitle: "I'M SO SORRY",
       audioSrc: "/audio/alfaaz.mp3",
-      heroTitle: "I'm Really Sorry",
-      heroSubtitle: "Even the quietest rain eventually clears into morning warmth.",
-      apologyMessage: "I know I messed up, and seeing you upset hurts me more than anything. My intention was never to make you feel hurt or unheard. You mean everything to me, and I take full accountability.",
+      heroTitle: "I Let the Storm Get Loud",
+      heroSubtitle: "I'm not here to explain myself. I'm here to listen.",
+      apologyMessage: "Dearest,\n\nI know I hurt you. Not in the way a storm hurts a house — slowly, loudly, and then all at once. I've replayed the moment more times than I can count, and every version ends the same way: you deserved softer, and I gave you louder.\n\nI'm not writing this to talk you out of being upset. I'm writing it because you were right to be. I should have listened before I defended, stayed before I left, and chosen you before I chose being right.\n\nSo this is me, putting the light back where you can see it. No excuses. No hurry. Just the truth: you matter to me more than my pride ever will.",
       reasonsToForgive: [
-        "Because our bond is bigger and more precious than any silly mistake.",
-        "Because I am genuinely learning and committed to being better for you.",
-        "Because life is too short to let misunderstandings steal our joy.",
-        "Because your smile is my favorite thing in the universe, and I miss it."
+        "Because you have never once been too much — and I made you feel like you were.",
+        "Because I would rather learn how to love you better than win an argument.",
+        "Because your laughter is the sound my whole life is tuned to.",
+        "Because you deserve someone who protects your peace, not someone who tests it."
       ],
       promises: [
-        "To listen first and understand before reacting.",
-        "To never take your patience and love for granted.",
-        "To communicate openly with gentleness and honesty."
+        "I will ask what you need before I explain what I meant.",
+        "I will take your hurt seriously, even when I do not understand it yet.",
+        "I will come back and repair, not disappear until it feels easier.",
+        "I will choose us on the days it costs me something."
       ],
       penances: [
-        "Buy your favorite Iced Boba / Treat right now 🧋",
-        "30-minute soothing massage whenever you ask 💆‍♀️",
-        "Order whatever food you are craving tonight, my treat 🍕",
-        "Watch 3 chick flicks / K-dramas with zero groaning 🍿",
-        "Fold all your laundry & do your chores this weekend 🧹",
-        "Write 100 cute post-it notes of things I adore about you 📝"
+        "Your favourite boba, delivered before you have to ask 🧋",
+        "A full evening with no phone, no defence, no clock 💛",
+        "The massage, the takeaway, and the film you pick 🎬",
+        "One handwritten note for every day I made you feel small 📝"
       ],
       treatyClauses: [
-        "Party A (The Cutest Girl) is officially declared 100% Right in all past, present, and future disputes.",
-        "Party B must deliver hugs, kisses, and forehead kisses upon demand.",
-        "Permanent hoodie and jacket theft rights are granted with zero retaliation.",
-        "All future disagreements must be settled immediately with dessert and boba.",
-        "No going to sleep angry ever again — cuddles are mandatory."
+        "Party A is declared right in all past, present, and future disputes. Party B will listen before he defends.",
+        "Hurt will never be met with silence. We will come back to each other, even when it is hard.",
+        "The hoodie, the jacket, and the last bite of dessert belong to Party A, without complaint.",
+        "No going to sleep angry. We talk, we breathe, we repair. Cuddles are mandatory.",
+        "This treaty does not require forgiveness today. It only promises that tomorrow will be gentler."
       ],
       polaroids: [
-        { image: "/images/sunset.jpg", caption: "Our sunset walk... I miss your laugh so much 🌅" },
-        { image: "/images/always_you.jpg", caption: "You are the brightest light in my world 🫶" },
-        { image: "/images/pretty.jpg", caption: "I never want to see you hurt ever again ✨" }
+        { image: "/images/sunset.jpg", caption: "That evening we stayed until the sky went quiet", note: "I remember thinking: whatever happens, I want to keep coming back to this person. I still do." },
+        { image: "/images/always_you.jpg", caption: "The laugh I can hear through a phone", note: "You make the world feel less heavy just by being in it. I am sorry I made yours heavier." },
+        { image: "/images/pretty.jpg", caption: "You, completely at peace", note: "This is the version of you I want to protect. I will do better by her." }
       ],
       coupons: [
-        { icon: "🎟️", title: "Get Out of Jail Free", desc: "Win any future argument instantly with no rebuttal!" },
-        { icon: "🍫", title: "Midnight Craving Pass", desc: "Redeemable 24/7 for chocolates, snacks, or fast food." },
-        { icon: "🧸", title: "Unlimited Bear Hugs", desc: "Non-expiring voucher for long, tight, comforting hugs." },
-        { icon: "👑", title: "Queen For A Day", desc: "He must obey your every cute command for 24 hours." }
+        { icon: "🎟️", title: "One Free \"You Were Right\"", desc: "Win any future argument instantly. No rebuttal. No footnote." },
+        { icon: "🍫", title: "Midnight Craving Pass", desc: "Redeemable 24/7 for chocolate, snacks, or a very late drive." },
+        { icon: "🧸", title: "Unlimited Bear Hugs", desc: "Non-expiring. Long, tight, and absolutely no questions asked." },
+        { icon: "👑", title: "Queen For A Day", desc: "Your every gentle wish becomes his command for twenty-four hours." }
       ]
     }
   },
