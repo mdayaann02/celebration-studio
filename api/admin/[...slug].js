@@ -14,8 +14,12 @@ export default async function handler(req, res) {
     noStore: true
   })) return;
 
-  const segments = Array.isArray(req.query?.slug) ? req.query.slug : [req.query?.slug].filter(Boolean);
-  const targetPath = `/api/admin/${segments.join('/')}`;
+  const rawUrl = String(req.url || '');
+  const fallbackSlug = req.query?.['...slug'] ?? req.query?.slug;
+  const segments = Array.isArray(fallbackSlug) ? fallbackSlug : [fallbackSlug].filter(Boolean);
+  const targetPath = rawUrl.startsWith('/api/admin')
+    ? rawUrl
+    : `/api/admin/${segments.join('/')}`;
 
   return proxyJsonToBackend(req, res, {
     targetPath,
