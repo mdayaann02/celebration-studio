@@ -277,6 +277,12 @@ async function renderUnlockedWebsite(container, templateId, data, isMakerReview)
       } catch (suiteErr) {
         reportError(suiteErr, 'viewerApp.playfulSuite', { silent: true });
       }
+    } else if (!['our_museum', 'ever_tide'].includes(templateId)) {
+      try {
+        initPlayfulDock(container, data);
+      } catch (dockErr) {
+        reportError(dockErr, 'viewerApp.playfulDock', { silent: true });
+      }
     }
   } catch (err) {
     reportError(err, `viewerApp.load(${templateId})`);

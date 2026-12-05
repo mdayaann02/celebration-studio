@@ -13,7 +13,9 @@ import {
   reportPaymentFailure,
   loadRazorpayCheckoutScript,
   getSavedUnlockToken,
-  saveUnlockToken
+  saveUnlockToken,
+  getPendingCoupon,
+  setPendingCoupon
 } from '../services/paymentService.js';
 import { renderStudioIcons } from './icons.js';
 
@@ -75,7 +77,7 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
     appliedCoupon: null,
     isFree: basePrice <= 0
   };
-  let activeCouponCode = '';
+  let activeCouponCode = getPendingCoupon();
 
   const overlay = document.createElement('div');
   overlay.id = 'razorpayCheckoutOverlay';
@@ -116,9 +118,15 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
       <div class="cs-pay-field">
         <label for="inpPayCoupon">Promo / VIP Code (Optional)</label>
         <div class="cs-coupon-row">
-          <input type="text" id="inpPayCoupon" class="cs-pay-input" placeholder="e.g. LAUNCH50 or CELEBRATE100" autocomplete="off" />
+          <input type="text" id="inpPayCoupon" class="cs-pay-input" placeholder="e.g. LAUNCH50 or CELEBRATE100" value="${esc(activeCouponCode)}" autocomplete="off" />
           <button type="button" class="cs-coupon-btn" id="btnApplyCoupon">Apply</button>
         </div>
+        ${activeCouponCode !== 'LAUNCH50' ? `
+          <button type="button" class="cs-promo-chip-btn" id="btnQuickModalCoupon">
+            <i data-lucide="zap" style="width:12px; height:12px;"></i>
+            <span>Tap to apply LAUNCH50 (Extra 50% OFF)</span>
+          </button>
+        ` : ''}
       </div>
 
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
@@ -130,6 +138,12 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
           <label for="inpPayPhone">Phone / Email</label>
           <input type="text" id="inpPayPhone" class="cs-pay-input" placeholder="For receipt" />
         </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:6px 12px; margin:2px 0 10px; font-size:11.5px; color:rgba(246,241,230,0.78);">
+        <span>✓ Ad-free permanent link</span>
+        <span>✓ Countdown &amp; secret PIN</span>
+        <span>✓ Unlimited edits</span>
       </div>
 
       <div class="cs-pay-status" id="payStatusMsg">
@@ -189,8 +203,8 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
     }
   }
 
-  overlay.querySelector('#btnApplyCoupon')?.addEventListener('click', async () => {
-    const code = (inpCoupon?.value || '').trim().toUpperCase();
+  async function applyCouponCode(rawCode) {
+    const code = (rawCode || '').trim().toUpperCase();
     statusEl.classList.remove('is-error');
     statusEl.textContent = 'Checking coupon...';
     try {
@@ -198,13 +212,16 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
       activeQuote = q;
       if (q.couponError) {
         activeCouponCode = '';
+        setPendingCoupon('');
         statusEl.classList.add('is-error');
         statusEl.textContent = q.couponError;
       } else if (q.appliedCoupon) {
         activeCouponCode = q.appliedCoupon.code;
+        setPendingCoupon(activeCouponCode);
         statusEl.textContent = `✓ ${activeCouponCode} applied — saved ₹${q.discountInr}!`;
       } else {
         activeCouponCode = '';
+        setPendingCoupon('');
         statusEl.textContent = 'Enter a coupon code to apply discount.';
       }
       updateSummaryUI();
@@ -212,7 +229,22 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
       statusEl.classList.add('is-error');
       statusEl.textContent = err.message;
     }
+  }
+
+  overlay.querySelector('#btnApplyCoupon')?.addEventListener('click', () => {
+    applyCouponCode(inpCoupon?.value || '');
   });
+
+  const quickCouponBtn = overlay.querySelector('#btnQuickModalCoupon');
+  quickCouponBtn?.addEventListener('click', () => {
+    if (inpCoupon) inpCoupon.value = 'LAUNCH50';
+    quickCouponBtn.style.display = 'none';
+    applyCouponCode('LAUNCH50');
+  });
+
+  if (activeCouponCode) {
+    applyCouponCode(activeCouponCode);
+  }
 
   payBtn?.addEventListener('click', async () => {
     const customerName = overlay.querySelector('#inpPayName')?.value?.trim() || '';

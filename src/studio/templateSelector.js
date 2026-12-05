@@ -76,9 +76,11 @@ export function renderTemplateSelector(container, activeTemplateId, onSelectTemp
             return `
               <div class="template-bento-card ${isSel ? 'selected' : ''}" data-tid="${tmpl.id}" style="--card-accent:${accent};">
                 <div class="tmpl-card-banner" style="background:${bgGrad};">
+                  <img src="/images/previews/${tmpl.id}.webp" alt="${tmpl.name} preview" class="tmpl-banner-img" loading="lazy" />
+                  <span class="tmpl-banner-scrim" aria-hidden="true"></span>
                   <span class="tmpl-banner-glow" style="background:${accent};"></span>
                   <span class="tmpl-badge">${tmpl.badge}</span>
-                  <span class="tmpl-active-badge" style="background:${price.isFree ? '#157a4f' : '#d9ff4a'}; color:${price.isFree ? '#fff' : '#0e0e0c'};">
+                  <span class="tmpl-active-badge" style="background:${price.isFree ? '#157a4f' : '#d9ff4a'}; color:${price.isFree ? '#fff' : '#0e0e0c'}; position:relative; z-index:2;">
                     ${price.isFree ? 'FREE' : `₹${price.salePrice}`}
                   </span>
                 </div>

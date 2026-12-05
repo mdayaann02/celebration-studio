@@ -48,6 +48,11 @@ export function initPlayfulDock(container = document.body, data = {}) {
         <span class="react-label">Charge</span>
       </button>
 
+      <button type="button" class="btn-react-item" id="btnReactReply" title="Send Reply on WhatsApp">
+        <span class="react-emoji">💌</span>
+        <span class="react-label">Reply</span>
+      </button>
+
       <button type="button" class="btn-react-minimize" id="btnReactMinimize" title="Minimize Dock">
         ✕
       </button>
@@ -83,6 +88,7 @@ export function initPlayfulDock(container = document.body, data = {}) {
   const btnHeart = dockEl.querySelector('#btnReactHeart');
   const btnSparkle = dockEl.querySelector('#btnReactSparkle');
   const btnSurge = dockEl.querySelector('#btnReactSurge');
+  const btnReply = dockEl.querySelector('#btnReactReply');
   const btnMinimize = dockEl.querySelector('#btnReactMinimize');
 
   const surgeOverlay = dockEl.querySelector('#surgeEnergyOverlay');
@@ -274,4 +280,12 @@ export function initPlayfulDock(container = document.body, data = {}) {
   btnSurgeHold.addEventListener('pointerdown', startCharging);
   btnSurgeHold.addEventListener('pointerup', stopCharging);
   btnSurgeHold.addEventListener('pointerleave', stopCharging);
+
+  btnReply?.addEventListener('click', () => {
+    soundFx.pop(780);
+    incrementCounter(10);
+    const sender = data.senderName || 'you';
+    const msg = `Omg ${sender}!! I just opened the celebration website you made for me 💖✨ Made my whole day!!`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+  });
 }

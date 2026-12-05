@@ -6,7 +6,7 @@
 
 import { TEMPLATES } from '../../models/templateRegistry.js';
 import { getActiveCelebrationData } from '../../services/sitePersistenceService.js';
-import { fetchPaymentConfig, getTemplatePricingDisplay } from '../../services/paymentService.js';
+import { fetchPaymentConfig, getTemplatePricingDisplay, setPendingCoupon } from '../../services/paymentService.js';
 import { cartStore } from '../../state/cartStore.js';
 import { studioStore, setEditorModeFlag } from '../../state/studioStore.js';
 import { renderViewerApp } from '../../viewer/viewerApp.js';
@@ -22,11 +22,57 @@ const esc = (value) => String(value ?? '')
 
 const FILTERS = [
   { id: 'all', label: 'All Worlds' },
+  { id: 'popular', label: 'Best Sellers' },
   { id: 'romance', label: 'Romance' },
   { id: 'birthday', label: 'Birthday' },
   { id: 'wedding', label: 'Wedding' },
   { id: 'sorry', label: 'Apology' },
-  { id: '3d', label: '3D Worlds' }
+  { id: '3d', label: '3D Worlds' },
+  { id: 'under80', label: 'Under ₹80' }
+];
+
+const CARD_HIGHLIGHTS = {
+  long_romance: { tag: 'Best Seller', perks: ['9-Scene Flow', 'Cupid + Sky Lanterns', 'Memory Book'] },
+  our_museum: { tag: '3D Multiplayer', perks: ['Walkable 3D Wing', 'Spotlight Frames', 'Proposal Stage'] },
+  ever_tide: { tag: 'Most Immersive', perks: ['3D Sunset Cove', 'Towed Sky Plane', '12Hz Multiplayer'] },
+  wedding_invite: { tag: 'Royal Favorite', perks: ['Ganesh Shloka', 'Scratch Save-the-Date', 'Guest RSVP'] },
+  'paigaam-bloom-birthday': { tag: 'Flagship 3D', perks: ['12-Act WebGL', '28-Petal Rose', 'Cake Blowout'] },
+  birthday_paigaam: { tag: 'Customer Choice', perks: ['Secret PIN', 'Cassette Voice Note', 'Scrapbook'] },
+  bloom_reveal: { tag: 'Viral Reveal', perks: ['4-Digit PIN', '88-Flower Vortex', 'Love Letter'] },
+  blossom: { tag: '60s Reel', perks: ['Spinning Vinyl', 'Polaroid Stack', 'Beat-Synced'] },
+  tree: { tag: '35mm Cinema', perks: ['Sunset Film Look', 'Fireflies', 'Director Letter'] },
+  birthday: { tag: '7 Art Worlds', perks: ['Wish Cake', 'Polaroid Wall', 'Custom Song'] },
+  sorry: { tag: 'Sincere Gift', perks: ['Storm-to-Dawn', 'Lantern Promises', 'Peace Treaty'] },
+  kintsugi_apology: { tag: 'WebGL Art', perks: ['Gold-Veined 3D Heart', '5 Acts', 'Ambient Rain'] },
+  kitten_wish: { tag: 'Super Cute', perks: ['3D Plush Kitten', 'Airmail Letter', 'Confetti Finale'] },
+  kitten_sorry: { tag: 'Comedy Hit', perks: ['Emergency Petition', '4K Kitty Tears', 'Treat Coupon'] }
+};
+
+const BUYER_REVIEWS = [
+  {
+    tid: 'long_romance',
+    quote: '“She cried at the sky lanterns and kept the link pinned in our WhatsApp chat. Easily worth 10x ₹129.”',
+    author: 'Rohan M. · Anniversary Gift',
+    themeLabel: 'Long Romance Masterpiece'
+  },
+  {
+    tid: 'our_museum',
+    quote: '“Built a whole 3D gallery of our 4 years together in 10 minutes. Best birthday reaction I have ever seen.”',
+    author: 'Ananya S. · Birthday Surprise',
+    themeLabel: 'Our Museum (3D)'
+  },
+  {
+    tid: 'wedding_invite',
+    quote: '“Family loved the sacred Shloka, carved doors & instant itinerary. Saved thousands on printed cards.”',
+    author: 'Karthik & Meera · Wedding Invite',
+    themeLabel: 'Royal Wedding Invitation'
+  },
+  {
+    tid: 'kitten_sorry',
+    quote: '“She refused to pick up calls, then laughed out loud at the crying 3D kitten petition and texted me back.”',
+    author: 'Arjun V. · Instant Truce',
+    themeLabel: 'Comedy Sorry Kitten'
+  }
 ];
 
 const OCCASIONS = [
@@ -49,14 +95,27 @@ const STORY_CARDS = [
 ];
 
 function getTemplateCategories(tid) {
-  if (tid === 'paigaam-bloom-birthday') return ['birthday', 'romance'];
-  if (tid === 'ever_tide') return ['3d', 'romance'];
-  if (['wedding_invite', 'wedding', 'shubh_weds'].includes(tid)) return ['wedding'];
-  if (tid === 'our_museum') return ['3d'];
-  if (['long_romance', 'tree', 'blossom', 'bloom_reveal', 'kitten_wish'].includes(tid)) return ['romance'];
-  if (['birthday', 'birthday_paigaam', 'paigaam'].includes(tid)) return ['birthday'];
-  if (['sorry', 'kintsugi_apology', 'kitten_sorry'].includes(tid)) return ['sorry'];
-  return ['all'];
+  const cats = [];
+  if (['long_romance', 'our_museum', 'ever_tide', 'wedding_invite', 'bloom_reveal', 'paigaam-bloom-birthday'].includes(tid)) {
+    cats.push('popular');
+  }
+  if (tid === 'paigaam-bloom-birthday') cats.push('birthday', 'romance');
+  if (tid === 'ever_tide') cats.push('3d', 'romance');
+  if (['wedding_invite', 'wedding', 'shubh_weds'].includes(tid)) cats.push('wedding');
+  if (tid === 'our_museum') cats.push('3d');
+  if (['long_romance', 'tree', 'blossom', 'bloom_reveal', 'kitten_wish'].includes(tid)) cats.push('romance');
+  if (['birthday', 'birthday_paigaam', 'paigaam'].includes(tid)) cats.push('birthday');
+  if (['sorry', 'kintsugi_apology', 'kitten_sorry'].includes(tid)) cats.push('sorry');
+  return cats.length ? cats : ['all'];
+}
+
+function matchesFilter(tmpl, filterId, paymentConfig) {
+  if (filterId === 'all') return true;
+  if (filterId === 'under80') {
+    const price = getTemplatePricingDisplay(tmpl.id, paymentConfig);
+    return !price.isFree && price.salePrice <= 80;
+  }
+  return getTemplateCategories(tmpl.id).includes(filterId);
 }
 
 function uniqueTemplates() {
@@ -66,40 +125,43 @@ function uniqueTemplates() {
 function renderThemeCard(tmpl, paymentConfig) {
   const accent = tmpl.defaultTheme?.primary || '#d9ff4a';
   const bgGrad = tmpl.defaultTheme?.bgGradient || 'linear-gradient(135deg, #171713, #23231c)';
-  const tags = (tmpl.badge || 'Interactive')
-    .split(/[+·]/)
-    .map((tag) => tag.trim())
-    .filter(Boolean)
-    .slice(0, 2);
+  const meta = CARD_HIGHLIGHTS[tmpl.id] || {
+    tag: 'Interactive',
+    perks: (tmpl.badge || 'Interactive').split(/[+·]/).map((s) => s.trim()).filter(Boolean).slice(0, 3)
+  };
   const price = getTemplatePricingDisplay(tmpl.id, paymentConfig);
   const inCart = cartStore.hasTemplate(tmpl.id);
+  const launchHalf = price.isFree ? 0 : Math.max(1, Math.round(price.salePrice * 0.5));
 
   return `
     <article class="cs-theme-card" data-tid="${esc(tmpl.id)}">
       <button type="button" class="cs-theme-cover" data-act="preview" data-tid="${esc(tmpl.id)}"
         style="--cover-bg:${esc(bgGrad)}; --cover-accent:${esc(accent)};"
-        aria-label="Preview ${esc(tmpl.name)}">
+        aria-label="Live preview ${esc(tmpl.name)}">
+        <img src="/images/previews/${esc(tmpl.id)}.webp" alt="${esc(tmpl.name)} preview" class="cs-theme-cover-img" loading="lazy" />
         <span class="cs-theme-cover-top">
-          <span class="cs-theme-emoji" aria-hidden="true">${tmpl.icon || '✦'}</span>
-          <span class="cs-theme-cover-play"><i data-lucide="play"></i> Preview</span>
+          <span class="cs-theme-spot-pill">${esc(meta.tag)}</span>
+          <span class="cs-theme-cover-play"><i data-lucide="play"></i> Live Demo</span>
         </span>
         <span class="cs-theme-cover-bottom">
-          <span class="cs-theme-badge">${esc(tmpl.badge || 'Interactive')}</span>
+          <span class="cs-theme-badge">${tmpl.icon || '✦'} ${esc(tmpl.badge || 'Interactive')}</span>
           <span class="cs-theme-name">${esc(tmpl.name)}</span>
         </span>
       </button>
 
-      <!-- SubhSandesh-style continuous price strip -->
+      <!-- Conversion Price & Promo Strip -->
       <div class="cs-tpl-price-strip ${price.isFree ? 'is-free' : ''}">
         ${price.isFree ? `
           <div class="cs-tpl-price-main">
             <strong class="cs-tpl-now is-free">Free</strong>
-            <span class="cs-tpl-free-note">· no payment needed</span>
+            <span class="cs-tpl-free-note">· instant share link</span>
           </div>
+          <span class="cs-tpl-off is-free-tag">No Paywall</span>
         ` : `
           <div class="cs-tpl-price-main">
             <strong class="cs-tpl-now">₹${price.salePrice}</strong>
             <s class="cs-tpl-was">₹${price.mrp}</s>
+            <span class="cs-tpl-with-code">₹${launchHalf} w/ LAUNCH50</span>
           </div>
           <span class="cs-tpl-off">${price.offPercent}% OFF</span>
         `}
@@ -108,14 +170,14 @@ function renderThemeCard(tmpl, paymentConfig) {
       <div class="cs-theme-body">
         <p class="cs-theme-desc">${esc(tmpl.description || '')}</p>
         <div class="cs-theme-tags">
-          ${tags.map((tag) => `<span>#${esc(tag.replace(/\s+/g, ''))}</span>`).join('')}
+          ${meta.perks.map((perk) => `<span><i data-lucide="check"></i> ${esc(perk)}</span>`).join('')}
         </div>
         <div class="cs-theme-actions">
           <button type="button" class="cs-btn-card-primary" data-act="customize" data-tid="${esc(tmpl.id)}">
-            <span>Customize</span>
+            <span>Customize Free</span>
             <i data-lucide="arrow-up-right"></i>
           </button>
-          <button type="button" class="cs-btn-card-cart ${inCart ? 'is-in-cart' : ''}" data-act="add-cart" data-tid="${esc(tmpl.id)}" title="Add to Cart">
+          <button type="button" class="cs-btn-card-cart ${inCart ? 'is-in-cart' : ''}" data-act="add-cart" data-tid="${esc(tmpl.id)}" title="${inCart ? 'Open Cart' : 'Add to Cart'}">
             <i data-lucide="${inCart ? 'check' : 'shopping-cart'}"></i>
             <span>${inCart ? 'In Cart' : 'Add'}</span>
           </button>
@@ -240,13 +302,25 @@ export function renderLandingPage(root, onOpenEditor) {
       </header>
 
       <main>
+        <!-- TOP LAUNCH OFFER STRIP -->
+        <div class="cs-promo-strip" id="csPromoStrip">
+          <div class="cs-promo-strip-inner">
+            <span class="cs-promo-badge"><i data-lucide="zap"></i> LAUNCH OFFER</span>
+            <span class="cs-promo-copy">Extra <strong>50% OFF</strong> on all paid templates + automatic <strong>15% bundle discount</strong> on 2+ themes</span>
+            <button type="button" class="cs-promo-code-btn" id="btnCopyLaunchCode" title="Copy & auto-apply coupon LAUNCH50 at checkout">
+              <span>Use code: <strong>LAUNCH50</strong></span>
+              <i data-lucide="copy"></i>
+            </button>
+          </div>
+        </div>
+
         <!-- HERO SECTION -->
         <section class="cs-hero" id="overview" aria-labelledby="csHeroTitle">
           <div class="cs-hero-grid">
             <div class="cs-hero-copy">
               <div class="cs-eyebrow-pill">
                 <i data-lucide="sparkles"></i>
-                <span>PERSONALIZED DIGITAL CELEBRATIONS</span>
+                <span>PERSONALIZED DIGITAL CELEBRATIONS · STARTING ₹29</span>
               </div>
 
               <h1 class="cs-hero-title" id="csHeroTitle">
@@ -262,13 +336,13 @@ export function renderLandingPage(root, onOpenEditor) {
               <div class="cs-hero-pills">
                 <span class="cs-feature-pill"><i data-lucide="layers"></i> ${templateCount} Handcrafted Worlds</span>
                 <span class="cs-feature-pill"><i data-lucide="music"></i> Custom Soundtrack</span>
-                <span class="cs-feature-pill"><i data-lucide="smartphone"></i> Try Free in Editor</span>
-                <span class="cs-feature-pill"><i data-lucide="shopping-bag"></i> Bundle &amp; Save 15%</span>
+                <span class="cs-feature-pill"><i data-lucide="clock"></i> Midnight Countdown Lock</span>
+                <span class="cs-feature-pill"><i data-lucide="shield-check"></i> Try Free · Pay via Razorpay UPI</span>
               </div>
 
               <div class="cs-hero-actions">
                 <a class="cs-btn-lime-pop" href="#themes">
-                  <span>Browse Templates</span>
+                  <span>Browse ${templateCount} Templates</span>
                   <i data-lucide="arrow-down"></i>
                 </a>
                 <button type="button" class="cs-btn-dark-outline" id="btnHeroStart">
@@ -372,7 +446,7 @@ export function renderLandingPage(root, onOpenEditor) {
               <button type="button" role="tab" aria-selected="${filter.id === activeFilter}"
                 class="cs-filter ${filter.id === activeFilter ? 'is-active' : ''}" data-filter="${filter.id}">
                 <span>${filter.label}</span>
-                <span class="cs-filter-count">${filter.id === 'all' ? templateCount : templates.filter((t) => getTemplateCategories(t.id).includes(filter.id)).length}</span>
+                <span class="cs-filter-count" data-filter-count="${filter.id}">${templates.filter((t) => matchesFilter(t, filter.id, paymentConfig)).length}</span>
               </button>
             `).join('')}
           </div>
@@ -394,7 +468,7 @@ export function renderLandingPage(root, onOpenEditor) {
                 Planning multiple surprises? Save <span id="bundlePctText">15%</span> automatically.
               </h2>
               <p style="margin:0; color:var(--cs-muted); font-size:14.5px; max-width:600px; line-height:1.6;">
-                Add any 2 or more celebration templates to your cart — your bundle discount applies automatically on top of sale prices at Razorpay checkout.
+                Add any 2 or more celebration templates to your cart — your bundle discount stacks automatically with code <strong>LAUNCH50</strong> at Razorpay checkout.
               </p>
             </div>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -403,6 +477,41 @@ export function renderLandingPage(root, onOpenEditor) {
                 <span>View Cart (<span id="bundleCartCount">${cartStore.getCount()}</span>)</span>
               </button>
             </div>
+          </div>
+        </section>
+
+        <!-- WHAT UNLOCKS WHEN YOU PAY -->
+        <section class="cs-section" id="unlocks" aria-labelledby="csUnlocksTitle">
+          <div class="cs-section-head cs-head-centered">
+            <div class="cs-eyebrow-pill">
+              <i data-lucide="badge-check"></i>
+              <span>INCLUDED WITH EVERY UNLOCK</span>
+            </div>
+            <h2 class="cs-section-title" id="csUnlocksTitle">Why Buyers Say It’s Worth Every Rupee</h2>
+            <p class="cs-section-sub">One tiny one-time unlock gives you a private digital keepsake that feels custom-coded from scratch.</p>
+          </div>
+
+          <div class="cs-unlocks-grid">
+            <article class="cs-unlock-card">
+              <span class="cs-unlock-icon"><i data-lucide="link-2"></i></span>
+              <h3>Permanent Ad-Free Link</h3>
+              <p>Clean WhatsApp link with zero watermarks, zero app downloads, and full mobile + desktop polish.</p>
+            </article>
+            <article class="cs-unlock-card">
+              <span class="cs-unlock-icon"><i data-lucide="clock"></i></span>
+              <h3>Midnight Countdown Lock</h3>
+              <p>Hide your celebration behind a glowing photo slideshow lock screen until the exact moment strikes.</p>
+            </article>
+            <article class="cs-unlock-card">
+              <span class="cs-unlock-icon"><i data-lucide="lock"></i></span>
+              <h3>Secret 4-Digit PIN</h3>
+              <p>Lock personal romance letters or private memories behind a shared date or custom secret code.</p>
+            </article>
+            <article class="cs-unlock-card">
+              <span class="cs-unlock-icon"><i data-lucide="message-circle"></i></span>
+              <h3>1-Tap Recipient Reply</h3>
+              <p>Built-in confetti poppers &amp; one-tap WhatsApp reply button so their joyful reaction lands straight in your chat.</p>
+            </article>
           </div>
         </section>
 
@@ -495,6 +604,34 @@ export function renderLandingPage(root, onOpenEditor) {
           </div>
         </section>
 
+        <!-- CUSTOMER GIFT REACTIONS -->
+        <section class="cs-section" id="reviews" aria-labelledby="csReviewsTitle">
+          <div class="cs-section-head cs-head-centered">
+            <div class="cs-eyebrow-pill">
+              <i data-lucide="heart-handshake"></i>
+              <span>REAL GIFT MOMENTS</span>
+            </div>
+            <h2 class="cs-section-title" id="csReviewsTitle">Gifts People Actually Screenshot &amp; Keep</h2>
+          </div>
+
+          <div class="cs-reviews-grid">
+            ${BUYER_REVIEWS.map((rev) => `
+              <article class="cs-review-card">
+                <div class="cs-review-stars" aria-label="5 out of 5 stars">
+                  <i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i>
+                </div>
+                <p class="cs-review-quote">${esc(rev.quote)}</p>
+                <div class="cs-review-foot">
+                  <span>${esc(rev.author)}</span>
+                  <button type="button" class="cs-review-try" data-try-tid="${esc(rev.tid)}">
+                    Try ${esc(rev.themeLabel)} →
+                  </button>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        </section>
+
         <!-- FAQ SECTION -->
         <section class="cs-section cs-faq-section" id="faq" aria-labelledby="csFaqTitle">
           <div class="cs-section-head cs-head-centered">
@@ -563,6 +700,18 @@ export function renderLandingPage(root, onOpenEditor) {
           </div>
         </div>
       </footer>
+
+      <!-- MOBILE STICKY CONVERSION BAR -->
+      <div class="cs-mobile-sticky-bar" id="csMobileStickyBar" role="region" aria-label="Quick actions">
+        <button type="button" class="cs-sticky-code" id="btnMobilePromoCopy">
+          <i data-lucide="tag"></i>
+          <span>50% OFF · LAUNCH50</span>
+        </button>
+        <button type="button" class="cs-btn-lime-pop cs-btn-sm" id="btnMobileStickyCart">
+          <i data-lucide="shopping-bag"></i>
+          <span>Cart (<span id="stickyCartCount">${cartStore.getCount()}</span>)</span>
+        </button>
+      </div>
     </div>
   `;
 
@@ -584,11 +733,41 @@ export function renderLandingPage(root, onOpenEditor) {
 
   function syncCartBadges() {
     const count = cartStore.getCount();
-    const navBadge = root.querySelector('#navCartCount');
-    const bundleBadge = root.querySelector('#bundleCartCount');
-    if (navBadge) navBadge.textContent = String(count);
-    if (bundleBadge) bundleBadge.textContent = String(count);
+    ['#navCartCount', '#bundleCartCount', '#stickyCartCount'].forEach((sel) => {
+      const el = root.querySelector(sel);
+      if (el) el.textContent = String(count);
+    });
   }
+
+  function bindLaunchCopy(btn) {
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      setPendingCoupon('LAUNCH50');
+      try { navigator.clipboard?.writeText('LAUNCH50'); } catch { /* ignore */ }
+      const origHtml = btn.innerHTML;
+      btn.classList.add('is-copied');
+      btn.innerHTML = `<i data-lucide="check"></i><span>LAUNCH50 Copied &amp; Saved!</span>`;
+      renderStudioIcons(btn);
+      setTimeout(() => {
+        if (!document.contains(btn)) return;
+        btn.classList.remove('is-copied');
+        btn.innerHTML = origHtml;
+        renderStudioIcons(btn);
+      }, 2200);
+    });
+  }
+  bindLaunchCopy(root.querySelector('#btnCopyLaunchCode'));
+  bindLaunchCopy(root.querySelector('#btnMobilePromoCopy'));
+  root.querySelector('#btnMobileStickyCart')?.addEventListener('click', openCart);
+
+  root.querySelectorAll('[data-try-tid]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tid = btn.getAttribute('data-try-tid');
+      if (!tid) return;
+      studioStore.selectTemplate(tid);
+      onOpenEditor(tid);
+    });
+  });
 
   const unsubCart = cartStore.subscribe(() => {
     if (!document.contains(root)) {
@@ -611,11 +790,16 @@ export function renderLandingPage(root, onOpenEditor) {
 
   const grid = root.querySelector('#gzGrid');
 
+  function refreshFilterCounts() {
+    root.querySelectorAll('[data-filter-count]').forEach((el) => {
+      const fid = el.getAttribute('data-filter-count') || 'all';
+      el.textContent = String(templates.filter((t) => matchesFilter(t, fid, paymentConfig)).length);
+    });
+  }
+
   function paintGrid() {
     if (!grid) return;
-    const visible = activeFilter === 'all'
-      ? templates
-      : templates.filter((t) => getTemplateCategories(t.id).includes(activeFilter));
+    const visible = templates.filter((t) => matchesFilter(t, activeFilter, paymentConfig));
 
     grid.innerHTML = visible.map((t) => renderThemeCard(t, paymentConfig)).join('');
     renderStudioIcons(grid);
@@ -668,6 +852,7 @@ export function renderLandingPage(root, onOpenEditor) {
     if (pctEl && cfg.bundleDiscountPercent !== undefined) {
       pctEl.textContent = `${cfg.bundleDiscountPercent}%`;
     }
+    refreshFilterCounts();
     paintGrid();
   });
 }

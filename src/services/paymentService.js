@@ -8,6 +8,7 @@ import { buildApiUrl } from '../config/env.js';
 
 const UNLOCK_STORAGE_KEY = 'cs_unlock_tokens_v1';
 const ADMIN_TOKEN_STORAGE_KEY = 'cs_dev_admin_token_v1';
+const PENDING_COUPON_KEY = 'cs_pending_coupon_v1';
 
 let razorpayScriptPromise = null;
 
@@ -62,6 +63,24 @@ export function clearUnlockToken(templateId) {
     const map = JSON.parse(sessionStorage.getItem(UNLOCK_STORAGE_KEY) || '{}');
     delete map[templateId];
     sessionStorage.setItem(UNLOCK_STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    // ignore
+  }
+}
+
+export function getPendingCoupon() {
+  try {
+    return (sessionStorage.getItem(PENDING_COUPON_KEY) || '').trim().toUpperCase();
+  } catch {
+    return '';
+  }
+}
+
+export function setPendingCoupon(code) {
+  try {
+    const clean = String(code || '').trim().toUpperCase();
+    if (clean) sessionStorage.setItem(PENDING_COUPON_KEY, clean);
+    else sessionStorage.removeItem(PENDING_COUPON_KEY);
   } catch {
     // ignore
   }

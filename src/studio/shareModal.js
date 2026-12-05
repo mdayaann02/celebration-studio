@@ -114,6 +114,10 @@ export function openShareModal(templateId, data) {
               <i data-lucide="share-2"></i>
               <span>Share on WhatsApp</span>
             </a>
+            <button type="button" id="btnCopyInviteMsg" class="btn-open-preview" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:12px 16px; border-radius:14px; font-size:12.5px; font-weight:800; background:rgba(217,255,74,0.16); border:1.5px solid #d9ff4a; color:#d9ff4a; min-height:46px; cursor:pointer;">
+              <i data-lucide="copy"></i>
+              <span>Copy Message</span>
+            </button>
             <a href="#" target="_blank" class="btn-open-preview" id="linkOpenPreview" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:12px 18px; border-radius:14px; font-size:13px; font-weight:700; background:linear-gradient(145deg, #f43f5e, #e11d48); color:#fff; text-decoration:none; min-height:46px; box-shadow: 4px 4px 14px rgba(244, 63, 94, 0.35), -2px -2px 8px rgba(255, 255, 255, 0.15);">
               <i data-lucide="external-link"></i>
               <span>Test Website</span>
@@ -313,5 +317,14 @@ export function openShareModal(templateId, data) {
   });
   overlay.querySelector('#btnCopyMaker')?.addEventListener('click', function () {
     copyText(overlay.querySelector('#inpMakerUrl'), this);
+  });
+  overlay.querySelector('#btnCopyInviteMsg')?.addEventListener('click', function () {
+    const safeUrl = toWhatsAppSafeUrl(activeRecipientUrl);
+    const shareMsg = getOccasionWhatsAppMessage(templateId, data, safeUrl);
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(shareMsg).then(() => showSuccess(this)).catch(() => fallbackCopy(shareMsg, this));
+    } else {
+      fallbackCopy(shareMsg, this);
+    }
   });
 }

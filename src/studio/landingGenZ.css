@@ -782,7 +782,7 @@ html {
   flex-direction: column;
   justify-content: space-between;
   width: 100%;
-  min-height: 184px;
+  min-height: 238px;
   padding: 14px;
   border: 0;
   background: var(--cover-bg);
@@ -792,12 +792,50 @@ html {
   overflow: hidden;
 }
 
+.cs-theme-cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 26%;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 0;
+}
+
+.cs-theme-card:hover .cs-theme-cover-img {
+  transform: scale(1.06);
+}
+
 .cs-theme-cover::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.62) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(10, 10, 8, 0.58) 0%,
+    rgba(10, 10, 8, 0.14) 36%,
+    rgba(10, 10, 8, 0.94) 94%
+  );
   pointer-events: none;
+  z-index: 0;
+}
+
+.cs-theme-name {
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+}
+
+.cs-theme-spot-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(14, 14, 12, 0.78);
+  border: 1px solid rgba(217, 255, 74, 0.55);
+  color: var(--cs-lime);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
 }
 
 .cs-theme-cover-top,
@@ -912,12 +950,22 @@ html {
 }
 
 .cs-theme-tags span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 4px 9px;
-  border: 1px solid var(--cs-line);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 999px;
-  color: var(--cs-dim);
+  color: var(--cs-cream);
+  background: rgba(255, 255, 255, 0.04);
   font-size: 10.5px;
   font-weight: 700;
+}
+
+.cs-theme-tags span svg {
+  width: 11px;
+  height: 11px;
+  color: var(--cs-lime);
 }
 
 .cs-theme-actions {
@@ -2214,5 +2262,305 @@ body.gz-preview-open {
   .cs-landing *::before,
   .cs-landing *::after {
     transition-duration: 0.001ms !important;
+  }
+}
+
+/* ---------- Top Launch Offer Strip & Promo Conversion ---------- */
+.cs-promo-strip {
+  background: linear-gradient(90deg, rgba(217, 255, 74, 0.14) 0%, rgba(255, 46, 147, 0.12) 100%);
+  border-bottom: 1px solid rgba(217, 255, 74, 0.28);
+  padding: 10px clamp(14px, 4vw, 40px);
+}
+
+.cs-promo-strip-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+  font-size: 13px;
+}
+
+.cs-promo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--cs-lime);
+  color: #0e0e0c;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+
+.cs-promo-badge svg {
+  width: 12px;
+  height: 12px;
+}
+
+.cs-promo-copy {
+  color: var(--cs-cream);
+  font-weight: 600;
+}
+
+.cs-promo-copy strong {
+  color: var(--cs-lime);
+}
+
+.cs-promo-code-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px dashed rgba(217, 255, 74, 0.72);
+  background: rgba(14, 14, 12, 0.72);
+  color: var(--cs-lime);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 36px;
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+
+.cs-promo-code-btn:hover,
+.cs-promo-code-btn.is-copied {
+  background: var(--cs-lime);
+  color: #0e0e0c;
+  border-style: solid;
+}
+
+.cs-promo-code-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.cs-tpl-with-code {
+  font-size: 11px;
+  font-weight: 800;
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.12);
+  border: 1px solid rgba(74, 222, 128, 0.3);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.cs-tpl-off.is-free-tag {
+  background: rgba(74, 222, 128, 0.16);
+  color: #4ade80;
+}
+
+/* ---------- What Unlocks Value Grid ---------- */
+.cs-unlocks-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cs-unlock-card {
+  padding: 22px 18px;
+  border-radius: 20px;
+  border: 1px solid var(--cs-line);
+  background: var(--cs-surface);
+}
+
+.cs-unlock-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(217, 255, 74, 0.12);
+  border: 1px solid rgba(217, 255, 74, 0.35);
+  color: var(--cs-lime);
+  margin-bottom: 14px;
+}
+
+.cs-unlock-card h3 {
+  margin: 0 0 8px;
+  font-size: 16.5px;
+  font-weight: 800;
+}
+
+.cs-unlock-card p {
+  margin: 0;
+  color: var(--cs-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/* ---------- Customer Gift Stories ---------- */
+.cs-reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cs-review-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px;
+  border-radius: 20px;
+  border: 1px solid var(--cs-line);
+  background: var(--cs-surface);
+}
+
+.cs-review-stars {
+  display: flex;
+  gap: 4px;
+  color: #fbbf24;
+}
+
+.cs-review-stars svg {
+  width: 15px;
+  height: 15px;
+  fill: #fbbf24;
+}
+
+.cs-review-quote {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--cs-cream);
+}
+
+.cs-review-foot {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--cs-line);
+  font-size: 12px;
+  color: var(--cs-dim);
+}
+
+.cs-review-try {
+  border: 1px solid rgba(217, 255, 74, 0.45);
+  background: rgba(217, 255, 74, 0.1);
+  color: var(--cs-lime);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cs-review-try:hover {
+  background: var(--cs-lime);
+  color: #0e0e0c;
+}
+
+/* ---------- Cart Upsell & Promo Quick Chips ---------- */
+.cs-bundle-progress {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(217, 255, 74, 0.08);
+  border: 1px dashed rgba(217, 255, 74, 0.45);
+  font-size: 12.5px;
+  color: var(--cs-cream);
+}
+
+.cs-upsell-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.cs-upsell-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--cs-line);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.cs-promo-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px dashed rgba(217, 255, 74, 0.6);
+  background: rgba(217, 255, 74, 0.1);
+  color: var(--cs-lime);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* ---------- Mobile Sticky Conversion Bar ---------- */
+.cs-mobile-sticky-bar {
+  display: none;
+}
+
+@media (max-width: 980px) {
+  .cs-unlocks-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .cs-landing {
+    padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .cs-unlocks-grid,
+  .cs-reviews-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cs-mobile-sticky-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 58;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: rgba(14, 14, 12, 0.94);
+    border-top: 1px solid rgba(217, 255, 74, 0.3);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .cs-sticky-code {
+    flex: 1;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1.5px dashed rgba(217, 255, 74, 0.65);
+    background: rgba(217, 255, 74, 0.1);
+    color: var(--cs-lime);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .cs-sticky-code svg {
+    width: 14px;
+    height: 14px;
   }
 }

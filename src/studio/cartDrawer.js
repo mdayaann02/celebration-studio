@@ -7,6 +7,7 @@
 import confetti from 'canvas-confetti';
 import { cartStore } from '../state/cartStore.js';
 import { studioStore } from '../state/studioStore.js';
+import { TEMPLATES } from '../models/templateRegistry.js';
 import { CLIENT_ENV } from '../config/env.js';
 import {
   fetchPaymentConfig,
@@ -16,7 +17,9 @@ import {
   reportPaymentFailure,
   loadRazorpayCheckoutScript,
   getTemplatePricingDisplay,
-  saveUnlockToken
+  saveUnlockToken,
+  getPendingCoupon,
+  setPendingCoupon
 } from '../services/paymentService.js';
 import { publishSiteToServer, encodeSiteToUrl, getOccasionWhatsAppMessage } from '../services/shareService.js';
 import { renderStudioIcons } from './icons.js';
@@ -36,7 +39,7 @@ export async function openCartDrawer(options = {}) {
   document.getElementById('csCartDrawerOverlay')?.remove();
 
   let paymentConfig = null;
-  let activeCoupon = '';
+  let activeCoupon = getPendingCoupon();
   let quote = null;
   let publishedResults = null;
   let statusMsg = '';
@@ -144,6 +147,11 @@ export async function openCartDrawer(options = {}) {
     const couponDisc = quote ? quote.couponDiscountInr : 0;
     const finalTotal = quote ? quote.finalAmountInr : fallbackTotal;
     const bundlePct = paymentConfig?.bundleDiscountPercent ?? 15;
+    const inCartIds = new Set(items.map((it) => it.templateId));
+    const upsellSuggestions = ['tree', 'kitten_wish', 'blossom', 'bloom_reveal', 'our_museum']
+      .filter((tid) => !inCartIds.has(tid) && TEMPLATES[tid])
+      .slice(0, 2)
+      .map((tid) => ({ tmpl: TEMPLATES[tid], price: getTemplatePricingDisplay(tid, paymentConfig) }));
 
     overlay.innerHTML = `
       <aside class="cs-drawer-panel" role="dialog" aria-modal="true" aria-label="Celebration Cart">
@@ -174,7 +182,9 @@ export async function openCartDrawer(options = {}) {
             const p = getTemplatePricingDisplay(item.templateId, paymentConfig);
             return `
               <div class="cs-cart-item" data-cid="${esc(item.cartItemId)}">
-                <div class="cs-cart-item-icon">${item.icon || '✦'}</div>
+                <div class="cs-cart-item-icon" style="overflow:hidden; padding:0; border:1px solid rgba(255,255,255,0.14);">
+                  <img src="/images/previews/${esc(item.templateId)}.webp" alt="${esc(item.templateName)}" style="width:100%; height:100%; object-fit:cover; display:block;" />
+                </div>
                 <div class="cs-cart-item-info">
                   <div class="cs-cart-item-title">${esc(item.templateName)}</div>
                   <div class="cs-cart-item-meta">
@@ -198,14 +208,46 @@ export async function openCartDrawer(options = {}) {
               </div>
             `;
           }).join('')}
+
+          ${items.length === 1 && bundlePct > 0 ? `
+            <div class="cs-bundle-progress">
+              <strong>🎁 Almost there:</strong> Add 1 more celebration to unlock an automatic <strong>${bundlePct}% Bundle Discount</strong>!
+              ${upsellSuggestions.length > 0 ? `
+                <div class="cs-upsell-strip">
+                  ${upsellSuggestions.map(({ tmpl, price: upPrice }) => `
+                    <div class="cs-upsell-row">
+                      <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                        <img src="/images/previews/${esc(tmpl.id)}.webp" alt="" style="width:36px; height:36px; border-radius:8px; object-fit:cover; flex-shrink:0;" />
+                        <div style="min-width:0;">
+                          <div style="font-size:12.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(tmpl.name)}</div>
+                          <div style="font-size:11px; color:rgba(246,241,230,0.68);">${upPrice.isFree ? 'Free' : `₹${upPrice.salePrice} (₹${upPrice.mrp} MRP)`}</div>
+                        </div>
+                      </div>
+                      <button type="button" class="cs-dev-mini-btn" data-upsell-tid="${esc(tmpl.id)}" style="background:#d9ff4a; color:#0e0e0c; border-color:#d9ff4a; font-weight:900; white-space:nowrap;">
+                        + Add
+                      </button>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
         </div>
 
         ${items.length > 0 ? `
           <div class="cs-drawer-foot">
-            <div class="cs-coupon-row" style="margin-bottom:12px;">
+            <div class="cs-coupon-row" style="margin-bottom:${activeCoupon !== 'LAUNCH50' ? '4px' : '12px'};">
               <input type="text" id="inpCartCoupon" class="cs-pay-input" placeholder="Promo code (e.g. LAUNCH50)" value="${esc(activeCoupon)}" />
               <button type="button" class="cs-coupon-btn" id="btnApplyCartCoupon">Apply</button>
             </div>
+            ${activeCoupon !== 'LAUNCH50' ? `
+              <div style="margin-bottom:10px;">
+                <button type="button" class="cs-promo-chip-btn" id="btnQuickLaunchCoupon">
+                  <i data-lucide="zap" style="width:12px; height:12px;"></i>
+                  <span>Tap to apply LAUNCH50 (Extra 50% OFF)</span>
+                </button>
+              </div>
+            ` : ''}
 
             ${statusMsg ? `<div class="cs-pay-status ${statusErr ? 'is-error' : ''}" style="margin:0 0 10px;">${esc(statusMsg)}</div>` : ''}
 
@@ -273,9 +315,28 @@ export async function openCartDrawer(options = {}) {
     overlay.querySelector('#btnApplyCartCoupon')?.addEventListener('click', async () => {
       const code = (overlay.querySelector('#inpCartCoupon')?.value || '').trim().toUpperCase();
       activeCoupon = code;
+      setPendingCoupon(code);
       statusMsg = '';
       await refreshQuote();
       render();
+    });
+
+    overlay.querySelector('#btnQuickLaunchCoupon')?.addEventListener('click', async () => {
+      activeCoupon = 'LAUNCH50';
+      setPendingCoupon('LAUNCH50');
+      statusMsg = '';
+      await refreshQuote();
+      render();
+    });
+
+    overlay.querySelectorAll('[data-upsell-tid]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const tid = btn.getAttribute('data-upsell-tid');
+        if (!tid) return;
+        cartStore.addItem({ templateId: tid });
+        await refreshQuote();
+        render();
+      });
     });
 
     overlay.querySelector('#btnCartCheckout')?.addEventListener('click', async () => {
