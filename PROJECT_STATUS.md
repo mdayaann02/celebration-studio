@@ -1,6 +1,6 @@
 # Celebration Studio — Project Status & Handover Documentation
 
-**Last Updated:** November 28, 2026
+**Last Updated:** December 5, 2026
 
 ---
 
@@ -11,11 +11,29 @@
 - **Live Vercel Site:** `https://celebration-studio-02.vercel.app`
 - **Oracle Cloud Server:** `http://155.248.255.29:3000` (SSH key: `~/.ssh/oracle-key.key`, user: `ubuntu`, PM2 process: `celebration-studio`)
 
+### Current Deployment State (verified Dec 5, 2026)
+| Target | Status | Notes |
+| --- | --- | --- |
+| GitHub `main` | ✅ `6f47d09` | Clean working tree |
+| Vercel | ✅ Live / 200 | Serving latest `long_romance` build |
+| Oracle (`:3000`) | ✅ Live / 200 | `dist/` built from latest source (Dec 2, 14:08 IST); `/api/health` healthy, 42 cached sites |
+| Oracle git HEAD | ⚠️ `883a557` | Source files match `6f47d09` but the commit was pushed via file sync, not `git pull`. Treat files/`dist` as current; don't trust the HEAD hash. |
+
 ---
 
 ## 🚀 Recent Implementations & State
 
-### 1. Ever Tide Island (`ever_tide`) — **NEW & FULLY OPERATIONAL**
+### 1. Long Romance Masterpiece (`long_romance`) — **LATEST WORK**
+- **Files:** `src/viewer/templates/blossomTemplate.js`, `src/style.css`, `index.html`
+- **Dec 2 updates:**
+  - Continuous dynamic flow across chapters with realistic 3D sky lanterns.
+  - HUD & text-contrast fixes for the lantern and confession scenes.
+  - Removed the right-side chapter bar; navigation is now seamless up/down scroll + swipe between scenes 1–9.
+  - Forward-only flow with "Relive Our Story" replay on the final treaty page.
+  - Wheel/swipe navigation is edge-aware: it only advances at the bottom of a scene and only returns at the top, skipping interactive areas (3D AVI stage, memory book, matchstick, signature canvas).
+- **Flow:** Viral Reel blossom opener → Cupid's bow → living blossom tree → written in the stars → cassette soundtrack → 3D Polaroid memory book → ember burn-away letter → twilight sky lanterns → sacred treaty + replay.
+
+### 2. Ever Tide Island (`ever_tide`) — **FULLY OPERATIONAL**
 - **File:** `src/viewer/templates/everTideTemplate.js`
 - **Features:**
   - "Super Real" Three.js procedural sunset sky dome with sun flare/corona glow
@@ -27,35 +45,44 @@
   - Towing sky airplane with custom message & couple photo
   - Multiplayer using `museumAvatar.js` & `museumMultiplayer.js` with zero-lag 12Hz throttled sync
   - Action buttons: Wave 👋, Hearts 💖, Propose 💍, Sit 🪑, Hold Hands 🤝, Fly Banner ✈️, plus live chat bubbles
-- **Registered in:**
-  - `src/models/templateRegistry.js`
-  - `src/studio/templateSelector.js`
-  - `src/studio/visualEditor.js`
-  - `src/viewer/viewerApp.js`
+  - Pre-entry fullscreen + landscape orientation prompt (Dec 1)
+- **Registered in:** `src/models/templateRegistry.js`, `src/studio/templateSelector.js`, `src/studio/visualEditor.js`, `src/viewer/viewerApp.js`
 
-### 2. Kitten Wish (`kitten_wish`) — **NEW & INTEGRATED**
+### 3. Paigaam Bloom Birthday (`paigaam-bloom-birthday`) — **NEW (Dec 1)**
+- **File:** `src/viewer/templates/paigaamBloomBirthdayTemplate.js` (+ `paigaamBloomBirthday.css`, `paigaamBloomThreeEngine.js`)
+- 3D 12-act romance birthday experience with continuous scene flow.
+- Editor registered via `src/studio/components/editor/templates/birthdayEditors.js`.
+- Badge clipping issue fixed.
+
+### 4. 3D Category Filter (Dec 1)
+- Studio template selector now groups the 3D experiences (`our_museum`, `ever_tide`) behind a dedicated 3D category filter.
+
+### 5. Kitten Wish (`kitten_wish`) — **INTEGRATED**
 - **File:** `src/viewer/templates/kittenWishTemplate.js`
-- **Features:** 3D plush kitten, airmail letter card, yes/no proposal/wish interaction, heart bursts.
-- Fully registered and editable in the studio editor.
+- 3D plush kitten, airmail letter card, yes/no proposal/wish interaction, heart bursts.
 
-### 3. Museum 3D Music Player Fix
+### 6. Museum 3D Music Player Fix
 - **File:** `src/components/musicPlayer.js`
-- Fixed issue where custom uploaded audio in Museum template wasn't playing (added fallback support for `config.src`, `config.title`, `config.subtitle`).
+- Fixed custom uploaded audio not playing in the Museum template (fallback support for `config.src`, `config.title`, `config.subtitle`).
 
-### 4. Mobile Text Clipping Fix
+### 7. Mobile Text Clipping Fix
 - **File:** `src/style.css`
 - Improved editor responsive padding and font clipping on mobile displays.
 
-### 5. Clean Architecture, Modularization & Scaling Refactor — **COMPLETED**
-- **Dead Code Removed:** Deleted 19 unreachable legacy template/component files (`src/config.js`, `src/utils/reactBitsEffects.js`, 8 unused components, 9 superseded templates) and removed dead template branches from the studio editor.
-- **Centralized Env & Config:** Added `.env.example`, `config/serverEnv.js`, `src/config/env.js`, `src/config/constants.js`, and `shared/templateAliases.js`.
-- **Business Logic & State Separation:**
-  - `src/state/studioStore.js` — reactive pub/sub store for active template, data, theme, viewport, mobile tab, and toasts.
-  - `src/services/` — `errorService.js`, `imageOptimizer.js`, `mediaUploadService.js`, `sitePersistenceService.js`, `shareService.js`, `youtubeClientService.js`.
-- **Modularized Studio & Editor UI:** Split `visualEditor.js` and `builderApp.js` into focused UI modules under `src/studio/components/` and `src/studio/components/editor/`.
-- **Lazy Code Splitting (`vite.config.js` + `src/viewer/viewerApp.js`):** Dynamic `import()` per template and vendor manual chunks (`vendor-three`, `vendor-motion`, `vendor-ui`, `vendor-core`).
-- **Backend & Proxy Modularization:** Split `server/index.js` into `server/routes/`, `server/services/` (`siteRepository.js` atomic writes + cache, `uploadService.js` streaming chunk assembly + TTL cleanup, `youtubeService.js`, `museumRealtimeService.js`), `server/middleware/errorHandler.js` (rate limiting + centralized errors), `server/ws/museumSocketServer.js`, and shared Vercel proxy helpers under `api/_lib/`.
-- **Documentation:** Added `docs/ARCHITECTURE.md` and updated `README.md` + `ecosystem.config.cjs`.
+### 8. Clean Architecture & Scaling Refactor — **COMPLETED**
+- **Dead Code Removed:** 19 unreachable legacy template/component files.
+- **Centralized Env & Config:** `.env.example`, `config/serverEnv.js`, `src/config/env.js`, `src/config/constants.js`, `shared/templateAliases.js`.
+- **State/Services:** `src/state/studioStore.js`; `src/services/` (`errorService`, `imageOptimizer`, `mediaUploadService`, `sitePersistenceService`, `shareService`, `youtubeClientService`).
+- **Modularized Studio & Editor UI:** split into `src/studio/components/` and `src/studio/components/editor/`.
+- **Lazy Code Splitting:** per-template `import()` plus `vendor-three`, `vendor-motion`, `vendor-ui`, `vendor-core` chunks.
+- **Backend Modularization:** `server/routes/`, `server/services/` (`siteRepository`, `uploadService`, `youtubeService`, `museumRealtimeService`), `server/middleware/errorHandler.js`, `server/ws/museumSocketServer.js`, shared Vercel proxy helpers in `api/_lib/`.
+- **Docs:** `docs/ARCHITECTURE.md`, `README.md`, `ecosystem.config.cjs`.
+
+---
+
+## 🧩 Template Registry (13 templates)
+`long_romance`, `tree`, `blossom`, `bloom_reveal`, `birthday`, `sorry`, `our_museum`, `birthday_paigaam`, `wedding_invite`, `kitten_wish`, `kitten_sorry`, `ever_tide`, `kintsugi_apology`
+Plus the separately routed `paigaam-bloom-birthday` viewer/editor.
 
 ---
 
@@ -103,9 +130,12 @@ ssh -i ~/.ssh/oracle-key.key -o BatchMode=yes ubuntu@155.248.255.29 \
   "cd ~/birthday-celebration && npm run build && pm2 restart celebration-studio && sleep 2 && curl -s http://localhost:3000/api/health"
 ```
 
+> **Oracle caveat:** `/home/ubuntu/birthday-celebration` tracks a different remote (`birthday-celebration.git`) and holds live runtime data (`data/sites.json`, `uploads/`, `data/default_site.json`). Its git HEAD is not a reliable indicator of deployed source. Do **not** `git reset --hard` there — it will wipe live site data. Verify with file hashes or `dist/` timestamps instead.
+
 ---
 
-## 💡 How to Continue in a New Antigravity Session
-If opening a fresh chat or switching accounts, simply prompt:
+## 💡 How to Continue in a New Session
+Prompt:
 > **"Read `PROJECT_STATUS.md` in ~/birthday-website and continue from where we left off."**
-The agent will immediately have full context of all templates, architectures, server credentials, and deployments.
+
+The agent will immediately have context of all templates, architecture, server credentials, deployment state, and the Oracle git caveat.
