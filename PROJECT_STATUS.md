@@ -14,10 +14,10 @@
 ### Current Deployment State (verified Dec 5, 2026)
 | Target | Status | Notes |
 | --- | --- | --- |
-| GitHub `main` | ✅ `6f47d09` | Clean working tree |
-| Vercel | ✅ Live / 200 | Serving latest `long_romance` build |
-| Oracle (`:3000`) | ✅ Live / 200 | `dist/` built from latest source (Dec 2, 14:08 IST); `/api/health` healthy, 42 cached sites |
-| Oracle git HEAD | ⚠️ `883a557` | Source files match `6f47d09` but the commit was pushed via file sync, not `git pull`. Treat files/`dist` as current; don't trust the HEAD hash. |
+| GitHub `main` | ✅ `e746a4a` | Clean working tree |
+| Vercel | ✅ Live / 200 | Auto-deployed; serves Gen-Z landing build |
+| Oracle (`:3000`) | ✅ Live / 200 | Rebuilt + PM2 restarted Dec 5; `/api/health` healthy, 43 cached sites |
+| Oracle git HEAD | ⚠️ `883a557` | Source files synced by scp; matches local `e746a4a`. Treat files/`dist` as current; don't trust the HEAD hash. |
 
 ---
 
