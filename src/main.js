@@ -6,6 +6,7 @@
 
 import './style.css';
 import './studio/studioRedesign.css';
+import './studio/landingGenZ.css';
 import './utils/gsapPlugins.js';
 import { resolveTemplateId } from '../shared/templateAliases.js';
 import { TEMPLATES } from './models/templateRegistry.js';
@@ -134,7 +135,9 @@ export function requestAutoFullscreen() {
   if (
     window.isCelebrationEditorMode ||
     document.querySelector('.studio-layout') ||
-    document.querySelector('.studio-container')
+    document.querySelector('.studio-container') ||
+    document.getElementById('landingPreviewMount') ||
+    document.querySelector('.gz-preview-bar')
   ) {
     return;
   }
@@ -155,6 +158,7 @@ export function requestAutoFullscreen() {
 
 window.addEventListener('click', (e) => {
   if (window.isCelebrationEditorMode) return;
+  if (document.body.classList.contains('gz-preview-open')) return;
   if (e.target?.closest?.('.studio-layout')) return;
   requestAutoFullscreen();
 }, { passive: true });

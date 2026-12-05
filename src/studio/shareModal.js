@@ -16,6 +16,13 @@ import { renderStudioIcons } from './icons.js';
 
 export { toWhatsAppSafeUrl, getOccasionWhatsAppMessage };
 
+const escHtml = (value) => String(value ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
+
 /**
  * Opens the Share & Publish modal for the active template and data.
  * @param {string} templateId
@@ -62,9 +69,9 @@ export function openShareModal(templateId, data) {
       <div class="share-modal-body">
         <p class="share-info-text">
           ${['wedding_invite', 'wedding', 'shubh_weds'].includes(templateId)
-            ? `Share this invitation with your guests for <strong>${recipientName}</strong>.`
-            : `Share this link with <strong>${recipientName}</strong>.`}
-          ${isLocked ? `It is locked with a countdown until <strong>${dateStr}</strong>.` : 'It opens immediately with your music, photos &amp; animations.'}
+            ? `Share this invitation with your guests for <strong>${escHtml(recipientName)}</strong>.`
+            : `Share this link with <strong>${escHtml(recipientName)}</strong>.`}
+          ${isLocked ? `It is locked with a countdown until <strong>${escHtml(dateStr)}</strong>.` : 'It opens immediately with your music, photos &amp; animations.'}
         </p>
 
         <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">

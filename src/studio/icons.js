@@ -6,8 +6,11 @@ import {
   Compass, BookOpen, Wand2, Sliders, CheckCircle2, RotateCcw, UploadCloud, 
   GripVertical, Play, Square, Volume2, VolumeX, Smartphone, Tablet, Monitor, 
   ChevronDown, ChevronRight, ChevronLeft, Copy, ExternalLink, X, Plus, Trash2, ArrowRight, ArrowLeft,
+  ArrowDown, ArrowUpRight,
   Sparkle, ShieldCheck, HelpCircle, Layers, Check, Camera, Moon, Sun, Grid,
-  Gem, Landmark, Cake, Mail, Key, RefreshCw, Globe, MessageCircle, Zap, MoreHorizontal
+  Gem, Landmark, Cake, Mail, Key, RefreshCw, Globe, MessageCircle, Zap, MoreHorizontal,
+  AlertCircle, PartyPopper, Flame, Link2, MousePointerClick, Star, Clock, HeartHandshake, Quote, BadgeCheck,
+  Flower2
 } from 'lucide';
 
 export const STUDIO_ICONS = {
@@ -15,8 +18,11 @@ export const STUDIO_ICONS = {
   Compass, BookOpen, Wand2, Sliders, CheckCircle2, RotateCcw, UploadCloud, 
   GripVertical, Play, Square, Volume2, VolumeX, Smartphone, Tablet, Monitor, 
   ChevronDown, ChevronRight, ChevronLeft, Copy, ExternalLink, X, Plus, Trash2, ArrowRight, ArrowLeft,
+  ArrowDown,
   Sparkle, ShieldCheck, HelpCircle, Layers, Check, Camera, Moon, Sun, Grid,
-  Gem, Landmark, Cake, Mail, Key, RefreshCw, Globe, MessageCircle, Zap, MoreHorizontal
+  Gem, Landmark, Cake, Mail, Key, RefreshCw, Globe, MessageCircle, Zap, MoreHorizontal,
+  AlertCircle, PartyPopper, Flame, ArrowUpRight, Link2, MousePointerClick, Star, Clock, HeartHandshake, Quote, BadgeCheck,
+  Flower2
 };
 
 export function renderStudioIcons(root = document) {

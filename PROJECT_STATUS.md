@@ -23,7 +23,15 @@
 
 ## 🚀 Recent Implementations & State
 
-### 1. Long Romance Masterpiece (`long_romance`) — **LATEST WORK**
+### 0. Gen-Z Landing Redesign + Studio UX Fixes — **LATEST WORK (Dec 5)**
+- **Files:** `src/studio/components/landingPage.js`, new `src/studio/landingGenZ.css`, `src/studio/studioRedesign.css`, `src/studio/builderApp.js`, `src/studio/components/previewPane.js`, `src/studio/icons.js`, `src/studio/shareModal.js`, `src/main.js`, `index.html`
+- **Landing:** full editorial rebuild — cream/ink/lime palette with dark-mode variant, Fraunces display type, phone mockup hero, marquee, filterable 14-theme grid with counts, 3-step flow, bento benefits, FAQ accordion, final CTA band. Real hover/press states, visible focus rings, reduced-motion fallbacks, responsive 320→1440.
+- **Preview flow:** full-screen theme preview now tears down body-level viewer chrome (`#playfulReactionDock`, floating back pill, sparkles) on exit/customize, so no controls leak onto the landing page. Preview no longer triggers auto-fullscreen.
+- **Studio UX:** occasion modal gets focus trap, Esc close, scroll lock and focus restore; `Cmd/Ctrl+S` saves; preview shows a “Painting your celebration…” pill and is race-guarded by a render token; mobile tab state survives breakpoint changes.
+- **Bugs fixed:** landing preview cleanup leak, stale body scroll lock, unescaped recipient name in share modal (XSS hardening), missing Lucide icons (`arrow-down`, `flower-2`, `alert-circle`, `party-popper`, `flame`, `link-2`, `star`, `clock`, `quote`, `badge-check` and others) that silently failed to render, duplicate fullscreen triggers in preview.
+- **Verified:** `npm run build` passes; all 16 registry keys (14 unique IDs) resolve to viewer loaders via aliases.
+
+### 1. Long Romance Masterpiece (`long_romance`)
 - **Files:** `src/viewer/templates/blossomTemplate.js`, `src/style.css`, `index.html`
 - **Dec 2 updates:**
   - Continuous dynamic flow across chapters with realistic 3D sky lanterns.

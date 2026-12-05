@@ -195,18 +195,22 @@ export function renderStudioApp(root) {
                 </div>
               </div>
 
+              <div class="preview-loading-pill" id="previewLoadingPill" role="status" aria-live="polite" hidden>
+                <span class="preview-loading-dot" aria-hidden="true"></span>
+                <span>Painting your celebration…</span>
+              </div>
               <div class="preview-frame-container preview-viewport-mobile neu-phone-chassis" id="previewContainer"></div>
             </div>
           </div>
         </main>
 
         <div class="neu-modal-overlay" id="occasionModalOverlay" style="display:none;" aria-hidden="true">
-          <div class="neu-modal-card neu-raised-card" id="occasionModalCard">
+          <div class="neu-modal-card neu-raised-card" id="occasionModalCard" role="dialog" aria-modal="true" aria-labelledby="occasionModalTitle">
             <div class="neu-modal-header">
               <div class="neu-modal-title-group">
                 <div class="neu-modal-gem neu-convex-gem"><i data-lucide="palette"></i></div>
                 <div>
-                  <h3 class="neu-modal-title">Select Celebration Occasion</h3>
+                  <h3 class="neu-modal-title" id="occasionModalTitle">Select Celebration Occasion</h3>
                   <p class="neu-modal-subtitle">${templateCount} handcrafted themes for Romance, Birthdays, Family &amp; Friends</p>
                 </div>
               </div>
@@ -294,19 +298,60 @@ export function renderStudioApp(root) {
       applyThemeClass(studioStore.getState().activeTheme);
     });
 
-    function openOccasionModal() {
-      if (occasionModalOverlay) {
-        occasionModalOverlay.style.display = 'flex';
-        occasionModalOverlay.setAttribute('aria-hidden', 'false');
-        renderStudioIcons(occasionModalOverlay);
+    let lastFocusedBeforeModal = null;
+
+    function getFocusableInModal() {
+      if (!occasionModalOverlay) return [];
+      return Array.from(occasionModalOverlay.querySelectorAll(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )).filter((el) => el.offsetParent !== null);
+    }
+
+    function onOccasionKeyDown(e) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeOccasionModal();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const focusable = getFocusableInModal();
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
       }
     }
 
+    function openOccasionModal() {
+      if (!occasionModalOverlay) return;
+      lastFocusedBeforeModal = document.activeElement;
+      occasionModalOverlay.style.display = 'flex';
+      occasionModalOverlay.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('studio-modal-open');
+      renderStudioIcons(occasionModalOverlay);
+      document.addEventListener('keydown', onOccasionKeyDown);
+      requestAnimationFrame(() => {
+        const preferred = occasionModalOverlay.querySelector('.tmpl-filter-chip.is-active, .tmpl-filter-chip, .btn-close-modal');
+        preferred?.focus?.();
+        occasionModalOverlay.querySelector('.neu-modal-body')?.scrollTo?.({ top: 0 });
+      });
+    }
+
     function closeOccasionModal() {
-      if (occasionModalOverlay) {
-        occasionModalOverlay.style.display = 'none';
-        occasionModalOverlay.setAttribute('aria-hidden', 'true');
-      }
+      if (!occasionModalOverlay) return;
+      occasionModalOverlay.style.display = 'none';
+      occasionModalOverlay.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('studio-modal-open');
+      document.removeEventListener('keydown', onOccasionKeyDown);
+      const canRestore = lastFocusedBeforeModal && document.contains(lastFocusedBeforeModal);
+      if (canRestore && lastFocusedBeforeModal.focus) lastFocusedBeforeModal.focus();
+      else root.querySelector('#btnOpenOccasionModal')?.focus();
+      lastFocusedBeforeModal = null;
     }
 
     root.querySelector('#btnOpenOccasionModal')?.addEventListener('click', openOccasionModal);
@@ -431,6 +476,27 @@ export function renderStudioApp(root) {
     });
 
     root.querySelector('#btnMobileBackToEditor')?.addEventListener('click', () => switchMobileTab('editor'));
+
+    // Keyboard: Cmd/Ctrl+S saves; resize keeps the active mobile tab from getting stuck.
+    let lastMobileBreakpoint = window.innerWidth <= 900;
+    function handleStudioKeydown(e) {
+      if ((e.metaKey || e.ctrlKey) && String(e.key).toLowerCase() === 's') {
+        e.preventDefault();
+        handleSaveWebsite();
+      }
+    }
+    function handleStudioResize() {
+      const isMobile = window.innerWidth <= 900;
+      if (isMobile === lastMobileBreakpoint) return;
+      lastMobileBreakpoint = isMobile;
+      switchMobileTab(studioStore.getState().currentMobileTab);
+    }
+    if (window.__studioKeyHandler) document.removeEventListener('keydown', window.__studioKeyHandler);
+    window.__studioKeyHandler = handleStudioKeydown;
+    document.addEventListener('keydown', window.__studioKeyHandler);
+    if (window.__studioResizeHandler) window.removeEventListener('resize', window.__studioResizeHandler);
+    window.__studioResizeHandler = handleStudioResize;
+    window.addEventListener('resize', window.__studioResizeHandler, { passive: true });
 
     function handleSaveWebsite() {
       studioStore.saveNow();

@@ -20,6 +20,15 @@ export function mountPreviewPane(root) {
 
   let previewDebounceTimer = null;
   let needsPreviewUpdate = true;
+  let renderToken = 0;
+
+  const loadingPill = root.querySelector('#previewLoadingPill');
+
+  function setLoading(isLoading) {
+    if (!loadingPill) return;
+    loadingPill.hidden = !isLoading;
+    loadingPill.classList.toggle('is-visible', isLoading);
+  }
 
   function applyMuteState() {
     if (!previewContainer) return;
@@ -52,14 +61,20 @@ export function mountPreviewPane(root) {
 
   async function renderPreview() {
     const { activeTemplateId, activeData } = studioStore.getState();
+    const token = ++renderToken;
     try {
+      setLoading(true);
       cleanupPreviewDom();
       await renderViewerApp(previewContainer, activeTemplateId, activeData);
+      if (token !== renderToken) return;
       applyMuteState();
     } catch (err) {
-      reportError(err, 'previewPane.renderPreview');
+      if (token === renderToken) reportError(err, 'previewPane.renderPreview');
     } finally {
-      needsPreviewUpdate = false;
+      if (token === renderToken) {
+        needsPreviewUpdate = false;
+        setLoading(false);
+      }
     }
   }
 
