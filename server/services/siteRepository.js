@@ -181,8 +181,9 @@ class SiteRepository {
    */
   async updateSiteMeta(slug, patch) {
     this.init();
-    const key = String(slug || '').trim().toLowerCase();
-    const existing = this.sitesMap.get(key);
+    const raw = String(slug || '').trim();
+    const key = decodeURIComponent(raw).toLowerCase();
+    const existing = this.sitesMap.get(key) || this.sitesMap.get(raw.toLowerCase());
     if (!existing) return null;
     const updated = { ...existing, ...patch, updatedAt: new Date().toISOString() };
     this.sitesMap.set(key, updated);
@@ -198,9 +199,13 @@ class SiteRepository {
    */
   async deleteSite(slug) {
     this.init();
-    const key = String(slug || '').trim().toLowerCase();
-    if (!this.sitesMap.has(key)) return false;
-    this.sitesMap.delete(key);
+    const raw = String(slug || '').trim();
+    const decoded = decodeURIComponent(raw).toLowerCase();
+    const targetKey = this.sitesMap.has(decoded)
+      ? decoded
+      : (this.sitesMap.has(raw.toLowerCase()) ? raw.toLowerCase() : null);
+    if (!targetKey) return false;
+    this.sitesMap.delete(targetKey);
     const serialized = JSON.stringify(Object.fromEntries(this.sitesMap.entries()), null, 2);
     await this.enqueueAtomicWrite(SERVER_ENV.paths.sitesDbFile, serialized);
     return true;

@@ -201,7 +201,6 @@ class PaymentService {
       configuredMode: this.config.mode,
       effectiveMode,
       razorpayConfigured: Boolean(keyId),
-      keyId: effectiveMode === 'razorpay' ? keyId : '',
       currency: this.config.currency || 'INR',
       defaultPriceInr: Number(this.config.defaultPriceInr || 99),
       freeTemplates: this.config.freeTemplates || [],
@@ -689,11 +688,12 @@ class PaymentService {
         freeTemplates: this.config.freeTemplates || [],
         templatePrices: this.config.templatePrices || {},
         razorpay: {
-          keyId,
+          hasKeyId: Boolean(keyId),
+          keyIdMasked: keyId ? '••••••••••••' : '',
           hasKeySecret: Boolean(keySecret),
-          keySecretMasked: maskSecret(keySecret),
+          keySecretMasked: keySecret ? '••••••••••••' : '',
           hasWebhookSecret: Boolean(webhookSecret),
-          webhookSecretMasked: maskSecret(webhookSecret)
+          webhookSecretMasked: webhookSecret ? '••••••••••••' : ''
         },
         updatedAt: this.config.updatedAt
       },
@@ -734,13 +734,13 @@ class PaymentService {
       this.config.templatePrices = { ...this.config.templatePrices, ...cleaned };
     }
     if (patch.razorpay && typeof patch.razorpay === 'object') {
-      if (typeof patch.razorpay.keyId === 'string') {
+      if (typeof patch.razorpay.keyId === 'string' && patch.razorpay.keyId.trim() && !patch.razorpay.keyId.includes('•')) {
         this.config.razorpay.keyId = patch.razorpay.keyId.trim();
       }
-      if (typeof patch.razorpay.keySecret === 'string' && patch.razorpay.keySecret.trim() && !patch.razorpay.keySecret.includes('••••')) {
+      if (typeof patch.razorpay.keySecret === 'string' && patch.razorpay.keySecret.trim() && !patch.razorpay.keySecret.includes('•')) {
         this.config.razorpay.keySecret = patch.razorpay.keySecret.trim();
       }
-      if (typeof patch.razorpay.webhookSecret === 'string' && patch.razorpay.webhookSecret.trim() && !patch.razorpay.webhookSecret.includes('••••')) {
+      if (typeof patch.razorpay.webhookSecret === 'string' && patch.razorpay.webhookSecret.trim() && !patch.razorpay.webhookSecret.includes('•')) {
         this.config.razorpay.webhookSecret = patch.razorpay.webhookSecret.trim();
       }
     }

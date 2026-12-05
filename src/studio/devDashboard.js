@@ -301,12 +301,14 @@ export function renderDevDashboard(root) {
               showToast(`Captured ${oid}.`);
             } else if (act === 'refund') {
               const max = btn.getAttribute('data-max');
-              const amtStr = window.prompt(`Refund amount in INR (leave blank for full ₹${max}):`, max);
-              if (amtStr === null) return;
-              const reason = window.prompt('Refund reason (optional):', 'Customer request') || 'Developer refund';
-              const amt = amtStr.trim() ? Number(amtStr.trim()) : null;
-              await refundAdminPayment(oid, amt, reason);
-              showToast(`Refund processed for ${oid}.`);
+              if (btn.dataset.armed !== '1') {
+                btn.dataset.armed = '1';
+                btn.textContent = `Confirm Refund ₹${max}?`;
+                setTimeout(() => { if (document.contains(btn)) { btn.dataset.armed = '0'; btn.textContent = 'Refund'; } }, 4000);
+                return;
+              }
+              await refundAdminPayment(oid, Number(max), 'Developer dashboard refund');
+              showToast(`Refund ₹${max} processed for ${oid}.`);
             } else if (act === 'mark_paid' || act === 'revoke') {
               await overrideAdminOrder(oid, act);
               showToast(`Updated ${oid} -> ${act}.`);
@@ -323,18 +325,18 @@ export function renderDevDashboard(root) {
         <form id="devConfigForm">
           <div class="cs-dev-grid-2">
             <div>
-              <h3 style="margin:0 0 14px; font-size:16px;">Razorpay API Credentials</h3>
+              <h3 style="margin:0 0 14px; font-size:16px;">Razorpay API Credentials (Encrypted / Hidden)</h3>
               <div class="cs-pay-field">
-                <label>Razorpay Key ID (rzp_test_... or rzp_live_...)</label>
-                <input type="text" id="cfgKeyId" class="cs-pay-input" value="${esc(config.razorpay?.keyId || '')}" placeholder="rzp_live_xxxxxxxxxxxxxx" />
+                <label>Razorpay Key ID ${config.razorpay?.hasKeyId ? '<span class="cs-badge is-green" style="margin-left:6px;">Saved · Hidden</span>' : '<span class="cs-badge is-amber" style="margin-left:6px;">Not Set</span>'}</label>
+                <input type="password" id="cfgKeyId" class="cs-pay-input" value="" placeholder="${config.razorpay?.hasKeyId ? 'Hidden — paste new Key ID only to replace' : 'Paste rzp_live_... or rzp_test_...'}" autocomplete="new-password" />
               </div>
               <div class="cs-pay-field">
-                <label>Razorpay Key Secret ${config.razorpay?.hasKeySecret ? `(Saved: ${esc(config.razorpay.keySecretMasked)})` : '(Not Set)'}</label>
-                <input type="password" id="cfgKeySecret" class="cs-pay-input" placeholder="Leave blank to keep existing secret" autocomplete="new-password" />
+                <label>Razorpay Key Secret ${config.razorpay?.hasKeySecret ? '<span class="cs-badge is-green" style="margin-left:6px;">Saved · Hidden</span>' : '<span class="cs-badge is-amber" style="margin-left:6px;">Not Set</span>'}</label>
+                <input type="password" id="cfgKeySecret" class="cs-pay-input" value="" placeholder="${config.razorpay?.hasKeySecret ? 'Hidden — paste new Key Secret only to replace' : 'Paste Razorpay Key Secret'}" autocomplete="new-password" />
               </div>
               <div class="cs-pay-field">
-                <label>Razorpay Webhook Secret ${config.razorpay?.hasWebhookSecret ? `(Saved: ${esc(config.razorpay.webhookSecretMasked)})` : '(Optional)'}</label>
-                <input type="password" id="cfgWebhookSecret" class="cs-pay-input" placeholder="Leave blank to keep existing webhook secret" autocomplete="new-password" />
+                <label>Razorpay Webhook Secret ${config.razorpay?.hasWebhookSecret ? '<span class="cs-badge is-green" style="margin-left:6px;">Saved · Hidden</span>' : '<span class="cs-badge is-amber" style="margin-left:6px;">Optional</span>'}</label>
+                <input type="password" id="cfgWebhookSecret" class="cs-pay-input" value="" placeholder="${config.razorpay?.hasWebhookSecret ? 'Hidden — paste new Webhook Secret only to replace' : 'Optional webhook secret'}" autocomplete="new-password" />
               </div>
 
               <div style="padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,0.1); background:#0b0b09; font-size:12px; color:rgba(246,241,230,0.72); margin-top:10px;">
@@ -557,7 +559,12 @@ export function renderDevDashboard(root) {
       panel.querySelectorAll('[data-cp-del]').forEach((btn) => {
         btn.addEventListener('click', async () => {
           const code = btn.getAttribute('data-cp-del');
-          if (!window.confirm(`Delete coupon ${code}?`)) return;
+          if (btn.dataset.armed !== '1') {
+            btn.dataset.armed = '1';
+            btn.textContent = 'Confirm?';
+            setTimeout(() => { if (document.contains(btn)) { btn.dataset.armed = '0'; btn.textContent = 'Delete'; } }, 4000);
+            return;
+          }
           try {
             await deleteAdminCoupon(code);
             showToast(`Deleted coupon ${code}.`);
@@ -623,13 +630,25 @@ export function renderDevDashboard(root) {
       panel.querySelectorAll('[data-site-del]').forEach((btn) => {
         btn.addEventListener('click', async () => {
           const slug = btn.getAttribute('data-site-del');
-          if (!window.confirm(`Permanently delete /s/${slug}?`)) return;
+          if (btn.dataset.armed !== '1') {
+            btn.dataset.armed = '1';
+            btn.textContent = 'Confirm Delete?';
+            setTimeout(() => { if (document.contains(btn)) { btn.dataset.armed = '0'; btn.textContent = 'Delete'; } }, 4000);
+            return;
+          }
+          btn.disabled = true;
+          btn.textContent = 'Deleting...';
           try {
             await deleteAdminSite(slug);
             showToast(`Deleted /s/${slug}.`);
             state = await fetchAdminDashboard();
             paintDashboard();
-          } catch (err) { showToast(err.message, true); }
+          } catch (err) {
+            btn.disabled = false;
+            btn.dataset.armed = '0';
+            btn.textContent = 'Delete';
+            showToast(err.message, true);
+          }
         });
       });
     } else if (activeTab === 'logs') {

@@ -36,8 +36,8 @@ export async function proxyJsonToBackend(req, res, {
       signal: controller.signal
     };
 
-    if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.body !== undefined) {
-      fetchOptions.body = JSON.stringify(req.body);
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.body !== undefined && req.body !== '') {
+      fetchOptions.body = typeof req.body === 'string' ? req.body : JSON.stringify(req.body);
     }
 
     const cleanPath = targetPath.startsWith('/') ? targetPath : `/${targetPath}`;
