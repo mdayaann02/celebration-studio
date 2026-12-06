@@ -65,6 +65,7 @@ function createDefaultConfig() {
       long_romance: 129,
       'paigaam-bloom-birthday': 129,
       kintsugi_apology: 99,
+      handmade_birthday: 99,
       birthday_paigaam: 99,
       birthday: 99,
       blossom: 99,

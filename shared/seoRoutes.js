@@ -68,7 +68,7 @@ export const SEO_ROUTES = {
     h1: 'Make a Happy Birthday Website They Will Never Forget',
     lead:
       'Turn photos, music, and a birthday wish into a private, interactive happy birthday website you can send on WhatsApp in two minutes. Free live preview before you pay.',
-    featuredTemplateIds: ['birthday', 'birthday_paigaam', 'paigaam-bloom-birthday', 'kitten_wish', 'real_3d_museum', 'our_museum'],
+    featuredTemplateIds: ['birthday', 'handmade_birthday', 'birthday_paigaam', 'paigaam-bloom-birthday', 'kitten_wish', 'real_3d_museum', 'our_museum'],
     highlights: [
       { title: '7 Birthday Visual Worlds', desc: 'Adaptive themes for best friends, partners, siblings, or family — each with confetti, balloons, and music.' },
       { title: 'Cake, Polaroids & Secret Letter', desc: 'Interactive birthday cake ceremony, Polaroid memory deck, and a heartfelt letter they unwrap at their own pace.' },

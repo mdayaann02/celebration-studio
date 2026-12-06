@@ -40,7 +40,7 @@ function getTemplateCategories(tid) {
   if (['wedding_invite', 'wedding', 'shubh_weds', 'nikah_invite', 'nikah', 'royal_nikah'].includes(tid)) cats.push('wedding');
   if (['our_museum', 'real_3d_museum'].includes(tid)) cats.push('3d', 'romance');
   if (['long_romance', 'tree', 'blossom', 'bloom_reveal', 'kitten_wish'].includes(tid)) cats.push('romance');
-  if (['birthday', 'birthday_paigaam', 'paigaam'].includes(tid)) cats.push('birthday');
+  if (['birthday', 'handmade_birthday', 'handmade-birthday', 'birthday_paigaam', 'paigaam'].includes(tid)) cats.push('birthday');
   if (['sorry', 'kintsugi_apology', 'kitten_sorry'].includes(tid)) cats.push('sorry');
   return cats.length ? cats : ['all'];
 }

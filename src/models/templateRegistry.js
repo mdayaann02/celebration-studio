@@ -1104,10 +1104,51 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
       ],
       polaroids: []
     }
+  },
+
+  handmade_birthday: {
+    id: "handmade_birthday",
+    name: "Handmade Birthday Scrapbook",
+    badge: "9-Step Scrapbook 🎀",
+    icon: "🎀",
+    description: "Blush-cream handmade scrapbook birthday gift: sealed envelope opener, 3D gift box unboxing, taped hero & scrollable Polaroid rail, 6 flip-card reasons I love you, interactive 3-candle cake blowout, cosmic wish orb, 5-heart catcher mini-game, wax-sealed final letter, and midnight starry finale.",
+    defaultTheme: {
+      primary: "#ee7ba3",
+      bgGradient: "linear-gradient(155deg, #fff6fa 0%, #f4ecff 52%, #fff0e2 100%)",
+      accent: "#a67cd9"
+    },
+    defaultData: {
+      recipientName: "Aarav",
+      senderName: "Riya",
+      heroSubtitle: "today is all about you",
+      heroCaption: "my favourite person",
+      heroImage: "/images/showcase/party-toast.webp",
+      letterText: "Hey {{NAME}}...\n\nI hope today reminds you of just how special you are.\n\nYou deserve all the happiness, love, laughter and beautiful moments in the world.\n\nHappy Birthday!",
+      finalLetter: "Dear {{NAME}},\n\nI don't know if words can ever explain how special you are, but I hope this little page reminds you of it.\n\nThank you for being you.\n\nKeep smiling.\nKeep shining.\nAnd never forget how loved you are.\n\nHappy Birthday, {{NAME}}.",
+      finaleNote: "may this year be gentle, bright and full of you",
+      favoriteThings: [
+        "Your smile",
+        "Your kindness",
+        "Your random talks",
+        "The way you make everyone happy",
+        "The little things you do",
+        "Your energy"
+      ],
+      polaroids: [
+        { image: "/images/showcase/celebration-gift.webp", caption: "best day ever" },
+        { image: "/images/showcase/couple-memories.webp", caption: "always laughing" },
+        { image: "/images/blossom/memory_1.jpg", caption: "that smile of yours" },
+        { image: "/images/blossom/memory_2.jpg", caption: "pure joy" },
+        { image: "/images/blossom/memory_3.jpg", caption: "my favourite human" },
+        { image: "/images/blossom/memory_4.jpg", caption: "more adventures soon" }
+      ],
+      audioSrc: "/audio/song.mp3"
+    }
   }
 };
 
 // Aliases for seamless routing and backward compatibility
+TEMPLATES['handmade-birthday'] = TEMPLATES.handmade_birthday;
 TEMPLATES.wedding = TEMPLATES.wedding_invite;
 TEMPLATES.shubh_weds = TEMPLATES.wedding_invite;
 TEMPLATES.nikah = TEMPLATES.nikah_invite;

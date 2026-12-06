@@ -32,6 +32,7 @@ export function renderTemplateSelector(container, activeTemplateId, onSelectTemp
     birthday_paigaam: [{ icon: 'mail', label: 'Interactive Envelope' }, { icon: 'image', label: 'Scrapbook' }],
     wedding_invite: [{ icon: 'gem', label: 'Countdown + .ICS' }, { icon: 'calendar', label: 'RSVP & Events' }],
     nikah_invite: [{ icon: 'moon', label: 'Mughal Mashrabiya' }, { icon: 'calendar', label: 'Nikah + Walima' }],
+    handmade_birthday: [{ icon: 'gift', label: '9-Step Scrapbook' }, { icon: 'cake', label: 'Cake + Mini-Game' }],
     kitten_wish: [{ icon: 'mail', label: '3D Kitten Letter' }, { icon: 'sparkles', label: 'Yes/No Story' }],
     kitten_sorry: [{ icon: 'heart-crack', label: 'Comedy Sorry' }, { icon: 'sparkles', label: 'Peach 3D Kitten' }],
     ever_tide: [{ icon: 'globe', label: '3D Island' }, { icon: 'sparkles', label: 'Sky Banner' }],
@@ -44,7 +45,7 @@ export function renderTemplateSelector(container, activeTemplateId, onSelectTemp
     if (['wedding_invite', 'wedding', 'shubh_weds', 'nikah_invite', 'nikah', 'royal_nikah'].includes(tid)) return ['wedding'];
     if (['our_museum', 'real_3d_museum'].includes(tid)) return ['3d'];
     if (['long_romance', 'tree', 'blossom', 'bloom_reveal', 'kitten_wish'].includes(tid)) return ['romance'];
-    if (['birthday', 'birthday_paigaam', 'paigaam'].includes(tid)) return ['birthday'];
+    if (['birthday', 'handmade_birthday', 'handmade-birthday', 'birthday_paigaam', 'paigaam'].includes(tid)) return ['birthday'];
     if (['sorry', 'kintsugi_apology', 'kitten_sorry'].includes(tid)) return ['sorry'];
     return ['all'];
   }

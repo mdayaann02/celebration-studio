@@ -126,6 +126,14 @@ const TEMPLATE_LOADERS = {
       skipPlayfulSuite: true
     };
   },
+  handmade_birthday: async () => {
+    const mod = await import('./templates/handmadeBirthdayTemplate.js');
+    return {
+      render: mod.renderHandmadeBirthdayTemplate,
+      containerStyle: 'width:100%; height:100dvh; overflow:hidden;',
+      skipPlayfulSuite: true
+    };
+  },
   long_romance: async () => {
     const mod = await import('./templates/blossomTemplate.js');
     return {

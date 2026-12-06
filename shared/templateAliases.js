@@ -9,6 +9,7 @@ export const TEMPLATE_ALIASES = Object.freeze({
   nikah: 'nikah_invite',
   royal_nikah: 'nikah_invite',
   paigaam: 'birthday_paigaam',
+  'handmade-birthday': 'handmade_birthday',
   'real-3d-museum': 'real_3d_museum'
 });
 

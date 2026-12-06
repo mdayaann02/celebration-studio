@@ -693,3 +693,107 @@ export const paigaamBloomEditor = {
     }
   }
 };
+
+export const handmadeBirthdayEditor = {
+  render(specificBox, data) {
+    const heroPhoto = data.heroImage || data.heroPhoto || '/images/showcase/party-toast.webp';
+    const favsText = (Array.isArray(data.favoriteThings) && data.favoriteThings.length
+      ? data.favoriteThings.map((item) => (typeof item === 'string' ? item : item?.text || '')).filter(Boolean)
+      : [
+          'Your smile',
+          'Your kindness',
+          'Your random talks',
+          'The way you make everyone happy',
+          'The little things you do',
+          'Your energy'
+        ]).join('\n');
+    const pols = (Array.isArray(data.polaroids) && data.polaroids.length > 0)
+      ? data.polaroids.map((p, idx) => ({
+          image: p.image || p.src || '',
+          title: p.caption || p.title || `memory ${idx + 1}`,
+          note: p.note || ''
+        }))
+      : [
+          { image: '/images/showcase/celebration-gift.webp', title: 'best day ever', note: '' },
+          { image: '/images/showcase/couple-memories.webp', title: 'always laughing', note: '' },
+          { image: '/images/blossom/memory_1.jpg', title: 'that smile of yours', note: '' },
+          { image: '/images/blossom/memory_2.jpg', title: 'pure joy', note: '' },
+          { image: '/images/blossom/memory_3.jpg', title: 'my favourite human', note: '' },
+          { image: '/images/blossom/memory_4.jpg', title: 'more adventures soon', note: '' }
+        ];
+
+    specificBox.innerHTML = `
+      <div class="section-title">🎀 Handmade Birthday Scrapbook</div>
+      <div class="editor-grid-2">
+        <div class="form-group">
+          <label class="form-label">Hero Polaroid Photo</label>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <img src="${escapeAttr(heroPhoto)}" id="hbHeroThumb" style="width:52px; height:52px; object-fit:cover; border-radius:10px; border:1px solid var(--border-subtle);" />
+            <label class="btn-file-upload" style="width:auto; font-size:12px;">
+              📷 Upload Portrait
+              <input type="file" id="hbHeroUpload" accept="image/*" style="display:none;" />
+            </label>
+          </div>
+          <input type="hidden" id="edHbHeroImage" value="${escapeAttr(heroPhoto)}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Hero Polaroid Caption</label>
+          <input type="text" class="form-input" id="edHbHeroCaption" value="${escapeAttr(data.heroCaption || 'my favourite person')}" placeholder="my favourite person" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">6 Things I Love About You (One per line, Flip Cards)</label>
+        <textarea rows="5" class="form-textarea" id="edHbFavThings">${escapeText(favsText)}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Sealed Final Letter (Step 8 · Supports {{NAME}})</label>
+        <textarea rows="5" class="form-textarea" id="edHbFinalLetter">${escapeText(
+          data.finalLetter ||
+          'Dear {{NAME}},\n\nI don\'t know if words can ever explain how special you are, but I hope this little page reminds you of it.\n\nThank you for being you.\n\nKeep smiling.\nKeep shining.\nAnd never forget how loved you are.\n\nHappy Birthday, {{NAME}}.'
+        )}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Midnight Finale Note (Step 9)</label>
+        <input type="text" class="form-input" id="edHbFinaleNote" value="${escapeAttr(data.finaleNote || 'may this year be gentle, bright and full of you')}" />
+      </div>
+
+      ${renderGenPolaroidsBlock('hb', 'Scrapbook Polaroid Rail Photos (Step 3)', pols)}
+    `;
+  },
+
+  bind(container, _data, extractAndEmit) {
+    bindSingleFileUpload(container, 'hbHeroUpload', 'edHbHeroImage', 'hbHeroThumb', extractAndEmit);
+  },
+
+  extract(container, updated) {
+    const heroImg = container.querySelector('#edHbHeroImage');
+    if (heroImg) updated.heroImage = heroImg.value;
+
+    const heroCap = container.querySelector('#edHbHeroCaption');
+    if (heroCap) updated.heroCaption = heroCap.value;
+
+    const favs = container.querySelector('#edHbFavThings');
+    if (favs) {
+      updated.favoriteThings = favs.value.split('\n').map((s) => s.trim()).filter(Boolean).slice(0, 6);
+    }
+
+    const finalLetter = container.querySelector('#edHbFinalLetter');
+    if (finalLetter) updated.finalLetter = finalLetter.value;
+
+    const finaleNote = container.querySelector('#edHbFinaleNote');
+    if (finaleNote) updated.finaleNote = finaleNote.value;
+
+    const pols = extractGenPols(container, 'hb');
+    if (pols.length > 0) {
+      updated.polaroids = pols.map((p) => ({
+        image: p.image,
+        caption: p.title,
+        title: p.title,
+        note: p.note
+      }));
+    }
+  }
+};
