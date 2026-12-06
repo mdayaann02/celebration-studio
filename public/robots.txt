@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /dev-dashboard
+Disallow: /admin
+Disallow: /s/
+
+Sitemap: https://celebration-studio.pages.dev/sitemap.xml
