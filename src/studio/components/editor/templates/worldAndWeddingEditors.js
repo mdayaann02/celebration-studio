@@ -21,12 +21,12 @@ export const museumEditor = {
             desc: p.note || ''
           }))
         : [
-            { id: 1, image: '/images/sunset.jpg', title: 'The Golden Spark', date: 'The Day We Met', desc: 'The exact moment our paths crossed. Every ordinary thing became magical.' },
-            { id: 2, image: '/images/always_you.jpg', title: 'Unstoppable Laughter', date: 'Summer Afternoon', desc: 'Laughing until our stomachs ached over silly inside jokes.' },
-            { id: 3, image: '/images/pretty.jpg', title: 'Quiet Sanctuary', date: 'Late Night Talks', desc: 'Sitting under the city lights, talking about childhood dreams until 3 AM.' },
-            { id: 4, image: '/images/dream_girl.jpg', title: 'Breathtaking Grace', date: 'An Unforgettable Evening', desc: 'In a room full of people, my eyes only ever search for you.' },
-            { id: 5, image: '/images/vogue_cover.jpg', title: 'High Fashion & Adventure', date: 'Our Roadtrip', desc: 'Singing along at the top of our lungs with the windows down.' },
-            { id: 6, image: '/images/queen.jpg', title: 'My Eternal Muse', date: 'Forever & Always', desc: 'You are not just a chapter in my story — you are the entire book.' }
+            { id: 1, image: '/images/couple/couple-01.webp', title: 'The Golden Spark', date: 'The Day We Met', desc: 'The exact moment our paths crossed. Every ordinary thing became magical.' },
+            { id: 2, image: '/images/couple/couple-02.webp', title: 'Unstoppable Laughter', date: 'Summer Afternoon', desc: 'Laughing until our stomachs ached over silly inside jokes.' },
+            { id: 3, image: '/images/couple/couple-03.webp', title: 'Quiet Sanctuary', date: 'Late Night Talks', desc: 'Sitting under the city lights, talking about childhood dreams until 3 AM.' },
+            { id: 4, image: '/images/couple/couple-04.webp', title: 'Breathtaking Grace', date: 'An Unforgettable Evening', desc: 'In a room full of people, my eyes only ever search for you.' },
+            { id: 5, image: '/images/couple/couple-05.webp', title: 'High Fashion & Adventure', date: 'Our Roadtrip', desc: 'Singing along at the top of our lungs with the windows down.' },
+            { id: 6, image: '/images/couple/couple-08.webp', title: 'My Eternal Muse', date: 'Forever & Always', desc: 'You are not just a chapter in my story — you are the entire book.' }
           ]
     );
 
@@ -81,8 +81,8 @@ export const museumEditor = {
         <div class="form-group" style="margin-bottom:0;">
           <label class="form-label">Centerpiece Image (Cinema Focal Screen)</label>
           <div style="display:flex; gap:10px; align-items:center;">
-            <img src="${escapeAttr(data.centerpieceImage || '/images/queen.jpg')}" id="museumCpThumb" style="width:52px; height:52px; border-radius:8px; object-fit:cover; border:1px solid #d4af37;" />
-            <input type="text" class="form-input" id="edCenterpieceImage" value="${escapeAttr(data.centerpieceImage || '/images/queen.jpg')}" style="flex:1;" />
+            <img src="${escapeAttr(data.centerpieceImage || '/images/couple/couple-08.webp')}" id="museumCpThumb" style="width:52px; height:52px; border-radius:8px; object-fit:cover; border:1px solid #d4af37;" />
+            <input type="text" class="form-input" id="edCenterpieceImage" value="${escapeAttr(data.centerpieceImage || '/images/couple/couple-08.webp')}" style="flex:1;" />
             <label class="btn-file-upload-sm" title="Upload Centerpiece Photo" style="cursor:pointer; background:rgba(212,35,92,0.15); border:1px solid #d4235c; color:#f472b6; border-radius:8px; padding:8px 12px; display:inline-flex; align-items:center; gap:4px; position:relative; flex-shrink:0;">
               <i data-lucide="camera"></i>
               <input type="file" id="fileUploadMuseumCenterpiece" accept="image/*" style="display:none;" />
@@ -129,7 +129,7 @@ export const museumEditor = {
             <div class="bcard-top-row" style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
               <div class="bcard-drag-handle" title="Drag to reorder" style="cursor:grab; color:#94a3b8;"><i data-lucide="grip-vertical"></i></div>
               <div class="bcard-thumb-wrap" style="position:relative; width:52px; height:52px;">
-                <img src="${escapeAttr(p.image)}" class="bcard-thumb" id="museumThumb_${i}" onerror="this.src='/images/sunset.jpg'" style="width:52px; height:52px; border-radius:8px; object-fit:cover; border:1px solid #d4af37;" />
+                <img src="${escapeAttr(p.image)}" class="bcard-thumb" id="museumThumb_${i}" onerror="this.src='/images/couple/couple-01.webp'" style="width:52px; height:52px; border-radius:8px; object-fit:cover; border:1px solid #d4af37;" />
                 <label class="btn-museum-cam-badge" title="Upload Photo" style="position:absolute; bottom:-4px; right:-4px; top:auto; left:auto; background:#111; color:#d4af37; border-radius:50%; width:22px; height:22px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:10px; border:1px solid #d4af37; z-index:3;">
                   <i data-lucide="camera" style="width:12px; height:12px;"></i>
                   <input type="file" class="file-upload-museum-photo" data-i="${i}" accept="image/*" style="display:none;" />
@@ -268,7 +268,7 @@ export const museumEditor = {
       const rows = specificBox.querySelectorAll('.museum-photo-row');
       return Array.from(rows).map((row, i) => ({
         id: i + 1,
-        image: row.querySelector('.museum-photo-img')?.value || '/images/sunset.jpg',
+        image: row.querySelector('.museum-photo-img')?.value || '/images/couple/couple-01.webp',
         title: row.querySelector('.museum-photo-title')?.value || `Exhibit #${i + 1}`,
         date: row.querySelector('.museum-photo-date')?.value || '',
         desc: row.querySelector('.museum-photo-desc')?.value || ''
@@ -293,7 +293,7 @@ export const museumEditor = {
       const currentPhotos = readMuseumRows();
       currentPhotos.push({
         id: currentPhotos.length + 1,
-        image: '/images/sunset.jpg',
+        image: '/images/couple/couple-01.webp',
         title: 'New Exhibition Artwork',
         date: 'Precious Memory',
         desc: 'A golden memory preserved forever in our museum.'
@@ -327,7 +327,7 @@ export const museumEditor = {
     if (photoRows.length > 0) {
       const pArr = Array.from(photoRows).map((row, idx) => ({
         id: idx + 1,
-        image: row.querySelector('.museum-photo-img')?.value || '/images/sunset.jpg',
+        image: row.querySelector('.museum-photo-img')?.value || '/images/couple/couple-01.webp',
         title: row.querySelector('.museum-photo-title')?.value || `Exhibit #${idx + 1}`,
         date: row.querySelector('.museum-photo-date')?.value || '',
         desc: row.querySelector('.museum-photo-desc')?.value || ''
@@ -341,16 +341,16 @@ export const museumEditor = {
 export const everTideEditor = {
   render(specificBox, data) {
     const etPols = (data.photos && data.photos.length > 0)
-      ? data.photos.map((p) => ({ title: p.title || '', image: p.image || '/images/sunset.jpg', note: p.desc || '' }))
+      ? data.photos.map((p) => ({ title: p.title || '', image: p.image || '/images/couple/couple-01.webp', note: p.desc || '' }))
       : ((data.polaroids && data.polaroids.length > 0)
-          ? data.polaroids.map((p) => ({ title: p.caption || p.title || '', image: p.image || '/images/sunset.jpg', note: p.note || '' }))
+          ? data.polaroids.map((p) => ({ title: p.caption || p.title || '', image: p.image || '/images/couple/couple-01.webp', note: p.note || '' }))
           : [
-              { title: 'Golden Horizon', image: '/images/sunset.jpg', note: 'Standing by the tide watching the sky catch fire while talking for hours.' },
-              { title: 'Salt Air & Laughter', image: '/images/always_you.jpg', note: 'Windows rolled down, ocean breeze in your hair, and laughter that never fades.' },
-              { title: 'Lantern Twilight', image: '/images/pretty.jpg', note: 'Quiet whispers beside the shoreline bonfire under the emerging stars.' },
-              { title: 'Breathtaking Grace', image: '/images/dream_girl.jpg', note: 'Even the brightest sunset fades beside the warmth of your smile.' },
-              { title: 'Island Footprints', image: '/images/vogue_cover.jpg', note: 'Two sets of footprints side by side along the wet shore.' },
-              { title: 'My Forever Tide', image: '/images/queen.jpg', note: 'Like the ocean and the shore, my heart always returns to you.' }
+              { title: 'Golden Horizon', image: '/images/couple/couple-01.webp', note: 'Standing by the tide watching the sky catch fire while talking for hours.' },
+              { title: 'Salt Air & Laughter', image: '/images/couple/couple-02.webp', note: 'Windows rolled down, ocean breeze in your hair, and laughter that never fades.' },
+              { title: 'Lantern Twilight', image: '/images/couple/couple-03.webp', note: 'Quiet whispers beside the shoreline bonfire under the emerging stars.' },
+              { title: 'Breathtaking Grace', image: '/images/couple/couple-04.webp', note: 'Even the brightest sunset fades beside the warmth of your smile.' },
+              { title: 'Island Footprints', image: '/images/couple/couple-05.webp', note: 'Two sets of footprints side by side along the wet shore.' },
+              { title: 'My Forever Tide', image: '/images/couple/couple-08.webp', note: 'Like the ocean and the shore, my heart always returns to you.' }
             ]);
 
     specificBox.innerHTML = `
@@ -388,8 +388,8 @@ export const everTideEditor = {
         <div class="form-group" style="margin-bottom:0;">
           <label class="form-label">Couple Photo (Sky Banner &amp; Pier Screen)</label>
           <div style="display:flex; gap:10px; align-items:center;">
-            <img src="${escapeAttr(data.couplePhoto || '/images/sunset.jpg')}" id="etCoupleThumb" style="width:48px; height:48px; border-radius:8px; object-fit:cover; border:1px solid #fb923c;" onerror="this.src='/images/sunset.jpg'" />
-            <input type="text" class="form-input" id="edEtCouplePhoto" value="${escapeAttr(data.couplePhoto || '/images/sunset.jpg')}" style="flex:1;" />
+            <img src="${escapeAttr(data.couplePhoto || '/images/couple/couple-01.webp')}" id="etCoupleThumb" style="width:48px; height:48px; border-radius:8px; object-fit:cover; border:1px solid #fb923c;" onerror="this.src='/images/couple/couple-01.webp'" />
+            <input type="text" class="form-input" id="edEtCouplePhoto" value="${escapeAttr(data.couplePhoto || '/images/couple/couple-01.webp')}" style="flex:1;" />
             <label class="btn-file-upload-sm" title="Upload Couple Photo" style="cursor:pointer; background:rgba(251,146,60,0.16); border:1px solid #fb923c; color:#ea580c; border-radius:8px; padding:8px 12px; display:inline-flex; align-items:center; gap:4px; flex-shrink:0;">
               <i data-lucide="camera"></i>
               <input type="file" id="fileUploadEtCouplePhoto" accept="image/*" style="display:none;" />
@@ -704,7 +704,7 @@ function createWeddingLikeEditor(cfg) {
             ${gal.map((g, i) => `
               <div class="sub-card-editor wedding-gal-card" data-idx="${i}" style="margin-bottom:10px; background:rgba(255,255,255,0.7); border:1px solid rgba(205,177,126,0.4); border-radius:8px; padding:10px;">
                 <div style="display:flex; gap:10px; align-items:center; margin-bottom:6px;">
-                  <img src="${escapeAttr(g.src)}" style="width:48px; height:48px; object-fit:cover; border-radius:6px; border:1px solid #cdb17e;" id="wgalThumb_${i}" onerror="this.src='/images/sunset.jpg'" />
+                  <img src="${escapeAttr(g.src)}" style="width:48px; height:48px; object-fit:cover; border-radius:6px; border:1px solid #cdb17e;" id="wgalThumb_${i}" onerror="this.src='/images/couple/couple-01.webp'" />
                   <div style="flex:1;">
                     <input type="text" class="form-input wgal-caption" value="${escapeAttr(g.caption || '')}" placeholder="Caption" style="font-size:12px; margin-bottom:4px;" />
                     <input type="text" class="form-input wgal-src" value="${escapeAttr(g.src)}" placeholder="Image URL" style="font-size:11px;" />
@@ -893,7 +893,7 @@ function createWeddingLikeEditor(cfg) {
       const galCards = container.querySelectorAll('.wedding-gal-card');
       if (galCards.length > 0) {
         updated.gallery = Array.from(galCards).map((c) => ({
-          src: c.querySelector('.wgal-src')?.value || '/images/sunset.jpg',
+          src: c.querySelector('.wgal-src')?.value || '/images/couple/couple-01.webp',
           caption: c.querySelector('.wgal-caption')?.value || '',
           note: c.querySelector('.wgal-note')?.value || ''
         }));
@@ -939,10 +939,10 @@ export const weddingEditor = createWeddingLikeEditor({
     { id: 'wedding', name: 'Wedding', subtitle: 'Shubh Vivah', time: '7:00 PM Onwards', date: 'Sunday, 21st February 2027', venueName: 'The Palace Lawns', venueAddress: 'Udaipur, Rajasthan', mapUrl: 'https://maps.google.com/?q=The+Palace+Lawns+Udaipur', dressCode: 'Traditional Ethnic', accent: '#A8485E', image: 'https://media.shubhweds.in/template-6/function-wedding.webp' }
   ],
   defaultGallery: [
-    { src: '/images/sunset.jpg', caption: 'Where our journey began', note: 'A serendipitous meeting that turned into a lifetime promise.' },
-    { src: '/images/always_you.jpg', caption: 'Hand in hand towards forever', note: 'Through every sunset, laughter, and adventure.' },
-    { src: '/images/pretty.jpg', caption: 'Our little world of joy', note: 'Every moment with you feels like home.' },
-    { src: '/images/queen.jpg', caption: 'Forever begins here', note: 'Looking ahead to a lifetime of love and togetherness.' }
+    { src: '/images/couple/couple-01.webp', caption: 'Where our journey began', note: 'A serendipitous meeting that turned into a lifetime promise.' },
+    { src: '/images/couple/couple-02.webp', caption: 'Hand in hand towards forever', note: 'Through every sunset, laughter, and adventure.' },
+    { src: '/images/couple/couple-03.webp', caption: 'Our little world of joy', note: 'Every moment with you feels like home.' },
+    { src: '/images/couple/couple-08.webp', caption: 'Forever begins here', note: 'Looking ahead to a lifetime of love and togetherness.' }
   ],
   defaultBlessings: [
     'May you keep choosing each other, every single day.',
@@ -1001,10 +1001,10 @@ export const nikahEditor = createWeddingLikeEditor({
     { id: 'walima', name: 'Walima Reception', subtitle: 'Grand Feast & Family Blessings', time: '7:30 PM Onwards', date: 'Monday, 22nd February 2027', venueName: 'Nizam Durbar Hall', venueAddress: 'Taj Falaknuma Palace, Hyderabad', mapUrl: 'https://maps.google.com/?q=Taj+Falaknuma+Palace+Hyderabad', dressCode: 'Midnight Sapphire & Gold', accent: '#172b42', image: '' }
   ],
   defaultGallery: [
-    { src: '/images/sunset.jpg', caption: 'Written in Allah’s finest plan', note: 'A prayer answered with serenity and grace.' },
-    { src: '/images/always_you.jpg', caption: 'Two souls, one shared Dua', note: 'Walking together in faith, kindness, and gratitude.' },
-    { src: '/images/pretty.jpg', caption: 'Grace, warmth, and serenity', note: 'Moments framed by timeless light.' },
-    { src: '/images/queen.jpg', caption: 'Insha’Allah, forever begins here', note: 'Looking ahead to a lifetime of barakah.' }
+    { src: '/images/couple/couple-01.webp', caption: 'Written in Allah’s finest plan', note: 'A prayer answered with serenity and grace.' },
+    { src: '/images/couple/couple-02.webp', caption: 'Two souls, one shared Dua', note: 'Walking together in faith, kindness, and gratitude.' },
+    { src: '/images/couple/couple-03.webp', caption: 'Grace, warmth, and serenity', note: 'Moments framed by timeless light.' },
+    { src: '/images/couple/couple-08.webp', caption: 'Insha’Allah, forever begins here', note: 'Looking ahead to a lifetime of barakah.' }
   ],
   defaultBlessings: [
     'Barakallahu lakuma wa baraka ’alaykuma wa jama’a baynakuma fi khayr.',

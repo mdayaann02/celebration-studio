@@ -25,7 +25,7 @@ export function renderGenPolaroidsBlock(prefix, label, polaroids) {
           <div class="bcard-top-row">
             <div class="bcard-drag-handle" title="Drag to reorder"><i data-lucide="grip-vertical"></i></div>
             <div class="bcard-thumb-wrap">
-              <img src="${escapeAttr(p.image)}" class="bcard-thumb" id="${escapeAttr(prefix)}PolThumb_${i}" onerror="this.src='/images/sunset.jpg'" />
+              <img src="${escapeAttr(p.image)}" class="bcard-thumb" id="${escapeAttr(prefix)}PolThumb_${i}" onerror="this.src='/images/couple/couple-01.webp'" />
               <label class="btn-thumb-upload" title="Upload Photo">
                 <i data-lucide="camera"></i>
                 <input type="file" class="file-upload-gen-polaroid" data-prefix="${escapeAttr(prefix)}" data-i="${i}" accept="image/*" style="display:none;" />
@@ -65,7 +65,7 @@ export function extractGenPols(container, prefix) {
   const list = [];
   rows.forEach((row) => {
     list.push({
-      image: row.querySelector('.gen-pol-img')?.value || '/images/sunset.jpg',
+      image: row.querySelector('.gen-pol-img')?.value || '/images/couple/couple-01.webp',
       title: row.querySelector('.gen-pol-title')?.value || '',
       note: row.querySelector('.gen-pol-note')?.value || ''
     });
@@ -136,7 +136,7 @@ export function bindGenPolaroidsEvents(container, { data, emitChange, rerender }
       const pols = extractGenPols(container, prefix);
       pols.push({
         title: `Memory #${pols.length + 1} 📸`,
-        image: '/images/sunset.jpg',
+        image: '/images/couple/couple-01.webp',
         note: ''
       });
       data.polaroids = pols;

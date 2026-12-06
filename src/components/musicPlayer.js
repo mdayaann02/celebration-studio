@@ -11,7 +11,7 @@ export function initMusicPlayer(container, config = {}) {
                    config.photos?.[0] ||
                    general.photoRibbon?.[0]?.url || 
                    general.polaroids?.[0]?.image || 
-                   '/images/sunset.jpg';
+                   '/images/couple/couple-01.webp';
 
   container.innerHTML = `
     <div class="corner-mini-cd-player" id="cornerCdPlayer" role="button" aria-label="Toggle Music Player" title="Tap to Play / Pause Music">
@@ -20,7 +20,7 @@ export function initMusicPlayer(container, config = {}) {
         <div class="cd-groove-rings"></div>
         <div class="cd-holo-sheen"></div>
         <div class="cd-center-sticker">
-          <img src="${coverUrl}" class="cd-cover-art" id="cdCoverArt" alt="Cover" onerror="this.src='/images/sunset.jpg'" />
+          <img src="${coverUrl}" class="cd-cover-art" id="cdCoverArt" alt="Cover" onerror="this.src='/images/couple/couple-01.webp'" />
           <span class="cd-center-spindle"></span>
         </div>
       </div>

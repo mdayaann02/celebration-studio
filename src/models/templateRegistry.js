@@ -39,11 +39,11 @@ export const TEMPLATES = {
       heroTitle: "To My One & Only Love 🌸",
       heroSubtitle: "A continuous story of us, blooming through every season.",
       polaroids: [
-        { image: "/images/sunset.jpg", caption: "Our favourite sunset walk 🌅", note: "The golden hour that made me realize I want forever with you." },
-        { image: "/images/always_you.jpg", caption: "Always laughing with you 🫶", note: "Pure joy, uncontrolled giggles, and zero worries." },
-        { image: "/images/pretty.jpg", caption: "Your breathtaking smile ✨", note: "The sight that lights up my entire universe every single day." },
-        { image: "/images/dream_girl.jpg", caption: "Adventures of a lifetime 💫", note: "Every moment by your side is an adventure I cherish." },
-        { image: "/images/queen.jpg", caption: "Forever my queen 👑", note: "Kind, radiant, and the most beautiful soul on earth." }
+        { image: "/images/couple/couple-01.webp", caption: "Our favourite sunset walk 🌅", note: "The golden hour that made me realize I want forever with you." },
+        { image: "/images/couple/couple-02.webp", caption: "Always laughing with you 🫶", note: "Pure joy, uncontrolled giggles, and zero worries." },
+        { image: "/images/couple/couple-03.webp", caption: "Your breathtaking smile ✨", note: "The sight that lights up my entire universe every single day." },
+        { image: "/images/couple/couple-04.webp", caption: "Adventures of a lifetime 💫", note: "Every moment by your side is an adventure I cherish." },
+        { image: "/images/couple/couple-08.webp", caption: "Forever my queen 👑", note: "Kind, radiant, and the most beautiful soul on earth." }
       ],
       reasons: [
         "The way your eyes light up whenever you laugh",
@@ -75,7 +75,7 @@ export const TEMPLATES = {
           tag: "THE SPARK",
           title: "Where Our Story Began",
           date: "June 14, 2022",
-          image: "/images/sunset.jpg",
+          image: "/images/couple/couple-01.webp",
           desc: "One single glance that stopped time. A brief hello that quietly turned into the most meaningful connection of my entire life."
         },
         {
@@ -84,7 +84,7 @@ export const TEMPLATES = {
           tag: "THE CONFESSION",
           title: "Falling in Love with Your Soul",
           date: "August 28, 2022",
-          image: "/images/always_you.jpg",
+          image: "/images/couple/couple-02.webp",
           desc: "Laughing so hard our ribs hurt, talking until 4 AM about childhood dreams and life philosophies. I realized I was falling completely."
         },
         {
@@ -93,7 +93,7 @@ export const TEMPLATES = {
           tag: "THE ANCHOR",
           title: "Weathering Every Storm Together",
           date: "February 12, 2023",
-          image: "/images/pretty.jpg",
+          image: "/images/couple/couple-03.webp",
           desc: "Life isn't always sunny, but standing shoulder-to-shoulder with you proved that we can conquer any challenge as a team."
         },
         {
@@ -102,7 +102,7 @@ export const TEMPLATES = {
           tag: "THE ADVENTURES",
           title: "A Thousand Unfiltered Memories",
           date: "October 05, 2023",
-          image: "/images/dream_girl.jpg",
+          image: "/images/couple/couple-04.webp",
           desc: "Spontaneous road trips, messy cooking experiments, late-night grocery runs. The ordinary world becomes pure magic with you."
         },
         {
@@ -111,7 +111,7 @@ export const TEMPLATES = {
           tag: "ETERNITY",
           title: "Today, Tomorrow & Across Lifetimes",
           date: "Forever & Always",
-          image: "/images/queen.jpg",
+          image: "/images/couple/couple-08.webp",
           desc: "In a world of fleeting moments, choosing you is the easiest decision I'll ever make. My heart is, and will forever be, your home."
         }
       ]
@@ -160,11 +160,11 @@ export const TEMPLATES = {
       scrapbookEyebrow: "a little scrapbook",
       scrapbookTitle: "Memory Lane",
       polaroids: [
-        { image: "/images/sunset.jpg", caption: "Our favourite sunset walk 🌅" },
-        { image: "/images/always_you.jpg", caption: "Always laughing with you 🫶" },
-        { image: "/images/pretty.jpg", caption: "Your breathtaking smile ✨" },
-        { image: "/images/dream_girl.jpg", caption: "Adventures of a lifetime 💫" },
-        { image: "/images/queen.jpg", caption: "Forever my queen 👑" }
+        { image: "/images/couple/couple-01.webp", caption: "Our favourite sunset walk 🌅" },
+        { image: "/images/couple/couple-02.webp", caption: "Always laughing with you 🫶" },
+        { image: "/images/couple/couple-03.webp", caption: "Your breathtaking smile ✨" },
+        { image: "/images/couple/couple-04.webp", caption: "Adventures of a lifetime 💫" },
+        { image: "/images/couple/couple-08.webp", caption: "Forever my queen 👑" }
       ],
       reasons: [
         "The way your eyes light up whenever you laugh",
@@ -222,11 +222,11 @@ export const TEMPLATES = {
       memoriesHeading: "BEAUTIFUL MEMORIES",
       memoriesSubtitle: "Swipe the cards ✨",
       cards: [
-        { image: "/images/blossom/memory_1.jpg", caption: "Sweet moments with you" },
-        { image: "/images/blossom/memory_2.jpg", caption: "Adventures in cold snow" },
-        { image: "/images/blossom/memory_3.jpg", caption: "Campfire songs & warmth" },
-        { image: "/images/blossom/memory_4.jpg", caption: "Painting our memories together" },
-        { image: "/images/blossom/memory_5.jpg", caption: "Riding into the sunset" }
+        { image: "/images/couple/couple-07.webp", caption: "Sweet moments with you" },
+        { image: "/images/couple/couple-06.webp", caption: "Adventures in cold snow" },
+        { image: "/images/couple/couple-03.webp", caption: "Campfire songs & warmth" },
+        { image: "/images/couple/couple-02.webp", caption: "Painting our memories together" },
+        { image: "/images/couple/couple-01.webp", caption: "Riding into the sunset" }
       ],
       // Scene 7: Hanging Lamp
       lampPrompt: "DRAG THE STRING DOWN TO PULL",
@@ -317,16 +317,16 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
         }
       ],
       polaroids: [
-        { title: "Sweet Beginning 🌸", image: "/bloom/p1.png", note: "Where our journey quietly began, full of tender smiles." },
-        { title: "Pure Joy ✨", image: "/bloom/p2.png", note: "Sunlight and carefree laughs that stay with me forever." },
-        { title: "Quiet Moments ☕", image: "/bloom/p3.png", note: "Just peaceful afternoons together lost in time." },
-        { title: "Golden Hour 🌅", image: "/bloom/p4.png", note: "The warm sky that couldn't compare to your radiance." },
-        { title: "Holding Hands 💫", image: "/bloom/p5.png", note: "Finding home in the gentle warmth of your hand." },
-        { title: "Little Surprises 🎁", image: "/bloom/p6.png", note: "Every sweet memory we built step by step." },
-        { title: "Endless Laughter 🫶", image: "/bloom/p7.png", note: "Unfiltered giggles that erase every worry." },
-        { title: "Dreaming Big 🌙", image: "/bloom/p8.png", note: "Talking for hours under late night stars." },
-        { title: "Always Beside You 🕊️", image: "/bloom/p9.png", note: "Through sunny days and stormy seasons." },
-        { title: "Forever & Ever 👑", image: "/bloom/p10.png", note: "My whole heart belongs entirely to you." }
+        { title: "Sweet Beginning 🌸", image: "/images/couple/couple-01.webp", note: "Where our journey quietly began, full of tender smiles." },
+        { title: "Pure Joy ✨", image: "/images/couple/couple-02.webp", note: "Sunlight and carefree laughs that stay with me forever." },
+        { title: "Quiet Moments ☕", image: "/images/couple/couple-03.webp", note: "Just peaceful afternoons together lost in time." },
+        { title: "Golden Hour 🌅", image: "/images/couple/couple-04.webp", note: "The warm sky that couldn't compare to your radiance." },
+        { title: "Holding Hands 💫", image: "/images/couple/couple-05.webp", note: "Finding home in the gentle warmth of your hand." },
+        { title: "Little Surprises 🎁", image: "/images/couple/couple-06.webp", note: "Every sweet memory we built step by step." },
+        { title: "Endless Laughter 🫶", image: "/images/couple/couple-07.webp", note: "Unfiltered giggles that erase every worry." },
+        { title: "Dreaming Big 🌙", image: "/images/couple/couple-08.webp", note: "Talking for hours under late night stars." },
+        { title: "Always Beside You 🕊️", image: "/images/couple/couple-01.webp", note: "Through sunny days and stormy seasons." },
+        { title: "Forever & Ever 👑", image: "/images/couple/couple-02.webp", note: "My whole heart belongs entirely to you." }
       ],
       letterTitle: "My Dearest,",
       letterText: "My Dearest, I am writing this because words sometimes catch in my throat when I look at you, overwhelmed by how much you mean to me. Please keep this little note as a token of my heart—a small reminder of a love that belongs entirely to you, even when we are apart. Lately, the distance between us feels a little heavier, and I find myself yearning for you in the quietest moments of the day. I miss the simple warmth of your hand in mine, the soft sound of your laughter, and the way the world just makes sense whenever you are near. You are my peace, my constant joy, and the brightest part of my life. No matter where we are or how long the days feel before I can hold you again, please never forget how deeply, truly, and completely you are loved. You have my whole heart, today and for all the days to come. Forever and always yours, With all my love",
@@ -374,11 +374,11 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
       heroTitle: "Happy Birthday",
       heroSubtitle: "Thank you for turning ordinary days into legendary core memories.",
       polaroids: [
-        { title: "Golden Hour 🌅", date: "Golden Hour", category: "Milestones", image: "/images/sunset.jpg", note: "Chasing sunlit horizons and unforgettable evenings together." },
-        { title: "Pure Joy 🫶", date: "Pure Joy", category: "Candid", image: "/images/always_you.jpg", note: "The kind of laughter that makes time stand completely still." },
-        { title: "Brightest Day ✨", date: "Brightest Day", category: "Portraits", image: "/images/pretty.jpg", note: "A radiant spirit that brings warmth into every single room." },
-        { title: "Adventures 💫", date: "Adventures", category: "Travel", image: "/images/dream_girl.jpg", note: "Every journey feels lighter and brighter with you around." },
-        { title: "Celebration 👑", date: "Celebration", category: "Special", image: "/images/queen.jpg", note: "Here is to another year of strength, grace, and big wins." }
+        { title: "Golden Hour 🌅", date: "Golden Hour", category: "Milestones", image: "/images/couple/couple-01.webp", note: "Chasing sunlit horizons and unforgettable evenings together." },
+        { title: "Pure Joy 🫶", date: "Pure Joy", category: "Candid", image: "/images/couple/couple-02.webp", note: "The kind of laughter that makes time stand completely still." },
+        { title: "Brightest Day ✨", date: "Brightest Day", category: "Portraits", image: "/images/couple/couple-03.webp", note: "A radiant spirit that brings warmth into every single room." },
+        { title: "Adventures 💫", date: "Adventures", category: "Travel", image: "/images/couple/couple-04.webp", note: "Every journey feels lighter and brighter with you around." },
+        { title: "Celebration 👑", date: "Celebration", category: "Special", image: "/images/couple/couple-08.webp", note: "Here is to another year of strength, grace, and big wins." }
       ]
     }
   },
@@ -397,7 +397,7 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
     defaultData: {
       recipientName: "My Dearest",
       senderName: "Sincerely Yours",
-      creatorPhoto: "/images/always_you.jpg",
+      creatorPhoto: "/images/couple/couple-02.webp",
       includeVentRoom: false,
       eventDate: "2026-11-22T00:00",
       enableCountdownLock: false,
@@ -434,9 +434,9 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
         "This treaty does not require forgiveness today. It only promises that tomorrow will be gentler."
       ],
       polaroids: [
-        { image: "/images/sunset.jpg", caption: "That evening we stayed until the sky went quiet", note: "I remember thinking: whatever happens, I want to keep coming back to this person. I still do." },
-        { image: "/images/always_you.jpg", caption: "The laugh I can hear through a phone", note: "You make the world feel less heavy just by being in it. I am sorry I made yours heavier." },
-        { image: "/images/pretty.jpg", caption: "You, completely at peace", note: "This is the version of you I want to protect. I will do better by her." }
+        { image: "/images/couple/couple-01.webp", caption: "That evening we stayed until the sky went quiet", note: "I remember thinking: whatever happens, I want to keep coming back to this person. I still do." },
+        { image: "/images/couple/couple-02.webp", caption: "The laugh I can hear through a phone", note: "You make the world feel less heavy just by being in it. I am sorry I made yours heavier." },
+        { image: "/images/couple/couple-03.webp", caption: "You, completely at peace", note: "This is the version of you I want to protect. I will do better by her." }
       ],
       coupons: [
         { icon: "🎟️", title: "One Free \"You Were Right\"", desc: "Win any future argument instantly. No rebuttal. No footnote." },
@@ -472,17 +472,17 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
       museumDedication: "Dedicated to the one who turns every shared photograph into timeless art. Walk freely through our rooms, sit by our film, and celebrate together.",
       establishmentDate: "2026 Collection",
       centerpieceTitle: "Our Masterpiece: You & Me",
-      centerpieceImage: "/images/sunset.jpg",
+      centerpieceImage: "/images/couple/couple-01.webp",
       centerpieceVideo: "/video/couple_memories.mp4",
       proposalQuestion: "Will you keep building memories with me forever?",
       proposalSubtitle: "Every room in this gallery holds a piece of our story.",
       photos: [
-        { id: 1, image: "/images/sunset.jpg", title: "The Golden Spark", date: "The Day We Met", desc: "Where every quiet moment became unforgettable." },
-        { id: 2, image: "/images/always_you.jpg", title: "Unstoppable Laughter", date: "Summer Afternoon", desc: "Inside jokes and sunlit evenings we never want to end." },
-        { id: 3, image: "/images/pretty.jpg", title: "Quiet Sanctuary", date: "Late Night", desc: "Talking about dreams under the warm city lights." },
-        { id: 4, image: "/images/dream_girl.jpg", title: "Timeless Grace", date: "An Unforgettable Evening", desc: "In any room full of people, my eyes always find you." },
-        { id: 5, image: "/images/vogue_cover.jpg", title: "Open Road Horizon", date: "Weekend Drive", desc: "Singing at the top of our lungs with the windows rolled down." },
-        { id: 6, image: "/images/queen.jpg", title: "Forever & Always", date: "Private Gallery", desc: "You are not just a chapter in my story — you are the whole museum." }
+        { id: 1, image: "/images/couple/couple-01.webp", title: "The Golden Spark", date: "The Day We Met", desc: "Where every quiet moment became unforgettable." },
+        { id: 2, image: "/images/couple/couple-02.webp", title: "Unstoppable Laughter", date: "Summer Afternoon", desc: "Inside jokes and sunlit evenings we never want to end." },
+        { id: 3, image: "/images/couple/couple-03.webp", title: "Quiet Sanctuary", date: "Late Night", desc: "Talking about dreams under the warm city lights." },
+        { id: 4, image: "/images/couple/couple-04.webp", title: "Timeless Grace", date: "An Unforgettable Evening", desc: "In any room full of people, my eyes always find you." },
+        { id: 5, image: "/images/couple/couple-05.webp", title: "Open Road Horizon", date: "Weekend Drive", desc: "Singing at the top of our lungs with the windows rolled down." },
+        { id: 6, image: "/images/couple/couple-08.webp", title: "Forever & Always", date: "Private Gallery", desc: "You are not just a chapter in my story — you are the whole museum." }
       ]
     }
   },
@@ -512,7 +512,7 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
       museumDedication: "Dedicated to the one who turned everyday moments into priceless works of art. Every hall in this museum is built from our smiles, our quiet midnight talks, and the love that holds my universe together.",
       establishmentDate: "Est. November 2026",
       centerpieceTitle: "The Masterpiece: You & Me",
-      centerpieceImage: "/images/queen.jpg",
+      centerpieceImage: "/images/couple/couple-08.webp",
       centerpieceVideo: "/video/couple_memories.mp4",
       proposalQuestion: "Will you walk through every chapter of life with me?",
       proposalSubtitle: "Every single day with you is my greatest adventure. Will you be mine forever?",
@@ -522,56 +522,56 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
       photos: [
         {
           id: 1,
-          image: "/images/sunset.jpg",
+          image: "/images/couple/couple-01.webp",
           title: "The Golden Spark",
           date: "The Day We Met",
           desc: "The exact moment our paths crossed. The light hit your eyes just right, and suddenly every ordinary thing became magical."
         },
         {
           id: 2,
-          image: "/images/always_you.jpg",
+          image: "/images/couple/couple-02.webp",
           title: "Unstoppable Laughter",
           date: "Summer Afternoon",
           desc: "Laughing until our stomachs ached over silly inside jokes that nobody else would ever understand."
         },
         {
           id: 3,
-          image: "/images/pretty.jpg",
+          image: "/images/couple/couple-03.webp",
           title: "Quiet Sanctuary",
           date: "Late Night Talks",
           desc: "Sitting under the city lights, talking about childhood dreams and future hopes until 3 AM."
         },
         {
           id: 4,
-          image: "/images/dream_girl.jpg",
+          image: "/images/couple/couple-04.webp",
           title: "Breathtaking Grace",
           date: "An Unforgettable Evening",
           desc: "In a room full of people, my eyes only ever search for you. You take my breath away every single day."
         },
         {
           id: 5,
-          image: "/images/vogue_cover.jpg",
+          image: "/images/couple/couple-05.webp",
           title: "High Fashion & Adventure",
           date: "Our Roadtrip",
           desc: "Singing along at the top of our lungs with the windows rolled down. Anywhere with you is paradise."
         },
         {
           id: 6,
-          image: "/images/baddie.jpg",
+          image: "/images/couple/couple-06.webp",
           title: "Pure Confidence & Charm",
           date: "Unfiltered Magic",
           desc: "Fierce, brilliant, and hopelessly adorable. The way you light up any room you walk into is pure magic."
         },
         {
           id: 7,
-          image: "/images/beautiful.jpg",
+          image: "/images/couple/couple-07.webp",
           title: "The Sweetest Soul",
           date: "Gentle Mornings",
           desc: "Your boundless kindness, the warm coffee mornings, and the endless gentleness you bring into this world."
         },
         {
           id: 8,
-          image: "/images/queen.jpg",
+          image: "/images/couple/couple-08.webp",
           title: "My Eternal Muse",
           date: "Forever & Always",
           desc: "You are not just a chapter in my story — you are the entire book. My muse, my best friend, and my whole heart."
@@ -622,16 +622,17 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
       voiceSubtitle: "a voice note, just for you",
       voiceUrl: "/paigaam/bp-voice-demo.mp3",
       voiceLabel: "for Meher ♡ side A",
-      songTitle: "Happy Birthday",
-      songArtist: "a little music box",
-      songUrl: "",
+      audioSrc: "/audio/song.mp3",
+      songTitle: "Happy Birthday Acoustic Wish",
+      songArtist: "Celebration Studio",
+      songUrl: "/audio/song.mp3",
       polaroids: [
-        { image: "/paigaam/bp-memory-1.jpg", caption: "sunset ice-creams 🍦", note: "You stole a bite of mine and pretended you didn’t." },
-        { image: "/paigaam/bp-memory-2.jpg", caption: "our cafe ☕", note: "Same table, same order, every single time." },
-        { image: "/paigaam/bp-memory-3.jpg", caption: "rain walk ☔", note: "Best soggy shoes of my life." },
-        { image: "/paigaam/bp-memory-4.jpg", caption: "the road trip!", note: "Singing at the top of our lungs off-key." },
-        { image: "/paigaam/bp-memory-5.jpg", caption: "picnic day 🌸", note: "Sandwiches, sunshine, and your giggles." },
-        { image: "/paigaam/bp-memory-6.jpg", caption: "movie night", note: "You fell asleep 10 minutes in. A record." }
+        { image: "/images/couple/couple-02.webp", caption: "sunset ice-creams 🍦", note: "You stole a bite of mine and pretended you didn’t." },
+        { image: "/images/couple/couple-03.webp", caption: "our cafe ☕", note: "Same table, same order, every single time." },
+        { image: "/images/couple/couple-07.webp", caption: "rain walk ☔", note: "Best soggy shoes of my life." },
+        { image: "/images/couple/couple-04.webp", caption: "the road trip!", note: "Singing at the top of our lungs off-key." },
+        { image: "/images/couple/couple-01.webp", caption: "picnic day 🌸", note: "Sandwiches, sunshine, and your giggles." },
+        { image: "/images/couple/couple-08.webp", caption: "movie night", note: "You fell asleep 10 minutes in. A record." }
       ],
       loveNotes: [
         "Your laugh (especially the snort)",
@@ -695,9 +696,9 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
       saveDateMonth: "February",
       saveDateYear: "2027",
       
-      audioTitle: "Sunehra - Royal Wedding Shehnai",
+      audioTitle: "Alfaaz - Royal Wedding Score",
       audioSubtitle: "ROYAL WEDDING SCORE",
-      audioSrc: "https://media.shubhweds.in/videos/sunehra.mp3",
+      audioSrc: "/audio/alfaaz.mp3",
       introVideoSrc: "https://media.shubhweds.in/template-6/template-6-intro-preview.mp4",
       introPoster: "https://media.shubhweds.in/template-6/intro-poster.webp",
       introEnd: "https://media.shubhweds.in/template-6/intro-end.webp",
@@ -759,22 +760,22 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
       
       gallery: [
         {
-          src: "/images/sunset.jpg",
+          src: "/images/couple/couple-01.webp",
           caption: "Where our journey began",
           note: "A serendipitous meeting that turned into a lifetime promise."
         },
         {
-          src: "/images/always_you.jpg",
+          src: "/images/couple/couple-02.webp",
           caption: "Hand in hand towards forever",
           note: "Through every sunset, laughter, and adventure."
         },
         {
-          src: "/images/pretty.jpg",
+          src: "/images/couple/couple-03.webp",
           caption: "Our little world of joy",
           note: "Every moment with you feels like home."
         },
         {
-          src: "/images/queen.jpg",
+          src: "/images/couple/couple-08.webp",
           caption: "Forever begins here",
           note: "Looking ahead to a lifetime of love and togetherness."
         }
@@ -899,22 +900,22 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
 
       gallery: [
         {
-          src: "/images/sunset.jpg",
+          src: "/images/couple/couple-01.webp",
           caption: "Written in Allah’s finest plan",
           note: "A prayer answered with serenity and grace."
         },
         {
-          src: "/images/always_you.jpg",
+          src: "/images/couple/couple-02.webp",
           caption: "Two souls, one shared Dua",
           note: "Walking together in faith, kindness, and gratitude."
         },
         {
-          src: "/images/pretty.jpg",
+          src: "/images/couple/couple-03.webp",
           caption: "Grace, warmth, and serenity",
           note: "Moments framed by timeless light."
         },
         {
-          src: "/images/queen.jpg",
+          src: "/images/couple/couple-08.webp",
           caption: "Insha’Allah, forever begins here",
           note: "Looking ahead to a lifetime of barakah."
         }
@@ -951,7 +952,8 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
       letterText: "Lily, I have been trying to find the right moment for weeks, so I asked a very small, very serious kitten to help me.\n\nYou make ordinary days feel like a good song on repeat. I laugh more since I met you, I notice the sky more, and I catch myself smiling at my phone like an idiot.\n\nSo here is the thing I have been too nervous to say out loud.",
       signOff: "With love",
       question: "Will you go on a date with me?",
-      yesSubtitle: "Saturday at seven. I am already smiling."
+      yesSubtitle: "Saturday at seven. I am already smiling.",
+      audioSrc: "/audio/blossom_song.mp3"
     }
   },
   kitten_sorry: {
@@ -977,7 +979,8 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
       yesBtnLabel: "Fine, forgiven 💖",
       noBtnLabel: "Still mad 😤",
       yesSubtitle: "Case closed! Preparing unlimited hugs, snacks, and making you fall for me all over again.",
-      couponText: "🎟️ REDEEM: 1 Free Hug + Your Favorite Treat (No Expiry)"
+      couponText: "🎟️ REDEEM: 1 Free Hug + Your Favorite Treat (No Expiry)",
+      audioSrc: "/audio/alfaaz.mp3"
     }
   },
   ever_tide: {
@@ -999,7 +1002,7 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
       planeMessage: "Sophie, will you marry me? ~ Daniel",
       sandSender: "Daniel",
       sandRecipient: "Sophie",
-      couplePhoto: "/images/sunset.jpg",
+      couplePhoto: "/images/couple/couple-01.webp",
       centerpieceTitle: "Our Sunset Horizon",
       centerpieceVideo: "/video/couple_memories.mp4",
       proposalQuestion: "Will you walk every shoreline of life with me?",
@@ -1011,12 +1014,12 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
       audioSubtitle: "ISLAND SERENADE",
       audioSrc: "/audio/alfaaz.mp3",
       photos: [
-        { id: 1, image: "/images/sunset.jpg", title: "Golden Horizon", date: "First Sunset", desc: "Standing by the tide watching the sky catch fire while talking for hours." },
-        { id: 2, image: "/images/always_you.jpg", title: "Salt Air & Laughter", date: "Coastal Drive", desc: "Windows rolled down, ocean breeze in your hair, and laughter that never fades." },
-        { id: 3, image: "/images/pretty.jpg", title: "Lantern Twilight", date: "Midnight Cove", desc: "Quiet whispers beside the shoreline bonfire under the emerging stars." },
-        { id: 4, image: "/images/dream_girl.jpg", title: "Breathtaking Grace", date: "Golden Hour", desc: "Even the brightest sunset fades beside the warmth of your smile." },
-        { id: 5, image: "/images/vogue_cover.jpg", title: "Island Footprints", date: "Our Escape", desc: "Two sets of footprints side by side along the wet shore." },
-        { id: 6, image: "/images/queen.jpg", title: "My Forever Tide", date: "Always & Forever", desc: "Like the ocean and the shore, my heart always returns to you." }
+        { id: 1, image: "/images/couple/couple-01.webp", title: "Golden Horizon", date: "First Sunset", desc: "Standing by the tide watching the sky catch fire while talking for hours." },
+        { id: 2, image: "/images/couple/couple-02.webp", title: "Salt Air & Laughter", date: "Coastal Drive", desc: "Windows rolled down, ocean breeze in your hair, and laughter that never fades." },
+        { id: 3, image: "/images/couple/couple-03.webp", title: "Lantern Twilight", date: "Midnight Cove", desc: "Quiet whispers beside the shoreline bonfire under the emerging stars." },
+        { id: 4, image: "/images/couple/couple-04.webp", title: "Breathtaking Grace", date: "Golden Hour", desc: "Even the brightest sunset fades beside the warmth of your smile." },
+        { id: 5, image: "/images/couple/couple-05.webp", title: "Island Footprints", date: "Our Escape", desc: "Two sets of footprints side by side along the wet shore." },
+        { id: 6, image: "/images/couple/couple-08.webp", title: "My Forever Tide", date: "Always & Forever", desc: "Like the ocean and the shore, my heart always returns to you." }
       ]
     }
   },
@@ -1062,7 +1065,8 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
       optionalPhotos: [],
       replyLink: "",
       whatsappNumber: "",
-      accentMood: "Midnight Rain"
+      accentMood: "Midnight Rain",
+      audioSrc: "/audio/alfaaz.mp3"
     }
   },
 
@@ -1082,6 +1086,7 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
       senderName: "Always Yours",
       passcode: "1402",
       heroTitle: "Happy Birthday, My Love",
+      audioSrc: "/audio/blossom_song.mp3",
       letterText: "",
       reasons: [
         "The effortless warmth you bring into every ordinary room the second you smile.",
@@ -1102,7 +1107,12 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
         "Never stop courting you with little surprises and handwritten notes.",
         "Walk beside you through every birthday season to come."
       ],
-      polaroids: []
+      polaroids: [
+        { image: "/images/couple/couple-01.webp", caption: "Golden Hour Smile", note: "Margin note 01: still my favorite view in the world." },
+        { image: "/images/couple/couple-02.webp", caption: "Late Evening Walk", note: "Margin note 02: where time slowed down for us." },
+        { image: "/images/couple/couple-03.webp", caption: "Candlelight Toast", note: "Margin note 03: wishing every year feels this bright." },
+        { image: "/images/couple/couple-07.webp", caption: "Quiet Morning Coffee", note: "Margin note 04: proof that ordinary days with you shine." }
+      ]
     }
   },
 
@@ -1137,10 +1147,10 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
       polaroids: [
         { image: "/images/showcase/celebration-gift.webp", caption: "best day ever" },
         { image: "/images/showcase/couple-memories.webp", caption: "always laughing" },
-        { image: "/images/blossom/memory_1.jpg", caption: "that smile of yours" },
-        { image: "/images/blossom/memory_2.jpg", caption: "pure joy" },
-        { image: "/images/blossom/memory_3.jpg", caption: "my favourite human" },
-        { image: "/images/blossom/memory_4.jpg", caption: "more adventures soon" }
+        { image: "/images/couple/couple-07.webp", caption: "that smile of yours" },
+        { image: "/images/couple/couple-06.webp", caption: "pure joy" },
+        { image: "/images/couple/couple-03.webp", caption: "my favourite human" },
+        { image: "/images/couple/couple-02.webp", caption: "more adventures soon" }
       ],
       audioSrc: "/audio/song.mp3"
     }

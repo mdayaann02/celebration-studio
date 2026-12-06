@@ -45,9 +45,9 @@ const FALLBACK = {
     'This treaty does not require forgiveness today. It only promises that tomorrow will be gentler.',
   ],
   polaroids: [
-    { image: '/images/sunset.jpg', caption: 'That evening we stayed until the sky went quiet', note: 'I remember thinking: whatever happens, I want to keep coming back to this person. I still do.' },
-    { image: '/images/always_you.jpg', caption: 'The laugh I can hear through a phone', note: 'You make the world feel less heavy just by being in it. I am sorry I made yours heavier.' },
-    { image: '/images/pretty.jpg', caption: 'You, completely at peace', note: 'This is the version of you I want to protect. I will do better by her.' },
+    { image: '/images/couple/couple-01.webp', caption: 'That evening we stayed until the sky went quiet', note: 'I remember thinking: whatever happens, I want to keep coming back to this person. I still do.' },
+    { image: '/images/couple/couple-02.webp', caption: 'The laugh I can hear through a phone', note: 'You make the world feel less heavy just by being in it. I am sorry I made yours heavier.' },
+    { image: '/images/couple/couple-03.webp', caption: 'You, completely at peace', note: 'This is the version of you I want to protect. I will do better by her.' },
   ],
   coupons: [
     { icon: '🎟️', title: 'One Free "You Were Right"', desc: 'Win any future argument instantly. No rebuttal. No footnote.' },
@@ -81,7 +81,7 @@ function photoList(list) {
   const cleaned = (Array.isArray(list) ? list : [])
     .filter((p) => p && (p.image || p.caption || p.note))
     .map((p) => ({
-      image: p.image || '/images/sunset.jpg',
+      image: p.image || '/images/couple/couple-01.webp',
       caption: p.caption || 'A memory I keep close',
       note: p.note || p.caption || 'You mean more to me than I know how to say.',
     }));
@@ -124,7 +124,7 @@ export function renderSorryTemplate(container, rawData = {}) {
   const data = rawData || {};
   const recipient = String(data.recipientName || 'My Dearest').trim();
   const sender = String(data.senderName || 'Sincerely Yours').trim();
-  const creatorPhoto = data.creatorPhoto || '/images/always_you.jpg';
+  const creatorPhoto = data.creatorPhoto || '/images/couple/couple-02.webp';
   const includeVent = Boolean(data.includeVentRoom);
   const heroTitle = String(data.heroTitle || FALLBACK.heroTitle).trim();
   const heroSubtitle = String(data.heroSubtitle || FALLBACK.heroSubtitle).trim();
@@ -200,7 +200,7 @@ export function renderSorryTemplate(container, rawData = {}) {
       <span class="sr-photo-card">
         <span class="sr-photo-face sr-photo-front">
           <span class="sr-photo-image-wrap">
-            <img src="${esc(p.image)}" alt="${esc(p.caption)}" loading="lazy" onerror="this.src='/images/sunset.jpg'" />
+            <img src="${esc(p.image)}" alt="${esc(p.caption)}" loading="lazy" onerror="this.src='/images/couple/couple-01.webp'" />
           </span>
           <span class="sr-photo-caption">${esc(p.caption)}</span>
         </span>
@@ -434,7 +434,7 @@ export function renderSorryTemplate(container, rawData = {}) {
                   </div>
                   <span class="sr-jar-label">the storm I made</span>
                   <div class="sr-jar-me">
-                    <img src="${esc(creatorPhoto)}" alt="${esc(sender)}" loading="lazy" onerror="this.src='/images/always_you.jpg'" />
+                    <img src="${esc(creatorPhoto)}" alt="${esc(sender)}" loading="lazy" onerror="this.src='/images/couple/couple-02.webp'" />
                     <span>still sorry</span>
                   </div>
                 </div>

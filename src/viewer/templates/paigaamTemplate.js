@@ -150,17 +150,17 @@ export function renderPaigaamTemplate(container, data = {}, isMakerReview = fals
   const voiceUrl = data.voiceUrl || '/paigaam/bp-voice-demo.mp3';
   const voiceLabel = data.voiceLabel || `for ${recipientName} ♡ side A`;
 
-  const songTitle = data.songTitle || 'Happy Birthday';
-  const songArtist = data.songArtist || 'a little music box';
-  const songUrl = data.songUrl || '';
+  const songTitle = data.songTitle || 'Happy Birthday Acoustic Wish';
+  const songArtist = data.songArtist || 'Celebration Studio';
+  const songUrl = data.songUrl || data.audioSrc || data.bgMusic || '/audio/song.mp3';
 
   const polaroids = (data.polaroids && data.polaroids.length > 0) ? data.polaroids : [
-    { image: '/paigaam/bp-memory-1.jpg', caption: 'sunset ice-creams 🍦', note: 'You stole a bite of mine and pretended you didn’t.' },
-    { image: '/paigaam/bp-memory-2.jpg', caption: 'our cafe ☕', note: 'Same table, same order, every single time.' },
-    { image: '/paigaam/bp-memory-3.jpg', caption: 'rain walk ☔', note: 'Best soggy shoes of my life.' },
-    { image: '/paigaam/bp-memory-4.jpg', caption: 'the road trip!', note: 'Singing at the top of our lungs off-key.' },
-    { image: '/paigaam/bp-memory-5.jpg', caption: 'picnic day 🌸', note: 'Sandwiches, sunshine, and your giggles.' },
-    { image: '/paigaam/bp-memory-6.jpg', caption: 'movie night', note: 'You fell asleep 10 minutes in. A record.' }
+    { image: '/images/couple/couple-02.webp', caption: 'sunset ice-creams 🍦', note: 'You stole a bite of mine and pretended you didn’t.' },
+    { image: '/images/couple/couple-03.webp', caption: 'our cafe ☕', note: 'Same table, same order, every single time.' },
+    { image: '/images/couple/couple-07.webp', caption: 'rain walk ☔', note: 'Best soggy shoes of my life.' },
+    { image: '/images/couple/couple-04.webp', caption: 'the road trip!', note: 'Singing at the top of our lungs off-key.' },
+    { image: '/images/couple/couple-01.webp', caption: 'picnic day 🌸', note: 'Sandwiches, sunshine, and your giggles.' },
+    { image: '/images/couple/couple-08.webp', caption: 'movie night', note: 'You fell asleep 10 minutes in. A record.' }
   ];
 
   const loveNotes = (data.loveNotes && data.loveNotes.length > 0) ? data.loveNotes : [

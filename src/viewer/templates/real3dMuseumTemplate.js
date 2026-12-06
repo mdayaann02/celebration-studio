@@ -254,12 +254,12 @@ export function renderReal3DMuseumTemplate(root, data) {
   const recipient = data?.recipientName || 'Emily';
   const museumTitle = data?.museumTitle || 'Our Museum';
   const defaultPhotos = [
-    { id: 1, image: '/images/sunset.jpg', title: 'The Golden Spark', date: 'The Beginning', desc: 'Where every memory quietly started.' },
-    { id: 2, image: '/images/always_you.jpg', title: 'Golden Afternoon', date: 'Together', desc: 'Laughter we never want to forget.' },
-    { id: 3, image: '/images/pretty.jpg', title: 'City Sanctuary', date: 'Late Night', desc: 'Conversations under quiet lights.' },
-    { id: 4, image: '/images/dream_girl.jpg', title: 'Quiet Grace', date: 'Always', desc: 'Every frame feels brighter with you in it.' },
-    { id: 5, image: '/images/vogue_cover.jpg', title: 'Roadtrip Horizon', date: 'Summer', desc: 'Music up, windows down, nowhere to rush.' },
-    { id: 6, image: '/images/queen.jpg', title: 'Centerpiece Memory', date: 'Forever', desc: 'A room built for just the two of us.' }
+    { id: 1, image: '/images/couple/couple-01.webp', title: 'The Golden Spark', date: 'The Beginning', desc: 'Where every memory quietly started.' },
+    { id: 2, image: '/images/couple/couple-02.webp', title: 'Golden Afternoon', date: 'Together', desc: 'Laughter we never want to forget.' },
+    { id: 3, image: '/images/couple/couple-03.webp', title: 'City Sanctuary', date: 'Late Night', desc: 'Conversations under quiet lights.' },
+    { id: 4, image: '/images/couple/couple-04.webp', title: 'Quiet Grace', date: 'Always', desc: 'Every frame feels brighter with you in it.' },
+    { id: 5, image: '/images/couple/couple-05.webp', title: 'Roadtrip Horizon', date: 'Summer', desc: 'Music up, windows down, nowhere to rush.' },
+    { id: 6, image: '/images/couple/couple-08.webp', title: 'Centerpiece Memory', date: 'Forever', desc: 'A room built for just the two of us.' }
   ];
   const photos = (data?.photos && data.photos.length > 0) ? data.photos : defaultPhotos;
 
@@ -861,7 +861,7 @@ export function renderReal3DMuseumTemplate(root, data) {
 
   // Hero photo on Black Entrance Partition Wall
   mountGalleryArtwork(0, 2.58, 5.45, 0, {
-    image: data?.centerpieceImage || photos[0]?.image || '/images/queen.jpg',
+    image: data?.centerpieceImage || photos[0]?.image || '/images/couple/couple-08.webp',
     title: data?.centerpieceTitle || `For ${recipient}`,
     date: data?.establishmentDate || '',
     desc: data?.museumDedication || 'The centerpiece of our private exhibition.'
@@ -949,7 +949,7 @@ export function renderReal3DMuseumTemplate(root, data) {
       }, { once: true });
     }
   });
-  resolveMediaSource(data?.centerpieceImage || '/images/sunset.jpg', (imgUrl) => {
+  resolveMediaSource(data?.centerpieceImage || '/images/couple/couple-01.webp', (imgUrl) => {
     if (!imgUrl) return;
     texLoader.load(imgUrl, (tex) => {
       if (!cinemaMat.map) {
@@ -966,7 +966,7 @@ export function renderReal3DMuseumTemplate(root, data) {
     title: data?.centerpieceTitle || 'Our Film',
     date: data?.establishmentDate || '',
     desc: data?.proposalSubtitle || 'Our story in motion.',
-    image: data?.centerpieceImage || '/images/queen.jpg',
+    image: data?.centerpieceImage || '/images/couple/couple-08.webp',
     isCinema: true,
     videoUrl: data?.centerpieceVideo || '/video/couple_memories.mp4'
   });

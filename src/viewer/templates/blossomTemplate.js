@@ -105,11 +105,11 @@ export function renderBlossomTemplate(container, initialData = {}, isMakerReview
     : defaultPlaylist;
 
   const polaroids = data.polaroids && data.polaroids.length > 0 ? data.polaroids : [
-    { image: '/images/sunset.jpg', caption: 'Our favourite sunset walk 🌅', note: 'I knew right then and there that you were the one I want by my side forever.' },
-    { image: '/images/always_you.jpg', caption: 'Always laughing with you 🫶', note: 'Your laugh is my absolute favourite melody in this entire universe.' },
-    { image: '/images/pretty.jpg', caption: 'Your breathtaking smile ✨', note: 'You light up every single room you walk into just by being yourself.' },
-    { image: '/images/dream_girl.jpg', caption: 'Adventures of a lifetime 💫', note: 'Every single step by your side feels like walking through paradise.' },
-    { image: '/images/queen.jpg', caption: 'Forever my queen 👑', note: 'The kindest, most radiant soul. My heart belongs completely and unconditionally to you.' }
+    { image: '/images/couple/couple-01.webp', caption: 'Our favourite sunset walk 🌅', note: 'I knew right then and there that you were the one I want by my side forever.' },
+    { image: '/images/couple/couple-02.webp', caption: 'Always laughing with you 🫶', note: 'Your laugh is my absolute favourite melody in this entire universe.' },
+    { image: '/images/couple/couple-03.webp', caption: 'Your breathtaking smile ✨', note: 'You light up every single room you walk into just by being yourself.' },
+    { image: '/images/couple/couple-04.webp', caption: 'Adventures of a lifetime 💫', note: 'Every single step by your side feels like walking through paradise.' },
+    { image: '/images/couple/couple-08.webp', caption: 'Forever my queen 👑', note: 'The kindest, most radiant soul. My heart belongs completely and unconditionally to you.' }
   ];
 
   const loveNotesList = data.loveNotes && data.loveNotes.length > 0 ? data.loveNotes : [
@@ -143,7 +143,7 @@ export function renderBlossomTemplate(container, initialData = {}, isMakerReview
       tag: "THE SPARK",
       title: "Where Our Story Began",
       date: "June 14, 2022",
-      image: "/images/sunset.jpg",
+      image: "/images/couple/couple-01.webp",
       desc: "One single glance that stopped time. A brief hello that quietly turned into the most meaningful connection of my entire life."
     },
     {
@@ -152,7 +152,7 @@ export function renderBlossomTemplate(container, initialData = {}, isMakerReview
       tag: "THE CONFESSION",
       title: "Falling in Love with Your Soul",
       date: "August 28, 2022",
-      image: "/images/always_you.jpg",
+      image: "/images/couple/couple-02.webp",
       desc: "Laughing so hard our ribs hurt, talking until 4 AM about childhood dreams and life philosophies. I realized I was falling completely."
     },
     {
@@ -161,7 +161,7 @@ export function renderBlossomTemplate(container, initialData = {}, isMakerReview
       tag: "THE ANCHOR",
       title: "Weathering Every Storm Together",
       date: "February 12, 2023",
-      image: "/images/pretty.jpg",
+      image: "/images/couple/couple-03.webp",
       desc: "Life isn't always sunny, but standing shoulder-to-shoulder with you proved that we can conquer any challenge as a team."
     },
     {
@@ -170,7 +170,7 @@ export function renderBlossomTemplate(container, initialData = {}, isMakerReview
       tag: "THE ADVENTURES",
       title: "A Thousand Unfiltered Memories",
       date: "July 04, 2023",
-      image: "/images/dream_girl.jpg",
+      image: "/images/couple/couple-04.webp",
       desc: "Spontaneous road trips, messy cooking experiments, late-night grocery runs. The ordinary world becomes pure magic with you."
     },
     {
@@ -179,7 +179,7 @@ export function renderBlossomTemplate(container, initialData = {}, isMakerReview
       tag: "ETERNITY",
       title: "Today, Tomorrow & Across Lifetimes",
       date: "November 25, 2024",
-      image: "/images/queen.jpg",
+      image: "/images/couple/couple-08.webp",
       desc: "In a world of fleeting moments, choosing you is the easiest decision I'll ever make. My heart is, and will forever be, your home."
     }
   ];
@@ -424,7 +424,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
           <div class="cd-groove-rings"></div>
           <div class="cd-holo-sheen"></div>
           <div class="cd-center-sticker">
-            <img src="${polaroids[0]?.image || '/images/sunset.jpg'}" class="cd-cover-art" alt="Cover" />
+            <img src="${polaroids[0]?.image || '/images/couple/couple-01.webp'}" class="cd-cover-art" alt="Cover" />
             <span class="cd-center-spindle"></span>
           </div>
         </div>
@@ -788,7 +788,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
                       <div class="photo-mount-corner pmc-br"></div>
                       
                       <div class="photo-frame-inner">
-                        <img src="${milestonesList[0]?.image || '/images/sunset.jpg'}" class="storybook-photo" id="bookPhotoImg" alt="Keepsake Memory Photo" />
+                        <img src="${milestonesList[0]?.image || '/images/couple/couple-01.webp'}" class="storybook-photo" id="bookPhotoImg" alt="Keepsake Memory Photo" />
                         <div class="photo-satin-glare"></div>
                       </div>
 
@@ -4264,7 +4264,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
         <div class="avi-card-tilt">
           <div class="avi-card-frame"></div>
           <div class="avi-card-face">
-            <img src="${item.image || '/images/sunset.jpg'}" class="avi-card-img" draggable="false" alt="${item.title}" />
+            <img src="${item.image || '/images/couple/couple-01.webp'}" class="avi-card-img" draggable="false" alt="${item.title}" />
             <div class="avi-card-glare"></div>
             <div class="avi-card-top-tag">${item.tag || `CH. 0${realIdx + 1}`}</div>
             <div class="avi-card-label">
@@ -4532,7 +4532,7 @@ I love you endlessly, today, tomorrow, and through all our years to come. ♡`;
 
     if (leftPageStamp) leftPageStamp.textContent = `${item.tag || `CH. 0${idx + 1}`} • PHOTO KEEPSAKE`;
     if (leftPageDate) leftPageDate.textContent = (item.date || '').toUpperCase();
-    if (bookPhotoImg) bookPhotoImg.src = item.image || '/images/sunset.jpg';
+    if (bookPhotoImg) bookPhotoImg.src = item.image || '/images/couple/couple-01.webp';
     if (bookPhotoCaption) bookPhotoCaption.textContent = `“${item.title || 'Where our worlds first touched'}”`;
     if (leftPageNum) leftPageNum.textContent = `PAGE 0${pageLeftIdx}`;
 

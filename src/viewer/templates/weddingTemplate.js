@@ -44,7 +44,7 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
   const saveDateMonth = data.saveDateMonth || 'February';
   const saveDateYear = data.saveDateYear || '2027';
 
-  const audioSrc = data.audioSrc || 'https://media.shubhweds.in/videos/sunehra.mp3';
+  const audioSrc = data.audioSrc || '/audio/alfaaz.mp3';
   const videoSrc = data.introVideoSrc || 'https://media.shubhweds.in/template-6/template-6-intro-preview.mp4';
   const posterSrc = data.introPoster || 'https://media.shubhweds.in/template-6/intro-poster.webp';
   const endPosterSrc = data.introEnd || 'https://media.shubhweds.in/template-6/intro-end.webp';
@@ -114,22 +114,22 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
 
   const gallery = (data.gallery && data.gallery.length > 0) ? data.gallery : [
     {
-      src: '/images/sunset.jpg',
+      src: '/images/couple/couple-01.webp',
       caption: 'Where it all began',
       focus: '50% 32%'
     },
     {
-      src: '/images/always_you.jpg',
+      src: '/images/couple/couple-02.webp',
       caption: 'Hand in hand',
       focus: '55% 45%'
     },
     {
-      src: '/images/pretty.jpg',
+      src: '/images/couple/couple-03.webp',
       caption: 'Our little world',
       focus: '50% 50%'
     },
     {
-      src: '/images/queen.jpg',
+      src: '/images/couple/couple-08.webp',
       caption: 'Forever starts here',
       focus: '45% 50%'
     }
@@ -479,7 +479,7 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
             <div class="album__viewer reveal is-visible">
               <div class="album__stage" id="albumStage" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View photo full screen">
                 <div class="album__window">
-                  <img class="album__photo is-on" id="albumCurrentPhoto" src="${gallery[0]?.src || ''}" alt="${gallery[0]?.caption || ''}" style="object-position: ${gallery[0]?.focus || '50% 30%'};" onerror="this.src='/images/sunset.jpg'">
+                  <img class="album__photo is-on" id="albumCurrentPhoto" src="${gallery[0]?.src || ''}" alt="${gallery[0]?.caption || ''}" style="object-position: ${gallery[0]?.focus || '50% 30%'};" onerror="this.src='/images/couple/couple-01.webp'">
                 </div>
                 <img class="album__art" src="https://media.shubhweds.in/template-6/gallery-frame-rect.webp" width="900" height="1180" alt="" aria-hidden="true">
               </div>
@@ -504,7 +504,7 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
               ${gallery.map((item, i) => `
                 <button class="thumb ${i===0 ? 'is-on' : ''}" data-idx="${i}" type="button" aria-label="Photo ${i+1}">
                   <span class="thumb__window">
-                    <img src="${item.src}" alt="${item.caption || ''}" style="object-position: ${item.focus || '50% 30%'};" onerror="this.src='/images/sunset.jpg'">
+                    <img src="${item.src}" alt="${item.caption || ''}" style="object-position: ${item.focus || '50% 30%'};" onerror="this.src='/images/couple/couple-01.webp'">
                   </span>
                   <img class="thumb__art" src="https://media.shubhweds.in/template-6/gallery-frame-arch.webp" width="270" height="381" alt="" aria-hidden="true">
                 </button>

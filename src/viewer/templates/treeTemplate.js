@@ -404,11 +404,11 @@ export function renderTreeTemplate(container, data = {}) {
   const recipient = data.recipientName || 'My Love';
   const sender = data.senderName || 'Yours Always';
   const polaroids = data.polaroids && data.polaroids.length > 0 ? data.polaroids : [
-    { image: '/images/sunset.jpg', caption: 'Our favourite sunset walk 🌅' },
-    { image: '/images/always_you.jpg', caption: 'Always laughing with you 🫶' },
-    { image: '/images/pretty.jpg', caption: 'Your breathtaking smile ✨' },
-    { image: '/images/dream_girl.jpg', caption: 'Adventures of a lifetime 💫' },
-    { image: '/images/queen.jpg', caption: 'Forever my queen 👑' }
+    { image: '/images/couple/couple-01.webp', caption: 'Our favourite sunset walk 🌅' },
+    { image: '/images/couple/couple-02.webp', caption: 'Always laughing with you 🫶' },
+    { image: '/images/couple/couple-03.webp', caption: 'Your breathtaking smile ✨' },
+    { image: '/images/couple/couple-04.webp', caption: 'Adventures of a lifetime 💫' },
+    { image: '/images/couple/couple-08.webp', caption: 'Forever my queen 👑' }
   ];
   const loveNotesList = data.loveNotes && data.loveNotes.length > 0 ? data.loveNotes : [
     'You are the prettiest sight in my entire world 🌸',
@@ -516,7 +516,7 @@ export function renderTreeTemplate(container, data = {}) {
             <div class="ghc-film-strip">
               ${polaroids.map((p, idx) => `
                 <figure class="ghc-film-frame" style="margin:0;">
-                  <img src="${esc(p.image || '/images/sunset.jpg')}" alt="${esc(p.caption || '')}" onerror="this.src='/images/sunset.jpg'" loading="lazy" />
+                  <img src="${esc(p.image || '/images/couple/couple-01.webp')}" alt="${esc(p.caption || '')}" onerror="this.src='/images/couple/couple-01.webp'" loading="lazy" />
                   <figcaption style="margin-top:10px; font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.1rem; color:#FCEAD6;">
                     ${String(idx + 1).padStart(2, '0')} · ${esc(p.caption || '')}
                   </figcaption>

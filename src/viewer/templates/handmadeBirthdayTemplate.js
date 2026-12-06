@@ -12,10 +12,10 @@ const DEFAULT_HERO_PHOTO = '/images/showcase/party-toast.webp';
 const DEFAULT_MEMORIES = [
   { src: '/images/showcase/celebration-gift.webp', caption: 'best day ever' },
   { src: '/images/showcase/couple-memories.webp', caption: 'always laughing' },
-  { src: '/images/blossom/memory_1.jpg', caption: 'that smile of yours' },
-  { src: '/images/blossom/memory_2.jpg', caption: 'pure joy' },
-  { src: '/images/blossom/memory_3.jpg', caption: 'my favourite human' },
-  { src: '/images/blossom/memory_4.jpg', caption: 'more adventures soon' }
+  { src: '/images/couple/couple-07.webp', caption: 'that smile of yours' },
+  { src: '/images/couple/couple-06.webp', caption: 'pure joy' },
+  { src: '/images/couple/couple-03.webp', caption: 'my favourite human' },
+  { src: '/images/couple/couple-02.webp', caption: 'more adventures soon' }
 ];
 
 const THING_DEFAULTS = [

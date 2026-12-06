@@ -1093,7 +1093,7 @@ function createMemoryEasels(scene, photos, obstacles) {
       camPos: new THREE.Vector3(spot.x + forwardDir.x * 3.1, groundY + 1.8, spot.z + forwardDir.z * 3.1),
     });
 
-    const imgUrl = item.image || '/images/sunset.jpg';
+    const imgUrl = item.image || '/images/couple/couple-01.webp';
     loader.load(
       imgUrl,
       (tex) => {
@@ -1105,7 +1105,7 @@ function createMemoryEasels(scene, photos, obstacles) {
       },
       undefined,
       () => {
-        loader.load('/images/sunset.jpg', (fbTex) => {
+        loader.load('/images/couple/couple-01.webp', (fbTex) => {
           fbTex.colorSpace = THREE.SRGBColorSpace;
           photoMat.color.setHex(0xffffff);
           photoMat.map = fbTex;
@@ -1176,7 +1176,7 @@ export function renderEverTideTemplate(container, data = {}, isMakerReview = fal
   const planeMessage = data.planeMessage || `${recipient}, will you marry me? ~ ${sender}`;
   const sandTextLeft = data.sandSender || sender;
   const sandTextRight = data.sandRecipient || recipient;
-  const couplePhoto = data.couplePhoto || data.centerpieceImage || '/images/sunset.jpg';
+  const couplePhoto = data.couplePhoto || data.centerpieceImage || '/images/couple/couple-01.webp';
   const centerpieceTitle = data.centerpieceTitle || 'Our Sunset Horizon';
   const centerpieceVideo = data.centerpieceVideo || '/video/couple_memories.mp4';
   const proposalQuestion = data.proposalQuestion || 'Will you walk every shoreline of life with me?';
@@ -1197,12 +1197,12 @@ export function renderEverTideTemplate(container, data = {}, isMakerReview = fal
             desc: p.note || '',
           }))
         : [
-            { id: 1, image: '/images/sunset.jpg', title: 'Golden Horizon', date: 'First Sunset', desc: 'Standing by the tide watching the sky catch fire while talking for hours.' },
-            { id: 2, image: '/images/always_you.jpg', title: 'Salt Air & Laughter', date: 'Coastal Drive', desc: 'Windows rolled down, ocean breeze in your hair, and laughter that never fades.' },
-            { id: 3, image: '/images/pretty.jpg', title: 'Lantern Twilight', date: 'Midnight Cove', desc: 'Quiet whispers beside the shoreline bonfire under the emerging stars.' },
-            { id: 4, image: '/images/dream_girl.jpg', title: 'Breathtaking Grace', date: 'Golden Hour', desc: 'Even the brightest sunset fades beside the warmth of your smile.' },
-            { id: 5, image: '/images/vogue_cover.jpg', title: 'Island Footprints', date: 'Our Escape', desc: 'Two sets of footprints side by side along the wet shore.' },
-            { id: 6, image: '/images/queen.jpg', title: 'My Forever Tide', date: 'Always & Forever', desc: 'Like the ocean and the shore, my heart always returns to you.' },
+            { id: 1, image: '/images/couple/couple-01.webp', title: 'Golden Horizon', date: 'First Sunset', desc: 'Standing by the tide watching the sky catch fire while talking for hours.' },
+            { id: 2, image: '/images/couple/couple-02.webp', title: 'Salt Air & Laughter', date: 'Coastal Drive', desc: 'Windows rolled down, ocean breeze in your hair, and laughter that never fades.' },
+            { id: 3, image: '/images/couple/couple-03.webp', title: 'Lantern Twilight', date: 'Midnight Cove', desc: 'Quiet whispers beside the shoreline bonfire under the emerging stars.' },
+            { id: 4, image: '/images/couple/couple-04.webp', title: 'Breathtaking Grace', date: 'Golden Hour', desc: 'Even the brightest sunset fades beside the warmth of your smile.' },
+            { id: 5, image: '/images/couple/couple-05.webp', title: 'Island Footprints', date: 'Our Escape', desc: 'Two sets of footprints side by side along the wet shore.' },
+            { id: 6, image: '/images/couple/couple-08.webp', title: 'My Forever Tide', date: 'Always & Forever', desc: 'Like the ocean and the shore, my heart always returns to you.' },
           ]);
 
   // Deterministic room ID across /s/:slug, ?s=slug, and data.passcode/slug/id
@@ -2314,7 +2314,7 @@ export function renderEverTideTemplate(container, data = {}, isMakerReview = fal
     if (!photos.length) return;
     activeMemoryIdx = (idx + photos.length) % photos.length;
     const item = photos[activeMemoryIdx];
-    memoryImg.src = item.image || '/images/sunset.jpg';
+    memoryImg.src = item.image || '/images/couple/couple-01.webp';
     memoryDate.textContent = item.date || 'Coastal Chapter';
     memoryTitle.textContent = item.title || `Memory #${activeMemoryIdx + 1}`;
     memoryDesc.textContent = item.desc || '';

@@ -14,11 +14,11 @@ const BASE_DEFAULTS = {
     { id: 3, title: 'Alfaaz (Instrumental)', artist: 'Acoustic Ensemble', src: '/audio/alfaaz.mp3', tag: 'KEEPSAKE', duration: '3:42' }
   ],
   photos: [
-    { image: '/images/sunset.jpg', date: 'Golden Hour', category: 'Milestones', caption: 'Chasing sunlit horizons and unforgettable evenings together.' },
-    { image: '/images/always_you.jpg', date: 'Pure Joy', category: 'Candid', caption: 'The kind of laughter that makes time stand completely still.' },
-    { image: '/images/pretty.jpg', date: 'Brightest Day', category: 'Portraits', caption: 'A radiant spirit that brings warmth into every single room.' },
-    { image: '/images/dream_girl.jpg', date: 'Adventures', category: 'Travel', caption: 'Every journey feels lighter and brighter with you around.' },
-    { image: '/images/queen.jpg', date: 'Celebration', category: 'Special', caption: 'Here is to another year of strength, grace, and big wins.' }
+    { image: '/images/couple/couple-01.webp', date: 'Golden Hour', category: 'Milestones', caption: 'Chasing sunlit horizons and unforgettable evenings together.' },
+    { image: '/images/couple/couple-02.webp', date: 'Pure Joy', category: 'Candid', caption: 'The kind of laughter that makes time stand completely still.' },
+    { image: '/images/couple/couple-03.webp', date: 'Brightest Day', category: 'Portraits', caption: 'A radiant spirit that brings warmth into every single room.' },
+    { image: '/images/couple/couple-04.webp', date: 'Adventures', category: 'Travel', caption: 'Every journey feels lighter and brighter with you around.' },
+    { image: '/images/couple/couple-08.webp', date: 'Celebration', category: 'Special', caption: 'Here is to another year of strength, grace, and big wins.' }
   ]
 };
 

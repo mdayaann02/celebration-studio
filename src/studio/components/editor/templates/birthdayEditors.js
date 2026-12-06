@@ -151,7 +151,7 @@ export const birthdayEditor = {
             <div class="bcard-top-row">
               <div class="bcard-drag-handle" title="Drag to reorder"><i data-lucide="grip-vertical"></i></div>
               <div class="bcard-thumb-wrap">
-                <img src="${escapeAttr(p.image)}" class="bcard-thumb" id="polThumb_${i}" onerror="this.src='/images/always_you.jpg'" />
+                <img src="${escapeAttr(p.image)}" class="bcard-thumb" id="polThumb_${i}" onerror="this.src='/images/couple/couple-02.webp'" />
                 <label class="btn-thumb-upload" title="Upload from phone">
                   <i data-lucide="camera"></i>
                   <input type="file" class="file-upload-photo" data-i="${i}" accept="image/*" style="display:none;" />
@@ -401,7 +401,7 @@ export const birthdayEditor = {
       const newPols = Array.from(polRows).map((row) => {
         const cat = row.querySelector('.pol-t')?.value || 'Moments';
         const date = row.querySelector('.pol-date')?.value || 'Memory';
-        const image = row.querySelector('.pol-img')?.value || '/images/always_you.jpg';
+        const image = row.querySelector('.pol-img')?.value || '/images/couple/couple-02.webp';
         const note = row.querySelector('.pol-n')?.value || '';
         return { title: cat, category: cat, date, image, note, caption: note };
       });
@@ -420,15 +420,15 @@ export const paigaamEditor = {
   render(specificBox, data) {
     const paigaamPols = (data.polaroids && data.polaroids.length > 0) ? data.polaroids.map((p) => ({
       title: p.caption || p.title || '',
-      image: p.image || '/paigaam/bp-memory-1.jpg',
+      image: p.image || '/images/couple/couple-02.webp',
       note: p.note || ''
     })) : [
-      { title: 'sunset ice-creams 🍦', image: '/paigaam/bp-memory-1.jpg', note: 'You stole a bite of mine and pretended you didn’t.' },
-      { title: 'our cafe ☕', image: '/paigaam/bp-memory-2.jpg', note: 'Same table, same order, every single time.' },
-      { title: 'rain walk ☔', image: '/paigaam/bp-memory-3.jpg', note: 'Best soggy shoes of my life.' },
-      { title: 'the road trip!', image: '/paigaam/bp-memory-4.jpg', note: 'Singing at the top of our lungs off-key.' },
-      { title: 'picnic day 🌸', image: '/paigaam/bp-memory-5.jpg', note: 'Sandwiches, sunshine, and your giggles.' },
-      { title: 'movie night', image: '/paigaam/bp-memory-6.jpg', note: 'You fell asleep 10 minutes in. A record.' }
+      { title: 'sunset ice-creams 🍦', image: '/images/couple/couple-02.webp', note: 'You stole a bite of mine and pretended you didn’t.' },
+      { title: 'our cafe ☕', image: '/images/couple/couple-03.webp', note: 'Same table, same order, every single time.' },
+      { title: 'rain walk ☔', image: '/images/couple/couple-07.webp', note: 'Best soggy shoes of my life.' },
+      { title: 'the road trip!', image: '/images/couple/couple-04.webp', note: 'Singing at the top of our lungs off-key.' },
+      { title: 'picnic day 🌸', image: '/images/couple/couple-01.webp', note: 'Sandwiches, sunshine, and your giggles.' },
+      { title: 'movie night', image: '/images/couple/couple-08.webp', note: 'You fell asleep 10 minutes in. A record.' }
     ];
 
     const loveNotes = (data.loveNotes && data.loveNotes.length > 0) ? data.loveNotes.join('\n') : [
@@ -716,10 +716,10 @@ export const handmadeBirthdayEditor = {
       : [
           { image: '/images/showcase/celebration-gift.webp', title: 'best day ever', note: '' },
           { image: '/images/showcase/couple-memories.webp', title: 'always laughing', note: '' },
-          { image: '/images/blossom/memory_1.jpg', title: 'that smile of yours', note: '' },
-          { image: '/images/blossom/memory_2.jpg', title: 'pure joy', note: '' },
-          { image: '/images/blossom/memory_3.jpg', title: 'my favourite human', note: '' },
-          { image: '/images/blossom/memory_4.jpg', title: 'more adventures soon', note: '' }
+          { image: '/images/couple/couple-07.webp', title: 'that smile of yours', note: '' },
+          { image: '/images/couple/couple-06.webp', title: 'pure joy', note: '' },
+          { image: '/images/couple/couple-03.webp', title: 'my favourite human', note: '' },
+          { image: '/images/couple/couple-02.webp', title: 'more adventures soon', note: '' }
         ];
 
     specificBox.innerHTML = `

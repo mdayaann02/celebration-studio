@@ -39,7 +39,7 @@ export function renderCountdownGate(container, data, onUnlock) {
       ? data.cards.map(c => c.image)
       : (data.polaroids && data.polaroids.length > 0)
         ? data.polaroids.map(p => p.image)
-        : ["/images/sunset.jpg", "/images/always_you.jpg", "/images/beautiful.jpg"];
+        : ["/images/couple/couple-01.webp", "/images/couple/couple-02.webp", "/images/couple/couple-07.webp"];
 
   container.innerHTML = `
     <div class="countdown-gate-wrap" id="countdownGateWrap">

@@ -384,7 +384,7 @@ export function renderBirthdayTemplate(container, rawData = {}) {
                   <div class="bd-pol-tape" aria-hidden="true"></div>
                   <div class="bd-pol-inner">
                     <div class="bd-pol-face bd-pol-front">
-                      <img src="${esc(p.image || '/images/sunset.jpg')}" alt="${esc(p.caption || 'Memory')}" onerror="this.src='/images/sunset.jpg'" loading="lazy" />
+                      <img src="${esc(p.image || '/images/couple/couple-01.webp')}" alt="${esc(p.caption || 'Memory')}" onerror="this.src='/images/couple/couple-01.webp'" loading="lazy" />
                       <div style="margin-top:8px; font-size:10px; font-weight:800; letter-spacing:0.1em; text-transform:uppercase; color:${esc(primaryColor)};">
                         ${esc(p.category || 'Memory')} • ${esc(p.date || '')}
                       </div>

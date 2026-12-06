@@ -204,13 +204,13 @@ function normalizePhotos(rawData) {
   if (normalized.length >= 2) return normalized.slice(0, 6);
 
   const defaults = [
-    { caption: 'Golden Hour Smile', note: 'Margin note 01: still my favorite view in the world.' },
-    { caption: 'Late Evening Walk', note: 'Margin note 02: where time slowed down for us.' },
-    { caption: 'Candlelight Toast', note: 'Margin note 03: wishing every year feels this bright.' },
-    { caption: 'Quiet Morning Coffee', note: 'Margin note 04: proof that ordinary days with you shine.' }
+    { url: '/images/couple/couple-01.webp', caption: 'Golden Hour Smile', note: 'Margin note 01: still my favorite view in the world.' },
+    { url: '/images/couple/couple-02.webp', caption: 'Late Evening Walk', note: 'Margin note 02: where time slowed down for us.' },
+    { url: '/images/couple/couple-03.webp', caption: 'Candlelight Toast', note: 'Margin note 03: wishing every year feels this bright.' },
+    { url: '/images/couple/couple-07.webp', caption: 'Quiet Morning Coffee', note: 'Margin note 04: proof that ordinary days with you shine.' }
   ];
   return defaults.map((d, i) => ({
-    url: (normalized[i] && normalized[i].url) || makeFallbackPolaroidSvg(i, d.caption, 'Paigaam Keepsake'),
+    url: (normalized[i] && normalized[i].url) || d.url || makeFallbackPolaroidSvg(i, d.caption, 'Paigaam Keepsake'),
     caption: d.caption,
     note: d.note
   }));
@@ -241,7 +241,7 @@ export function renderPaigaamBloomBirthdayTemplate(container, rawData = {}, isMa
     `${salutation},\n\nOn your birthday, I wanted to gather every quiet sunrise, every shared laugh, and every unspoken promise into one place you can return to whenever you wish.\n\nThank you for making ordinary hours luminous simply by being here. May this new year bring you gentle mornings, fearless joy, and everything your heart hopes for.\n\nHappy Birthday to the brightest chapter of my life.`;
 
   const heroTitle = String(rawData.heroTitle || '').trim() || `Happy Birthday, ${recipientRaw}`;
-  const audioUrl = String(rawData.audioUrl || rawData.audioSrc || rawData.musicUrl || '').trim();
+  const audioUrl = String(rawData.audioUrl || rawData.audioSrc || rawData.musicUrl || '/audio/blossom_song.mp3').trim();
 
   const root = document.createElement('div');
   root.className = 'pbb-root';

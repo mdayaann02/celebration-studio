@@ -30,13 +30,14 @@ export const UPLOAD_CONFIG = Object.freeze({
 });
 
 export const PRESET_IMAGES = Object.freeze([
-  { label: 'Sunset', src: '/images/sunset.jpg' },
-  { label: 'Always You', src: '/images/always_you.jpg' },
-  { label: 'Pretty', src: '/images/pretty.jpg' },
-  { label: 'Dream Girl', src: '/images/dream_girl.jpg' },
-  { label: 'Magazine', src: '/images/vogue_cover.jpg' },
-  { label: 'Beautiful', src: '/images/beautiful.jpg' },
-  { label: 'Queen', src: '/images/queen.jpg' }
+  { label: 'Sunset Walk', src: '/images/couple/couple-01.webp' },
+  { label: 'Cafe Laughs', src: '/images/couple/couple-02.webp' },
+  { label: 'Garden Sparklers', src: '/images/couple/couple-03.webp' },
+  { label: 'Coastal Roadtrip', src: '/images/couple/couple-04.webp' },
+  { label: 'Royal Portrait', src: '/images/couple/couple-05.webp' },
+  { label: 'Winter Cabin', src: '/images/couple/couple-06.webp' },
+  { label: 'Blossom Picnic', src: '/images/couple/couple-07.webp' },
+  { label: 'Lantern Night', src: '/images/couple/couple-08.webp' }
 ]);
 
 export const PRESET_AUDIO_TRACKS = Object.freeze([

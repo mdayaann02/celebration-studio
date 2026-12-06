@@ -350,9 +350,9 @@ export function renderBlossomReelTemplate(container, data = {}, isMakerReview = 
   const cards = (Array.isArray(data.cards) && data.cards.length > 0)
     ? data.cards
     : [
-        { image: '/images/blossom/memory_1.jpg', caption: 'Sweet moments with you' },
-        { image: '/images/blossom/memory_2.jpg', caption: 'Adventures together' },
-        { image: '/images/blossom/memory_3.jpg', caption: 'Warmth & laughter' }
+        { image: '/images/couple/couple-07.webp', caption: 'Sweet moments with you' },
+        { image: '/images/couple/couple-06.webp', caption: 'Adventures together' },
+        { image: '/images/couple/couple-03.webp', caption: 'Warmth & laughter' }
       ];
   const isBypassPin = Boolean(isMakerReview || window.isCelebrationEditorMode || container.closest('#previewContainer'));
 
@@ -376,7 +376,7 @@ export function renderBlossomReelTemplate(container, data = {}, isMakerReview = 
           <div class="mvr-editorial-card">
             <div class="mvr-turntable" id="mvrTurntable" role="button" tabindex="0" aria-label="Spin vinyl and start story">
               <div class="mvr-vinyl is-spinning" id="mvrVinylDisc">
-                <img class="mvr-vinyl-art" src="${esc(cards[0]?.image || '/images/sunset.jpg')}" alt="" onerror="this.src='/images/sunset.jpg'" />
+                <img class="mvr-vinyl-art" src="${esc(cards[0]?.image || '/images/couple/couple-01.webp')}" alt="" onerror="this.src='/images/couple/couple-01.webp'" />
               </div>
               <div class="mvr-tonearm"></div>
             </div>
@@ -429,7 +429,7 @@ export function renderBlossomReelTemplate(container, data = {}, isMakerReview = 
             <div class="mvr-deck" id="mvrDeck">
               ${cards.map((c, idx) => `
                 <div class="mvr-polaroid" data-idx="${idx}" style="z-index:${cards.length - idx}; transform:rotate(${(idx % 2 === 0 ? -1 : 1) * (idx * 2.2)}deg) translateY(${idx * 4}px);">
-                  <img src="${esc(c.image || '/images/sunset.jpg')}" alt="${esc(c.caption || '')}" onerror="this.src='/images/sunset.jpg'" />
+                  <img src="${esc(c.image || '/images/couple/couple-01.webp')}" alt="${esc(c.caption || '')}" onerror="this.src='/images/couple/couple-01.webp'" />
                   <div style="margin-top:10px; font-family:'Caveat',cursive; font-size:1.25rem; font-weight:700;">${esc(c.caption || '')}</div>
                 </div>
               `).join('')}

@@ -476,6 +476,7 @@ export function renderKittenWishTemplate(container, data = {}, isMakerReview = f
           : ''
       }
       <button type="button" class="kw-replay-btn" id="kwReplayBtn">↺ Replay</button>
+      <button type="button" class="kw-replay-btn" id="kwMusicBtn" style="right: 92px;" aria-label="Toggle music">♪ Music</button>
 
       <div class="kw-stage" id="kwStage">
         <div class="kw-canvas-mount" id="kwCanvasMount"></div>
@@ -489,6 +490,34 @@ export function renderKittenWishTemplate(container, data = {}, isMakerReview = f
   const canvasMount = container.querySelector('#kwCanvasMount');
   const cardSlot = container.querySelector('#kwCardSlot');
   const replayBtn = container.querySelector('#kwReplayBtn');
+  const musicBtn = container.querySelector('#kwMusicBtn');
+  const bgSongUrl = String(data.audioSrc || data.bgMusic || (isSorryMode ? '/audio/alfaaz.mp3' : '/audio/blossom_song.mp3')).trim();
+  const bgAudio = new Audio(bgSongUrl);
+  bgAudio.loop = true;
+  bgAudio.volume = 0.45;
+  let musicPlaying = false;
+  let musicUnlocked = false;
+  const syncMusicLabel = () => {
+    if (musicBtn) musicBtn.textContent = musicPlaying ? '♪ Playing' : '♪ Music';
+  };
+  const tryStartMusic = () => {
+    if (musicUnlocked) return;
+    musicUnlocked = true;
+    bgAudio.play().then(() => { musicPlaying = true; syncMusicLabel(); }).catch(() => {});
+  };
+  musicBtn?.addEventListener('click', () => {
+    musicUnlocked = true;
+    if (musicPlaying) {
+      bgAudio.pause();
+      musicPlaying = false;
+      syncMusicLabel();
+    } else {
+      bgAudio.play().then(() => { musicPlaying = true; syncMusicLabel(); }).catch(() => {});
+    }
+  });
+  container.addEventListener('click', (ev) => {
+    if (!ev.target.closest('#kwMusicBtn')) tryStartMusic();
+  }, { passive: true });
 
   // --- Three.js Scene Setup (following threejs-fundamentals) ---
   const width = canvasMount.clientWidth || 540;
@@ -1293,6 +1322,7 @@ export function renderKittenWishTemplate(container, data = {}, isMakerReview = f
     window.removeEventListener('resize', onResize);
     document.removeEventListener('visibilitychange', onVisibilityChange);
     renderer.domElement.removeEventListener('pointerdown', onCanvasPointerDown);
+    try { bgAudio.pause(); bgAudio.src = ''; } catch {}
     disposeThreeScene(scene, renderer);
   };
 }

@@ -12,11 +12,11 @@ import { renderGenPolaroidsBlock, extractGenPols } from '../photoListField.js';
 export const treeEditor = {
   render(specificBox, data) {
     const treePolaroids = (data.polaroids && data.polaroids.length > 0) ? data.polaroids : [
-      { image: '/images/sunset.jpg', caption: 'Our favourite sunset walk 🌅' },
-      { image: '/images/always_you.jpg', caption: 'Always laughing with you 🫶' },
-      { image: '/images/pretty.jpg', caption: 'Your breathtaking smile ✨' },
-      { image: '/images/dream_girl.jpg', caption: 'Adventures of a lifetime 💫' },
-      { image: '/images/queen.jpg', caption: 'Forever my queen 👑' }
+      { image: '/images/couple/couple-01.webp', caption: 'Our favourite sunset walk 🌅' },
+      { image: '/images/couple/couple-02.webp', caption: 'Always laughing with you 🫶' },
+      { image: '/images/couple/couple-03.webp', caption: 'Your breathtaking smile ✨' },
+      { image: '/images/couple/couple-04.webp', caption: 'Adventures of a lifetime 💫' },
+      { image: '/images/couple/couple-08.webp', caption: 'Forever my queen 👑' }
     ];
 
     specificBox.innerHTML = `
@@ -75,7 +75,7 @@ export const treeEditor = {
             <div class="bcard-top-row">
               <div class="bcard-drag-handle" title="Drag to reorder"><i data-lucide="grip-vertical"></i></div>
               <div class="bcard-thumb-wrap">
-                <img src="${escapeAttr(p.image)}" class="bcard-thumb" id="treePolThumb_${i}" onerror="this.src='/images/sunset.jpg'" />
+                <img src="${escapeAttr(p.image)}" class="bcard-thumb" id="treePolThumb_${i}" onerror="this.src='/images/couple/couple-01.webp'" />
                 <label class="btn-thumb-upload" title="Upload from phone">
                   <i data-lucide="camera"></i>
                   <input type="file" class="file-upload-tree-polaroid" data-i="${i}" accept="image/*" style="display:none;" />
@@ -173,11 +173,11 @@ function renderRomanceTrackRow(t, idx) {
 export const longRomanceEditor = {
   render(specificBox, data) {
     const milestones = (data.milestones && data.milestones.length > 0) ? data.milestones : [
-      { num: '01', icon: '✨', tag: 'THE SPARK', title: 'Where Our Story Began', date: 'June 14, 2022', image: '/images/sunset.jpg', desc: 'One single glance that stopped time. A brief hello that quietly turned into the most meaningful connection of my entire life.' },
-      { num: '02', icon: '🌙', tag: 'THE CONFESSION', title: 'Falling in Love with Your Soul', date: 'August 28, 2022', image: '/images/always_you.jpg', desc: 'Laughing so hard our ribs hurt, talking until 4 AM about childhood dreams and life philosophies. I realized I was falling completely.' },
-      { num: '03', icon: '🛡️', tag: 'THE ANCHOR', title: 'Weathering Every Storm Together', date: 'February 12, 2023', image: '/images/pretty.jpg', desc: 'Life isn\'t always sunny, but standing shoulder-to-shoulder with you proved that we can conquer any challenge as a team.' },
-      { num: '04', icon: '📸', tag: 'THE ADVENTURES', title: 'A Thousand Unfiltered Memories', date: 'October 05, 2023', image: '/images/dream_girl.jpg', desc: 'Spontaneous road trips, messy cooking experiments, late-night grocery runs. The ordinary world becomes pure magic with you.' },
-      { num: '05', icon: '💍', tag: 'ETERNITY', title: 'Today, Tomorrow & Across Lifetimes', date: 'Forever & Always', image: '/images/queen.jpg', desc: 'In a world of fleeting moments, choosing you is the easiest decision I\'ll ever make. My heart is, and will forever be, your home.' }
+      { num: '01', icon: '✨', tag: 'THE SPARK', title: 'Where Our Story Began', date: 'June 14, 2022', image: '/images/couple/couple-01.webp', desc: 'One single glance that stopped time. A brief hello that quietly turned into the most meaningful connection of my entire life.' },
+      { num: '02', icon: '🌙', tag: 'THE CONFESSION', title: 'Falling in Love with Your Soul', date: 'August 28, 2022', image: '/images/couple/couple-02.webp', desc: 'Laughing so hard our ribs hurt, talking until 4 AM about childhood dreams and life philosophies. I realized I was falling completely.' },
+      { num: '03', icon: '🛡️', tag: 'THE ANCHOR', title: 'Weathering Every Storm Together', date: 'February 12, 2023', image: '/images/couple/couple-03.webp', desc: 'Life isn\'t always sunny, but standing shoulder-to-shoulder with you proved that we can conquer any challenge as a team.' },
+      { num: '04', icon: '📸', tag: 'THE ADVENTURES', title: 'A Thousand Unfiltered Memories', date: 'October 05, 2023', image: '/images/couple/couple-04.webp', desc: 'Spontaneous road trips, messy cooking experiments, late-night grocery runs. The ordinary world becomes pure magic with you.' },
+      { num: '05', icon: '💍', tag: 'ETERNITY', title: 'Today, Tomorrow & Across Lifetimes', date: 'Forever & Always', image: '/images/couple/couple-08.webp', desc: 'In a world of fleeting moments, choosing you is the easiest decision I\'ll ever make. My heart is, and will forever be, your home.' }
     ];
 
     const tracks = (data.playlist && data.playlist.length > 0) ? data.playlist : [
@@ -267,7 +267,7 @@ export const longRomanceEditor = {
                 <input type="text" class="form-input rmilestone-date" value="${escapeAttr(m.date || '')}" placeholder="Date (e.g. June 14, 2022)" />
               </div>
               <div style="margin-bottom:8px;">
-                <input type="text" class="form-input rmilestone-img" value="${escapeAttr(m.image || '')}" placeholder="Image URL (e.g. /images/sunset.jpg)" />
+                <input type="text" class="form-input rmilestone-img" value="${escapeAttr(m.image || '')}" placeholder="Image URL (e.g. /images/couple/couple-01.webp)" />
               </div>
               <div>
                 <textarea rows="3" class="form-textarea rmilestone-desc" placeholder="Story text for this milestone...">${escapeText(m.desc || '')}</textarea>
@@ -312,7 +312,7 @@ export const longRomanceEditor = {
           <input type="text" class="form-input rmilestone-date" value="" placeholder="Date (e.g. Today)" />
         </div>
         <div style="margin-bottom:8px;">
-          <input type="text" class="form-input rmilestone-img" value="/images/sunset.jpg" placeholder="Image URL" />
+          <input type="text" class="form-input rmilestone-img" value="/images/couple/couple-01.webp" placeholder="Image URL" />
         </div>
         <div>
           <textarea rows="3" class="form-textarea rmilestone-desc" placeholder="Story text for this milestone..."></textarea>
@@ -506,7 +506,7 @@ export const longRomanceEditor = {
         tag: `CHAPTER ${i + 1}`,
         title: row.querySelector('.rmilestone-title')?.value || '',
         date: row.querySelector('.rmilestone-date')?.value || '',
-        image: row.querySelector('.rmilestone-img')?.value || '/images/sunset.jpg',
+        image: row.querySelector('.rmilestone-img')?.value || '/images/couple/couple-01.webp',
         desc: row.querySelector('.rmilestone-desc')?.value || ''
       }));
     }
@@ -514,11 +514,11 @@ export const longRomanceEditor = {
 };
 
 const DEFAULT_BLOSSOM_CARDS = [
-  { image: '/images/blossom/memory_1.jpg', caption: 'Sweet moments with you' },
-  { image: '/images/blossom/memory_2.jpg', caption: 'Adventures in cold snow' },
-  { image: '/images/blossom/memory_3.jpg', caption: 'Campfire songs & warmth' },
-  { image: '/images/blossom/memory_4.jpg', caption: 'Painting our memories together' },
-  { image: '/images/blossom/memory_5.jpg', caption: 'Riding into the sunset' }
+  { image: '/images/couple/couple-07.webp', caption: 'Sweet moments with you' },
+  { image: '/images/couple/couple-06.webp', caption: 'Adventures in cold snow' },
+  { image: '/images/couple/couple-03.webp', caption: 'Campfire songs & warmth' },
+  { image: '/images/couple/couple-02.webp', caption: 'Painting our memories together' },
+  { image: '/images/couple/couple-01.webp', caption: 'Riding into the sunset' }
 ];
 
 export const blossomEditor = {
@@ -568,7 +568,7 @@ export const blossomEditor = {
               <div class="bcard-top-row">
                 <div class="bcard-drag-handle" title="Drag to reorder"><i data-lucide="grip-vertical"></i></div>
                 <div class="bcard-thumb-wrap">
-                  <img src="${escapeAttr(c.image)}" class="bcard-thumb" id="bcardThumb_${i}" onerror="this.src='/images/sunset.jpg'" />
+                  <img src="${escapeAttr(c.image)}" class="bcard-thumb" id="bcardThumb_${i}" onerror="this.src='/images/couple/couple-01.webp'" />
                   <label class="btn-thumb-upload" title="Upload Photo">
                     <i data-lucide="camera"></i>
                     <input type="file" class="file-upload-blossom-card" data-i="${i}" accept="image/*" style="display:none;" />
@@ -621,7 +621,7 @@ export const blossomEditor = {
 
     container.querySelector('#btnAddBlossomCard')?.addEventListener('click', () => {
       data.cards = (data.cards && data.cards.length > 0) ? [...data.cards] : [...DEFAULT_BLOSSOM_CARDS];
-      data.cards.push({ image: '/images/sunset.jpg', caption: 'Our unforgettable moment' });
+      data.cards.push({ image: '/images/couple/couple-01.webp', caption: 'Our unforgettable moment' });
       rerender();
       emitChange();
     });
@@ -671,11 +671,11 @@ export const blossomEditor = {
 export const bloomRevealEditor = {
   render(specificBox, data) {
     const bloomPols = (data.polaroids && data.polaroids.length > 0) ? data.polaroids : [
-      { title: 'Sweet Beginning 🌸', image: '/bloom/p1.png', note: 'Where our journey quietly began, full of tender smiles.' },
-      { title: 'Pure Joy ✨', image: '/bloom/p2.png', note: 'Sunlight and carefree laughs that stay with me forever.' },
-      { title: 'Quiet Moments ☕', image: '/bloom/p3.png', note: 'Just peaceful afternoons together lost in time.' },
-      { title: 'Golden Hour 🌅', image: '/bloom/p4.png', note: 'The warm sky that couldn\'t compare to your radiance.' },
-      { title: 'Holding Hands 💫', image: '/bloom/p5.png', note: 'Finding home in the gentle warmth of your hand.' }
+      { title: 'Sweet Beginning 🌸', image: '/images/couple/couple-01.webp', note: 'Where our journey quietly began, full of tender smiles.' },
+      { title: 'Pure Joy ✨', image: '/images/couple/couple-02.webp', note: 'Sunlight and carefree laughs that stay with me forever.' },
+      { title: 'Quiet Moments ☕', image: '/images/couple/couple-03.webp', note: 'Just peaceful afternoons together lost in time.' },
+      { title: 'Golden Hour 🌅', image: '/images/couple/couple-04.webp', note: 'The warm sky that couldn\'t compare to your radiance.' },
+      { title: 'Holding Hands 💫', image: '/images/couple/couple-05.webp', note: 'Finding home in the gentle warmth of your hand.' }
     ];
 
     const reasons = (data.reasonsList && data.reasonsList.length > 0) ? data.reasonsList : [

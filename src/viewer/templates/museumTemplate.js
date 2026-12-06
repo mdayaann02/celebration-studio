@@ -348,7 +348,7 @@ export function renderMuseumTemplate(container, data, isMakerReview = false) {
   const museumDedication = data.museumDedication || 'A curated exhibition of our smiles, quiet nights, and an eternal love that words could never hold.';
   const establishmentDate = data.establishmentDate || 'Est. November 2026';
   const centerpieceTitle = data.centerpieceTitle || 'The Masterpiece of My Heart';
-  const centerpieceImage = data.centerpieceImage || '/images/queen.jpg';
+  const centerpieceImage = data.centerpieceImage || '/images/couple/couple-08.webp';
   const proposalQuestion = data.proposalQuestion || 'Will you walk through every chapter of life with me?';
   const proposalSubtitle = data.proposalSubtitle || 'Every single day with you is my greatest adventure. Will you be mine forever?';
   const proposalYesBtn = data.proposalYesBtn || 'Yes, Forever & Always! 💍💖';
@@ -369,12 +369,12 @@ export function renderMuseumTemplate(container, data, isMakerReview = false) {
     }));
   } else {
     artworks = [
-      { id: 1, image: '/images/sunset.jpg', title: 'The Golden Spark', date: 'The Day We Met', desc: 'The exact moment our paths crossed. The light hit your eyes just right, and suddenly every ordinary thing became magical.' },
-      { id: 2, image: '/images/always_you.jpg', title: 'Unstoppable Laughter', date: 'Summer Afternoon', desc: 'Laughing until our stomachs ached over silly inside jokes that nobody else would ever understand.' },
-      { id: 3, image: '/images/pretty.jpg', title: 'Quiet Sanctuary', date: 'Late Night Talks', desc: 'Sitting under the city lights, talking about childhood dreams and future hopes until 3 AM.' },
-      { id: 4, image: '/images/dream_girl.jpg', title: 'Breathtaking Grace', date: 'An Unforgettable Evening', desc: 'In a room full of people, my eyes only ever search for you. You take my breath away every day.' },
-      { id: 5, image: '/images/vogue_cover.jpg', title: 'High Fashion & Adventure', date: 'Our Roadtrip', desc: 'Singing along at the top of our lungs with the windows down. Anywhere with you is paradise.' },
-      { id: 6, image: '/images/queen.jpg', title: 'My Eternal Muse', date: 'Forever & Always', desc: 'You are not just a chapter in my story — you are the entire book. My muse, my best friend, and my whole heart.' }
+      { id: 1, image: '/images/couple/couple-01.webp', title: 'The Golden Spark', date: 'The Day We Met', desc: 'The exact moment our paths crossed. The light hit your eyes just right, and suddenly every ordinary thing became magical.' },
+      { id: 2, image: '/images/couple/couple-02.webp', title: 'Unstoppable Laughter', date: 'Summer Afternoon', desc: 'Laughing until our stomachs ached over silly inside jokes that nobody else would ever understand.' },
+      { id: 3, image: '/images/couple/couple-03.webp', title: 'Quiet Sanctuary', date: 'Late Night Talks', desc: 'Sitting under the city lights, talking about childhood dreams and future hopes until 3 AM.' },
+      { id: 4, image: '/images/couple/couple-04.webp', title: 'Breathtaking Grace', date: 'An Unforgettable Evening', desc: 'In a room full of people, my eyes only ever search for you. You take my breath away every day.' },
+      { id: 5, image: '/images/couple/couple-05.webp', title: 'High Fashion & Adventure', date: 'Our Roadtrip', desc: 'Singing along at the top of our lungs with the windows down. Anywhere with you is paradise.' },
+      { id: 6, image: '/images/couple/couple-08.webp', title: 'My Eternal Muse', date: 'Forever & Always', desc: 'You are not just a chapter in my story — you are the entire book. My muse, my best friend, and my whole heart.' }
     ];
   }
 
@@ -1123,7 +1123,7 @@ export function renderMuseumTemplate(container, data, isMakerReview = false) {
       },
       undefined,
       () => {
-        textureLoader.load('/images/sunset.jpg', (fallbackTex) => {
+        textureLoader.load('/images/couple/couple-01.webp', (fallbackTex) => {
           if ('colorSpace' in fallbackTex && THREE.SRGBColorSpace) {
             fallbackTex.colorSpace = THREE.SRGBColorSpace;
           }
@@ -1213,7 +1213,7 @@ export function renderMuseumTemplate(container, data, isMakerReview = false) {
     undefined,
     (err) => {
       console.warn("Failed to load centerpiece image:", centerpieceImage, err);
-      textureLoader.load('/images/queen.jpg', (fallbackTex) => {
+      textureLoader.load('/images/couple/couple-08.webp', (fallbackTex) => {
         if ('colorSpace' in fallbackTex && THREE.SRGBColorSpace) {
           fallbackTex.colorSpace = THREE.SRGBColorSpace;
         }

@@ -16,7 +16,7 @@ import { escapeAttr, bindSingleFileUpload } from './mediaFieldHelpers.js';
 export function renderBasicDetailsSections(data) {
   const countdownPhotos = (Array.isArray(data.countdownBackgroundImages) && data.countdownBackgroundImages.length > 0)
     ? data.countdownBackgroundImages
-    : ['/images/sunset.jpg', '/images/always_you.jpg'];
+    : ['/images/couple/couple-01.webp', '/images/couple/couple-02.webp'];
 
   return `
     <!-- Section A: General Info -->
@@ -159,7 +159,7 @@ export function bindBasicDetailsEvents(container, { data, emitChange, rerender }
     try {
       const res = await uploadFile(file);
       if (res?.success && res.url) {
-        data.countdownBackgroundImages = data.countdownBackgroundImages || ['/images/sunset.jpg', '/images/always_you.jpg'];
+        data.countdownBackgroundImages = data.countdownBackgroundImages || ['/images/couple/couple-01.webp', '/images/couple/couple-02.webp'];
         data.countdownBackgroundImages.push(res.url);
         rerender();
         emitChange();

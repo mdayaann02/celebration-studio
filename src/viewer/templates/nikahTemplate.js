@@ -197,10 +197,10 @@ export function renderNikahTemplate(container, data = {}, isMakerReview = false)
   ];
 
   const gallery = (data.gallery && data.gallery.length > 0) ? data.gallery : [
-    { src: '/images/sunset.jpg', caption: 'Written in Allah’s finest plan', focus: '50% 35%' },
-    { src: '/images/always_you.jpg', caption: 'Two souls, one shared Dua', focus: '50% 42%' },
-    { src: '/images/pretty.jpg', caption: 'Grace, warmth, and serenity', focus: '50% 45%' },
-    { src: '/images/queen.jpg', caption: 'Insha’Allah, forever begins here', focus: '50% 40%' }
+    { src: '/images/couple/couple-01.webp', caption: 'Written in Allah’s finest plan', focus: '50% 35%' },
+    { src: '/images/couple/couple-02.webp', caption: 'Two souls, one shared Dua', focus: '50% 42%' },
+    { src: '/images/couple/couple-03.webp', caption: 'Grace, warmth, and serenity', focus: '50% 45%' },
+    { src: '/images/couple/couple-08.webp', caption: 'Insha’Allah, forever begins here', focus: '50% 40%' }
   ];
 
   const rsvpDeadline = data.rsvpDeadline || 'Kindly respond by 10 January 2027';
@@ -505,7 +505,7 @@ export function renderNikahTemplate(container, data = {}, isMakerReview = false)
               <div class="nk-album__viewer">
                 <div class="nk-album__stage" id="nkAlbumStage" tabindex="0" role="button" aria-label="View portrait fullscreen">
                   <div class="nk-album__window">
-                    <img class="nk-album__photo" id="nkAlbumPhoto" src="${esc(gallery[0]?.src || '/images/sunset.jpg')}" alt="${esc(gallery[0]?.caption || '')}" style="object-position:${esc(gallery[0]?.focus || '50% 35%')};" onerror="this.src='/images/sunset.jpg'"/>
+                    <img class="nk-album__photo" id="nkAlbumPhoto" src="${esc(gallery[0]?.src || '/images/couple/couple-01.webp')}" alt="${esc(gallery[0]?.caption || '')}" style="object-position:${esc(gallery[0]?.focus || '50% 35%')};" onerror="this.src='/images/couple/couple-01.webp'"/>
                   </div>
                 </div>
                 <button class="nk-album__arrow nk-album__arrow--prev" id="nkAlbumPrev" type="button" aria-label="Previous portrait">
@@ -521,7 +521,7 @@ export function renderNikahTemplate(container, data = {}, isMakerReview = false)
               <div class="nk-album__thumbs" id="nkAlbumThumbs">
                 ${gallery.map((item, i) => `
                   <button class="nk-thumb ${i === 0 ? 'is-on' : ''}" data-idx="${i}" type="button" aria-label="Portrait ${i + 1}">
-                    <img src="${esc(item.src)}" alt="${esc(item.caption || '')}" style="object-position:${esc(item.focus || '50% 35%')};" onerror="this.src='/images/sunset.jpg'"/>
+                    <img src="${esc(item.src)}" alt="${esc(item.caption || '')}" style="object-position:${esc(item.focus || '50% 35%')};" onerror="this.src='/images/couple/couple-01.webp'"/>
                   </button>
                 `).join('')}
               </div>

@@ -289,6 +289,10 @@ export function renderKintsugiApologyTemplate(root, rawData = {}, isMakerReview 
     stage.classList.add('ka-webgl-fallback');
   }
   const audio = createKintsugiAudio();
+  const bgSongUrl = String(data.audioSrc || data.bgMusic || '/audio/alfaaz.mp3').trim();
+  const trackAudio = new Audio(bgSongUrl);
+  trackAudio.loop = true;
+  trackAudio.volume = 0.34;
 
   let currentAct = 0;
   let isTransitioning = false;
@@ -312,12 +316,15 @@ export function renderKintsugiApologyTemplate(root, rawData = {}, isMakerReview 
     if (hasStartedAudio) return;
     hasStartedAudio = true;
     audio.start();
+    trackAudio.play().catch(() => {});
     updateAudioUi();
   }
 
   audioBtn.addEventListener('click', () => {
     hasStartedAudio = true;
     audio.toggle();
+    if (audio.isPlaying()) trackAudio.play().catch(() => {});
+    else trackAudio.pause();
     updateAudioUi();
   });
 
@@ -659,5 +666,6 @@ export function renderKintsugiApologyTemplate(root, rawData = {}, isMakerReview 
     stage.removeEventListener('wheel', onWheel);
     threeScene.dispose();
     audio.dispose();
+    try { trackAudio.pause(); trackAudio.src = ''; } catch {}
   };
 }

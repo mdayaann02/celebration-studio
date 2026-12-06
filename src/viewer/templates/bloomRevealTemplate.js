@@ -17,16 +17,16 @@ const FLOWER_IMAGES = [
 ];
 
 const POLAROID_IMAGES = [
-  '/bloom/p1.png',
-  '/bloom/p2.png',
-  '/bloom/p3.png',
-  '/bloom/p4.png',
-  '/bloom/p5.png',
-  '/bloom/p6.png',
-  '/bloom/p7.png',
-  '/bloom/p8.png',
-  '/bloom/p9.png',
-  '/bloom/p10.png'
+  '/images/couple/couple-01.webp',
+  '/images/couple/couple-02.webp',
+  '/images/couple/couple-03.webp',
+  '/images/couple/couple-04.webp',
+  '/images/couple/couple-05.webp',
+  '/images/couple/couple-06.webp',
+  '/images/couple/couple-07.webp',
+  '/images/couple/couple-08.webp',
+  '/images/couple/couple-01.webp',
+  '/images/couple/couple-02.webp'
 ];
 
 const POLAROID_TILTS = [-4, 3, -2, 5, -3, 2, -5, 4, -1, 3];

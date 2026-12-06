@@ -9,9 +9,9 @@ import { renderGenPolaroidsBlock, extractGenPols } from '../photoListField.js';
 export const sorryEditor = {
   render(specificBox, data) {
     const sorryPols = (data.polaroids && data.polaroids.length > 0) ? data.polaroids : [
-      { image: '/images/sunset.jpg', caption: 'Our sunset walk... I miss your laugh so much 🌅', note: 'You looked so peaceful here. I promise to always protect your happiness.' },
-      { image: '/images/always_you.jpg', caption: 'You are the brightest light in my world 🫶', note: 'Even on my gloomiest days, one smile from you fixes everything.' },
-      { image: '/images/pretty.jpg', caption: 'I never want to see you hurt ever again ✨', note: 'You deserve the gentlest, sweetest love in the universe.' }
+      { image: '/images/couple/couple-01.webp', caption: 'Our sunset walk... I miss your laugh so much 🌅', note: 'You looked so peaceful here. I promise to always protect your happiness.' },
+      { image: '/images/couple/couple-02.webp', caption: 'You are the brightest light in my world 🫶', note: 'Even on my gloomiest days, one smile from you fixes everything.' },
+      { image: '/images/couple/couple-03.webp', caption: 'I never want to see you hurt ever again ✨', note: 'You deserve the gentlest, sweetest love in the universe.' }
     ];
 
     const reasonsText = (Array.isArray(data.reasonsToForgive) && data.reasonsToForgive.length > 0)
@@ -49,7 +49,7 @@ export const sorryEditor = {
           'No going to sleep angry ever again — dessert & comfort come first.'
         ].join('\n');
 
-    const creatorImg = data.creatorPhoto || '/images/always_you.jpg';
+    const creatorImg = data.creatorPhoto || '/images/couple/couple-02.webp';
     const includeVent = Boolean(data.includeVentRoom);
 
     specificBox.innerHTML = `
@@ -82,7 +82,7 @@ export const sorryEditor = {
         <div id="sorryVentPhotoWrap" style="display:${includeVent ? 'block' : 'none'}; margin-top:10px; padding-top:10px; border-top:1px dashed var(--border-subtle);">
           <div class="bcard-top-row">
             <div class="bcard-thumb-wrap">
-              <img src="${escapeAttr(creatorImg)}" class="bcard-thumb" id="sorryCreatorThumb" onerror="this.src='/images/always_you.jpg'" />
+              <img src="${escapeAttr(creatorImg)}" class="bcard-thumb" id="sorryCreatorThumb" onerror="this.src='/images/couple/couple-02.webp'" />
               <label class="btn-thumb-upload" title="Upload Your Photo for Vent Room">
                 <i data-lucide="camera"></i>
                 <input type="file" id="fileUploadSorryCreator" accept="image/*" style="display:none;" />
@@ -125,7 +125,7 @@ export const sorryEditor = {
             <div class="sub-card-editor sorry-pol-row" data-i="${i}">
               <div class="bcard-top-row">
                 <div class="bcard-thumb-wrap">
-                  <img src="${escapeAttr(p.image)}" class="bcard-thumb" id="sorryPolThumb_${i}" onerror="this.src='/images/sunset.jpg'" />
+                  <img src="${escapeAttr(p.image)}" class="bcard-thumb" id="sorryPolThumb_${i}" onerror="this.src='/images/couple/couple-01.webp'" />
                   <label class="btn-thumb-upload" title="Upload Photo">
                     <i data-lucide="camera"></i>
                     <input type="file" class="file-upload-sorry-photo" data-i="${i}" accept="image/*" style="display:none;" />
@@ -196,7 +196,7 @@ export const sorryEditor = {
     const rows = container.querySelectorAll('.sorry-pol-row');
     if (rows.length > 0) {
       updated.polaroids = Array.from(rows).map((row) => ({
-        image: row.querySelector('.sorry-pol-img')?.value || '/images/sunset.jpg',
+        image: row.querySelector('.sorry-pol-img')?.value || '/images/couple/couple-01.webp',
         caption: row.querySelector('.sorry-pol-cap')?.value || '',
         note: row.querySelector('.sorry-pol-note')?.value || ''
       }));
