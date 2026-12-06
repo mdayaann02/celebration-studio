@@ -24,6 +24,7 @@ export class MuseumMultiplayer {
     this.currentState = {
       name: this.userProfile.name,
       gender: this.userProfile.gender,
+      appearance: this.userProfile.appearance || null,
       x: 0,
       y: 0,
       z: 0,
@@ -150,6 +151,7 @@ export class MuseumMultiplayer {
         userId: data.userId,
         name: data.name || prev?.name || 'Visitor',
         gender: data.gender || prev?.gender || 'female',
+        appearance: data.appearance || prev?.appearance || null,
         x: typeof data.x === 'number' ? data.x : (prev?.x || 0),
         y: typeof data.y === 'number' ? data.y : (prev?.y || 0),
         z: typeof data.z === 'number' ? data.z : (prev?.z || 0),
@@ -277,6 +279,7 @@ export class MuseumMultiplayer {
     this.currentState = {
       name: this.userProfile.name,
       gender: this.userProfile.gender,
+      appearance: this.userProfile.appearance || null,
       x, y, z, rotY, isWalking, isSeated, isKneeling, vx, vz
     };
 

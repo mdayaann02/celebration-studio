@@ -6,7 +6,8 @@
 export const TEMPLATE_ALIASES = Object.freeze({
   wedding: 'wedding_invite',
   shubh_weds: 'wedding_invite',
-  paigaam: 'birthday_paigaam'
+  paigaam: 'birthday_paigaam',
+  'real-3d-museum': 'real_3d_museum'
 });
 
 export const DEFAULT_TEMPLATE_ID = 'wedding_invite';

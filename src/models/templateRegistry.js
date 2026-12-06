@@ -447,6 +447,46 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
     }
   },
 
+  real_3d_museum: {
+    id: "real_3d_museum",
+    name: "Real 3D Museum",
+    badge: "Custom Avatar Gallery 🏛️🎭",
+    icon: "🏛️",
+    description: "Walkable modern 3D art museum matching the iconic reference courtyard: customize your 3D avatar (Kai or Mira, height, skin, hair, eyes & full outfit), step past double oak doors into porcelain track-lit gallery wings, inspect photos, sit on benches & play up to 4 friends together.",
+    defaultTheme: {
+      primary: "#c5a059",
+      bgGradient: "linear-gradient(155deg, #27231e 0%, #161513 55%, #0c0c0b 100%)",
+      accent: "#eae2d6"
+    },
+    defaultData: {
+      recipientName: "Emily",
+      senderName: "Ayaan",
+      eventDate: "2026-12-25T00:00",
+      enableCountdownLock: false,
+      passcode: "1234",
+      audioTitle: "Alfaaz - Hamza Malik & Zain Zohaib",
+      audioSubtitle: "MUSEUM AMBIENCE & STRINGS",
+      audioSrc: "/audio/alfaaz.mp3",
+      museumTitle: "Real 3D Museum",
+      museumSubtitle: "A Private Modern Exhibition",
+      museumDedication: "Dedicated to the one who turns every shared photograph into timeless art. Walk freely through our rooms, sit by our film, and celebrate together.",
+      establishmentDate: "2026 Collection",
+      centerpieceTitle: "Our Masterpiece: You & Me",
+      centerpieceImage: "/images/sunset.jpg",
+      centerpieceVideo: "/video/couple_memories.mp4",
+      proposalQuestion: "Will you keep building memories with me forever?",
+      proposalSubtitle: "Every room in this gallery holds a piece of our story.",
+      photos: [
+        { id: 1, image: "/images/sunset.jpg", title: "The Golden Spark", date: "The Day We Met", desc: "Where every quiet moment became unforgettable." },
+        { id: 2, image: "/images/always_you.jpg", title: "Unstoppable Laughter", date: "Summer Afternoon", desc: "Inside jokes and sunlit evenings we never want to end." },
+        { id: 3, image: "/images/pretty.jpg", title: "Quiet Sanctuary", date: "Late Night", desc: "Talking about dreams under the warm city lights." },
+        { id: 4, image: "/images/dream_girl.jpg", title: "Timeless Grace", date: "An Unforgettable Evening", desc: "In any room full of people, my eyes always find you." },
+        { id: 5, image: "/images/vogue_cover.jpg", title: "Open Road Horizon", date: "Weekend Drive", desc: "Singing at the top of our lungs with the windows rolled down." },
+        { id: 6, image: "/images/queen.jpg", title: "Forever & Always", date: "Private Gallery", desc: "You are not just a chapter in my story — you are the whole museum." }
+      ]
+    }
+  },
+
   our_museum: {
     id: "our_museum",
     name: "Our Museum (3D Interactive Gallery)",

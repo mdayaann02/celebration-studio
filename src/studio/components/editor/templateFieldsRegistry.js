@@ -26,6 +26,7 @@ const TEMPLATE_EDITORS = {
   kintsugi_apology: kintsugiEditor,
   kitten_wish: kittenEditor,
   kitten_sorry: kittenEditor,
+  real_3d_museum: museumEditor,
   our_museum: museumEditor,
   ever_tide: everTideEditor,
   wedding_invite: weddingEditor

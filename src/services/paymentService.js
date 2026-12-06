@@ -140,6 +140,7 @@ export function getTemplatePricingDisplay(templateId, paymentConfig) {
     return { salePrice: 0, mrp: 0, offPercent: 0, isFree: true, label: 'Free' };
   }
   const fallbackMap = {
+    real_3d_museum: 199,
     our_museum: 149,
     ever_tide: 149,
     wedding_invite: 149,

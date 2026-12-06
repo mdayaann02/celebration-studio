@@ -67,6 +67,18 @@ const TEMPLATE_LOADERS = {
       skipPlayfulSuite: true
     };
   },
+  real_3d_museum: async () => {
+    const mod = await import('./templates/real3dMuseumTemplate.js');
+    return {
+      render: mod.renderReal3DMuseumTemplate,
+      containerStyle: 'width:100%; height:100vh; overflow:hidden;',
+      bannerStyle: 'position:fixed; top:0; left:0; width:100%; z-index:999999;',
+      bannerLabel: 'You are viewing Real 3D Museum.',
+      showBanner: true,
+      museumCleanup: true,
+      skipPlayfulSuite: true
+    };
+  },
   our_museum: async () => {
     const mod = await import('./templates/museumTemplate.js');
     return {
@@ -277,7 +289,7 @@ async function renderUnlockedWebsite(container, templateId, data, isMakerReview)
       } catch (suiteErr) {
         reportError(suiteErr, 'viewerApp.playfulSuite', { silent: true });
       }
-    } else if (!['our_museum', 'ever_tide'].includes(templateId)) {
+    } else if (!['our_museum', 'ever_tide', 'real_3d_museum'].includes(templateId)) {
       try {
         initPlayfulDock(container, data);
       } catch (dockErr) {

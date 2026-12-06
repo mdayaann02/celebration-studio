@@ -41,6 +41,7 @@ function createDefaultConfig() {
     bundleDiscountPercent: 15,
     freeTemplates: [],
     templatePrices: {
+      real_3d_museum: 199,
       our_museum: 149,
       ever_tide: 149,
       wedding_invite: 149,

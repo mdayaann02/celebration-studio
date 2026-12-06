@@ -32,6 +32,7 @@ const FILTERS = [
 ];
 
 const CARD_HIGHLIGHTS = {
+  real_3d_museum: { tag: 'Flagship 3D', perks: ['Custom 3D Avatars', '12 Emotes + Ring/Rose', '4-Player Walk'] },
   long_romance: { tag: 'Best Seller', perks: ['9-Scene Flow', 'Cupid + Sky Lanterns', 'Memory Book'] },
   our_museum: { tag: '3D Multiplayer', perks: ['Walkable 3D Wing', 'Spotlight Frames', 'Proposal Stage'] },
   ever_tide: { tag: 'Most Immersive', perks: ['3D Sunset Cove', 'Towed Sky Plane', '12Hz Multiplayer'] },
@@ -96,13 +97,13 @@ const STORY_CARDS = [
 
 function getTemplateCategories(tid) {
   const cats = [];
-  if (['long_romance', 'our_museum', 'ever_tide', 'wedding_invite', 'bloom_reveal', 'paigaam-bloom-birthday'].includes(tid)) {
+  if (['long_romance', 'our_museum', 'real_3d_museum', 'ever_tide', 'wedding_invite', 'bloom_reveal', 'paigaam-bloom-birthday'].includes(tid)) {
     cats.push('popular');
   }
   if (tid === 'paigaam-bloom-birthday') cats.push('birthday', 'romance');
   if (tid === 'ever_tide') cats.push('3d', 'romance');
   if (['wedding_invite', 'wedding', 'shubh_weds'].includes(tid)) cats.push('wedding');
-  if (tid === 'our_museum') cats.push('3d');
+  if (['our_museum', 'real_3d_museum'].includes(tid)) cats.push('3d');
   if (['long_romance', 'tree', 'blossom', 'bloom_reveal', 'kitten_wish'].includes(tid)) cats.push('romance');
   if (['birthday', 'birthday_paigaam', 'paigaam'].includes(tid)) cats.push('birthday');
   if (['sorry', 'kintsugi_apology', 'kitten_sorry'].includes(tid)) cats.push('sorry');

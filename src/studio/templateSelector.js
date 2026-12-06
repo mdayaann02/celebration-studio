@@ -20,6 +20,7 @@ export function renderTemplateSelector(container, activeTemplateId, onSelectTemp
   ];
 
   const TEMPLATE_META_TAGS = {
+    real_3d_museum: [{ icon: 'palette', label: '3D Avatar Studio' }, { icon: 'globe', label: '4-Player Walk' }],
     long_romance: [{ icon: 'sparkles', label: 'Cupid + Tree' }, { icon: 'image', label: 'Photo Polaroids' }],
     tree: [{ icon: 'wand-2', label: '4-Act Film' }, { icon: 'heart', label: 'Tap Blossoms' }],
     blossom: [{ icon: 'sparkles', label: 'Blossom Story' }, { icon: 'music', label: 'CD Player' }],
@@ -40,7 +41,7 @@ export function renderTemplateSelector(container, activeTemplateId, onSelectTemp
     if (tid === 'paigaam-bloom-birthday') return ['birthday', 'romance'];
     if (tid === 'ever_tide') return ['3d', 'romance'];
     if (['wedding_invite', 'wedding', 'shubh_weds'].includes(tid)) return ['wedding'];
-    if (['our_museum'].includes(tid)) return ['3d'];
+    if (['our_museum', 'real_3d_museum'].includes(tid)) return ['3d'];
     if (['long_romance', 'tree', 'blossom', 'bloom_reveal', 'kitten_wish'].includes(tid)) return ['romance'];
     if (['birthday', 'birthday_paigaam', 'paigaam'].includes(tid)) return ['birthday'];
     if (['sorry', 'kintsugi_apology', 'kitten_sorry'].includes(tid)) return ['sorry'];
