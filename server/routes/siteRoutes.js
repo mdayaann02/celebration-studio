@@ -56,13 +56,15 @@ siteRouter.post('/api/sites', writeLimiter, asyncHandler(async (req, res) => {
     await paymentService.attachSlugToOrder(paymentMeta.paymentOrderId, record.slug);
   }
 
-  const rawHost = req.get('host') || '';
+  const fwdHost = req.get('x-forwarded-host') || '';
+  const rawHost = fwdHost || req.get('host') || '';
   const cloudHost = SERVER_ENV.publicCloudOrigin.replace(/^https?:\/\//, '');
   const cleanHost = rawHost.includes(cloudHost)
     ? cloudHost
     : rawHost.replace(/:3000$/, '');
+  const proto = req.get('x-forwarded-proto') || (cleanHost.includes('pages.dev') ? 'https' : req.protocol || 'http');
 
-  const fullUrl = `http://${cleanHost}/s/${record.slug}`;
+  const fullUrl = `${proto}://${cleanHost}/s/${record.slug}`;
   const directIpUrl = `${SERVER_ENV.publicCloudOrigin}/s/${record.slug}`;
   const vercelUrl = `${SERVER_ENV.publicVercelUrl}/s/${record.slug}`;
 

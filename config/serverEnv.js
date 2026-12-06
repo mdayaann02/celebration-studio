@@ -39,8 +39,8 @@ export const SERVER_ENV = Object.freeze({
   rootDir: ROOT_DIR,
 
   // Upstream & public URLs
-  backendOrigin: (process.env.BACKEND_ORIGIN || 'http://155.248.255.29:3000').replace(/\/+$/, ''),
-  publicVercelUrl: (process.env.PUBLIC_VERCEL_URL || 'https://celebration-studio-02.vercel.app').replace(/\/+$/, ''),
+  backendOrigin: (process.env.BACKEND_ORIGIN || 'https://155.248.255.29.sslip.io').replace(/\/+$/, ''),
+  publicVercelUrl: (process.env.PUBLIC_SITE_URL || process.env.PUBLIC_VERCEL_URL || 'https://celebration-studio.pages.dev').replace(/\/+$/, ''),
   publicCloudOrigin: (process.env.PUBLIC_CLOUD_ORIGIN || 'http://155.248.255.29').replace(/\/+$/, ''),
   corsOrigin: process.env.CORS_ORIGIN || '*',
 
