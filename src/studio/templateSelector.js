@@ -21,7 +21,7 @@ export function renderTemplateSelector(container, activeTemplateId, onSelectTemp
 
   const TEMPLATE_META_TAGS = {
     real_3d_museum: [{ icon: 'palette', label: '3D Avatar Studio' }, { icon: 'globe', label: '4-Player Walk' }],
-    long_romance: [{ icon: 'sparkles', label: 'Cupid + Tree' }, { icon: 'image', label: 'Photo Polaroids' }],
+    long_romance: [{ icon: 'sparkles', label: 'Velvet Cinema' }, { icon: 'image', label: 'Balloon + Polaroids' }],
     tree: [{ icon: 'wand-2', label: '4-Act Film' }, { icon: 'heart', label: 'Tap Blossoms' }],
     blossom: [{ icon: 'sparkles', label: 'Blossom Story' }, { icon: 'music', label: 'CD Player' }],
     birthday: [{ icon: 'cake', label: 'Wish Cake' }, { icon: 'image', label: 'Photo Polaroids' }],

@@ -1,0 +1,747 @@
+/**
+ * @file src/viewer/templates/blossomCinema.css
+ * @description Scoped OurMoments-inspired Deep Velvet Plum & Champagne Cinema styles for Long Romance (`long_romance`).
+ */
+
+.oml-root {
+  --oml-bg: #170a18;
+  --oml-ink: #FBEFE0;
+  --oml-ink-soft: #D8C2B2;
+  --oml-ink-dim: #A98E7E;
+  --oml-champagne: #F0D9B8;
+  --oml-gold: #FFCF96;
+  --oml-coral: #FF8A3D;
+  --oml-rose: #FF5F86;
+  --oml-panel-rgb: 58, 26, 44;
+  --oml-line-rgb: 255, 207, 150;
+  --oml-fd: "Bricolage Grotesque", "Fraunces", Georgia, serif;
+  --oml-fu: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --oml-script: "Shantell Sans", "Caveat", cursive;
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+  background-color: var(--oml-bg);
+  color: var(--oml-ink);
+  font-family: var(--oml-fu);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.oml-root *,
+.oml-root *::before,
+.oml-root *::after {
+  box-sizing: border-box;
+}
+
+.oml-root button {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Atmosphere backdrop */
+.oml-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.oml-moonglow {
+  position: absolute;
+  top: -120px;
+  right: -120px;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--oml-line-rgb), .18) 0, rgba(var(--oml-line-rgb), .05) 45%, transparent 70%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.oml-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  z-index: 1;
+  pointer-events: none;
+  animation: oml-blob-drift 16s ease-in-out infinite alternate;
+}
+
+.oml-blob-1 { width: 300px; height: 300px; left: -90px; top: 16%; background: rgba(167, 139, 250, .14); }
+.oml-blob-2 { width: 340px; height: 340px; right: -110px; top: 52%; background: rgba(var(--oml-line-rgb), .11); animation-delay: -6s; }
+.oml-blob-3 { width: 240px; height: 240px; left: 24%; bottom: -90px; background: rgba(255, 122, 89, .11); animation-delay: -11s; }
+
+@keyframes oml-blob-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(28px, -22px, 0) scale(1.08); }
+}
+
+.oml-fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 60;
+  pointer-events: none;
+}
+
+/* Top cinema HUD */
+.oml-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: max(12px, env(safe-area-inset-top, 0px)) 14px 16px;
+  background: linear-gradient(180deg, rgba(23, 10, 24, .88) 0%, rgba(23, 10, 24, 0) 100%);
+  pointer-events: none;
+}
+
+.oml-topbar > * { pointer-events: auto; }
+
+.oml-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: rgba(40, 20, 32, .56);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, .2);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  transition: transform .15s ease, background .2s ease;
+}
+
+.oml-pill-btn:active { transform: scale(.94); }
+.oml-pill-btn.is-active { border-color: rgba(255, 207, 150, .55); color: var(--oml-gold); }
+
+.oml-dots-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(40, 20, 32, .48);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, .14);
+}
+
+.oml-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(251, 239, 224, .26);
+  transition: width .35s cubic-bezier(.34, 1.56, .64, 1), background .25s ease;
+}
+
+.oml-dot.done { background: rgba(255, 207, 150, .55); cursor: pointer; }
+.oml-dot.active { width: 20px; background: var(--oml-gold); }
+
+/* Mixtape Drawer Overlay */
+.oml-mixtape-drawer {
+  position: absolute;
+  top: 62px;
+  right: 14px;
+  z-index: 55;
+  width: min(310px, calc(100% - 28px));
+  max-height: 70%;
+  overflow-y: auto;
+  border-radius: 18px;
+  padding: 14px;
+  background: rgba(34, 16, 28, .96);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 207, 150, .28);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .65);
+  display: none;
+}
+
+.oml-mixtape-drawer.is-open { display: block; animation: oml-fade-up .25s ease both; }
+
+.oml-track-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  text-align: left;
+  border: 1px solid rgba(255, 255, 255, .08);
+  background: rgba(255, 255, 255, .04);
+  margin-bottom: 6px;
+}
+
+.oml-track-item.is-playing {
+  border-color: rgba(255, 207, 150, .55);
+  background: rgba(255, 207, 150, .12);
+}
+
+/* Scene Container */
+.oml-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 70px 18px 28px;
+  text-align: center;
+  scrollbar-width: none;
+}
+
+.oml-scene::-webkit-scrollbar { display: none; }
+.oml-scene.is-enter { animation: oml-fade-up .5s cubic-bezier(.22, 1, .36, 1) both; }
+
+@keyframes oml-fade-up {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+.oml-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #FF8A3D 0%, #D4235C 100%);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 12px 28px -8px rgba(212, 35, 92, .65), inset 0 1px 0 rgba(255, 255, 255, .3);
+  transition: transform .18s ease, box-shadow .2s ease;
+}
+
+.oml-cta:active { transform: scale(.96); }
+.oml-cta--ghost {
+  background: rgba(58, 26, 44, .75);
+  border: 1px solid rgba(255, 207, 150, .35);
+  color: var(--oml-champagne);
+  box-shadow: none;
+}
+
+/* Scene 1: Warm Pastel Cupid Archery Cinema Hero */
+.oml-film-hero {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  overflow: hidden;
+  background: radial-gradient(120% 88% at 50% 24%, #fff8f1 0%, #fff6ee 38%, #f9e2d2 74%, #f2c9b8 100%);
+  color: #7c2444;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 74px 20px 44px;
+}
+
+.oml-film-glow {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: min(76vw, 520px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 190, 150, .55), rgba(255, 150, 170, .18) 46%, transparent 70%);
+  pointer-events: none;
+}
+
+.oml-film-eyebrow {
+  position: relative;
+  z-index: 2;
+  font-family: var(--oml-fd);
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(14px, 3.6vw, 20px);
+  letter-spacing: .08em;
+  color: #a85069;
+}
+
+.oml-heart-target {
+  position: relative;
+  z-index: 2;
+  width: clamp(118px, 28vw, 175px);
+  animation: oml-heart-beat 1.7s ease-in-out infinite;
+  filter: drop-shadow(0 14px 24px rgba(168, 15, 64, .3));
+  cursor: pointer;
+}
+
+@keyframes oml-heart-beat {
+  0%, 100% { transform: scale(1); }
+  18% { transform: scale(1.09); }
+  36% { transform: scale(1); }
+  54% { transform: scale(1.06); }
+}
+
+.oml-bow-btn {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.oml-bow-svg {
+  width: clamp(110px, 24vw, 148px);
+  filter: drop-shadow(0 12px 18px rgba(90, 40, 15, .28));
+  transition: transform .25s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.oml-bow-btn:hover .oml-bow-svg,
+.oml-bow-btn.is-pulled .oml-bow-svg {
+  transform: translateY(6px) scale(1.05);
+}
+
+.oml-arrow-fly {
+  position: absolute;
+  left: 50%;
+  bottom: 120px;
+  width: 26px;
+  transform: translateX(-50%);
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.oml-arrow-fly.is-shot {
+  opacity: 1;
+  animation: oml-arrow-shot .48s cubic-bezier(.15, .8, .3, 1) forwards;
+}
+
+@keyframes oml-arrow-shot {
+  from { transform: translate(-50%, 0) scale(1); opacity: 1; }
+  to { transform: translate(-50%, -270px) scale(.85); opacity: 0; }
+}
+
+.oml-flood {
+  position: absolute;
+  inset: 0;
+  z-index: 28;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  text-align: center;
+  background: radial-gradient(120% 100% at 50% 12%, #d5265f 0%, #d4235c 45%, #a80f43 80%, #6e0a31 100%);
+  color: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .5s ease;
+}
+
+.oml-flood.is-on { opacity: 1; pointer-events: auto; }
+.oml-flood-word {
+  font-family: var(--oml-fd);
+  font-weight: 800;
+  font-size: clamp(38px, 11vw, 72px);
+  line-height: .98;
+  letter-spacing: -.02em;
+  color: #fff6f1;
+  text-shadow: 0 8px 30px rgba(60, 4, 24, .35);
+}
+
+/* Scene 2: Spotlight Arrival */
+.oml-arrival-kicker {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: var(--oml-champagne);
+  opacity: .8;
+}
+
+.oml-arrival-name {
+  font-family: var(--oml-script);
+  font-size: clamp(40px, 12vw, 70px);
+  color: var(--oml-gold);
+  text-shadow: 0 0 38px rgba(255, 207, 150, .48);
+  margin: 8px 0 4px;
+  line-height: 1.08;
+}
+
+/* Scene 3: Blossoming Tree Canvas */
+.oml-tree-wrap {
+  position: relative;
+  width: min(360px, 90vw);
+  height: min(340px, 44dvh);
+  margin: 4px auto 12px;
+  border-radius: 24px;
+  background: radial-gradient(circle at 50% 60%, rgba(255, 207, 150, .1), rgba(58, 26, 44, .35));
+  border: 1px solid rgba(255, 207, 150, .18);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.oml-tree-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.oml-whisper-bubble {
+  min-height: 50px;
+  max-width: 390px;
+  margin: 0 auto 14px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: rgba(58, 26, 44, .75);
+  border: 1px solid rgba(255, 207, 150, .28);
+  font-family: var(--oml-script);
+  font-size: 16px;
+  color: var(--oml-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Scene 4: Balloon Reasons */
+.oml-balloons-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin: 14px auto;
+  max-width: 400px;
+}
+
+.oml-balloon {
+  position: relative;
+  width: 54px;
+  height: 66px;
+  border-radius: 50% 50% 48% 52% / 58% 58% 42% 42%;
+  box-shadow: inset -6px -8px 0 rgba(0, 0, 0, .16), 0 12px 24px rgba(0, 0, 0, .35);
+  animation: oml-bal-float var(--bdur, 3.2s) ease-in-out infinite alternate;
+  transition: transform .25s ease, opacity .25s ease;
+}
+
+.oml-balloon::before {
+  content: "";
+  position: absolute;
+  left: 22%;
+  top: 16%;
+  width: 11px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .48);
+}
+
+.oml-balloon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1.5px;
+  height: 28px;
+  background: rgba(255, 255, 255, .42);
+}
+
+.oml-balloon.is-popped {
+  transform: scale(0);
+  opacity: 0;
+  pointer-events: none;
+  width: 0;
+  margin: 0;
+}
+
+@keyframes oml-bal-float {
+  from { transform: translateY(0) rotate(-3deg); }
+  to { transform: translateY(-10px) rotate(3deg); }
+}
+
+.oml-reason-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 420px;
+  margin: 8px auto 14px;
+}
+
+.oml-reason-card {
+  position: relative;
+  background: linear-gradient(135deg, rgba(var(--oml-panel-rgb), .96), rgba(var(--oml-panel-rgb), .86));
+  border: 1.5px solid rgba(255, 207, 150, .3);
+  border-left: 3px solid var(--rc, #FFCF96);
+  border-radius: 16px;
+  padding: 10px 14px;
+  text-align: left;
+  box-shadow: 0 10px 26px -8px rgba(0, 0, 0, .42);
+  animation: oml-fade-up .45s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.oml-reason-badge {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--oml-gold);
+  margin-bottom: 3px;
+}
+
+/* Scene 5: Fairy-Light Polaroid String & Milestones */
+.oml-string-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  margin: 8px auto 6px;
+}
+
+.oml-string-line {
+  position: absolute;
+  top: 16px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(var(--oml-line-rgb), .55) 12%, rgba(var(--oml-line-rgb), .55) 88%, transparent);
+  z-index: 1;
+}
+
+.oml-fairy {
+  position: absolute;
+  top: 11px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffe9ae;
+  box-shadow: 0 0 10px 3px rgba(255, 233, 174, .75);
+  z-index: 2;
+  animation: oml-fairy-tw 2.4s ease-in-out infinite;
+}
+
+@keyframes oml-fairy-tw { 0%, 100% { opacity: .95; } 50% { opacity: .4; } }
+
+.oml-photo-string {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 26px 26px 22px;
+  scrollbar-width: none;
+}
+
+.oml-photo-string::-webkit-scrollbar { display: none; }
+
+.oml-photo-frame {
+  flex: 0 0 min(225px, 64vw);
+  scroll-snap-align: center;
+  background: #fff9ee;
+  border-radius: 6px;
+  padding: 9px 9px 14px;
+  transform: rotate(-2.2deg);
+  transform-origin: top center;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .44);
+  position: relative;
+  animation: oml-sway 4.4s ease-in-out infinite;
+  cursor: zoom-in;
+}
+
+.oml-photo-frame:nth-child(2n) { transform: rotate(2.2deg); animation-delay: -2.2s; }
+
+@keyframes oml-sway { 0%, 100% { margin-top: 0; } 50% { margin-top: 6px; } }
+
+.oml-photo-frame::before {
+  content: "";
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 22px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #e8cd8c 0%, #c9a45c 100%);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, .3);
+}
+
+.oml-photo-imgbox {
+  width: 100%;
+  aspect-ratio: 4/5;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #2a1830;
+}
+
+.oml-photo-imgbox img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: oml-kenburns 9s ease-in-out infinite alternate;
+}
+
+@keyframes oml-kenburns { from { transform: scale(1); } to { transform: scale(1.08); } }
+
+.oml-photo-cap {
+  font-family: var(--oml-script);
+  font-size: 14px;
+  color: #4a3a5a;
+  margin-top: 8px;
+  line-height: 1.25;
+}
+
+/* Scene 6: Wax-Sealed Walnut Envelope & Gold-Lined Parchment Letter */
+.oml-envelope {
+  width: min(86vw, 320px);
+  height: min(54vw, 206px);
+  position: relative;
+  cursor: pointer;
+  perspective: 1400px;
+  margin: 10px auto 14px;
+}
+
+.oml-env-box {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #6b3a1a, #3a1e10);
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, .55), 0 24px 55px rgba(0, 0, 0, .55);
+  transform-style: preserve-3d;
+}
+
+.oml-env-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 55%;
+  transform-origin: top center;
+  transition: transform .8s cubic-bezier(.175, .885, .32, 1.275);
+  z-index: 4;
+}
+
+.oml-env-flap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #7d4623, #4c2714);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.oml-env-box.is-open .oml-env-flap { transform: rotateX(180deg); z-index: 1; }
+
+.oml-env-seal {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #ffdfa0 0%, #f0a83e 48%, #c25a1e 100%);
+  border: 2px solid #ffe0a8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  z-index: 6;
+  box-shadow: 0 6px 18px rgba(194, 90, 30, .5);
+}
+
+.oml-letter-paper {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto 14px;
+  border-radius: 6px 6px 16px 16px;
+  padding: 26px 22px 46px;
+  border: 2px solid #e7c583;
+  background-image:
+    repeating-linear-gradient(transparent, transparent 29px, rgba(227, 154, 46, .16) 29px, rgba(227, 154, 46, .16) 30px),
+    linear-gradient(135deg, #fbf3e7 0%, #f3e6ce 100%);
+  background-position: 0 54px, 0 0;
+  text-align: left;
+  position: relative;
+  box-shadow: 0 28px 65px rgba(0, 0, 0, .45);
+  animation: oml-fade-up .6s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+
+.oml-letter-greeting {
+  font-family: var(--oml-script);
+  font-size: 20px;
+  font-weight: 700;
+  color: #8a5a1e;
+  border-bottom: 1.5px solid rgba(227, 154, 46, .3);
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+
+.oml-letter-body {
+  font-family: var(--oml-script);
+  font-size: 16.5px;
+  line-height: 1.75;
+  color: #3a2a20;
+  white-space: pre-wrap;
+}
+
+.oml-letter-sign {
+  font-family: var(--oml-script);
+  font-size: 16px;
+  font-weight: 700;
+  color: #b0742a;
+  margin-top: 16px;
+  text-align: right;
+}
+
+.oml-letter-seal {
+  position: absolute;
+  bottom: 12px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #ffdfa0 0%, #f0a83e 48%, #c25a1e 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+}
+
+/* Lightbox */
+.oml-lightbox {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(16, 6, 18, .82);
+  backdrop-filter: blur(10px);
+}
+
+.oml-lightbox-card {
+  position: relative;
+  max-width: min(88vw, 380px);
+  background: #fff9ee;
+  padding: 12px 12px 22px;
+  border-radius: 8px;
+  color: #3a2a23;
+  box-shadow: 0 32px 80px rgba(0, 0, 0, .65);
+}
+
+.oml-lightbox-card img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 4px; }

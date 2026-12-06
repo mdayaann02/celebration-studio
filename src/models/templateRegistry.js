@@ -9,14 +9,14 @@ function getFutureIsoDate(daysAhead = 14) {
 export const TEMPLATES = {
   long_romance: {
     id: "long_romance",
-    name: "Long Romance Masterpiece",
-    badge: "Cupid + Tree + Reel 🏹🌸",
-    icon: "🏹🌸",
-    description: "The complete, continuous long romance website: Viral Reel blossom opener, Cupid's recurve bow & arrow arena, living canvas blossom tree, 3D Polaroid memories scrapbook, ember burn-away letter, and twilight sky lanterns with sticky chapter progress dock and mini CD music player.",
+    name: "Long Romance · Velvet Cinema",
+    badge: "Velvet Cinema 💘✨",
+    icon: "💘✨",
+    description: "OurMoments-inspired deep velvet plum & champagne gold romance journey: interactive Cupid archery intro, blossoming memory tree, popping balloon love reasons, fairy-light Polaroid clothesline, wax-sealed parchment letter, soundtrack mixtape, promise treaty & starburst finale.",
     defaultTheme: {
-      primary: "#d4235c",
-      bgGradient: "radial-gradient(120% 88% at 50% 24%, #fff8f1 0%, #fff6ee 38%, #f9e2d2 74%, #f2c9b8 100%)",
-      accent: "#ffcf6a"
+      primary: "#ff8a3d",
+      bgGradient: "linear-gradient(155deg, #170a18 0%, #3a1a2c 55%, #6e0a31 100%)",
+      accent: "#ffcf96"
     },
     defaultData: {
       recipientName: "My Love",
