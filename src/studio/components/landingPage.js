@@ -59,7 +59,7 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
   let activeFilter = 'all';
   let paymentConfig = null;
   const savedName = studioStore.getState()?.activeData?.recipientName;
-  let heroRecipient = (savedName && savedName !== 'Someone Special') ? savedName : 'Ananya';
+  let heroRecipient = (savedName && savedName !== 'Someone Special') ? savedName : 'Your Beloved';
   let tagFlipped = false;
 
   function renderFullScreenPreview(tid) {
@@ -319,7 +319,7 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
   const tagNameEl = root.querySelector('#omTagName');
   const phoneNameEl = root.querySelector('#omPhoneName');
   nameInp?.addEventListener('input', () => {
-    heroRecipient = nameInp.value.trim() || 'Ananya';
+    heroRecipient = nameInp.value.trim() || 'Your Beloved';
     if (tagNameEl) tagNameEl.textContent = heroRecipient;
     if (phoneNameEl) phoneNameEl.textContent = heroRecipient;
     root.querySelectorAll('.om-media-for').forEach((el) => {

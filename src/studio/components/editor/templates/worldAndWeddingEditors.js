@@ -531,7 +531,7 @@ export const weddingEditor = {
         <div class="editor-grid-2">
           <div class="form-group">
             <label class="form-label">Groom's Name</label>
-            <input type="text" class="form-input" id="edWeddingGroom" value="${escapeAttr(data.groomName || 'Vihaan')}" />
+            <input type="text" class="form-input" id="edWeddingGroom" value="${escapeAttr(data.groomName || 'You')}" />
           </div>
           <div class="form-group">
             <label class="form-label">Groom's Parents (S/O)</label>
@@ -541,7 +541,7 @@ export const weddingEditor = {
         <div class="editor-grid-2">
           <div class="form-group">
             <label class="form-label">Bride's Name</label>
-            <input type="text" class="form-input" id="edWeddingBride" value="${escapeAttr(data.brideName || 'Anaya')}" />
+            <input type="text" class="form-input" id="edWeddingBride" value="${escapeAttr(data.brideName || 'Your Beloved')}" />
           </div>
           <div class="form-group">
             <label class="form-label">Bride's Parents (D/O)</label>
@@ -555,7 +555,7 @@ export const weddingEditor = {
           </div>
           <div class="form-group">
             <label class="form-label">Wedding Hashtag</label>
-            <input type="text" class="form-input" id="edWeddingHashtag" value="${escapeAttr(data.hashtag || '#VihaanWedsAnaya')}" />
+            <input type="text" class="form-input" id="edWeddingHashtag" value="${escapeAttr(data.hashtag || '#YouAndYourBeloved')}" />
           </div>
         </div>
       </div>
@@ -910,7 +910,7 @@ export const weddingEditor = {
     const elWeddingAudio = container.querySelector('#edWeddingAudioSrc');
     if (elWeddingAudio && elWeddingAudio.value.trim()) updated.audioSrc = elWeddingAudio.value.trim();
 
-    updated.recipientName = `${updated.groomName || 'Vihaan'} & ${updated.brideName || 'Anaya'}`;
+    updated.recipientName = `${updated.groomName || 'You'} & ${updated.brideName || 'Your Beloved'}`;
     updated.senderName = updated.familiesLine || 'the Kapoor and Shah families';
 
     const fns = extractWeddingFns(container, data);

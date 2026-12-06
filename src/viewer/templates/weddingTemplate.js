@@ -1,4 +1,4 @@
-// src/viewer/templates/weddingTemplate.js - Exact ShubhWeds Template-6 (Vihaan & Anaya)
+// src/viewer/templates/weddingTemplate.js - Exact ShubhWeds Template-6 (You & Your Beloved)
 // Matches https://shubhweds.in/demo/template-6/ pixel-for-pixel
 
 import gsap from 'gsap';
@@ -18,12 +18,12 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
     Boolean(container.closest('.preview-frame-container'))
   );
 
-  const groomName = data.groomName || 'Vihaan';
+  const groomName = data.groomName || 'You';
   const groomParents = data.groomParents || 'S/O Shri Rajiv Kapoor & Smt. Meera Kapoor';
-  const brideName = data.brideName || 'Anaya';
+  const brideName = data.brideName || 'Your Beloved';
   const brideParents = data.brideParents || 'D/O Shri Arvind Shah & Smt. Kavita Shah';
   const familiesLine = data.familiesLine || 'the Kapoor and Shah families';
-  const hashtag = data.hashtag || '#VihaanWedsAnaya';
+  const hashtag = data.hashtag || '#YouAndYourBeloved';
 
   const weddingDateStr = data.eventDate || '2027-02-13T18:00';
   const weddingDateDisplay = data.weddingDateDisplay || 'Saturday, 13th February 2027';
@@ -325,7 +325,7 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
 
           <p class="save-date__hint" id="scratchHint" aria-live="polite">Scratch the heart to reveal our date</p>
 
-          <a class="save-btn" id="saveCalBtn" href="#" download="${groomName.toLowerCase()}-${brideName.toLowerCase()}-wedding.ics">
+          <a class="save-btn" id="saveCalBtn" href="#" download="${groomName.toLowerCase().replace(/\s+/g, '-')}-${brideName.toLowerCase().replace(/\s+/g, '-')}-wedding.ics">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <rect x="3" y="4.5" width="18" height="16.5" rx="2.5" />
               <path d="M3 9.5h18M8 2.5v4M16 2.5v4M9.5 15l2 2 3.5-3.5" />

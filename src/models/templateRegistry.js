@@ -667,14 +667,14 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
       accent: "#a98450"
     },
     defaultData: {
-      recipientName: "Vihaan & Anaya",
+      recipientName: "You & Your Beloved",
       senderName: "Kapoor & Shah Families",
-      groomName: "Vihaan",
+      groomName: "You",
       groomParents: "S/O Shri Rajiv Kapoor & Smt. Meera Kapoor",
-      brideName: "Anaya",
+      brideName: "Your Beloved",
       brideParents: "D/O Shri Arvind Shah & Smt. Kavita Shah",
       familiesLine: "the Kapoor and Shah families",
-      hashtag: "#VihaanWedsAnaya",
+      hashtag: "#YouAndYourBeloved",
       
       eventDate: "2027-02-21T19:00",
       weddingDateDisplay: "Sunday, 21st February 2027",

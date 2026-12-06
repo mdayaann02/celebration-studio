@@ -28,7 +28,7 @@ export function renderSeoLandingPage(root, route, { onOpenEditor, onNavigate }) 
   clearPreviewArtifacts();
 
   const savedName = studioStore.getState()?.activeData?.recipientName;
-  let recipientName = (savedName && savedName !== 'Someone Special') ? savedName : 'Ananya';
+  let recipientName = (savedName && savedName !== 'Someone Special') ? savedName : 'Your Beloved';
   let paymentConfig = null;
 
   const templateMap = new Map(Object.values(TEMPLATES).map((t) => [t.id, t]));
@@ -231,7 +231,7 @@ export function renderSeoLandingPage(root, route, { onOpenEditor, onNavigate }) 
   }
 
   root.querySelector('#seoRecipientInput')?.addEventListener('input', (e) => {
-    recipientName = e.target.value.trim() || 'Ananya';
+    recipientName = e.target.value.trim() || 'Your Beloved';
     root.querySelectorAll('.om-media-for').forEach((el) => {
       el.textContent = `For ${recipientName}`;
     });
