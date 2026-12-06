@@ -28,7 +28,8 @@ export async function onRequestGet(context) {
     });
     if (apiRes.ok) {
       const json = await apiRes.json();
-      if (json?.success && json?.data) site = json;
+      const record = json?.site || json;
+      if (json?.success && record?.data) site = record;
     }
   } catch {
     return assetRes;
