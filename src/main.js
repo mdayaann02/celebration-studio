@@ -7,6 +7,7 @@
 import './style.css';
 import './studio/studioRedesign.css';
 import './studio/landingGenZ.css';
+import './studio/landingSimplified.css';
 import './utils/gsapPlugins.js';
 import { resolveTemplateId } from '../shared/templateAliases.js';
 import { TEMPLATES } from './models/templateRegistry.js';
@@ -151,6 +152,10 @@ async function initApp() {
   } catch (err) {
     reportError(err, 'main.initApp');
     renderNotFoundScreen(root);
+  } finally {
+    if (typeof window.__dismissBootLoader === 'function') {
+      window.__dismissBootLoader();
+    }
   }
 }
 
