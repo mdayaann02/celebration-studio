@@ -7,7 +7,7 @@ import { TEMPLATES } from '../../models/templateRegistry.js';
 import { fetchPaymentConfig, getTemplatePricingDisplay, setPendingCoupon } from '../../services/paymentService.js';
 import { trackFunnelEvent } from '../../services/analyticsService.js';
 import { initAuth, getAuthState, subscribeAuth } from '../../services/authService.js';
-import { openAuthModal, formatAuthNavLabel } from '../authModal.js';
+import { openAuthModal, requireUserAuth, formatAuthNavLabel } from '../authModal.js';
 import { cartStore } from '../../state/cartStore.js';
 import { studioStore, setEditorModeFlag } from '../../state/studioStore.js';
 import { openCartDrawer } from '../cartDrawer.js';
@@ -310,9 +310,14 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
   bindSpaLinks(root, onNavigate);
 
   const startEditor = (tid = studioStore.getState().activeTemplateId || 'real_3d_museum') => {
-    studioStore.selectTemplate(tid);
-    studioStore.updateCelebrationData({ recipientName: heroRecipient || 'Someone Special' });
-    onOpenEditor(tid);
+    requireUserAuth({
+      reason: 'Sign in or create a free account to customize this celebration and keep your photos & songs safely on your account.',
+      onSuccess: () => {
+        studioStore.selectTemplate(tid);
+        studioStore.updateCelebrationData({ recipientName: heroRecipient || 'Someone Special' });
+        onOpenEditor(tid);
+      }
+    });
   };
 
   root.querySelector('#btnLandingStart')?.addEventListener('click', () => startEditor());
@@ -454,7 +459,12 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
           if (cartStore.hasTemplate(tid)) {
             openCart();
           } else {
-            cartStore.addItem({ templateId: tid, recipientName: heroRecipient });
+            requireUserAuth({
+              reason: 'Sign in so items in your cart, uploaded photos, and purchases stay linked to your account.',
+              onSuccess: () => {
+                cartStore.addItem({ templateId: tid, recipientName: heroRecipient });
+              }
+            });
           }
         } else {
           startEditor(tid);

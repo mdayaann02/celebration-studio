@@ -58,7 +58,10 @@ export const SERVER_ENV = Object.freeze({
     defaultSiteFile: path.join(dataDir, 'default_site.json'),
     paymentConfigFile: path.join(dataDir, 'payment_config.json'),
     paymentsDbFile: path.join(dataDir, 'payments.json'),
-    usersDbFile: path.join(dataDir, 'users.json')
+    usersDbFile: path.join(dataDir, 'users.json'),
+    privateUploadsDir: path.join(dataDir, 'private_uploads'),
+    mediaVaultFile: path.join(dataDir, 'media_vault.json'),
+    userDraftsFile: path.join(dataDir, 'user_drafts.json')
   }),
 
   // Razorpay, UPI Gateway & Developer Dashboard Auth

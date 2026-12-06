@@ -8,7 +8,7 @@ import { TEMPLATES } from '../models/templateRegistry.js';
 import { FALLBACK_TEMPLATE_ID, resolveTemplateId } from '../../shared/templateAliases.js';
 import { UPLOAD_CONFIG } from '../config/constants.js';
 import { CLIENT_ENV, buildApiUrl } from '../config/env.js';
-import { getAuthHeaders } from './authService.js';
+import { getAuthHeaders, stripTransientMediaTokens } from './authService.js';
 import { reportError } from './errorService.js';
 
 /**
@@ -31,7 +31,7 @@ export async function publishSiteToServer(templateId, data, customSlug, unlockTo
       },
       body: JSON.stringify({
         templateId: resolveTemplateId(templateId),
-        data,
+        data: stripTransientMediaTokens(data),
         customSlug,
         unlockToken
       }),

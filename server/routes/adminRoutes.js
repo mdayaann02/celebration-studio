@@ -6,6 +6,8 @@
 import { Router } from 'express';
 import { paymentService } from '../services/paymentService.js';
 import { siteRepository } from '../services/siteRepository.js';
+import { userAuthService } from '../services/userAuthService.js';
+import { mediaVaultService } from '../services/mediaVaultService.js';
 import { asyncHandler, createRateLimiter } from '../middleware/errorHandler.js';
 
 export const adminRouter = Router();
@@ -31,11 +33,25 @@ adminRouter.post('/api/admin/login', authLimiter, (req, res) => {
 });
 
 adminRouter.get('/api/admin/dashboard', requireAdminAuth, (_req, res) => {
+  const adminMediaToken = userAuthService.signAdminMediaToken();
   return res.json({
     success: true,
+    adminMediaToken,
+    userMedia: mediaVaultService.listAllAdmin().map((it) => ({
+      ...it,
+      signedUrl: `${it.url}?at=${encodeURIComponent(adminMediaToken)}`
+    })),
     ...paymentService.getAdminDashboardState()
   });
 });
+
+adminRouter.delete('/api/admin/media/:mediaId', requireAdminAuth, asyncHandler(async (req, res) => {
+  const removed = await mediaVaultService.deleteMedia(req.params.mediaId, null, true);
+  if (!removed) {
+    return res.status(404).json({ success: false, error: 'Media item not found' });
+  }
+  return res.json({ success: true });
+}));
 
 adminRouter.get('/api/admin/analytics/probe', requireAdminAuth, asyncHandler(async (_req, res) => {
   const probe = await paymentService.probeGatewaysHealth();

@@ -4,6 +4,7 @@
  * per-template pricing, promo coupons, orders/refunds, published sites, and webhook logs.
  */
 
+import { buildApiUrl } from '../config/env.js';
 import { TEMPLATES } from '../models/templateRegistry.js';
 import { setEditorModeFlag } from '../state/studioStore.js';
 import {
@@ -20,7 +21,8 @@ import {
   refundAdminPayment,
   overrideAdminOrder,
   toggleAdminSiteAccess,
-  deleteAdminSite
+  deleteAdminSite,
+  deleteAdminMedia
 } from '../services/paymentService.js';
 import { renderStudioIcons } from './icons.js';
 
@@ -557,6 +559,9 @@ export function renderDevDashboard(root) {
             <button type="button" class="cs-dev-tab ${activeTab === 'sites' ? 'is-active' : ''}" data-dev-tab="sites">
               <i data-lucide="globe" style="width:15px; height:15px;"></i> Published Sites (${sites.length})
             </button>
+            <button type="button" class="cs-dev-tab ${activeTab === 'media' ? 'is-active' : ''}" data-dev-tab="media">
+              <i data-lucide="image" style="width:15px; height:15px;"></i> User Media Vault (${(state.userMedia || []).length})
+            </button>
             <button type="button" class="cs-dev-tab ${activeTab === 'logs' ? 'is-active' : ''}" data-dev-tab="logs">
               <i data-lucide="activity" style="width:15px; height:15px;"></i> Webhook &amp; Audit Logs
             </button>
@@ -1052,6 +1057,88 @@ export function renderDevDashboard(root) {
             btn.disabled = false;
             btn.dataset.armed = '0';
             btn.textContent = 'Delete';
+            showToast(err.message, true);
+          }
+        });
+      });
+    } else if (activeTab === 'media') {
+      const mediaList = state.userMedia || [];
+      panel.innerHTML = `
+        <div style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h3 style="margin:0; font-size:17px;">Private User Media Vault (${mediaList.length})</h3>
+            <p style="margin:3px 0 0; font-size:12px; color:rgba(246,241,230,0.65);">
+              Accessible only to the owning user account and this Developer Dashboard. Public access without owner/admin authorization is blocked.
+            </p>
+          </div>
+        </div>
+        <div class="cs-dev-table-wrap">
+          <table class="cs-dev-table">
+            <thead>
+              <tr>
+                <th>Preview</th>
+                <th>Owner Account</th>
+                <th>Type / File</th>
+                <th>Uploaded</th>
+                <th>Controls</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${mediaList.length === 0 ? `
+                <tr><td colspan="5" style="text-align:center; color:rgba(246,241,230,0.55); padding:24px;">No private user media uploads yet.</td></tr>
+              ` : mediaList.map((m) => {
+                const url = buildApiUrl(m.signedUrl || m.url);
+                return `
+                  <tr>
+                    <td>
+                      ${m.kind === 'image'
+                        ? `<a href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(url)}" alt="${esc(m.originalName)}" style="width:52px; height:52px; object-fit:cover; border-radius:8px; border:1px solid rgba(255,255,255,0.16);" /></a>`
+                        : m.kind === 'audio'
+                          ? `<audio controls src="${esc(url)}" style="width:190px; height:32px;"></audio>`
+                          : `<a href="${esc(url)}" target="_blank" rel="noopener" style="color:#d9ff4a; font-weight:700;">View Video ↗</a>`}
+                    </td>
+                    <td>
+                      <div style="font-weight:700;">${esc(m.ownerEmail || m.ownerUserId)}</div>
+                      <div style="font-size:11px; color:rgba(246,241,230,0.5); font-family:monospace;">${esc(m.ownerUserId)}</div>
+                    </td>
+                    <td>
+                      <span class="cs-badge is-lime">${esc(m.kind)}</span>
+                      <div style="font-size:12px; margin-top:4px;">${esc(m.originalName || m.filename)}</div>
+                      <div style="font-size:11px; color:rgba(246,241,230,0.5);">${(Number(m.size || 0) / 1024).toFixed(1)} KB</div>
+                    </td>
+                    <td style="font-size:11.5px; color:rgba(246,241,230,0.55);">${m.createdAt ? new Date(m.createdAt).toLocaleString() : '—'}</td>
+                    <td>
+                      <div style="display:flex; gap:6px;">
+                        <a href="${esc(url)}" target="_blank" rel="noopener" class="cs-dev-mini-btn" style="text-decoration:none;">Open ↗</a>
+                        <button type="button" class="cs-dev-mini-btn is-danger" data-admin-del-media="${esc(m.id)}">Delete</button>
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      panel.querySelectorAll('[data-admin-del-media]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const mid = btn.getAttribute('data-admin-del-media');
+          if (!mid) return;
+          if (btn.dataset.armed !== '1') {
+            btn.dataset.armed = '1';
+            btn.textContent = 'Confirm?';
+            setTimeout(() => { if (document.contains(btn)) { btn.dataset.armed = '0'; btn.textContent = 'Delete'; } }, 4000);
+            return;
+          }
+          btn.disabled = true;
+          try {
+            await deleteAdminMedia(mid);
+            showToast('Deleted user media from private vault.');
+            state = await fetchAdminDashboard();
+            paintDashboard();
+          } catch (err) {
+            btn.disabled = false;
             showToast(err.message, true);
           }
         });

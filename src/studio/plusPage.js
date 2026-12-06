@@ -5,6 +5,7 @@
 
 import './plus.css';
 import { getAuthState } from '../services/authService.js';
+import { requireUserAuth } from './authModal.js';
 import {
   fetchPlusPlans,
   fetchPlusStatus,
@@ -305,6 +306,13 @@ export async function renderPlusPage(root, { onNavigate = (p) => { window.locati
   root.querySelector('.js-plus-lookup')?.addEventListener('click', openLookupModal);
 
   function openPlusCheckoutSheet(planId) {
+    if (!getAuthState().token || !getAuthState().user) {
+      requireUserAuth({
+        reason: 'Sign in before purchasing Celebration Plus so your 12-month pass activates directly on your account.',
+        onSuccess: () => openPlusCheckoutSheet(planId)
+      });
+      return;
+    }
     document.getElementById('csPlusCheckoutOverlay')?.remove();
     const plan = planId === 'plus_unlimited' ? unlimPlan : plusPlan;
     const authUser = getAuthState().user;

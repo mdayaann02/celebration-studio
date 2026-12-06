@@ -7,6 +7,7 @@
 import { buildApiUrl } from '../config/env.js';
 import { MEDIA_DB_CONFIG, UPLOAD_CONFIG } from '../config/constants.js';
 import { compressImageToDataUrl, prepareImageForUpload } from './imageOptimizer.js';
+import { getAuthHeaders, getAuthState, resolveAuthorizedMediaUrl } from './authService.js';
 import { reportError } from './errorService.js';
 
 function openMediaDB() {
@@ -93,9 +94,13 @@ async function uploadInChunks(file, isVideo, onProgress) {
 
     const res = await fetch(buildApiUrl('/api/upload-chunk'), {
       method: 'POST',
+      headers: getAuthHeaders(),
       body: formData
     });
 
+    if (res.status === 401) {
+      throw new Error('Please sign in first so your uploads stay saved privately on your account.');
+    }
     if (!res.ok) {
       throw new Error(`Chunk ${i + 1}/${totalChunks} upload failed (HTTP ${res.status})`);
     }
@@ -107,7 +112,13 @@ async function uploadInChunks(file, isVideo, onProgress) {
   }
 
   if (finalResponse?.url) {
-    return { success: true, url: finalResponse.url, isServer: true, isVideo };
+    return {
+      success: true,
+      url: resolveAuthorizedMediaUrl(finalResponse.url),
+      canonicalUrl: finalResponse.url,
+      isServer: true,
+      isVideo
+    };
   }
   throw new Error('Chunked upload completed without a file URL');
 }
@@ -126,16 +137,28 @@ async function uploadSinglePart(file, isImage, isVideo, onProgress) {
   try {
     const res = await fetch(buildApiUrl('/api/upload'), {
       method: 'POST',
+      headers: getAuthHeaders(),
       body: formData,
       signal: controller.signal
     });
+    if (res.status === 401) {
+      const err = new Error('Please sign in first so your uploads stay saved privately on your account.');
+      err.authRequired = true;
+      throw err;
+    }
     if (!res.ok) {
       throw new Error(`Upload failed with HTTP ${res.status}`);
     }
     const json = await res.json();
     if (json.success && json.url) {
       if (typeof onProgress === 'function') onProgress(100);
-      return { success: true, url: json.url, isServer: true, isVideo };
+      return {
+        success: true,
+        url: resolveAuthorizedMediaUrl(json.url),
+        canonicalUrl: json.url,
+        isServer: true,
+        isVideo
+      };
     }
     throw new Error(json.error || 'Server upload did not return a URL');
   } finally {
@@ -144,14 +167,22 @@ async function uploadSinglePart(file, isImage, isVideo, onProgress) {
 }
 
 /**
- * Uploads an image, audio, or video file to the backend with automatic chunking and client fallbacks.
+ * Uploads an image, audio, or video file to the authenticated user's private backend vault.
  * @param {File} file
  * @param {(pct: number) => void} [onProgress]
- * @returns {Promise<{ success: boolean, url?: string, isServer?: boolean, isVideo?: boolean, isAudio?: boolean, isLocalBlob?: boolean, warning?: string, error?: string }>}
+ * @returns {Promise<{ success: boolean, url?: string, canonicalUrl?: string, authRequired?: boolean, isServer?: boolean, isVideo?: boolean, isAudio?: boolean, isLocalBlob?: boolean, warning?: string, error?: string }>}
  */
 export async function uploadFile(file, onProgress) {
   if (!file) {
     return { success: false, error: 'No file selected.' };
+  }
+
+  if (!getAuthState().token) {
+    return {
+      success: false,
+      authRequired: true,
+      error: 'Please sign in before uploading photos or songs.'
+    };
   }
 
   const isVideo = Boolean(file.type?.startsWith('video/') || file.name?.match(/\.(mp4|webm|mov|mkv)$/i));

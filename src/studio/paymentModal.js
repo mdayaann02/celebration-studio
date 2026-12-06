@@ -5,6 +5,7 @@
 
 import { TEMPLATES } from '../models/templateRegistry.js';
 import { getAuthState } from '../services/authService.js';
+import { requireUserAuth } from './authModal.js';
 import { trackFunnelEvent } from '../services/analyticsService.js';
 import { resolveTemplateId } from '../../shared/templateAliases.js';
 import {
@@ -39,6 +40,14 @@ const esc = (v) => String(v ?? '')
  * @param {Function} onUnlocked
  */
 export async function ensurePaidAndOpenShare(templateId, data, onUnlocked) {
+  if (!getAuthState().token || !getAuthState().user) {
+    requireUserAuth({
+      reason: 'Sign in before buying or publishing so your order receipt, photos, songs & share link stay saved to your account.',
+      onSuccess: () => ensurePaidAndOpenShare(templateId, data, onUnlocked)
+    });
+    return;
+  }
+
   const canonicalId = resolveTemplateId(templateId, templateId);
   const existingToken = getSavedUnlockToken(canonicalId);
   if (existingToken) {
@@ -70,6 +79,14 @@ export async function ensurePaidAndOpenShare(templateId, data, onUnlocked) {
  * Opens the Nocturne + Acid-Lime Razorpay Checkout Modal.
  */
 export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlocked) {
+  if (!getAuthState().token || !getAuthState().user) {
+    requireUserAuth({
+      reason: 'Sign in before purchasing so your order and celebration link stay protected on your account.',
+      onSuccess: () => openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlocked)
+    });
+    return;
+  }
+
   document.getElementById('razorpayCheckoutOverlay')?.remove();
 
   const tmpl = TEMPLATES[templateId] || { name: templateId, icon: '✦' };

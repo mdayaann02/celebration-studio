@@ -15,7 +15,7 @@ import { openCartDrawer } from './cartDrawer.js';
 import { cartStore } from '../state/cartStore.js';
 import { fetchPaymentConfig, getTemplatePricingDisplay } from '../services/paymentService.js';
 import { initAuth, getAuthState, subscribeAuth } from '../services/authService.js';
-import { openAuthModal, formatAuthNavLabel } from './authModal.js';
+import { openAuthModal, requireUserAuth, formatAuthNavLabel } from './authModal.js';
 import { renderCreatorGuide } from './creatorGuide.js';
 import { renderStudioIcons } from './icons.js';
 import { renderLandingPage } from './components/landingPage.js';
@@ -52,8 +52,44 @@ export function renderStudioApp(root, { onNavigate } = {}) {
 
   renderEditorWorkspace();
 
-  function renderEditorWorkspace() {
+  async function renderEditorWorkspace() {
     setEditorModeFlag(true);
+
+    if (getAuthState().token && !getAuthState().user) {
+      await initAuth();
+    } else if (getAuthState().token) {
+      initAuth();
+    }
+
+    if (!getAuthState().token || !getAuthState().user) {
+      root.innerHTML = `
+        <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; background:radial-gradient(circle at 50% 25%, #fffdf9 0%, #faf7f2 65%, #f4ede3 100%); font-family:'Plus Jakarta Sans', system-ui, sans-serif; color:#1c1917;">
+          <div style="width:100%; max-width:440px; padding:32px 26px; border-radius:26px; background:#ffffff; border:1px solid rgba(28,25,23,0.12); box-shadow:0 22px 54px rgba(28,25,23,0.08); text-align:center;">
+            <img src="/images/brand/logo-square.png" alt="Celebration Studio" style="width:60px; height:60px; border-radius:16px; border:1px solid rgba(28,25,23,0.14); margin-bottom:14px;" />
+            <h1 style="margin:0 0 8px; font-family:'Fraunces', Georgia, serif; font-size:26px; font-weight:800; color:#1c1917;">Sign in to open Studio</h1>
+            <p style="margin:0 0 22px; font-size:14px; color:#57534e; line-height:1.55;">
+              Your photos, songs, and custom gift edits stay stored privately on your account — only you and the developer can access them.
+            </p>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <button type="button" id="btnGateSignIn" class="cs-btn-lime-pop" style="width:100%;">
+                <span>Sign In / Create Free Account →</span>
+              </button>
+              <a href="/" style="display:inline-flex; align-items:center; justify-content:center; min-height:42px; color:#57534e; font-size:13.5px; font-weight:600; text-decoration:none;">← Back to All Gifts</a>
+            </div>
+          </div>
+        </div>
+      `;
+      const promptLogin = () => requireUserAuth({
+        reason: 'Please sign in before editing so your photos, songs & website drafts stay stored securely on your account.',
+        onSuccess: () => renderEditorWorkspace()
+      });
+      root.querySelector('#btnGateSignIn')?.addEventListener('click', promptLogin);
+      promptLogin();
+      return;
+    }
+
+    // Re-hydrate the current template from the signed-in user's scoped cloud drafts + private media tokens
+    studioStore.selectTemplate(studioStore.getState().activeTemplateId || 'wedding_invite');
 
     const uniqueTemplates = Array.from(new Map(Object.values(TEMPLATES).map((t) => [t.id, t])).values());
     const templateCount = uniqueTemplates.length;
@@ -621,6 +657,11 @@ export function renderStudioApp(root, { onNavigate } = {}) {
     const unsubEditorAuth = subscribeAuth((authState) => {
       if (!document.contains(root)) {
         unsubEditorAuth();
+        return;
+      }
+      if (!authState.token || !authState.user) {
+        unsubEditorAuth();
+        renderEditorWorkspace();
         return;
       }
       const lbl = root.querySelector('#editorAuthLabel');

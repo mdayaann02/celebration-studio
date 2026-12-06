@@ -23,6 +23,8 @@ import {
   setPendingCoupon
 } from '../services/paymentService.js';
 import { publishSiteToServer, encodeSiteToUrl, getOccasionWhatsAppMessage } from '../services/shareService.js';
+import { getAuthState } from '../services/authService.js';
+import { requireUserAuth } from './authModal.js';
 import { trackFunnelEvent } from '../services/analyticsService.js';
 import { renderStudioIcons } from './icons.js';
 
@@ -342,6 +344,13 @@ export async function openCartDrawer(options = {}) {
     });
 
     overlay.querySelector('#btnCartCheckout')?.addEventListener('click', async () => {
+      if (!getAuthState().token || !getAuthState().user) {
+        requireUserAuth({
+          reason: 'Sign in before completing checkout so your purchase and unlocked celebration links stay saved on your account.',
+          onSuccess: () => overlay.querySelector('#btnCartCheckout')?.click()
+        });
+        return;
+      }
       const btn = overlay.querySelector('#btnCartCheckout');
       if (btn) btn.disabled = true;
       trackFunnelEvent('checkout_open', { itemsCount: items.length, coupon: activeCoupon || null });

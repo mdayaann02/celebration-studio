@@ -444,3 +444,6 @@ export const toggleAdminSiteAccess = (slug, revoked) =>
 
 export const deleteAdminSite = (slug) =>
   adminFetch(`/api/admin/sites/${encodeURIComponent(slug)}`, { method: 'DELETE' });
+
+export const deleteAdminMedia = (mediaId) =>
+  adminFetch(`/api/admin/media/${encodeURIComponent(mediaId)}`, { method: 'DELETE' });

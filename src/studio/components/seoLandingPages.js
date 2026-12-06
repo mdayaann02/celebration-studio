@@ -8,7 +8,7 @@ import { TEMPLATES } from '../../models/templateRegistry.js';
 import { fetchPaymentConfig } from '../../services/paymentService.js';
 import { trackFunnelEvent } from '../../services/analyticsService.js';
 import { initAuth, getAuthState, subscribeAuth } from '../../services/authService.js';
-import { openAuthModal, formatAuthNavLabel } from '../authModal.js';
+import { openAuthModal, requireUserAuth, formatAuthNavLabel } from '../authModal.js';
 import { cartStore } from '../../state/cartStore.js';
 import { studioStore, setEditorModeFlag } from '../../state/studioStore.js';
 import { openCartDrawer } from '../cartDrawer.js';
@@ -48,10 +48,15 @@ export function renderSeoLandingPage(root, route, { onOpenEditor, onNavigate }) 
   };
 
   const startEditor = (tid = featuredTemplates[0]?.id || 'birthday') => {
-    trackFunnelEvent('seo_page_cta', { path: route.path, templateId: tid });
-    studioStore.selectTemplate(tid);
-    studioStore.updateCelebrationData({ recipientName: recipientName || 'Someone Special' });
-    onOpenEditor(tid);
+    requireUserAuth({
+      reason: 'Sign in or create a free account to customize this celebration and save your photos & songs privately.',
+      onSuccess: () => {
+        trackFunnelEvent('seo_page_cta', { path: route.path, templateId: tid });
+        studioStore.selectTemplate(tid);
+        studioStore.updateCelebrationData({ recipientName: recipientName || 'Someone Special' });
+        onOpenEditor(tid);
+      }
+    });
   };
 
   root.innerHTML = `
@@ -222,7 +227,12 @@ export function renderSeoLandingPage(root, route, { onOpenEditor, onNavigate }) 
               }
             });
           } else {
-            cartStore.addItem({ templateId: tid, recipientName });
+            requireUserAuth({
+              reason: 'Sign in to add celebrations to your account cart and save your uploads.',
+              onSuccess: () => {
+                cartStore.addItem({ templateId: tid, recipientName });
+              }
+            });
           }
         } else {
           startEditor(tid);

@@ -11,12 +11,22 @@ import { resolveTemplateId } from '../../shared/templateAliases.js';
 import { siteRepository } from '../services/siteRepository.js';
 import { paymentService } from '../services/paymentService.js';
 import { userAuthService } from '../services/userAuthService.js';
+import { decoratePrivateMediaUrls, stripPrivateMediaQueryTokens } from '../services/mediaVaultService.js';
 import { asyncHandler, createRateLimiter } from '../middleware/errorHandler.js';
 
 export const siteRouter = Router();
 const writeLimiter = createRateLimiter();
 
 siteRouter.post('/api/sites', writeLimiter, asyncHandler(async (req, res) => {
+  const authUser = userAuthService.extractUserFromRequest(req);
+  if (!authUser) {
+    return res.status(401).json({
+      success: false,
+      authRequired: true,
+      error: 'Please sign in before publishing your celebration website.'
+    });
+  }
+
   const { templateId, data, customSlug, unlockToken } = req.body || {};
   if (!templateId || !data || typeof data !== 'object') {
     return res.status(400).json({ success: false, error: 'Missing templateId or data' });
@@ -46,17 +56,17 @@ siteRouter.post('/api/sites', writeLimiter, asyncHandler(async (req, res) => {
     };
   }
 
+  const cleanData = stripPrivateMediaQueryTokens(data);
   const record = await siteRepository.saveSite({
     templateId: canonicalId,
-    data,
+    data: cleanData,
     customSlug
   });
 
-  const authUser = userAuthService.extractUserFromRequest(req);
   await siteRepository.updateSiteMeta(record.slug, {
     ...paymentMeta,
-    ownerUserId: authUser?.id || null,
-    ownerEmail: authUser?.email || null
+    ownerUserId: authUser.id,
+    ownerEmail: authUser.email
   });
   if (paymentMeta.paymentOrderId) {
     await paymentService.attachSlugToOrder(paymentMeta.paymentOrderId, record.slug);
@@ -97,15 +107,25 @@ siteRouter.get('/api/sites/:slug', (req, res) => {
       error: 'This celebration link has been paused by the administrator.'
     });
   }
-  return res.json({ success: true, site });
+  const signedData = decoratePrivateMediaUrls(site.data || {}, (rawUrl, ownerId, filename) => {
+    if (site.ownerUserId && site.ownerUserId !== ownerId) return rawUrl;
+    const sig = userAuthService.signSiteMediaToken(ownerId, filename, site.slug);
+    const sep = rawUrl.includes('?') ? '&' : '?';
+    return `${rawUrl}${sep}st=${encodeURIComponent(site.slug)}&sig=${encodeURIComponent(sig)}`;
+  });
+  return res.json({ success: true, site: { ...site, data: signedData } });
 });
 
 siteRouter.post('/api/default-site', writeLimiter, asyncHandler(async (req, res) => {
+  const authUser = userAuthService.extractUserFromRequest(req);
+  if (!authUser) {
+    return res.status(401).json({ success: false, authRequired: true, error: 'Sign in required' });
+  }
   const { templateId, data } = req.body || {};
   if (!templateId || !data || typeof data !== 'object') {
     return res.status(400).json({ success: false, error: 'Missing templateId or data' });
   }
-  await siteRepository.saveDefaultSite(resolveTemplateId(templateId), data);
+  await siteRepository.saveDefaultSite(resolveTemplateId(templateId), stripPrivateMediaQueryTokens(data));
   return res.json({ success: true });
 }));
 

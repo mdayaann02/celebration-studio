@@ -129,6 +129,88 @@ class UserAuthService {
     return `${payload}.${sig}`;
   }
 
+  signUserMediaToken(userId) {
+    const cleanId = String(userId || '').trim();
+    if (!cleanId) return '';
+    const payloadObj = {
+      scope: 'user_media',
+      sub: cleanId,
+      exp: Date.now() + 30 * 24 * 60 * 60 * 1000
+    };
+    const payload = Buffer.from(JSON.stringify(payloadObj), 'utf8').toString('base64url');
+    const sig = crypto
+      .createHmac('sha256', this.getSigningSecret())
+      .update(payload)
+      .digest('base64url');
+    return `${payload}.${sig}`;
+  }
+
+  verifyUserMediaToken(token, expectedUserId) {
+    this.init();
+    if (!token || typeof token !== 'string' || !token.includes('.')) return false;
+    const [payload, sig] = token.split('.');
+    const expected = crypto
+      .createHmac('sha256', this.getSigningSecret())
+      .update(payload)
+      .digest('base64url');
+    if (!timingSafeStrEqual(sig, expected)) return false;
+    try {
+      const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+      if (parsed.scope !== 'user_media' || Number(parsed.exp) <= Date.now()) return false;
+      if (expectedUserId && parsed.sub !== expectedUserId) return false;
+      return Boolean(this.state.users.find((u) => u.id === parsed.sub));
+    } catch {
+      return false;
+    }
+  }
+
+  signAdminMediaToken() {
+    this.init();
+    const payloadObj = {
+      scope: 'admin_media',
+      exp: Date.now() + 24 * 60 * 60 * 1000
+    };
+    const payload = Buffer.from(JSON.stringify(payloadObj), 'utf8').toString('base64url');
+    const sig = crypto
+      .createHmac('sha256', `${this.getSigningSecret()}:${SERVER_ENV.devAdminKey}`)
+      .update(payload)
+      .digest('base64url');
+    return `${payload}.${sig}`;
+  }
+
+  verifyAdminMediaToken(token) {
+    this.init();
+    if (!token || typeof token !== 'string' || !token.includes('.')) return false;
+    const [payload, sig] = token.split('.');
+    const expected = crypto
+      .createHmac('sha256', `${this.getSigningSecret()}:${SERVER_ENV.devAdminKey}`)
+      .update(payload)
+      .digest('base64url');
+    if (!timingSafeStrEqual(sig, expected)) return false;
+    try {
+      const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+      return parsed.scope === 'admin_media' && Number(parsed.exp) > Date.now();
+    } catch {
+      return false;
+    }
+  }
+
+  signSiteMediaToken(ownerUserId, filename, slug) {
+    this.init();
+    const raw = `site:${String(slug || '').toLowerCase()}:${String(ownerUserId || '')}:${String(filename || '')}`;
+    return crypto
+      .createHmac('sha256', this.getSigningSecret())
+      .update(raw)
+      .digest('base64url')
+      .slice(0, 28);
+  }
+
+  verifySiteMediaToken(ownerUserId, filename, slug, sig) {
+    if (!slug || !sig || !ownerUserId || !filename) return false;
+    const expected = this.signSiteMediaToken(ownerUserId, filename, slug);
+    return timingSafeStrEqual(sig, expected);
+  }
+
   verifySessionToken(token) {
     this.init();
     if (!token || typeof token !== 'string' || !token.includes('.')) return null;
@@ -189,7 +271,11 @@ class UserAuthService {
     };
     this.state.users.unshift(user);
     await this.persist();
-    return { user: sanitizeUser(user), token: this.signSessionToken(user) };
+    return {
+      user: sanitizeUser(user),
+      token: this.signSessionToken(user),
+      mediaToken: this.signUserMediaToken(user.id)
+    };
   }
 
   async loginEmail({ email, password }) {
@@ -208,7 +294,11 @@ class UserAuthService {
     }
     user.lastLoginAt = new Date().toISOString();
     await this.persist();
-    return { user: sanitizeUser(user), token: this.signSessionToken(user) };
+    return {
+      user: sanitizeUser(user),
+      token: this.signSessionToken(user),
+      mediaToken: this.signUserMediaToken(user.id)
+    };
   }
 
   async loginWithGoogle(credential) {
@@ -264,7 +354,11 @@ class UserAuthService {
     }
 
     await this.persist();
-    return { user: sanitizeUser(user), token: this.signSessionToken(user) };
+    return {
+      user: sanitizeUser(user),
+      token: this.signSessionToken(user),
+      mediaToken: this.signUserMediaToken(user.id)
+    };
   }
 }
 

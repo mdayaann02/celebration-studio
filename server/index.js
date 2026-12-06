@@ -12,6 +12,8 @@ import { SERVER_ENV } from '../config/serverEnv.js';
 import { siteRepository } from './services/siteRepository.js';
 import { paymentService } from './services/paymentService.js';
 import { userAuthService } from './services/userAuthService.js';
+import { mediaVaultService } from './services/mediaVaultService.js';
+import { userDraftsService } from './services/userDraftsService.js';
 import { ensureUploadDirectories, startTempUploadCleanup } from './services/uploadService.js';
 import { securityHeaders, errorHandler } from './middleware/errorHandler.js';
 import { healthRouter } from './routes/healthRoutes.js';
@@ -27,6 +29,8 @@ ensureUploadDirectories();
 siteRepository.init();
 paymentService.init();
 userAuthService.init();
+mediaVaultService.init();
+userDraftsService.init();
 startTempUploadCleanup();
 
 const app = express();

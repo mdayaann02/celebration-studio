@@ -9,10 +9,11 @@ import fsp from 'fs/promises';
 import path from 'path';
 import multer from 'multer';
 import { SERVER_ENV } from '../../config/serverEnv.js';
+import { ensurePrivateUserDir } from './mediaVaultService.js';
 
 export function ensureUploadDirectories() {
-  const { uploadsDir, imagesDir, audioDir, videosDir, tempUploadsDir } = SERVER_ENV.paths;
-  [uploadsDir, imagesDir, audioDir, videosDir, tempUploadsDir].forEach((dir) => {
+  const { uploadsDir, imagesDir, audioDir, videosDir, tempUploadsDir, privateUploadsDir } = SERVER_ENV.paths;
+  [uploadsDir, imagesDir, audioDir, videosDir, tempUploadsDir, privateUploadsDir].forEach((dir) => {
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
@@ -29,8 +30,9 @@ export function classifyMedia(mimetype = '', originalName = '') {
   const { imagesDir, audioDir, videosDir } = SERVER_ENV.paths;
   const targetDir = isAudio ? audioDir : isVideo ? videosDir : imagesDir;
   const urlPrefix = isAudio ? '/uploads/audio' : isVideo ? '/uploads/videos' : '/uploads/images';
+  const kind = isAudio ? 'audio' : isVideo ? 'video' : 'image';
   const defaultExt = isVideo ? '.mp4' : isAudio ? '.mp3' : '.jpg';
-  return { isAudio, isVideo, targetDir, urlPrefix, defaultExt };
+  return { isAudio, isVideo, kind, targetDir, urlPrefix, defaultExt };
 }
 
 export function buildUniqueFilename(originalName, fallbackExt = '.jpg') {
@@ -43,7 +45,11 @@ ensureUploadDirectories();
 
 export const uploadSingleMiddleware = multer({
   storage: multer.diskStorage({
-    destination: (_req, file, cb) => {
+    destination: (req, file, cb) => {
+      if (req.authUser?.id) {
+        cb(null, ensurePrivateUserDir(req.authUser.id));
+        return;
+      }
       const { targetDir } = classifyMedia(file.mimetype, file.originalname);
       cb(null, targetDir);
     },
@@ -65,7 +71,7 @@ export const uploadChunkMiddleware = multer({
  * once all parts arrive (avoids loading entire multi-MB videos into memory).
  * @param {{ buffer: Buffer, body: object }} params
  */
-export async function processUploadChunk({ buffer, body }) {
+export async function processUploadChunk({ buffer, body, ownerUserId }) {
   const uploadId = String(body.uploadId || '').replace(/[^a-zA-Z0-9_-]/g, '');
   const chunkIndex = Number.parseInt(body.chunkIndex, 10);
   const totalChunks = Number.parseInt(body.totalChunks, 10);
@@ -85,7 +91,7 @@ export async function processUploadChunk({ buffer, body }) {
     throw err;
   }
 
-  const chunkDir = path.join(SERVER_ENV.paths.tempUploadsDir, uploadId);
+  const chunkDir = path.join(SERVER_ENV.paths.tempUploadsDir, `${ownerUserId || 'anon'}_${uploadId}`);
   await fsp.mkdir(chunkDir, { recursive: true });
   await fsp.writeFile(path.join(chunkDir, `part_${chunkIndex}`), buffer);
 
@@ -100,9 +106,10 @@ export async function processUploadChunk({ buffer, body }) {
     };
   }
 
-  const { targetDir, urlPrefix, defaultExt } = classifyMedia(mimetype, originalName);
+  const { kind, targetDir, urlPrefix, defaultExt } = classifyMedia(mimetype, originalName);
   const uniqueFilename = buildUniqueFilename(originalName, defaultExt);
-  const finalDestPath = path.join(targetDir, uniqueFilename);
+  const finalDestDir = ownerUserId ? ensurePrivateUserDir(ownerUserId) : targetDir;
+  const finalDestPath = path.join(finalDestDir, uniqueFilename);
 
   const writeStream = fs.createWriteStream(finalDestPath);
   try {
@@ -131,11 +138,16 @@ export async function processUploadChunk({ buffer, body }) {
   }
 
   const stats = await fsp.stat(finalDestPath);
+  const publicUrl = ownerUserId
+    ? `/api/media/file/${encodeURIComponent(ownerUserId)}/${encodeURIComponent(uniqueFilename)}`
+    : `${urlPrefix}/${uniqueFilename}`;
   return {
     success: true,
     complete: true,
-    url: `${urlPrefix}/${uniqueFilename}`,
+    url: publicUrl,
     filename: uniqueFilename,
+    originalName,
+    kind,
     mimetype,
     size: stats.size
   };

@@ -7,7 +7,26 @@ import { TEMPLATES } from '../models/templateRegistry.js';
 import { DEFAULT_TEMPLATE_ID, FALLBACK_TEMPLATE_ID, resolveTemplateId } from '../../shared/templateAliases.js';
 import { STORAGE_KEYS } from '../config/constants.js';
 import { buildApiUrl } from '../config/env.js';
+import {
+  decorateAuthorizedMediaUrls,
+  getAuthHeaders,
+  getAuthState,
+  saveUserDraftToCloud,
+  stripTransientMediaTokens
+} from './authService.js';
 import { reportError, safeJsonParse } from './errorService.js';
+
+function getUserDraftsStorageKey() {
+  const uid = getAuthState().user?.id;
+  return uid ? `${STORAGE_KEYS.drafts}_${uid}` : STORAGE_KEYS.drafts;
+}
+
+function getUserPublishedStorageKey() {
+  const uid = getAuthState().user?.id;
+  return uid ? `${STORAGE_KEYS.published}_${uid}` : STORAGE_KEYS.published;
+}
+
+let cloudSyncTimer = null;
 
 const NON_EMPTY_ARRAY_KEYS = ['polaroids', 'cards', 'functions', 'gallery', 'photos'];
 const FALLBACK_STRING_KEYS = ['centerpieceImage', 'centerpieceVideo'];
@@ -108,7 +127,7 @@ export function mergeWithTemplateDefaults(baseData, incomingData) {
  */
 export function getLocalDrafts() {
   try {
-    return safeJsonParse(localStorage.getItem(STORAGE_KEYS.drafts), {});
+    return safeJsonParse(localStorage.getItem(getUserDraftsStorageKey()), {});
   } catch {
     return {};
   }
@@ -133,17 +152,19 @@ export function getLocalDraft(templateId) {
  */
 export function saveLocalDraft(templateId, data) {
   const canonicalId = resolveTemplateId(templateId);
-  const entry = { updatedAt: new Date().toISOString(), data };
+  const cleanData = stripTransientMediaTokens(data);
+  const entry = { updatedAt: new Date().toISOString(), data: cleanData };
+  const key = getUserDraftsStorageKey();
 
   try {
     const drafts = getLocalDrafts();
     drafts[canonicalId] = entry;
-    localStorage.setItem(STORAGE_KEYS.drafts, JSON.stringify(drafts));
+    localStorage.setItem(key, JSON.stringify(drafts));
     return true;
   } catch (err) {
     reportError(err, 'sitePersistenceService.saveLocalDraft', { silent: true });
     try {
-      localStorage.setItem(STORAGE_KEYS.drafts, JSON.stringify({ [canonicalId]: entry }));
+      localStorage.setItem(key, JSON.stringify({ [canonicalId]: entry }));
       return true;
     } catch {
       return false;
@@ -157,7 +178,7 @@ export function saveLocalDraft(templateId, data) {
  */
 export function getPublishedTemplateId() {
   try {
-    const parsed = safeJsonParse(localStorage.getItem(STORAGE_KEYS.published), null);
+    const parsed = safeJsonParse(localStorage.getItem(getUserPublishedStorageKey()), null);
     const tid = resolveTemplateId(parsed?.templateId);
     if (tid && TEMPLATES[tid]) {
       return tid;
@@ -179,11 +200,11 @@ export function getActiveCelebrationData(templateId = DEFAULT_TEMPLATE_ID) {
   const baseData = JSON.parse(JSON.stringify(template.defaultData));
 
   try {
-    const parsed = safeJsonParse(localStorage.getItem(STORAGE_KEYS.published), null);
+    const parsed = safeJsonParse(localStorage.getItem(getUserPublishedStorageKey()), null);
     if (parsed?.data) {
       const pubId = resolveTemplateId(parsed.templateId);
       if (pubId === resolvedId) {
-        return mergeWithTemplateDefaults(baseData, parsed.data);
+        return decorateAuthorizedMediaUrls(mergeWithTemplateDefaults(baseData, parsed.data));
       }
     }
   } catch {
@@ -192,42 +213,53 @@ export function getActiveCelebrationData(templateId = DEFAULT_TEMPLATE_ID) {
 
   const draft = getLocalDraft(resolvedId);
   if (draft) {
-    return mergeWithTemplateDefaults(baseData, draft);
+    return decorateAuthorizedMediaUrls(mergeWithTemplateDefaults(baseData, draft));
   }
 
   return baseData;
 }
 
 /**
- * Saves active celebration locally and fires an asynchronous sync to `/api/default-site`.
+ * Saves active celebration locally and syncs to the user's cloud draft account when signed in.
  * @param {string} templateId
  * @param {object} data
  * @returns {boolean}
  */
 export function saveActiveCelebration(templateId, data) {
   const canonicalId = resolveTemplateId(templateId);
+  const cleanData = stripTransientMediaTokens(data);
 
   try {
     const payload = {
       templateId: canonicalId,
-      data,
+      data: cleanData,
       savedAt: new Date().toISOString()
     };
-    localStorage.setItem(STORAGE_KEYS.published, JSON.stringify(payload));
+    localStorage.setItem(getUserPublishedStorageKey(), JSON.stringify(payload));
   } catch (err) {
     reportError(err, 'sitePersistenceService.saveActiveCelebration', { silent: true });
   }
 
-  saveLocalDraft(canonicalId, data);
+  saveLocalDraft(canonicalId, cleanData);
 
-  try {
-    fetch(buildApiUrl('/api/default-site'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ templateId: canonicalId, data })
-    }).catch(() => {});
-  } catch {
-    // offline-safe fire-and-forget sync
+  if (getAuthState().token) {
+    if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = setTimeout(() => {
+      saveUserDraftToCloud(canonicalId, cleanData).catch(() => {});
+    }, 650);
+
+    try {
+      fetch(buildApiUrl('/api/default-site'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeaders()
+        },
+        body: JSON.stringify({ templateId: canonicalId, data: cleanData })
+      }).catch(() => {});
+    } catch {
+      // offline-safe fire-and-forget sync
+    }
   }
 
   return true;
