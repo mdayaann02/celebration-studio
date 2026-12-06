@@ -273,14 +273,14 @@
 
 .om-tag-script {
   font-family: 'Caveat', 'Fraunces', cursive;
-  font-size: 32px;
+  font-size: 26px;
   font-weight: 700;
   color: #ff1e7a;
-  line-height: 1.05;
+  line-height: 1.08;
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-align: center;
+  overflow-wrap: break-word;
+  white-space: normal;
 }
 
 .om-tag-back-msg {
@@ -687,7 +687,7 @@
     height: 138px;
   }
   .om-tag-script {
-    font-size: 25px;
+    font-size: 21px;
   }
   .om-phone-frame {
     width: 178px;

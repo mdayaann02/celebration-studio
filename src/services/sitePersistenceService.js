@@ -12,6 +12,71 @@ import { reportError, safeJsonParse } from './errorService.js';
 const NON_EMPTY_ARRAY_KEYS = ['polaroids', 'cards', 'functions', 'gallery', 'photos'];
 const FALLBACK_STRING_KEYS = ['centerpieceImage', 'centerpieceVideo'];
 
+const LEGACY_FIELD_REPLACEMENTS = {
+  recipientName: {
+    'Vihaan & Anaya': 'You & Your Beloved',
+    Ananya: 'Your Beloved',
+    Anaya: 'Your Beloved',
+    Vihaan: 'You'
+  },
+  groomName: { Vihaan: 'You' },
+  brideName: { Anaya: 'Your Beloved', Ananya: 'Your Beloved' },
+  hashtag: { '#VihaanWedsAnaya': '#YouAndYourBeloved' }
+};
+
+function sanitizeLegacyDefaultNames(data) {
+  if (!data || typeof data !== 'object') return data;
+  let changed = false;
+  const copy = { ...data };
+  for (const [field, map] of Object.entries(LEGACY_FIELD_REPLACEMENTS)) {
+    const val = typeof copy[field] === 'string' ? copy[field].trim() : '';
+    if (val && Object.prototype.hasOwnProperty.call(map, val)) {
+      copy[field] = map[val];
+      changed = true;
+    }
+  }
+  return changed ? copy : data;
+}
+
+function migrateLegacyStorageOnce() {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    const rawPub = localStorage.getItem(STORAGE_KEYS.published);
+    if (rawPub) {
+      const parsed = safeJsonParse(rawPub, null);
+      if (parsed?.data) {
+        const cleaned = sanitizeLegacyDefaultNames(parsed.data);
+        if (cleaned !== parsed.data) {
+          localStorage.setItem(STORAGE_KEYS.published, JSON.stringify({ ...parsed, data: cleaned }));
+        }
+      }
+    }
+    const rawDrafts = localStorage.getItem(STORAGE_KEYS.drafts);
+    if (rawDrafts) {
+      const drafts = safeJsonParse(rawDrafts, null);
+      if (drafts && typeof drafts === 'object') {
+        let anyChanged = false;
+        for (const [key, entry] of Object.entries(drafts)) {
+          if (entry?.data) {
+            const cleaned = sanitizeLegacyDefaultNames(entry.data);
+            if (cleaned !== entry.data) {
+              drafts[key] = { ...entry, data: cleaned };
+              anyChanged = true;
+            }
+          }
+        }
+        if (anyChanged) {
+          localStorage.setItem(STORAGE_KEYS.drafts, JSON.stringify(drafts));
+        }
+      }
+    }
+  } catch {
+    // ignore storage access errors
+  }
+}
+
+migrateLegacyStorageOnce();
+
 /**
  * Merges saved/draft data with template defaults while preserving non-empty default arrays and media.
  * @param {object} baseData
@@ -19,7 +84,8 @@ const FALLBACK_STRING_KEYS = ['centerpieceImage', 'centerpieceVideo'];
  * @returns {object}
  */
 export function mergeWithTemplateDefaults(baseData, incomingData) {
-  const merged = { ...baseData, ...(incomingData || {}) };
+  const sanitizedIncoming = sanitizeLegacyDefaultNames(incomingData || {});
+  const merged = { ...baseData, ...sanitizedIncoming };
 
   for (const key of NON_EMPTY_ARRAY_KEYS) {
     if (baseData[key] && (!Array.isArray(merged[key]) || merged[key].length === 0)) {
