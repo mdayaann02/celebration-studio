@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import confetti from 'canvas-confetti';
 import './real3dMuseum.css';
 import { soundFx } from '../audioSynth.js';
-import { create3DAvatar } from './museumAvatar.js';
+import { createReal3DAvatar } from './real3dAvatarBuilder.js';
 import { MuseumMultiplayer } from './museumMultiplayer.js';
 import { getMediaFromIndexedDB } from '../../models/siteStorage.js';
 import { detectDeviceTier, getOptimalPixelRatio, disposeThreeScene } from './threePerf.js';
@@ -49,7 +49,8 @@ const APPEARANCE_PALETTES = {
     { name: 'Ash', hex: '#5c5852' }
   ],
   shirt: [
-    { name: 'Original', hex: '#134e4e' },
+    { name: 'Original', hex: '#135356' },
+    { name: 'Terracotta', hex: '#8f3f2c' },
     { name: 'Ivory', hex: '#ebe4db' },
     { name: 'Slate', hex: '#3e4d5e' },
     { name: 'Crimson', hex: '#7a2232' },
@@ -65,17 +66,17 @@ const APPEARANCE_PALETTES = {
     { name: 'Midnight', hex: '#1e283b' }
   ],
   trousers: [
-    { name: 'Original', hex: '#3c4353' },
+    { name: 'Original', hex: '#384050' },
+    { name: 'Charcoal', hex: '#34363b' },
     { name: 'Onyx', hex: '#18181b' },
-    { name: 'Charcoal', hex: '#383a3f' },
     { name: 'Khaki', hex: '#8f7d64' },
     { name: 'Stone', hex: '#c4bdb0' }
   ],
   shoes: [
-    { name: 'Original', hex: '#5c311b' },
+    { name: 'Original', hex: '#5c2d1b' },
+    { name: 'Chelsea', hex: '#40261b' },
     { name: 'Black', hex: '#141415' },
     { name: 'Oxblood', hex: '#5e2124' },
-    { name: 'Espresso', hex: '#382217' },
     { name: 'Tan', hex: '#946239' }
   ]
 };
@@ -318,7 +319,7 @@ export function renderReal3DMuseumTemplate(root, data) {
             <button type="button" class="r3m-part-tab" data-part="eyes">Eyes</button>
             <button type="button" class="r3m-part-tab" data-part="brows">Brows</button>
             <button type="button" class="r3m-part-tab" data-part="shirt" id="r3mShirtTabLabel">Shirt</button>
-            <button type="button" class="r3m-part-tab" data-part="waistcoat">Waistcoat</button>
+            <button type="button" class="r3m-part-tab" data-part="waistcoat" id="r3mWaistcoatTab">Waistcoat</button>
             <button type="button" class="r3m-part-tab" data-part="trousers">Trousers</button>
             <button type="button" class="r3m-part-tab" data-part="shoes">Shoes</button>
           </div>
@@ -465,10 +466,12 @@ export function renderReal3DMuseumTemplate(root, data) {
   lobbyCam.lookAt(0, 1.05, 0);
 
   lobbyScene.add(new THREE.HemisphereLight(0xfffaf0, 0xcbc2b4, 1.05));
-  const lobbySun = new THREE.DirectionalLight(0xfff5e4, 1.25);
-  lobbySun.position.set(4, 6, 5);
-  lobbySun.castShadow = true;
+  const lobbySun = new THREE.DirectionalLight(0xfff5e4, 1.2);
+  lobbySun.position.set(3.5, 6, 5);
   lobbyScene.add(lobbySun);
+  const lobbyRim = new THREE.DirectionalLight(0xf6f1e6, 0.55);
+  lobbyRim.position.set(-2.5, 4.2, -4.5);
+  lobbyScene.add(lobbyRim);
 
   const stoneMat = new THREE.MeshStandardMaterial({ map: createAshlarTexture(), roughness: 0.86 });
   const limestoneMat = new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 0.72 });
@@ -521,12 +524,12 @@ export function renderReal3DMuseumTemplate(root, data) {
     lobbyScene.add(step);
   }
 
-  let lobbyAvatar = create3DAvatar('Ayaan', 'male', true, {
+  let lobbyAvatar = createReal3DAvatar('Ayaan', 'male', true, {
     theme: 'real_gallery',
     appearance,
     hideNametag: true
   });
-  lobbyAvatar.group.position.set(0, 0.24, -0.35);
+  lobbyAvatar.group.position.set(0, 0.13, -0.25);
   lobbyScene.add(lobbyAvatar.group);
 
   function rebuildLobbyAvatar() {
@@ -534,12 +537,12 @@ export function renderReal3DMuseumTemplate(root, data) {
     const curRot = lobbyAvatar ? lobbyAvatar.group.rotation.y : 0;
     lobbyScene.remove(lobbyAvatar.group);
     lobbyAvatar.dispose();
-    lobbyAvatar = create3DAvatar(root.querySelector('#r3mVisitorName')?.value || 'Visitor', g, true, {
+    lobbyAvatar = createReal3DAvatar(root.querySelector('#r3mVisitorName')?.value || 'Visitor', g, true, {
       theme: 'real_gallery',
       appearance,
       hideNametag: true
     });
-    lobbyAvatar.group.position.set(0, 0.24, -0.35);
+    lobbyAvatar.group.position.set(0, 0.13, -0.25);
     lobbyAvatar.group.rotation.y = curRot;
     lobbyScene.add(lobbyAvatar.group);
   }
@@ -605,12 +608,23 @@ export function renderReal3DMuseumTemplate(root, data) {
   root.querySelectorAll('[data-preset]').forEach((btn) => {
     btn.addEventListener('click', () => {
       appearance.preset = btn.getAttribute('data-preset');
+      const isMira = appearance.preset === 'mira';
       root.querySelectorAll('[data-preset]').forEach((b) => b.classList.toggle('is-active', b === btn));
-      root.querySelector('#r3mShirtTabLabel').textContent = appearance.preset === 'mira' ? 'Top' : 'Shirt';
-      if (appearance.preset === 'mira' && appearance.shirt === '#134e4e') {
-        appearance.shirt = '#ebe4db';
-      } else if (appearance.preset === 'kai' && appearance.shirt === '#ebe4db') {
-        appearance.shirt = '#134e4e';
+      root.querySelector('#r3mShirtTabLabel').textContent = isMira ? 'Top' : 'Shirt';
+      const waistcoatTab = root.querySelector('#r3mWaistcoatTab');
+      if (waistcoatTab) waistcoatTab.style.display = isMira ? 'none' : '';
+      if (isMira && activePartTab === 'waistcoat') {
+        activePartTab = 'shirt';
+        root.querySelectorAll('[data-part]').forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-part') === 'shirt'));
+      }
+      if (isMira) {
+        if (appearance.shirt === '#135356') appearance.shirt = '#8f3f2c';
+        if (appearance.trousers === '#384050') appearance.trousers = '#34363b';
+        if (appearance.shoes === '#5c2d1b') appearance.shoes = '#40261b';
+      } else {
+        if (appearance.shirt === '#8f3f2c') appearance.shirt = '#135356';
+        if (appearance.trousers === '#34363b') appearance.trousers = '#384050';
+        if (appearance.shoes === '#40261b') appearance.shoes = '#5c2d1b';
       }
       rebuildLobbyAvatar();
       renderSwatches();
@@ -677,9 +691,10 @@ export function renderReal3DMuseumTemplate(root, data) {
   galleryScene.add(new THREE.HemisphereLight(0xfefcf8, 0xc7c0b4, 0.92));
   const keyDir = new THREE.DirectionalLight(0xfffaf0, 0.72);
   keyDir.position.set(6, 11, 8);
-  keyDir.castShadow = true;
-  keyDir.shadow.mapSize.set(1024, 1024);
   galleryScene.add(keyDir);
+  const rimDir = new THREE.DirectionalLight(0xf6f1e6, 0.42);
+  rimDir.position.set(-6, 5.5, -10);
+  galleryScene.add(rimDir);
 
   const floorMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(28, 36),
@@ -731,6 +746,33 @@ export function renderReal3DMuseumTemplate(root, data) {
   addWall(0, 17, 26, 0.5);
   addWall(-13, 0, 0.5, 34);
   addWall(13, 0, 0.5, 34);
+
+  // South Entrance Double Walnut Doors + White Molded Surround (behind spawn at z = 16.72)
+  const doorSurroundMat = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.72 });
+  const walnutDoorMat = new THREE.MeshStandardMaterial({ color: 0x562f18, roughness: 0.56 });
+  const doorHeader = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.24, 0.16), doorSurroundMat);
+  doorHeader.position.set(0, 3.08, 16.68);
+  galleryScene.add(doorHeader);
+  [-1.44, 1.44].forEach((sx) => {
+    const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.05, 0.14), doorSurroundMat);
+    jamb.position.set(sx, 1.525, 16.7);
+    galleryScene.add(jamb);
+  });
+  [-0.68, 0.68].forEach((dx) => {
+    const leaf = new THREE.Mesh(new THREE.BoxGeometry(1.28, 2.95, 0.08), walnutDoorMat);
+    leaf.position.set(dx, 1.475, 16.72);
+    galleryScene.add(leaf);
+    const pull = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.42, 10), brassMat);
+    pull.position.set(dx > 0 ? 0.11 : -0.11, 1.24, 16.65);
+    galleryScene.add(pull);
+  });
+  [0.55, 1.5, 2.45].forEach((hy) => {
+    [-1.31, 1.31].forEach((hx) => {
+      const hinge = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.11, 0.04), brassMat);
+      hinge.position.set(hx, hy, 16.68);
+      galleryScene.add(hinge);
+    });
+  });
 
   // Iconic Center Matte-Black Partition Wall (frame_0004)
   addWall(0, 5.2, 6.2, 0.45, 4.6, blackFeatureMat);
@@ -1245,7 +1287,7 @@ export function renderReal3DMuseumTemplate(root, data) {
           galleryScene.remove(playerAvatar.group);
           playerAvatar.dispose();
         }
-        playerAvatar = create3DAvatar(visitorName, gender, true, {
+        playerAvatar = createReal3DAvatar(visitorName, gender, true, {
           theme: 'real_gallery',
           appearance
         });
@@ -1271,7 +1313,7 @@ export function renderReal3DMuseumTemplate(root, data) {
             for (const [uid, pData] of latestPeers.entries()) {
               let entry = peersMap.get(uid);
               if (!entry) {
-                const av = create3DAvatar(pData.name || 'Friend', pData.gender || 'female', false, {
+                const av = createReal3DAvatar(pData.name || 'Friend', pData.gender || 'female', false, {
                   theme: 'real_gallery',
                   appearance: pData.appearance || {}
                 });
@@ -1337,12 +1379,15 @@ export function renderReal3DMuseumTemplate(root, data) {
 
     if (phase === 'lobby') {
       lobbyAvatar.group.rotation.y = THREE.MathUtils.lerp(lobbyAvatar.group.rotation.y, previewAngle, 1 - Math.exp(-8 * dt));
-      const targetZ = isCloseup ? 1.45 : 4.4;
-      const targetY = isCloseup ? 1.72 : 1.38;
-      const lookY = isCloseup ? 1.56 : 1.05;
+      const wideLobby = (host.clientWidth || window.innerWidth) >= 760;
+      const targetX = wideLobby ? (isCloseup ? 0.34 : 0.92) : 0;
+      const targetZ = isCloseup ? 1.32 : 4.25;
+      const targetY = isCloseup ? 1.72 : 1.24;
+      const lookY = isCloseup ? 1.66 : 1.0;
+      lobbyCam.position.x = THREE.MathUtils.lerp(lobbyCam.position.x, targetX, 1 - Math.exp(-7 * dt));
       lobbyCam.position.z = THREE.MathUtils.lerp(lobbyCam.position.z, targetZ, 1 - Math.exp(-7 * dt));
       lobbyCam.position.y = THREE.MathUtils.lerp(lobbyCam.position.y, targetY, 1 - Math.exp(-7 * dt));
-      lobbyCam.lookAt(0, lookY, -0.35);
+      lobbyCam.lookAt(lobbyCam.position.x, lookY, -0.25);
       lobbyAvatar.update(dt, false, 1);
       renderer.render(lobbyScene, lobbyCam);
       return;
