@@ -9,12 +9,27 @@ import { museumRealtimeService } from '../services/museumRealtimeService.js';
 
 export const healthRouter = Router();
 
+const funnelCounts = {
+  template_preview: 0,
+  checkout_open: 0,
+  payment_success: 0
+};
+
+healthRouter.post('/api/analytics/event', (req, res) => {
+  const { event } = req.body || {};
+  if (typeof event === 'string' && Object.prototype.hasOwnProperty.call(funnelCounts, event)) {
+    funnelCounts[event] += 1;
+  }
+  res.json({ success: true, funnel: funnelCounts });
+});
+
 healthRouter.get('/api/health', (_req, res) => {
   res.json({
     status: 'healthy',
     timestamp: new Date().toISOString(),
     uptimeSeconds: Math.round(process.uptime()),
     cachedSites: siteRepository.getCount(),
-    realtime: museumRealtimeService.getStats()
+    realtime: museumRealtimeService.getStats(),
+    funnel: funnelCounts
   });
 });

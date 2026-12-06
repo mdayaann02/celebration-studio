@@ -4,6 +4,7 @@
  */
 
 import { TEMPLATES } from '../models/templateRegistry.js';
+import { trackFunnelEvent } from '../services/analyticsService.js';
 import { resolveTemplateId } from '../../shared/templateAliases.js';
 import {
   fetchPaymentConfig,
@@ -81,6 +82,7 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
 
   const overlay = document.createElement('div');
   overlay.id = 'razorpayCheckoutOverlay';
+  trackFunnelEvent('checkout_open', { templateId, amountInr: basePrice });
   overlay.className = 'cs-pay-overlay';
   overlay.innerHTML = `
     <div class="cs-pay-card" role="dialog" aria-modal="true" aria-labelledby="csPayTitle">
@@ -314,6 +316,7 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
               razorpay_signature: response.razorpay_signature
             });
             if (verified.unlockToken) {
+              trackFunnelEvent('payment_success', { templateId, orderId: response.razorpay_order_id });
               saveUnlockToken(templateId, verified.unlockToken);
               closeModal();
               onUnlocked(templateId, data);

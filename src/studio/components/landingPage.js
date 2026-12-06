@@ -7,6 +7,7 @@
 import { TEMPLATES } from '../../models/templateRegistry.js';
 import { getActiveCelebrationData } from '../../services/sitePersistenceService.js';
 import { fetchPaymentConfig, getTemplatePricingDisplay, setPendingCoupon } from '../../services/paymentService.js';
+import { trackFunnelEvent } from '../../services/analyticsService.js';
 import { cartStore } from '../../state/cartStore.js';
 import { studioStore, setEditorModeFlag } from '../../state/studioStore.js';
 import { renderViewerApp } from '../../viewer/viewerApp.js';
@@ -355,7 +356,7 @@ export function renderLandingPage(root, onOpenEditor) {
 
             <div class="cs-hero-stage">
               <div class="cs-hero-media-frame">
-                <img src="/images/showcase/hero-cards.png" alt="Celebration Studio interactive 3D celebration cards" class="cs-hero-media-img" />
+                <img src="/images/showcase/hero-cards.webp" alt="Celebration Studio interactive 3D celebration cards" class="cs-hero-media-img" />
               </div>
 
               <div class="cs-hero-callout">
@@ -578,7 +579,7 @@ export function renderLandingPage(root, onOpenEditor) {
 
               <div class="cs-lime-visual">
                 <div class="cs-lime-photo-frame">
-                  <img src="/images/showcase/soundtrack-player.png" alt="Interactive mixtape soundtrack player on phone" loading="lazy" />
+                  <img src="/images/showcase/soundtrack-player.webp" alt="Interactive mixtape soundtrack player on phone" loading="lazy" />
                 </div>
               </div>
             </div>
@@ -694,6 +695,10 @@ export function renderLandingPage(root, onOpenEditor) {
               <span>Secured by Razorpay</span>
             </span>
             <a href="#themes">Browse ${templateCount} Themes</a>
+            <a href="/terms">Terms</a>
+            <a href="/privacy">Privacy</a>
+            <a href="/refunds">Refund Policy</a>
+            <a href="/contact">Contact</a>
             <a href="#dev-dashboard" class="cs-dev-portal-link" title="Developer Payment Console">
               <i data-lucide="terminal"></i>
               <span>Dev Console</span>
@@ -813,6 +818,7 @@ export function renderLandingPage(root, onOpenEditor) {
         if (!tid) return;
         if (navigator.vibrate) navigator.vibrate(12);
         if (action === 'preview') {
+          trackFunnelEvent('template_preview', { templateId: tid });
           renderFullScreenPreview(tid);
         } else if (action === 'add-cart') {
           if (cartStore.hasTemplate(tid)) {

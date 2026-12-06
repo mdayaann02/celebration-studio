@@ -22,6 +22,7 @@ import { installGlobalErrorHandlers, reportError } from './services/errorService
 import { setEditorModeFlag } from './state/studioStore.js';
 import { renderStudioApp } from './studio/builderApp.js';
 import { renderDevDashboard } from './studio/devDashboard.js';
+import { renderLegalPage } from './studio/components/legalPages.js';
 import { renderViewerApp } from './viewer/viewerApp.js';
 
 installGlobalErrorHandlers();
@@ -130,6 +131,20 @@ async function initApp() {
       return;
     }
 
+    // 3.6 Legal / Razorpay compliance pages (/terms, /privacy, /refunds, /contact)
+    const legalKey = pathname.replace(/^\//, '').replace(/\/+$/, '');
+    const legalTarget = ['terms', 'privacy', 'refunds', 'contact'].includes(legalKey)
+      ? legalKey
+      : (['terms', 'privacy', 'refunds', 'contact'].includes(hash) ? hash : null);
+    if (legalTarget) {
+      setEditorModeFlag(false);
+      renderLegalPage(root, legalTarget, () => {
+        window.history.pushState({}, '', '/');
+        initApp();
+      });
+      return;
+    }
+
     // 4. Default route: Celebration Studio Editor
     setEditorModeFlag(true);
     renderStudioApp(root);
@@ -144,6 +159,10 @@ window.addEventListener('hashchange', () => {
   const isRouteHash =
     h === 'dev-dashboard' ||
     h === 'admin' ||
+    h === 'terms' ||
+    h === 'privacy' ||
+    h === 'refunds' ||
+    h === 'contact' ||
     h === 'view' ||
     h === 'recipient' ||
     h.startsWith('site=') ||

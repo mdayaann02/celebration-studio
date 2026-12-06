@@ -1,0 +1,94 @@
+/**
+ * @file src/studio/components/legalPages.js
+ * @description Razorpay-compliant Privacy Policy, Terms & Conditions, Refund Policy, and Contact pages/modals.
+ */
+
+const LEGAL_SECTIONS = {
+  privacy: {
+    title: 'Privacy Policy',
+    updated: 'December 6, 2026',
+    html: `
+      <p><strong>Celebration Studio</strong> ("we", "our", "us") respects your privacy and keeps data collection minimal.</p>
+      <h3>1. Information We Collect</h3>
+      <p>When creating or publishing a digital celebration website, we store the photos, audio selections, custom text, and optional sender/recipient names you explicitly provide so your shared link can render properly.</p>
+      <p>During checkout, optional contact details (name, email, or phone number) and Razorpay order references are used solely for payment verification, receipt tracking, and customer support.</p>
+      <h3>2. Payments &amp; Security</h3>
+      <p>All payments are processed securely by <strong>Razorpay</strong> (UPI, Cards, Netbanking, Wallets). We never see or store your card numbers, CVV, UPI PIN, or bank credentials on our servers.</p>
+      <h3>3. Data Retention &amp; Removal</h3>
+      <p>Published celebration pages remain active for link recipients. To request deletion of an uploaded photo or published celebration link, email us with your link slug or order ID.</p>
+    `
+  },
+  terms: {
+    title: 'Terms & Conditions',
+    updated: 'December 6, 2026',
+    html: `
+      <p>By accessing or purchasing digital celebration micro-websites on <strong>Celebration Studio</strong>, you agree to these Terms &amp; Conditions.</p>
+      <h3>1. Digital Product &amp; Delivery</h3>
+      <p>Celebration Studio provides personalized interactive web experiences ("Celebration Links"). Delivery is <strong>instant and 100% digital</strong>: immediately upon payment verification, your permanent shareable URL is generated for immediate viewing and sharing via WhatsApp or browser.</p>
+      <h3>2. Acceptable Content</h3>
+      <p>You confirm that photos, messages, and media uploaded to your celebration link belong to you or have permission from the featured individuals, and contain no unlawful, abusive, or infringing material.</p>
+      <h3>3. Pricing</h3>
+      <p>Template prices and promotional coupons are displayed in INR prior to payment confirmation inside checkout and may be updated without notice.</p>
+    `
+  },
+  refunds: {
+    title: 'Cancellation & Refund Policy',
+    updated: 'December 6, 2026',
+    html: `
+      <p>Because every Celebration Studio product is an instant, personalized digital website unlocked immediately after payment:</p>
+      <h3>1. Cancellations</h3>
+      <p>Orders cannot be cancelled once a permanent shareable link has been unlocked and delivered.</p>
+      <h3>2. Eligible Refunds (Within 48 Hours)</h3>
+      <p>We gladly process a <strong>100% full refund</strong> within 5–7 business days to your original payment method in the following cases:</p>
+      <ul>
+        <li>Duplicate charges for the same celebration order.</li>
+        <li>Payment debited from your bank/UPI while the shareable link failed to unlock due to a technical error.</li>
+      </ul>
+      <h3>3. Requesting Support</h3>
+      <p>Email <strong>mdayaann02@gmail.com</strong> with your Razorpay Payment/Order ID within 48 hours for rapid resolution.</p>
+    `
+  },
+  contact: {
+    title: 'Contact Us',
+    updated: 'December 6, 2026',
+    html: `
+      <p>Need help with an order, custom domain link, or refund request? Reach the <strong>Celebration Studio</strong> support desk directly:</p>
+      <ul>
+        <li><strong>Business Name:</strong> Celebration Studio</li>
+        <li><strong>Support Email:</strong> <a href="mailto:mdayaann02@gmail.com" style="color:#d9ff4a;">mdayaann02@gmail.com</a></li>
+        <li><strong>Website:</strong> <a href="https://celebration-studio.pages.dev" style="color:#d9ff4a;">https://celebration-studio.pages.dev</a></li>
+        <li><strong>Operating Hours:</strong> Mon–Sun, 10:00 AM – 8:00 PM IST</li>
+      </ul>
+    `
+  }
+};
+
+export function renderLegalPage(root, kind = 'terms', onBack = () => { window.location.href = '/'; }) {
+  const sec = LEGAL_SECTIONS[kind] || LEGAL_SECTIONS.terms;
+  root.innerHTML = `
+    <div style="min-height:100vh; background:#0d0d0b; color:#f6f1e6; font-family:'Plus Jakarta Sans',system-ui,sans-serif; padding:32px 20px 64px;">
+      <div style="max-width:740px; margin:0 auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:28px; flex-wrap:wrap;">
+          <a href="/" id="legalBackBtn" style="display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border-radius:999px; background:rgba(255,255,255,0.08); color:#f6f1e6; text-decoration:none; font-weight:700; font-size:13.5px; border:1px solid rgba(255,255,255,0.14);">← Back to Celebration Studio</a>
+          <nav style="display:flex; gap:14px; flex-wrap:wrap; font-size:13px;">
+            <a href="/terms" style="color:${kind === 'terms' ? '#d9ff4a' : 'rgba(246,241,230,0.72)'}; text-decoration:none; font-weight:600;">Terms</a>
+            <a href="/privacy" style="color:${kind === 'privacy' ? '#d9ff4a' : 'rgba(246,241,230,0.72)'}; text-decoration:none; font-weight:600;">Privacy</a>
+            <a href="/refunds" style="color:${kind === 'refunds' ? '#d9ff4a' : 'rgba(246,241,230,0.72)'}; text-decoration:none; font-weight:600;">Refunds</a>
+            <a href="/contact" style="color:${kind === 'contact' ? '#d9ff4a' : 'rgba(246,241,230,0.72)'}; text-decoration:none; font-weight:600;">Contact</a>
+          </nav>
+        </div>
+
+        <article style="background:#161613; border:1px solid rgba(255,255,255,0.12); border-radius:24px; padding:28px 26px; line-height:1.7; font-size:15px; color:rgba(246,241,230,0.88);">
+          <div style="font-size:12px; color:#d9ff4a; text-transform:uppercase; letter-spacing:0.08em; font-weight:800; margin-bottom:6px;">Celebration Studio · Legal</div>
+          <h1 style="margin:0 0 6px; font-family:'Fraunces',Georgia,serif; font-size:32px; color:#ffffff;">${sec.title}</h1>
+          <p style="margin:0 0 22px; font-size:12.5px; color:rgba(246,241,230,0.55);">Last updated: ${sec.updated}</p>
+          ${sec.html}
+        </article>
+      </div>
+    </div>
+  `;
+  root.querySelector('#legalBackBtn')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    onBack();
+  });
+}

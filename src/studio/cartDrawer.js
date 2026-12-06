@@ -22,6 +22,7 @@ import {
   setPendingCoupon
 } from '../services/paymentService.js';
 import { publishSiteToServer, encodeSiteToUrl, getOccasionWhatsAppMessage } from '../services/shareService.js';
+import { trackFunnelEvent } from '../services/analyticsService.js';
 import { renderStudioIcons } from './icons.js';
 
 const esc = (v) => String(v ?? '')
@@ -342,6 +343,7 @@ export async function openCartDrawer(options = {}) {
     overlay.querySelector('#btnCartCheckout')?.addEventListener('click', async () => {
       const btn = overlay.querySelector('#btnCartCheckout');
       if (btn) btn.disabled = true;
+      trackFunnelEvent('checkout_open', { itemsCount: items.length, coupon: activeCoupon || null });
       statusMsg = 'Creating secure checkout order...';
       statusErr = false;
 
@@ -410,6 +412,7 @@ export async function openCartDrawer(options = {}) {
                 razorpay_signature: resp.razorpay_signature
               });
               if (verified.unlockToken) {
+                trackFunnelEvent('payment_success', { itemsCount: items.length, orderId: resp.razorpay_order_id });
                 await finalizeCartPublish(verified.unlockToken);
               }
             } catch (verErr) {
