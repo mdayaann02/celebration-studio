@@ -1,39 +1,9 @@
 {
-  "buildCommand": "vite build",
-  "outputDirectory": "dist",
-  "framework": "vite",
-  "rewrites": [
+  "redirects": [
     {
-      "source": "/uploads/(.*)",
-      "destination": "http://155.248.255.29:3000/uploads/$1"
-    },
-    {
-      "source": "/api/upload-chunk",
-      "destination": "http://155.248.255.29:3000/api/upload-chunk"
-    },
-    {
-      "source": "/api/museum/(.*)",
-      "destination": "http://155.248.255.29:3000/api/museum/$1"
-    },
-    {
-      "source": "/api/create-order",
-      "destination": "/api/payments?route=create-order"
-    },
-    {
-      "source": "/api/verify-payment",
-      "destination": "/api/payments?route=verify"
-    },
-    {
-      "source": "/api/payments/(.*)",
-      "destination": "/api/payments?route=$1"
-    },
-    {
-      "source": "/api/admin/(.*)",
-      "destination": "/api/admin?route=$1"
-    },
-    {
-      "source": "/((?!api/).*)",
-      "destination": "/index.html"
+      "source": "/(.*)",
+      "destination": "https://celebration-studio.pages.dev/$1",
+      "permanent": true
     }
   ]
 }
