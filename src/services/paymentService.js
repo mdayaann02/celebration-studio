@@ -5,10 +5,12 @@
  */
 
 import { buildApiUrl } from '../config/env.js';
+import { getAuthHeaders } from './authService.js';
 
 const UNLOCK_STORAGE_KEY = 'cs_unlock_tokens_v1';
 const ADMIN_TOKEN_STORAGE_KEY = 'cs_dev_admin_token_v1';
 const PENDING_COUPON_KEY = 'cs_pending_coupon_v1';
+const PLUS_TOKEN_KEY = 'cs_plus_token_v1';
 
 let razorpayScriptPromise = null;
 
@@ -86,6 +88,77 @@ export function setPendingCoupon(code) {
   }
 }
 
+export function getSavedPlusToken() {
+  try {
+    return localStorage.getItem(PLUS_TOKEN_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function savePlusToken(token) {
+  try {
+    if (token) localStorage.setItem(PLUS_TOKEN_KEY, String(token));
+  } catch {
+    // ignore
+  }
+}
+
+export function clearPlusToken() {
+  try {
+    localStorage.removeItem(PLUS_TOKEN_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+export async function fetchPlusPlans() {
+  const res = await fetch(buildApiUrl('/api/plus/plans'));
+  const json = await res.json();
+  if (!res.ok || !json.success) {
+    throw new Error(json.error || 'Failed to load Plus plans');
+  }
+  return json;
+}
+
+export async function fetchPlusStatus(lookup = {}) {
+  try {
+    const res = await fetch(buildApiUrl('/api/plus/status'), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeaders(),
+        ...(getSavedPlusToken() ? { 'x-plus-token': getSavedPlusToken() } : {})
+      },
+      body: JSON.stringify({
+        ...lookup,
+        plusToken: lookup.plusToken || getSavedPlusToken()
+      })
+    });
+    const json = await res.json();
+    if (json?.plusToken) savePlusToken(json.plusToken);
+    return json;
+  } catch {
+    return { active: false };
+  }
+}
+
+export async function createPlusOrder(payload) {
+  const res = await fetch(buildApiUrl('/api/plus/create-order'), {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...getAuthHeaders()
+    },
+    body: JSON.stringify(payload)
+  });
+  const json = await res.json();
+  if (!res.ok || !json.success) {
+    throw new Error(json.error || 'Unable to start Plus payment');
+  }
+  return json;
+}
+
 export async function fetchPaymentConfig() {
   try {
     const res = await fetch(buildApiUrl('/api/payments/config'));
@@ -96,11 +169,16 @@ export async function fetchPaymentConfig() {
   }
 }
 
-export async function fetchPaymentQuote(templateId, couponCode = '') {
+export async function fetchPaymentQuote(templateId, couponCode = '', extra = {}) {
+  const plusToken = extra.plusToken || getSavedPlusToken();
   const res = await fetch(buildApiUrl('/api/payments/quote'), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ templateId, couponCode })
+    headers: {
+      'Content-Type': 'application/json',
+      ...getAuthHeaders(),
+      ...(plusToken ? { 'x-plus-token': plusToken } : {})
+    },
+    body: JSON.stringify({ templateId, couponCode, ...extra, plusToken })
   });
   const json = await res.json();
   if (!res.ok || !json.success) {
@@ -166,15 +244,21 @@ export function getTemplatePricingDisplay(templateId, paymentConfig) {
 }
 
 export async function createPaymentOrder(payload) {
+  const plusToken = payload.plusToken || getSavedPlusToken();
   const res = await fetch(buildApiUrl('/api/payments/create-order'), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    headers: {
+      'Content-Type': 'application/json',
+      ...getAuthHeaders(),
+      ...(plusToken ? { 'x-plus-token': plusToken } : {})
+    },
+    body: JSON.stringify({ ...payload, plusToken })
   });
   const json = await res.json();
   if (!res.ok || !json.success) {
     throw new Error(json.error || 'Unable to create Razorpay order');
   }
+  if (json.plusToken) savePlusToken(json.plusToken);
   return json;
 }
 
@@ -188,6 +272,7 @@ export async function verifyPaymentOrder(payload) {
   if (!res.ok || !json.success) {
     throw new Error(json.error || 'Payment verification failed');
   }
+  if (json.plusToken) savePlusToken(json.plusToken);
   return json;
 }
 
@@ -199,6 +284,7 @@ export async function checkUpiOrderStatus(orderId) {
   if (!res.ok || !json.success) {
     throw new Error(json.error || 'Unable to verify UPI payment status');
   }
+  if (json.plusToken) savePlusToken(json.plusToken);
   return json;
 }
 

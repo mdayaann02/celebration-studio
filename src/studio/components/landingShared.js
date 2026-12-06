@@ -169,6 +169,7 @@ export function renderLandingFooter() {
             <i data-lucide="shield-check"></i>
             <span>Secured by Razorpay</span>
           </span>
+          <a href="/plus" data-spa-nav="/plus" style="color:#ffd37d; font-weight:700;">Studio Plus ✨</a>
           <a href="/terms" data-spa-nav="/terms">Terms</a>
           <a href="/privacy" data-spa-nav="/privacy">Privacy</a>
           <a href="/refunds" data-spa-nav="/refunds">Refund Policy</a>

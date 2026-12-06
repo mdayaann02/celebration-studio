@@ -25,6 +25,7 @@ import { renderStudioApp } from './studio/builderApp.js';
 import { renderDevDashboard } from './studio/devDashboard.js';
 import { renderLegalPage } from './studio/components/legalPages.js';
 import { renderSeoLandingPage } from './studio/components/seoLandingPages.js';
+import { renderPlusPage } from './studio/plusPage.js';
 import { renderViewerApp } from './viewer/viewerApp.js';
 import { initGoogleAnalytics, trackPageView } from './services/analyticsService.js';
 import { SITE_ORIGIN, getSeoRoute, normalizeRoutePath } from '../shared/seoRoutes.js';
@@ -170,6 +171,25 @@ async function initApp() {
       return;
     }
 
+    // 3.65 Celebration Studio Plus membership page (/plus, #plus, ?view=plus)
+    const isPlusRoute =
+      pathname.replace(/\/+$/, '') === '/plus' ||
+      hash === 'plus' ||
+      searchParams.get('view') === 'plus';
+
+    if (isPlusRoute) {
+      setEditorModeFlag(true);
+      applyClientSeoHead(getSeoRoute('/plus'));
+      await renderPlusPage(root, {
+        onNavigate: navigateTo,
+        onOpenEditor: () => {
+          window.history.pushState({}, '', '/?edit=true');
+          renderStudioApp(root, { onNavigate: navigateTo });
+        }
+      });
+      return;
+    }
+
     // 3.7 Dedicated SEO landing pages (/happy-birthday-website, /wishing-website, etc.)
     const seoRoute = getSeoRoute(pathname);
     if (seoRoute && seoRoute.kind === 'seo-landing') {
@@ -214,6 +234,7 @@ window.addEventListener('hashchange', () => {
     h === 'privacy' ||
     h === 'refunds' ||
     h === 'contact' ||
+    h === 'plus' ||
     h === 'view' ||
     h === 'recipient' ||
     h.startsWith('site=') ||

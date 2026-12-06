@@ -60,7 +60,18 @@ authRouter.get('/api/auth/me', (req, res) => {
       createdAt: o.createdAt
     }));
 
-  return res.json({ success: true, user, sites, orders });
+  const membership = paymentService.getActiveMembership({
+    userId: user.id,
+    email: user.email
+  });
+
+  return res.json({
+    success: true,
+    user,
+    sites,
+    orders,
+    plus: paymentService.formatMembershipStatus(membership)
+  });
 });
 
 authRouter.post('/api/auth/logout', (_req, res) => {

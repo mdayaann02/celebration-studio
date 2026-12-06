@@ -93,10 +93,14 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
           <nav class="cs-nav-links" aria-label="Primary sections">
             <a href="#themes">Gifts</a>
             <a href="#how">How it works</a>
+            <a href="/plus" data-spa-nav="/plus" class="cs-nav-plus-link">Plus <span class="cs-nav-new-pill">NEW</span></a>
             <a href="#faq">Help</a>
           </nav>
 
           <div class="cs-nav-cta-group" style="display:flex; align-items:center; gap:8px;">
+            <a href="/plus" data-spa-nav="/plus" class="cs-nav-cart-btn" aria-label="Celebration Studio Plus" style="text-decoration:none; border-color:rgba(255,196,107,0.4); color:#ffd37d;">
+              <span>✦ Plus</span>
+            </a>
             <button type="button" class="cs-nav-cart-btn" id="btnNavAuth" aria-label="Account or Sign In">
               <i data-lucide="user"></i>
               <span class="hide-mobile" id="navAuthLabel">${esc(formatAuthNavLabel(getAuthState().user))}</span>

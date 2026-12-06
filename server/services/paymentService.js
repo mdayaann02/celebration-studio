@@ -15,6 +15,48 @@ import { siteRepository } from './siteRepository.js';
 import { userAuthService } from './userAuthService.js';
 import { getFunnelCounts } from '../routes/healthRoutes.js';
 
+const PLUS_PLANS = {
+  plus: {
+    id: 'plus',
+    name: 'Celebration Plus',
+    shortName: 'Studio Plus',
+    priceInr: 99,
+    monthlyEquivInr: 8.25,
+    durationDays: 365,
+    discountPercent: 50,
+    maxDiscountPerGiftInr: 100,
+    totalDiscountedGifts: 12,
+    freeGiftsPerMonth: 0,
+    badge: 'Most people pick this',
+    tagline: 'Half price on your gifts, all year.'
+  },
+  plus_unlimited: {
+    id: 'plus_unlimited',
+    name: 'Celebration Plus Unlimited',
+    shortName: 'Plus Unlimited',
+    priceInr: 999,
+    monthlyEquivInr: 83.25,
+    durationDays: 365,
+    discountPercent: 50,
+    maxDiscountPerGiftInr: 100,
+    totalDiscountedGifts: 12,
+    freeGiftsPerMonth: 3,
+    badge: 'Best value for gift lovers',
+    tagline: 'Your gifts, free every month.'
+  }
+};
+
+const normalizeEmail = (v) => String(v || '').trim().toLowerCase();
+const normalizePhone = (v) => {
+  const digits = String(v || '').replace(/\D/g, '');
+  if (digits.length >= 10) return digits.slice(-10);
+  return digits;
+};
+const currentMonthKey = () => {
+  const d = new Date();
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+};
+
 const GATEWAY_DEFINITIONS = [
   { id: 'upi_gateway', label: 'UPI Gateway (Self-Hosted)' },
   { id: 'razorpay', label: 'Razorpay Official' },
@@ -119,7 +161,8 @@ class PaymentService {
     this.config = null;
     this.db = {
       orders: [],
-      logs: []
+      logs: [],
+      plusMemberships: []
     };
     this.writeQueue = Promise.resolve();
   }
@@ -154,7 +197,8 @@ class PaymentService {
         const parsed = JSON.parse(fs.readFileSync(paymentsDbFile, 'utf-8') || '{}');
         this.db = {
           orders: Array.isArray(parsed.orders) ? parsed.orders : [],
-          logs: Array.isArray(parsed.logs) ? parsed.logs : []
+          logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+          plusMemberships: Array.isArray(parsed.plusMemberships) ? parsed.plusMemberships : []
         };
       } catch (err) {
         console.warn('[PaymentService] Failed parsing payments.json:', err.message);
@@ -303,24 +347,317 @@ class PaymentService {
     return { discountInr, appliedCoupon, couponError };
   }
 
-  calculatePrice(rawTemplateId, couponCode = '') {
+  getPlusPlans() {
+    return Object.values(PLUS_PLANS);
+  }
+
+  signPlusToken(membership) {
+    this.init();
+    const payload = {
+      type: 'cs_plus_pass',
+      membershipId: membership.membershipId,
+      planId: membership.planId,
+      expiresAt: membership.expiresAt
+    };
+    const data = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+    const sig = crypto
+      .createHmac('sha256', this.config.unlockTokenSecret)
+      .update(data)
+      .digest('base64url');
+    return `${data}.${sig}`;
+  }
+
+  verifyPlusToken(token) {
+    this.init();
+    if (!token || typeof token !== 'string' || !token.includes('.')) return null;
+    const [data, sig] = token.split('.');
+    const expected = crypto
+      .createHmac('sha256', this.config.unlockTokenSecret)
+      .update(data)
+      .digest('base64url');
+    if (!timingSafeHexEqual(sig, expected)) return null;
+    try {
+      const parsed = JSON.parse(Buffer.from(data, 'base64url').toString('utf8'));
+      if (parsed.type !== 'cs_plus_pass' || !parsed.membershipId) return null;
+      return parsed;
+    } catch {
+      return null;
+    }
+  }
+
+  getActiveMembership({ userId = '', email = '', phone = '', plusToken = '' } = {}) {
+    this.init();
+    const now = Date.now();
+    const list = (this.db.plusMemberships || []).filter(
+      (m) => m.status === 'active' && new Date(m.expiresAt).getTime() > now
+    );
+    if (!list.length) return null;
+
+    if (plusToken) {
+      const parsed = this.verifyPlusToken(plusToken);
+      if (parsed) {
+        const hit = list.find((m) => m.membershipId === parsed.membershipId);
+        if (hit) return hit;
+      }
+    }
+
+    const uid = String(userId || '').trim();
+    const em = normalizeEmail(email);
+    const ph = normalizePhone(phone);
+
+    if (uid) {
+      const hit = list.find((m) => m.userId && m.userId === uid);
+      if (hit) return hit;
+    }
+    if (em) {
+      const hit = list.find((m) => m.email && normalizeEmail(m.email) === em);
+      if (hit) return hit;
+    }
+    if (ph && ph.length === 10) {
+      const hit = list.find((m) => m.phone && normalizePhone(m.phone) === ph);
+      if (hit) return hit;
+    }
+    return null;
+  }
+
+  formatMembershipStatus(m) {
+    if (!m) return { active: false };
+    const plan = PLUS_PLANS[m.planId] || PLUS_PLANS.plus;
+    const month = currentMonthKey();
+    const usedFreeThisMonth = Number(m.freeCreditsByMonth?.[month] || 0);
+    const freeRemainingThisMonth = Math.max(0, (plan.freeGiftsPerMonth || 0) - usedFreeThisMonth);
+    const usedHalfOff = Number(m.discountedGiftsUsed || 0);
+    const halfOffRemaining = Math.max(0, (plan.totalDiscountedGifts || 12) - usedHalfOff);
+    const daysLeft = Math.max(0, Math.ceil((new Date(m.expiresAt).getTime() - Date.now()) / 86400000));
+    return {
+      active: true,
+      membershipId: m.membershipId,
+      planId: m.planId,
+      planName: plan.name,
+      shortName: plan.shortName,
+      name: m.name || '',
+      email: m.email || '',
+      phone: m.phone || '',
+      purchasedAt: m.purchasedAt,
+      expiresAt: m.expiresAt,
+      daysLeft,
+      freePerMonth: plan.freeGiftsPerMonth || 0,
+      freeRemainingThisMonth,
+      halfOffRemaining,
+      totalHalfOff: plan.totalDiscountedGifts || 12,
+      plusToken: this.signPlusToken(m)
+    };
+  }
+
+  computeMembershipBenefitForAmount(membership, baseAmountInr) {
+    if (!membership || baseAmountInr <= 0) return { discountInr: 0, benefitType: null };
+    const status = this.formatMembershipStatus(membership);
+    if (status.freeRemainingThisMonth > 0) {
+      return { discountInr: baseAmountInr, benefitType: 'free_credit' };
+    }
+    if (status.halfOffRemaining > 0) {
+      return { discountInr: Math.min(100, Math.round(baseAmountInr * 0.5)), benefitType: 'half_off' };
+    }
+    return { discountInr: 0, benefitType: null };
+  }
+
+  calculatePrice(rawTemplateId, couponCode = '', opts = {}) {
+    if (rawTemplateId === 'plus_plan' || rawTemplateId === 'plus_unlimited_plan') {
+      const plan = rawTemplateId === 'plus_unlimited_plan' ? PLUS_PLANS.plus_unlimited : PLUS_PLANS.plus;
+      return {
+        templateId: rawTemplateId,
+        purchaseType: 'plus_plan',
+        planId: plan.id,
+        mrpInr: plan.id === 'plus' ? 499 : 2499,
+        offPercent: plan.id === 'plus' ? 80 : 60,
+        baseAmountInr: plan.priceInr,
+        bundleDiscountInr: 0,
+        plusPlanFeeInr: 0,
+        plusDiscountInr: 0,
+        discountInr: 0,
+        finalAmountInr: plan.priceInr,
+        finalAmountPaise: plan.priceInr * 100,
+        appliedCoupon: null,
+        couponError: null,
+        appliedPlus: null,
+        isFree: false
+      };
+    }
+
     const item = this.getItemPricing(rawTemplateId);
     const baseAmountInr = item.salePriceInr;
-    const { discountInr, appliedCoupon, couponError } = this.applyCouponToAmount(baseAmountInr, couponCode);
-    const finalAmountInr = Math.max(0, baseAmountInr - discountInr);
+    const couponRes = this.applyCouponToAmount(baseAmountInr, couponCode);
+    const membership = opts.membership || this.getActiveMembership(opts);
+    const includePlus = PLUS_PLANS[opts.includePlusPlan] && !membership ? PLUS_PLANS[opts.includePlusPlan] : null;
+
+    if (includePlus) {
+      const plusDiscountInr = includePlus.freeGiftsPerMonth > 0
+        ? baseAmountInr
+        : Math.min(100, Math.round(baseAmountInr * 0.5));
+      const giftNetInr = Math.max(0, baseAmountInr - plusDiscountInr);
+      const finalAmountInr = giftNetInr + includePlus.priceInr;
+      return {
+        templateId: item.templateId,
+        mrpInr: item.mrpInr,
+        offPercent: item.offPercent,
+        baseAmountInr,
+        bundleDiscountInr: 0,
+        plusPlanFeeInr: includePlus.priceInr,
+        plusPlanId: includePlus.id,
+        plusPlanName: includePlus.name,
+        plusDiscountInr,
+        plusBenefitType: includePlus.freeGiftsPerMonth > 0 ? 'free_credit' : 'half_off',
+        discountInr: plusDiscountInr,
+        finalAmountInr,
+        finalAmountPaise: Math.round(finalAmountInr * 100),
+        appliedCoupon: null,
+        couponError: null,
+        appliedPlus: {
+          planId: includePlus.id,
+          planName: includePlus.name,
+          benefitType: includePlus.freeGiftsPerMonth > 0 ? 'free_credit' : 'half_off',
+          discountInr: plusDiscountInr,
+          feeInr: includePlus.priceInr
+        },
+        isFree: finalAmountInr <= 0
+      };
+    }
+
+    const plusBenefit = this.computeMembershipBenefitForAmount(membership, baseAmountInr);
+    const usePlus = Boolean(membership && plusBenefit.discountInr > 0 && plusBenefit.discountInr >= couponRes.discountInr);
+
+    if (usePlus) {
+      const finalAmountInr = Math.max(0, baseAmountInr - plusBenefit.discountInr);
+      const st = this.formatMembershipStatus(membership);
+      return {
+        templateId: item.templateId,
+        mrpInr: item.mrpInr,
+        offPercent: item.offPercent,
+        baseAmountInr,
+        bundleDiscountInr: 0,
+        plusPlanFeeInr: 0,
+        plusDiscountInr: plusBenefit.discountInr,
+        plusMembershipId: membership.membershipId,
+        plusBenefitType: plusBenefit.benefitType,
+        discountInr: plusBenefit.discountInr,
+        finalAmountInr,
+        finalAmountPaise: Math.round(finalAmountInr * 100),
+        appliedCoupon: null,
+        couponError: null,
+        appliedPlus: {
+          membershipId: membership.membershipId,
+          planId: st.planId,
+          planName: st.planName,
+          benefitType: plusBenefit.benefitType,
+          discountInr: plusBenefit.discountInr,
+          freeRemainingThisMonth: st.freeRemainingThisMonth,
+          halfOffRemaining: st.halfOffRemaining
+        },
+        isFree: finalAmountInr <= 0
+      };
+    }
+
+    const finalAmountInr = Math.max(0, baseAmountInr - couponRes.discountInr);
     return {
       templateId: item.templateId,
       mrpInr: item.mrpInr,
       offPercent: item.offPercent,
       baseAmountInr,
       bundleDiscountInr: 0,
-      discountInr,
+      plusPlanFeeInr: 0,
+      plusDiscountInr: 0,
+      discountInr: couponRes.discountInr,
       finalAmountInr,
       finalAmountPaise: Math.round(finalAmountInr * 100),
-      appliedCoupon,
-      couponError,
+      appliedCoupon: couponRes.appliedCoupon,
+      couponError: couponRes.couponError,
+      appliedPlus: null,
       isFree: finalAmountInr <= 0
     };
+  }
+
+  async fulfillPlusForOrder(order) {
+    this.init();
+    if (!order) return { membership: null, plusToken: null };
+    const month = currentMonthKey();
+
+    if (order.purchaseType === 'plus_plan' || order.templateId === 'plus_plan' || order.templateId === 'plus_unlimited_plan') {
+      const existing = (this.db.plusMemberships || []).find((m) => m.orderId === order.orderId);
+      if (existing) {
+        return { membership: existing, plusToken: this.signPlusToken(existing) };
+      }
+      const planId = order.plusPlanId || (order.templateId === 'plus_unlimited_plan' ? 'plus_unlimited' : 'plus');
+      const now = new Date();
+      const expires = new Date(now.getTime() + 365 * 86400000);
+      const membership = {
+        membershipId: `plus_${crypto.randomBytes(6).toString('hex')}`,
+        planId,
+        orderId: order.orderId,
+        userId: order.ownerUserId || '',
+        name: order.customerName || '',
+        email: normalizeEmail(order.customerEmail),
+        phone: normalizePhone(order.customerPhone),
+        amountPaidInr: order.amountInr || PLUS_PLANS[planId]?.priceInr || 99,
+        purchasedAt: now.toISOString(),
+        expiresAt: expires.toISOString(),
+        status: 'active',
+        freeCreditsByMonth: {},
+        discountedGiftsUsed: 0
+      };
+      this.db.plusMemberships = this.db.plusMemberships || [];
+      this.db.plusMemberships.unshift(membership);
+      order.activatedMembershipId = membership.membershipId;
+      this.addLog('plus_activated', `Activated ${planId} for ${membership.email || membership.phone || membership.membershipId}`, { orderId: order.orderId, membershipId: membership.membershipId });
+      return { membership, plusToken: this.signPlusToken(membership) };
+    }
+
+    if (order.includePlusPlan && PLUS_PLANS[order.includePlusPlan]) {
+      const existing = (this.db.plusMemberships || []).find((m) => m.orderId === order.orderId);
+      if (existing) {
+        return { membership: existing, plusToken: this.signPlusToken(existing) };
+      }
+      const planId = order.includePlusPlan;
+      const now = new Date();
+      const expires = new Date(now.getTime() + 365 * 86400000);
+      const isFreeCred = PLUS_PLANS[planId].freeGiftsPerMonth > 0;
+      const membership = {
+        membershipId: `plus_${crypto.randomBytes(6).toString('hex')}`,
+        planId,
+        orderId: order.orderId,
+        userId: order.ownerUserId || '',
+        name: order.customerName || '',
+        email: normalizeEmail(order.customerEmail),
+        phone: normalizePhone(order.customerPhone),
+        amountPaidInr: PLUS_PLANS[planId].priceInr,
+        purchasedAt: now.toISOString(),
+        expiresAt: expires.toISOString(),
+        status: 'active',
+        freeCreditsByMonth: isFreeCred ? { [month]: 1 } : {},
+        discountedGiftsUsed: isFreeCred ? 0 : 1
+      };
+      this.db.plusMemberships = this.db.plusMemberships || [];
+      this.db.plusMemberships.unshift(membership);
+      order.activatedMembershipId = membership.membershipId;
+      order.plusUsageRecorded = true;
+      this.addLog('plus_activated_checkout', `Activated ${planId} at checkout for ${membership.email || membership.phone || membership.membershipId}`, { orderId: order.orderId, membershipId: membership.membershipId });
+      return { membership, plusToken: this.signPlusToken(membership) };
+    }
+
+    if (order.plusMembershipId && order.plusBenefitType && !order.plusUsageRecorded) {
+      const m = (this.db.plusMemberships || []).find((item) => item.membershipId === order.plusMembershipId);
+      if (m) {
+        if (order.plusBenefitType === 'free_credit') {
+          m.freeCreditsByMonth = m.freeCreditsByMonth || {};
+          m.freeCreditsByMonth[month] = Number(m.freeCreditsByMonth[month] || 0) + 1;
+        } else if (order.plusBenefitType === 'half_off') {
+          m.discountedGiftsUsed = Number(m.discountedGiftsUsed || 0) + 1;
+        }
+        order.plusUsageRecorded = true;
+        return { membership: m, plusToken: this.signPlusToken(m) };
+      }
+    }
+
+    return { membership: null, plusToken: null };
   }
 
   calculateCartPrice(rawItems = [], couponCode = '') {
@@ -418,7 +755,10 @@ class PaymentService {
     customerName = '',
     customerEmail = '',
     customerPhone = '',
-    couponCode = ''
+    couponCode = '',
+    includePlusPlan = '',
+    plusToken = '',
+    ownerUserId = ''
   }) {
     this.init();
     const isDirectAmount = amount !== undefined && !templateId && (!Array.isArray(items) || items.length === 0);
@@ -428,6 +768,14 @@ class PaymentService {
         throw Object.assign(new Error('Minimum amount is 100 paise (₹1).'), { statusCode: 400 });
       }
     }
+
+    const plusCtx = {
+      userId: ownerUserId,
+      email: customerEmail,
+      phone: customerPhone,
+      plusToken,
+      includePlusPlan
+    };
 
     const isCartOrder = Array.isArray(items) && items.length > 0;
     const pricing = isDirectAmount
@@ -442,7 +790,15 @@ class PaymentService {
         }
       : (isCartOrder
           ? this.calculateCartPrice(items, couponCode)
-          : this.calculatePrice(templateId, couponCode));
+          : this.calculatePrice(templateId, couponCode, plusCtx));
+    const plusOrderFields = {
+      ownerUserId,
+      purchaseType: pricing.purchaseType || 'gift',
+      plusPlanId: pricing.plusPlanId || pricing.planId || null,
+      includePlusPlan: pricing.appliedPlus?.feeInr ? pricing.plusPlanId : '',
+      plusMembershipId: pricing.plusMembershipId || null,
+      plusBenefitType: pricing.plusBenefitType || null
+    };
     const primaryTemplateId = isCartOrder
       ? (pricing.templateIds[0] || 'cart_bundle')
       : pricing.templateId;
@@ -477,7 +833,7 @@ class PaymentService {
         orderId,
         paymentId,
         receipt,
-        mode: pricing.appliedCoupon ? 'coupon_free' : 'free',
+        mode: pricing.plusBenefitType ? `plus_${pricing.plusBenefitType}` : (pricing.appliedCoupon ? 'coupon_free' : 'free'),
         templateId: primaryTemplateId,
         itemsCount: isCartOrder ? items.length : 1,
         items: isCartOrder ? pricing.items : undefined,
@@ -485,6 +841,7 @@ class PaymentService {
         customerName,
         customerEmail,
         customerPhone,
+        ...plusOrderFields,
         baseAmountInr: pricing.baseAmountInr,
         discountInr: pricing.discountInr,
         amountInr: 0,
@@ -496,6 +853,7 @@ class PaymentService {
         createdAt: now,
         paidAt: now
       };
+      const plusFulfilled = await this.fulfillPlusForOrder(orderRecord);
       this.db.orders.unshift(orderRecord);
       this.addLog('order_free_unlock', `Free unlock issued for ${primaryTemplateId}`, { orderId, couponCode: orderRecord.couponCode });
       await this.persistDb();
@@ -503,6 +861,8 @@ class PaymentService {
       return {
         freeUnlock: true,
         unlockToken,
+        plusToken: plusFulfilled.plusToken,
+        plusMembership: plusFulfilled.membership ? this.formatMembershipStatus(plusFulfilled.membership) : null,
         order: orderRecord,
         pricing
       };
@@ -574,6 +934,7 @@ class PaymentService {
         customerName,
         customerEmail,
         customerPhone,
+        ...plusOrderFields,
         baseAmountInr: pricing.baseAmountInr,
         discountInr: pricing.discountInr,
         amountInr: pricing.finalAmountInr,
@@ -653,6 +1014,7 @@ class PaymentService {
         customerName,
         customerEmail,
         customerPhone,
+        ...plusOrderFields,
         baseAmountInr: pricing.baseAmountInr,
         discountInr: pricing.discountInr,
         amountInr: pricing.finalAmountInr,
@@ -701,6 +1063,7 @@ class PaymentService {
       customerName,
       customerEmail,
       customerPhone,
+      ...plusOrderFields,
       baseAmountInr: pricing.baseAmountInr,
       discountInr: pricing.discountInr,
       amountInr: pricing.finalAmountInr,
@@ -754,6 +1117,7 @@ class PaymentService {
       : [order.templateId];
 
     if (order.status === 'captured' && order.paymentId) {
+      const plusFulfilled = await this.fulfillPlusForOrder(order);
       const unlockToken = this.signUnlockToken({
         orderId: order.orderId,
         paymentId: order.paymentId,
@@ -762,7 +1126,13 @@ class PaymentService {
         mode: order.mode,
         issuedAt: order.paidAt || new Date().toISOString()
       });
-      return { verified: true, order, unlockToken };
+      return {
+        verified: true,
+        order,
+        unlockToken,
+        plusToken: plusFulfilled.plusToken,
+        plusMembership: plusFulfilled.membership ? this.formatMembershipStatus(plusFulfilled.membership) : null
+      };
     }
 
     const now = new Date().toISOString();
@@ -831,6 +1201,8 @@ class PaymentService {
       }
     }
 
+    const plusFulfilled = await this.fulfillPlusForOrder(order);
+
     const unlockToken = this.signUnlockToken({
       orderId: order.orderId,
       paymentId: order.paymentId,
@@ -847,7 +1219,13 @@ class PaymentService {
     });
     await this.persistDb();
 
-    return { verified: true, order, unlockToken };
+    return {
+      verified: true,
+      order,
+      unlockToken,
+      plusToken: plusFulfilled.plusToken,
+      plusMembership: plusFulfilled.membership ? this.formatMembershipStatus(plusFulfilled.membership) : null
+    };
   }
 
   async checkUpiGatewayOrderStatus(orderIdOrGatewayId) {
@@ -866,6 +1244,7 @@ class PaymentService {
       : [order.templateId];
 
     if (order.status === 'captured') {
+      const plusFulfilled = await this.fulfillPlusForOrder(order);
       const unlockToken = this.signUnlockToken({
         orderId: order.orderId,
         paymentId: order.paymentId || order.gatewayOrderId,
@@ -874,7 +1253,14 @@ class PaymentService {
         mode: order.mode,
         issuedAt: order.paidAt || new Date().toISOString()
       });
-      return { paid: true, status: 'paid', order, unlockToken };
+      return {
+        paid: true,
+        status: 'paid',
+        order,
+        unlockToken,
+        plusToken: plusFulfilled.plusToken,
+        plusMembership: plusFulfilled.membership ? this.formatMembershipStatus(plusFulfilled.membership) : null
+      };
     }
 
     const { baseUrl, apiKey, apiSecret } = this.getActiveUpiGatewayCredentials();
@@ -914,6 +1300,8 @@ class PaymentService {
         }
       }
 
+      const plusFulfilled = await this.fulfillPlusForOrder(order);
+
       const unlockToken = this.signUnlockToken({
         orderId: order.orderId,
         paymentId: order.paymentId,
@@ -930,7 +1318,14 @@ class PaymentService {
       });
       await this.persistDb();
 
-      return { paid: true, status: 'paid', order, unlockToken };
+      return {
+        paid: true,
+        status: 'paid',
+        order,
+        unlockToken,
+        plusToken: plusFulfilled.plusToken,
+        plusMembership: plusFulfilled.membership ? this.formatMembershipStatus(plusFulfilled.membership) : null
+      };
     }
 
     if (remoteStatus === 'expired' || remoteStatus === 'failed') {
@@ -993,6 +1388,7 @@ class PaymentService {
           order.paymentId = payloadData.utr || payloadData.txn_id || order.gatewayOrderId || order.orderId;
           order.method = 'upi';
           order.paidAt = order.paidAt || new Date().toISOString();
+          await this.fulfillPlusForOrder(order);
         } else if ((eventName === 'order.expired' || eventName === 'order.failed') && order.status !== 'captured') {
           order.status = 'failed';
           order.errorDescription = `UPI webhook ${eventName}`;
@@ -1031,6 +1427,7 @@ class PaymentService {
         if (eventName === 'payment.captured') {
           order.status = 'captured';
           order.paidAt = order.paidAt || new Date().toISOString();
+          await this.fulfillPlusForOrder(order);
         } else if (eventName === 'payment.failed') {
           order.status = 'failed';
           order.errorDescription = paymentEntity.error_description || 'Payment failed';
@@ -1147,9 +1544,12 @@ class PaymentService {
         capturedCount: capturedOrders.length,
         failedCount: orders.filter((o) => o.status === 'failed').length,
         refundedCount: orders.filter((o) => o.status === 'refunded' || o.status === 'partial_refund').length,
+        plusActiveCount: (this.db.plusMemberships || []).filter((m) => m.status === 'active' && new Date(m.expiresAt).getTime() > Date.now()).length,
+        plusRevenueInr: (this.db.plusMemberships || []).reduce((acc, m) => acc + Number(m.amountPaidInr || 0), 0),
         totalSites: siteRepository.getCount(),
         effectiveMode: this.getEffectiveMode()
       },
+      plusMemberships: (this.db.plusMemberships || []).slice(0, 100),
       analytics: this.computeGatewayAnalytics(),
       config: {
         paywallEnabled: Boolean(this.config.paywallEnabled),

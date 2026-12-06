@@ -184,6 +184,21 @@ export const SEO_ROUTES = {
     ]
   },
 
+  '/plus': {
+    path: '/plus',
+    kind: 'plus',
+    title: 'Celebration Studio Plus — 50% Off Gifts All Year or 3 Free Every Month',
+    description:
+      'Pay once for 12 months of Celebration Studio Plus (₹99) for 50% off every gift link up to ₹100, or Plus Unlimited (₹999) for 3 free gifts every month. No auto-renew.',
+    keywords: 'celebration studio plus, birthday website discount pass, unlimited digital gifts india',
+    h1: 'Celebration Studio Plus — Half Price on Gifts All Year',
+    lead: 'Pay once and for the next 12 months get 50% off every gift link (up to ₹100 off each) or 3 free gifts every month. Zero auto-renew.',
+    faqs: [
+      { q: 'Which gifts does Plus work on?', a: 'Every celebration template on Celebration Studio including 3D Museums, Nikah & Wedding Invites, and Velvet Cinema.' },
+      { q: 'Does Plus auto-renew?', a: 'Never. One payment covers 12 months cleanly with no recurring subscription charges.' }
+    ]
+  },
+
   '/terms': {
     path: '/terms',
     kind: 'legal',
@@ -302,6 +317,7 @@ export function buildSsrFallbackHtml(route) {
     { href: '/wishing-website', label: 'Online Wishing Website' },
     { href: '/birthday-website-for-girlfriend', label: 'Birthday Website for Girlfriend' },
     { href: '/3d-birthday-website', label: '3D Birthday Websites' },
+    { href: '/plus', label: 'Studio Plus' },
     { href: '/terms', label: 'Terms' },
     { href: '/privacy', label: 'Privacy' },
     { href: '/refunds', label: 'Refund Policy' },

@@ -5,10 +5,54 @@
 
 import { Router } from 'express';
 import { paymentService } from '../services/paymentService.js';
+import { userAuthService } from '../services/userAuthService.js';
 import { asyncHandler, createRateLimiter } from '../middleware/errorHandler.js';
 
 export const paymentRouter = Router();
 const paymentLimiter = createRateLimiter();
+
+function resolvePlusContext(req, body = {}) {
+  const user = userAuthService.extractUserFromRequest(req);
+  return {
+    userId: user?.id || '',
+    email: body.customerEmail || body.email || user?.email || '',
+    phone: body.customerPhone || body.phone || '',
+    plusToken: body.plusToken || req.get('x-plus-token') || '',
+    includePlusPlan: body.includePlusPlan || ''
+  };
+}
+
+paymentRouter.get('/api/plus/plans', (_req, res) => {
+  return res.json({
+    success: true,
+    plans: paymentService.getPlusPlans(),
+    ...paymentService.getPublicConfig()
+  });
+});
+
+paymentRouter.post('/api/plus/status', paymentLimiter, (req, res) => {
+  const ctx = resolvePlusContext(req, req.body || {});
+  const membership = paymentService.getActiveMembership(ctx);
+  return res.json({
+    success: true,
+    ...paymentService.formatMembershipStatus(membership)
+  });
+});
+
+paymentRouter.post('/api/plus/create-order', paymentLimiter, asyncHandler(async (req, res) => {
+  const { planId = 'plus', customerName = '', customerEmail = '', customerPhone = '' } = req.body || {};
+  const user = userAuthService.extractUserFromRequest(req);
+  const templateId = planId === 'plus_unlimited' ? 'plus_unlimited_plan' : 'plus_plan';
+  const result = await paymentService.createOrder({
+    templateId,
+    recipientName: planId === 'plus_unlimited' ? 'Celebration Plus Unlimited' : 'Celebration Plus',
+    customerName: customerName || user?.name || '',
+    customerEmail: customerEmail || user?.email || '',
+    customerPhone,
+    ownerUserId: user?.id || ''
+  });
+  return res.json({ success: true, ...result });
+}));
 
 paymentRouter.get('/api/payments/config', (_req, res) => {
   return res.json({
@@ -19,9 +63,10 @@ paymentRouter.get('/api/payments/config', (_req, res) => {
 
 paymentRouter.post('/api/payments/quote', paymentLimiter, (req, res) => {
   const { templateId, items, couponCode } = req.body || {};
+  const ctx = resolvePlusContext(req, req.body || {});
   const quote = Array.isArray(items) && items.length > 0
     ? paymentService.calculateCartPrice(items, couponCode)
-    : paymentService.calculatePrice(templateId, couponCode);
+    : paymentService.calculatePrice(templateId, couponCode, ctx);
   return res.json({
     success: true,
     ...quote,
@@ -41,11 +86,14 @@ paymentRouter.post(['/api/payments/create-order', '/api/create-order'], paymentL
     customerName,
     customerEmail,
     customerPhone,
-    couponCode
+    couponCode,
+    includePlusPlan,
+    plusToken
   } = req.body || {};
   if (!templateId && amount === undefined && (!Array.isArray(items) || items.length === 0)) {
     return res.status(400).json({ success: false, error: 'templateId, items, or amount (in paise) is required' });
   }
+  const user = userAuthService.extractUserFromRequest(req);
   const result = await paymentService.createOrder({
     templateId,
     items,
@@ -55,9 +103,12 @@ paymentRouter.post(['/api/payments/create-order', '/api/create-order'], paymentL
     notes,
     recipientName,
     customerName,
-    customerEmail,
+    customerEmail: customerEmail || user?.email || '',
     customerPhone,
-    couponCode
+    couponCode,
+    includePlusPlan,
+    plusToken: plusToken || req.get('x-plus-token') || '',
+    ownerUserId: user?.id || ''
   });
   return res.json({ success: true, ...result });
 }));

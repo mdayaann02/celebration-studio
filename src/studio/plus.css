@@ -1,0 +1,404 @@
+/* Celebration Studio Plus — Nocturne & Champagne/Lime Membership Pass Styles */
+
+.cs-plus-page {
+  min-height: 100vh;
+  background: radial-gradient(120% 70% at 50% 0%, #241914 0%, #100e0d 45%, #0a0909 100%);
+  color: #f6f1e6;
+  font-family: "Outfit", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  padding-bottom: 64px;
+}
+
+.cs-plus-container {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 20px 18px 0;
+}
+
+.cs-plus-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+}
+
+.cs-plus-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f6f1e6;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cs-plus-lookup-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(217, 255, 74, 0.1);
+  border: 1px solid rgba(217, 255, 74, 0.35);
+  color: #d9ff4a;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cs-plus-hero {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 36px;
+}
+
+.cs-plus-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 196, 107, 0.12);
+  border: 1px solid rgba(255, 196, 107, 0.35);
+  color: #ffd37d;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.cs-plus-title {
+  font-family: "Fraunces", "Bricolage Grotesque", Georgia, serif;
+  font-size: clamp(32px, 6vw, 52px);
+  font-weight: 800;
+  line-height: 1.08;
+  margin: 0 0 14px;
+  color: #fffaf0;
+}
+
+.cs-plus-lead {
+  font-size: clamp(15px, 2.2vw, 18px);
+  color: rgba(246, 241, 230, 0.78);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.cs-plus-active-card {
+  max-width: 760px;
+  margin: 0 auto 28px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(217, 255, 74, 0.14), rgba(22, 163, 74, 0.14));
+  border: 1.5px solid rgba(217, 255, 74, 0.45);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.cs-plus-plans-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 36px;
+}
+
+@media (max-width: 720px) {
+  .cs-plus-plans-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cs-plus-card {
+  position: relative;
+  border-radius: 24px;
+  padding: 26px 22px 24px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.42);
+}
+
+.cs-plus-card.is-featured {
+  background: linear-gradient(160deg, rgba(255, 196, 107, 0.1) 0%, rgba(42, 24, 34, 0.6) 100%);
+  border-color: rgba(255, 196, 107, 0.5);
+}
+
+.cs-plus-card-tag {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  background: rgba(217, 255, 74, 0.16);
+  color: #d9ff4a;
+}
+
+.cs-plus-card.is-featured .cs-plus-card-tag {
+  background: linear-gradient(135deg, #ffcf6b, #ff8a3d);
+  color: #21100a;
+}
+
+.cs-plus-card-name {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 25px;
+  font-weight: 800;
+  margin: 0 0 6px;
+}
+
+.cs-plus-card-sub {
+  font-size: 14px;
+  color: rgba(246, 241, 230, 0.72);
+  margin: 0 0 18px;
+}
+
+.cs-plus-price-block {
+  margin-bottom: 18px;
+}
+
+.cs-plus-price-big {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+  color: #fffaf0;
+}
+
+.cs-plus-price-term {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(246, 241, 230, 0.65);
+}
+
+.cs-plus-price-note {
+  font-size: 12.5px;
+  color: #ffd37d;
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+.cs-plus-perks {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.cs-plus-perks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: rgba(246, 241, 230, 0.9);
+}
+
+.cs-plus-perks i,
+.cs-plus-check {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(34, 197, 94, 0.2);
+  color: #4ade80;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  margin-top: 1px;
+}
+
+.cs-plus-cta {
+  width: 100%;
+  min-height: 50px;
+  border-radius: 999px;
+  border: 0;
+  background: #d9ff4a;
+  color: #10100d;
+  font-size: 15.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.cs-plus-cta:active { transform: scale(0.98); }
+
+.cs-plus-card.is-featured .cs-plus-cta {
+  background: linear-gradient(135deg, #ffd37d 0%, #ff8a3d 100%);
+  color: #21100a;
+}
+
+.cs-plus-cta-hint {
+  text-align: center;
+  font-size: 12px;
+  color: rgba(246, 241, 230, 0.56);
+  margin-top: 8px;
+}
+
+/* Interactive Savings Calculator */
+.cs-plus-calc {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 22px;
+  padding: 24px 22px;
+  margin-bottom: 36px;
+}
+
+.cs-plus-calc-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+@media (max-width: 640px) {
+  .cs-plus-calc-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cs-plus-calc-box {
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* How It Works 3 Steps */
+.cs-plus-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0 38px;
+}
+
+@media (max-width: 720px) {
+  .cs-plus-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cs-plus-step {
+  padding: 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.cs-plus-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(217, 255, 74, 0.16);
+  color: #d9ff4a;
+  font-weight: 800;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+/* FAQs */
+.cs-plus-faqs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 42px;
+}
+
+.cs-plus-faq {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+
+.cs-plus-faq-q {
+  width: 100%;
+  padding: 16px 18px;
+  background: transparent;
+  border: 0;
+  color: #f6f1e6;
+  font-size: 14.5px;
+  font-weight: 700;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.cs-plus-faq-a {
+  padding: 0 18px 16px;
+  font-size: 13.5px;
+  color: rgba(246, 241, 230, 0.74);
+  line-height: 1.55;
+  display: none;
+}
+
+.cs-plus-faq.is-open .cs-plus-faq-a { display: block; }
+
+/* Nav pill + Checkout Upsell Tick Box */
+.cs-nav-plus-link {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 5px;
+}
+
+.cs-nav-new-pill {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffcf6b, #ff8a3d);
+  color: #1c0f08;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  line-height: 1.1;
+}
+
+.cs-plus-checkout-upsell {
+  margin: 10px 0 12px;
+  padding: 12px 13px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 196, 107, 0.36);
+  background: linear-gradient(135deg, rgba(255, 196, 107, 0.1), rgba(255, 138, 61, 0.08));
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.cs-plus-checkout-upsell.is-checked {
+  border-color: #d9ff4a;
+  background: linear-gradient(135deg, rgba(217, 255, 74, 0.12), rgba(255, 196, 107, 0.1));
+}
+
+.cs-plus-active-banner {
+  margin: 8px 0 12px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  border: 1px solid rgba(74, 222, 128, 0.4);
+  background: rgba(34, 197, 94, 0.12);
+  color: #dcfce7;
+  font-size: 12.5px;
+  line-height: 1.45;
+}

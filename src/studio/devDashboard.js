@@ -534,6 +534,10 @@ export function renderDevDashboard(root) {
               <div class="cs-dev-kpi-label">Published Sites</div>
               <div class="cs-dev-kpi-value">${stats.totalSites}</div>
             </div>
+            <div class="cs-dev-kpi">
+              <div class="cs-dev-kpi-label">Studio Plus Passes</div>
+              <div class="cs-dev-kpi-value" style="color:#ffd37d;">${stats.plusActiveCount ?? 0} <span style="font-size:13px; color:rgba(246,241,230,0.5);">· ₹${stats.plusRevenueInr ?? 0}</span></div>
+            </div>
           </div>
 
           <!-- Navigation Tabs -->

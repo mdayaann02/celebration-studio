@@ -10,6 +10,7 @@ import { resolveTemplateId } from '../../shared/templateAliases.js';
 import {
   fetchPaymentConfig,
   fetchPaymentQuote,
+  fetchPlusStatus,
   createPaymentOrder,
   verifyPaymentOrder,
   startUpiGatewayPolling,
@@ -17,6 +18,7 @@ import {
   loadRazorpayCheckoutScript,
   getSavedUnlockToken,
   saveUnlockToken,
+  savePlusToken,
   getPendingCoupon,
   setPendingCoupon
 } from '../services/paymentService.js';
@@ -75,12 +77,17 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
   const basePrice = Number(initialCfg?.templatePrices?.[templateId] ?? initialCfg?.defaultPriceInr ?? 99);
   let activeQuote = {
     baseAmountInr: basePrice,
+    plusPlanFeeInr: 0,
     discountInr: 0,
     finalAmountInr: basePrice,
     appliedCoupon: null,
+    appliedPlus: null,
     isFree: basePrice <= 0
   };
   let activeCouponCode = getPendingCoupon();
+  let includePlusPlan = '';
+  let activePlusMember = null;
+  const instantPlusDisc = Math.min(100, Math.round(basePrice * 0.5));
 
   const overlay = document.createElement('div');
   overlay.id = 'razorpayCheckoutOverlay';
@@ -109,6 +116,10 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
           <span>${esc(tmpl.icon || '✦')} ${esc(tmpl.name)}</span>
           <span id="payBaseAmt">₹${basePrice}</span>
         </div>
+        <div class="cs-pay-summary-row" id="payPlusFeeRow" style="display:none; color:#ffd37d;">
+          <span>✨ Celebration Plus (12 months)</span>
+          <span id="payPlusFeeAmt">+₹99</span>
+        </div>
         <div class="cs-pay-summary-row" id="payDiscountRow" style="display:none; color:#4ade80;">
           <span id="payCouponLabel">Promo Discount</span>
           <span id="payDiscountAmt">-₹0</span>
@@ -118,6 +129,19 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
           <span id="payFinalAmt">₹${basePrice}</span>
         </div>
       </div>
+
+      <div id="csPlusActiveWrap"></div>
+      <label class="cs-plus-checkout-upsell" id="csPlusUpsellLabel">
+        <input type="checkbox" id="chkAddStudioPlus" style="margin-top:3px; accent-color:#d9ff4a;" />
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:13px; font-weight:800; color:#fffaf0;">
+            Add Celebration Plus <span style="color:#ffd37d;">· ₹99 / 12 months</span>
+          </div>
+          <div style="font-size:11.5px; color:rgba(246,241,230,0.75); line-height:1.4; margin-top:2px;">
+            Save <strong>₹${instantPlusDisc} (50% off)</strong> on this gift right away + up to 11 more gifts all year. One payment, no auto-renew.
+          </div>
+        </div>
+      </label>
 
       <div class="cs-pay-field">
         <label for="inpPayCoupon">Promo / VIP Code (Optional)</label>
@@ -201,13 +225,25 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
   const payBtn = overlay.querySelector('#btnProceedRazorpay');
   const payTextEl = overlay.querySelector('#btnPayText');
   const inpCoupon = overlay.querySelector('#inpPayCoupon');
+  const inpPhone = overlay.querySelector('#inpPayPhone');
+  const chkPlus = overlay.querySelector('#chkAddStudioPlus');
+  const upsellLabel = overlay.querySelector('#csPlusUpsellLabel');
+  const plusActiveWrap = overlay.querySelector('#csPlusActiveWrap');
 
   function updateSummaryUI() {
     overlay.querySelector('#payBaseAmt').textContent = `₹${activeQuote.baseAmountInr}`;
+    const feeRow = overlay.querySelector('#payPlusFeeRow');
+    if (feeRow) {
+      feeRow.style.display = activeQuote.plusPlanFeeInr > 0 ? 'flex' : 'none';
+      const feeAmt = overlay.querySelector('#payPlusFeeAmt');
+      if (feeAmt) feeAmt.textContent = `+₹${activeQuote.plusPlanFeeInr}`;
+    }
     const discRow = overlay.querySelector('#payDiscountRow');
     if (activeQuote.discountInr > 0) {
       discRow.style.display = 'flex';
-      overlay.querySelector('#payCouponLabel').textContent = `Coupon (${activeQuote.appliedCoupon?.code || ''})`;
+      overlay.querySelector('#payCouponLabel').textContent = activeQuote.appliedPlus
+        ? `✦ ${activeQuote.appliedPlus.planName || 'Studio Plus'} (${activeQuote.appliedPlus.benefitType === 'free_credit' ? 'Free Monthly Credit' : '50% Off'})`
+        : `Coupon (${activeQuote.appliedCoupon?.code || ''})`;
       overlay.querySelector('#payDiscountAmt').textContent = `-₹${activeQuote.discountInr}`;
     } else {
       discRow.style.display = 'none';
@@ -222,32 +258,77 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
     }
   }
 
-  async function applyCouponCode(rawCode) {
+  async function refreshQuote(rawCode = activeCouponCode) {
     const code = (rawCode || '').trim().toUpperCase();
-    statusEl.classList.remove('is-error');
-    statusEl.textContent = 'Checking coupon...';
+    const contactRaw = inpPhone?.value?.trim() || '';
+    const isEmail = contactRaw.includes('@');
     try {
-      const q = await fetchPaymentQuote(templateId, code);
+      const q = await fetchPaymentQuote(templateId, code, {
+        includePlusPlan,
+        customerEmail: isEmail ? contactRaw : '',
+        customerPhone: !isEmail ? contactRaw : ''
+      });
       activeQuote = q;
-      if (q.couponError) {
+      if (q.couponError && !q.appliedPlus) {
         activeCouponCode = '';
         setPendingCoupon('');
         statusEl.classList.add('is-error');
         statusEl.textContent = q.couponError;
+      } else if (q.appliedPlus) {
+        statusEl.classList.remove('is-error');
+        statusEl.textContent = q.appliedPlus.feeInr
+          ? `✦ Studio Plus added — saving ₹${q.discountInr} on this gift now!`
+          : `✦ Celebration Plus applied — saved ₹${q.discountInr}!`;
       } else if (q.appliedCoupon) {
         activeCouponCode = q.appliedCoupon.code;
         setPendingCoupon(activeCouponCode);
+        statusEl.classList.remove('is-error');
         statusEl.textContent = `✓ ${activeCouponCode} applied — saved ₹${q.discountInr}!`;
-      } else {
+      } else if (code) {
         activeCouponCode = '';
         setPendingCoupon('');
-        statusEl.textContent = 'Enter a coupon code to apply discount.';
       }
       updateSummaryUI();
     } catch (err) {
       statusEl.classList.add('is-error');
       statusEl.textContent = err.message;
     }
+  }
+
+  async function syncPlusBanner() {
+    const contactRaw = inpPhone?.value?.trim() || '';
+    const isEmail = contactRaw.includes('@');
+    const st = await fetchPlusStatus({
+      email: isEmail ? contactRaw : '',
+      phone: !isEmail ? contactRaw : ''
+    });
+    if (st?.active) {
+      activePlusMember = st;
+      includePlusPlan = '';
+      if (upsellLabel) upsellLabel.style.display = 'none';
+      if (plusActiveWrap) {
+        plusActiveWrap.innerHTML = `<div class="cs-plus-active-banner">✦ <strong>${esc(st.planName)} Active</strong> — ${st.freeRemainingThisMonth > 0 ? `${st.freeRemainingThisMonth} free monthly gifts remaining` : `${st.halfOffRemaining}/${st.totalHalfOff} half-off credits remaining`}.</div>`;
+      }
+      await refreshQuote();
+    } else if (!activePlusMember) {
+      if (upsellLabel) upsellLabel.style.display = 'flex';
+      if (plusActiveWrap) plusActiveWrap.innerHTML = '';
+    }
+  }
+
+  chkPlus?.addEventListener('change', () => {
+    includePlusPlan = chkPlus.checked ? 'plus' : '';
+    upsellLabel?.classList.toggle('is-checked', chkPlus.checked);
+    refreshQuote();
+  });
+
+  inpPhone?.addEventListener('blur', () => { syncPlusBanner(); });
+  syncPlusBanner();
+
+  async function applyCouponCode(rawCode) {
+    statusEl.classList.remove('is-error');
+    statusEl.textContent = 'Checking coupon...';
+    await refreshQuote(rawCode);
   }
 
   overlay.querySelector('#btnApplyCoupon')?.addEventListener('click', () => {
@@ -281,11 +362,13 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
         customerName,
         customerEmail: isEmail ? contactRaw : '',
         customerPhone: !isEmail ? contactRaw : '',
-        couponCode: activeCouponCode
+        couponCode: activeCouponCode,
+        includePlusPlan
       });
 
       if (orderRes.freeUnlock && orderRes.unlockToken) {
         saveUnlockToken(templateId, orderRes.unlockToken);
+        if (orderRes.plusToken) savePlusToken(orderRes.plusToken);
         closeModal();
         onUnlocked(templateId, data);
         return;
