@@ -12,6 +12,7 @@ import { validatePaymentVerification, validateWebhookSignature } from 'razorpay/
 import { SERVER_ENV } from '../../config/serverEnv.js';
 import { resolveTemplateId } from '../../shared/templateAliases.js';
 import { siteRepository } from './siteRepository.js';
+import { userAuthService } from './userAuthService.js';
 
 const sha256Hex = (val) => crypto.createHash('sha256').update(String(val ?? '')).digest('hex');
 
@@ -871,6 +872,9 @@ class PaymentService {
           hasWebhookSecret: Boolean(webhookSecret),
           webhookSecretMasked: webhookSecret ? '••••••••••••' : ''
         },
+        auth: {
+          googleClientId: userAuthService.getGoogleClientId()
+        },
         updatedAt: this.config.updatedAt
       },
       coupons: this.config.coupons || [],
@@ -926,6 +930,9 @@ class PaymentService {
     }
     if (typeof patch.newAdminPasscode === 'string' && patch.newAdminPasscode.trim().length >= 6) {
       this.config.adminPasscodeHash = sha256Hex(patch.newAdminPasscode.trim());
+    }
+    if (patch.auth && typeof patch.auth === 'object' && typeof patch.auth.googleClientId === 'string') {
+      await userAuthService.setGoogleClientId(patch.auth.googleClientId);
     }
 
     this.addLog('admin_config_updated', 'Developer updated payment gateway configuration', {

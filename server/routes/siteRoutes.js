@@ -10,6 +10,7 @@ import { SERVER_ENV } from '../../config/serverEnv.js';
 import { resolveTemplateId } from '../../shared/templateAliases.js';
 import { siteRepository } from '../services/siteRepository.js';
 import { paymentService } from '../services/paymentService.js';
+import { userAuthService } from '../services/userAuthService.js';
 import { asyncHandler, createRateLimiter } from '../middleware/errorHandler.js';
 
 export const siteRouter = Router();
@@ -51,7 +52,12 @@ siteRouter.post('/api/sites', writeLimiter, asyncHandler(async (req, res) => {
     customSlug
   });
 
-  await siteRepository.updateSiteMeta(record.slug, paymentMeta);
+  const authUser = userAuthService.extractUserFromRequest(req);
+  await siteRepository.updateSiteMeta(record.slug, {
+    ...paymentMeta,
+    ownerUserId: authUser?.id || null,
+    ownerEmail: authUser?.email || null
+  });
   if (paymentMeta.paymentOrderId) {
     await paymentService.attachSlugToOrder(paymentMeta.paymentOrderId, record.slug);
   }

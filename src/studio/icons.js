@@ -12,7 +12,7 @@ import {
   AlertCircle, PartyPopper, Flame, Link2, MousePointerClick, Star, Clock, HeartHandshake, Quote, BadgeCheck,
   Flower2, CreditCard, Receipt, Ticket, Settings, Activity, TrendingUp, Terminal, Unlock,
   Accessibility, Search, IndianRupee, BadgePercent, Database, Server, LogOut, Ban, AlertTriangle, BarChart3,
-  ShoppingBag, ShoppingCart, Tag, Gift, Percent, Minus
+  ShoppingBag, ShoppingCart, Tag, Gift, Percent, Minus, User
 } from 'lucide';
 
 export const STUDIO_ICONS = {
@@ -26,7 +26,7 @@ export const STUDIO_ICONS = {
   AlertCircle, PartyPopper, Flame, ArrowUpRight, Link2, MousePointerClick, Star, Clock, HeartHandshake, Quote, BadgeCheck,
   Flower2, CreditCard, Receipt, Ticket, Settings, Activity, TrendingUp, Terminal, Unlock,
   Accessibility, Search, IndianRupee, BadgePercent, Database, Server, LogOut, Ban, AlertTriangle, BarChart3,
-  ShoppingBag, ShoppingCart, Tag, Gift, Percent, Minus
+  ShoppingBag, ShoppingCart, Tag, Gift, Percent, Minus, User
 };
 
 export function renderStudioIcons(root = document) {

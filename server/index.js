@@ -11,6 +11,7 @@ import cors from 'cors';
 import { SERVER_ENV } from '../config/serverEnv.js';
 import { siteRepository } from './services/siteRepository.js';
 import { paymentService } from './services/paymentService.js';
+import { userAuthService } from './services/userAuthService.js';
 import { ensureUploadDirectories, startTempUploadCleanup } from './services/uploadService.js';
 import { securityHeaders, errorHandler } from './middleware/errorHandler.js';
 import { healthRouter } from './routes/healthRoutes.js';
@@ -19,11 +20,13 @@ import { mediaRouter } from './routes/mediaRoutes.js';
 import { museumRouter } from './routes/museumRoutes.js';
 import { paymentRouter } from './routes/paymentRoutes.js';
 import { adminRouter } from './routes/adminRoutes.js';
+import { authRouter } from './routes/authRoutes.js';
 import { attachMuseumWebSocket } from './ws/museumSocketServer.js';
 
 ensureUploadDirectories();
 siteRepository.init();
 paymentService.init();
+userAuthService.init();
 startTempUploadCleanup();
 
 const app = express();
@@ -54,6 +57,7 @@ app.use(siteRouter);
 app.use(museumRouter);
 app.use(paymentRouter);
 app.use(adminRouter);
+app.use(authRouter);
 
 // Serve Vite built frontend
 if (fs.existsSync(SERVER_ENV.paths.distDir)) {

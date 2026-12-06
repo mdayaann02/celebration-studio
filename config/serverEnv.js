@@ -57,7 +57,8 @@ export const SERVER_ENV = Object.freeze({
     sitesDbFile: path.join(dataDir, 'sites.json'),
     defaultSiteFile: path.join(dataDir, 'default_site.json'),
     paymentConfigFile: path.join(dataDir, 'payment_config.json'),
-    paymentsDbFile: path.join(dataDir, 'payments.json')
+    paymentsDbFile: path.join(dataDir, 'payments.json'),
+    usersDbFile: path.join(dataDir, 'users.json')
   }),
 
   // Razorpay & Developer Dashboard Auth
@@ -67,6 +68,10 @@ export const SERVER_ENV = Object.freeze({
     webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || ''
   }),
   devAdminKey: process.env.DEV_ADMIN_KEY || 'celebration-dev-2026',
+  auth: Object.freeze({
+    sessionSecret: process.env.USER_AUTH_SECRET || '',
+    googleClientId: process.env.GOOGLE_CLIENT_ID || ''
+  }),
 
   // Upload & payload limits
   limits: Object.freeze({

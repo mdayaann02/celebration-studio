@@ -384,6 +384,10 @@ export function renderDevDashboard(root) {
                 <label>Change Developer Passcode (min 6 chars)</label>
                 <input type="password" id="cfgNewPasscode" class="cs-pay-input" placeholder="Leave blank to keep current passcode" autocomplete="new-password" />
               </div>
+              <div class="cs-pay-field">
+                <label>Google Sign-In OAuth Client ID</label>
+                <input type="text" id="cfgGoogleClientId" class="cs-pay-input" placeholder="xxxxx.apps.googleusercontent.com" value="${esc(config.auth?.googleClientId || '')}" />
+              </div>
             </div>
           </div>
 
@@ -456,6 +460,9 @@ export function renderDevDashboard(root) {
               keyId: panel.querySelector('#cfgKeyId').value.trim(),
               keySecret: panel.querySelector('#cfgKeySecret').value.trim(),
               webhookSecret: panel.querySelector('#cfgWebhookSecret').value.trim()
+            },
+            auth: {
+              googleClientId: panel.querySelector('#cfgGoogleClientId')?.value.trim() || ''
             },
             newAdminPasscode: panel.querySelector('#cfgNewPasscode').value.trim() || undefined
           });

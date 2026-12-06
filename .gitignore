@@ -9,3 +9,4 @@ dist
 uploads/temp
 data/payment_config.json
 data/payments.json
+data/users.json

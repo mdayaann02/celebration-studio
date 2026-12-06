@@ -14,6 +14,8 @@ import { ensurePaidAndOpenShare } from './paymentModal.js';
 import { openCartDrawer } from './cartDrawer.js';
 import { cartStore } from '../state/cartStore.js';
 import { fetchPaymentConfig, getTemplatePricingDisplay } from '../services/paymentService.js';
+import { initAuth, getAuthState, subscribeAuth } from '../services/authService.js';
+import { openAuthModal, formatAuthNavLabel } from './authModal.js';
 import { renderCreatorGuide } from './creatorGuide.js';
 import { renderStudioIcons } from './icons.js';
 import { renderLandingPage } from './components/landingPage.js';
@@ -110,6 +112,10 @@ export function renderStudioApp(root) {
               <button type="button" class="btn-nav-glass btn-nav-add-cart neu-btn" id="btnHeaderAddToCart" title="Save & add customized celebration to cart">
                 <i data-lucide="shopping-cart"></i>
                 <span class="hide-mobile" id="lblAddToCart">Add to Cart</span>
+              </button>
+              <button type="button" class="btn-nav-glass neu-btn" id="btnEditorAuth" title="Account &amp; My Celebrations">
+                <i data-lucide="user"></i>
+                <span class="hide-mobile" id="editorAuthLabel">${formatAuthNavLabel(getAuthState().user)}</span>
               </button>
               <button type="button" class="btn-nav-glass neu-btn" id="btnHeaderCart" title="Open Celebration Cart">
                 <i data-lucide="shopping-bag"></i>
@@ -609,6 +615,17 @@ export function renderStudioApp(root) {
     root.querySelector('#btnHeaderAddToCart')?.addEventListener('click', handleAddToCart);
     root.querySelector('#btnDockAddToCart')?.addEventListener('click', handleAddToCart);
     root.querySelector('#btnHeaderCart')?.addEventListener('click', handleOpenCart);
+    root.querySelector('#btnEditorAuth')?.addEventListener('click', () => openAuthModal('login'));
+
+    initAuth();
+    const unsubEditorAuth = subscribeAuth((authState) => {
+      if (!document.contains(root)) {
+        unsubEditorAuth();
+        return;
+      }
+      const lbl = root.querySelector('#editorAuthLabel');
+      if (lbl) lbl.textContent = formatAuthNavLabel(authState.user);
+    });
     root.querySelector('#btnSharePublish')?.addEventListener('click', triggerShare);
     root.querySelector('#btnDockPublish')?.addEventListener('click', triggerShare);
     root.querySelector('#btnMobilePreviewShare')?.addEventListener('click', triggerShare);

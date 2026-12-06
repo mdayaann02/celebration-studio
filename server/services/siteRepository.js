@@ -168,6 +168,8 @@ class SiteRepository {
         createdAt: site.createdAt || null,
         paymentOrderId: site.paymentOrderId || null,
         paymentStatus: site.paymentStatus || 'free',
+        ownerUserId: site.ownerUserId || null,
+        ownerEmail: site.ownerEmail || null,
         accessRevoked: Boolean(site.accessRevoked)
       }))
       .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));

@@ -4,6 +4,7 @@
  */
 
 import { TEMPLATES } from '../models/templateRegistry.js';
+import { getAuthState } from '../services/authService.js';
 import { trackFunnelEvent } from '../services/analyticsService.js';
 import { resolveTemplateId } from '../../shared/templateAliases.js';
 import {
@@ -134,11 +135,11 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
         <div class="cs-pay-field">
           <label for="inpPayName">Your Name</label>
-          <input type="text" id="inpPayName" class="cs-pay-input" placeholder="Optional" value="${esc(data?.senderName || '')}" />
+          <input type="text" id="inpPayName" class="cs-pay-input" placeholder="Optional" value="${esc(data?.senderName || getAuthState().user?.name || '')}" />
         </div>
         <div class="cs-pay-field">
           <label for="inpPayPhone">Phone / Email</label>
-          <input type="text" id="inpPayPhone" class="cs-pay-input" placeholder="For receipt" />
+          <input type="text" id="inpPayPhone" class="cs-pay-input" placeholder="For receipt" value="${esc(getAuthState().user?.email || '')}" />
         </div>
       </div>
 

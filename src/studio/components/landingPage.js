@@ -8,6 +8,8 @@ import { TEMPLATES } from '../../models/templateRegistry.js';
 import { getActiveCelebrationData } from '../../services/sitePersistenceService.js';
 import { fetchPaymentConfig, getTemplatePricingDisplay, setPendingCoupon } from '../../services/paymentService.js';
 import { trackFunnelEvent } from '../../services/analyticsService.js';
+import { initAuth, getAuthState, subscribeAuth } from '../../services/authService.js';
+import { openAuthModal, formatAuthNavLabel } from '../authModal.js';
 import { cartStore } from '../../state/cartStore.js';
 import { studioStore, setEditorModeFlag } from '../../state/studioStore.js';
 import { renderViewerApp } from '../../viewer/viewerApp.js';
@@ -290,6 +292,10 @@ export function renderLandingPage(root, onOpenEditor) {
           </nav>
 
           <div class="cs-nav-cta-group" style="display:flex; align-items:center; gap:10px;">
+            <button type="button" class="cs-nav-cart-btn" id="btnNavAuth" aria-label="Sign In or My Celebrations">
+              <i data-lucide="user"></i>
+              <span class="hide-mobile" id="navAuthLabel">${esc(formatAuthNavLabel(getAuthState().user))}</span>
+            </button>
             <button type="button" class="cs-nav-cart-btn" id="btnNavCart" aria-label="Open Cart">
               <i data-lucide="shopping-bag"></i>
               <span class="hide-mobile">Cart</span>
@@ -736,6 +742,17 @@ export function renderLandingPage(root, onOpenEditor) {
   });
   root.querySelector('#btnNavCart')?.addEventListener('click', openCart);
   root.querySelector('#btnOpenBundleCart')?.addEventListener('click', openCart);
+  root.querySelector('#btnNavAuth')?.addEventListener('click', () => openAuthModal('login'));
+
+  initAuth();
+  const unsubAuth = subscribeAuth((authState) => {
+    if (!document.contains(root)) {
+      unsubAuth();
+      return;
+    }
+    const lbl = root.querySelector('#navAuthLabel');
+    if (lbl) lbl.textContent = formatAuthNavLabel(authState.user);
+  });
 
   function syncCartBadges() {
     const count = cartStore.getCount();
