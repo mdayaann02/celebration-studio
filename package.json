@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "start": "node server/index.js",
-    "deploy": "vercel --prod"
+    "deploy": "wrangler pages deploy dist",
+    "deploy:vercel": "vercel --prod"
   },
   "keywords": [
     "birthday",

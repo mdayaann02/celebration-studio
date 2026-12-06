@@ -1,0 +1,6 @@
+name = "celebration-studio"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "dist"
+
+[vars]
+BACKEND_ORIGIN = "https://155.248.255.29.sslip.io"

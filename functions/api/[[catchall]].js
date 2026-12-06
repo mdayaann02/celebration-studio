@@ -5,12 +5,17 @@
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
-  const backendOrigin = (context.env?.BACKEND_ORIGIN || 'http://155.248.255.29:3000').replace(/\/+$/, '');
+  const backendOrigin = (context.env?.BACKEND_ORIGIN || 'https://155.248.255.29.sslip.io').replace(/\/+$/, '');
   const targetUrl = new URL(url.pathname + url.search, backendOrigin);
+
+  const headers = new Headers(context.request.headers);
+  headers.delete('host');
+  headers.set('x-forwarded-host', url.host);
+  headers.set('x-forwarded-proto', url.protocol.replace(':', ''));
 
   const requestInit = {
     method: context.request.method,
-    headers: context.request.headers,
+    headers,
     redirect: 'follow'
   };
 

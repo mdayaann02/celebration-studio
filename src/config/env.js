@@ -13,9 +13,10 @@ function stripTrailingSlash(url) {
 const currentOrigin = typeof window !== 'undefined' ? window.location.origin : '';
 const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
 
-const defaultPublicSiteUrl = currentHost.includes('vercel.app')
+const isDirectHost = ['localhost', '127.0.0.1'].includes(currentHost) || /^\d+\.\d+\.\d+\.\d+$/.test(currentHost);
+const defaultPublicSiteUrl = currentOrigin && !isDirectHost
   ? currentOrigin
-  : 'https://celebration-studio-02.vercel.app';
+  : 'https://celebration-studio.pages.dev';
 
 export const CLIENT_ENV = Object.freeze({
   apiBaseUrl: stripTrailingSlash(metaEnv.VITE_API_BASE_URL || ''),
