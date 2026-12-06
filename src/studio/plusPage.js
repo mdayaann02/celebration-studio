@@ -3,7 +3,9 @@
  * @description Celebration Studio Plus (/plus) membership page & purchase checkout sheet.
  */
 
+import '../style.css';
 import './plus.css';
+import '../utils/gsapPlugins.js';
 import { getAuthState } from '../services/authService.js';
 import { requireUserAuth } from './authModal.js';
 import {
@@ -79,6 +81,12 @@ export async function renderPlusPage(root, { onNavigate = (p) => { window.locati
             </button>
           </div>
         </div>
+
+        <nav aria-label="Breadcrumb" style="font-size:13px; color:#57534e; margin-bottom:16px;">
+          <a href="/" class="js-plus-back" style="color:#2456d6; text-decoration:none; font-weight:600;">Home</a>
+          <span aria-hidden="true" style="margin:0 6px;">/</span>
+          <span>Studio Plus</span>
+        </nav>
 
         <section class="cs-plus-hero">
           <div class="cs-plus-pill">✨ NEW · ONE PAYMENT · NO AUTO-RENEW</div>
@@ -190,6 +198,18 @@ export async function renderPlusPage(root, { onNavigate = (p) => { window.locati
             `).join('')}
           </div>
         </section>
+
+        <nav aria-label="Explore Studio pages" style="margin-top:40px; padding-top:20px; border-top:1px solid rgba(28,25,23,0.12); display:flex; flex-wrap:wrap; gap:14px; font-size:13.5px;">
+          <a href="/" class="js-plus-back" style="color:#2456d6; font-weight:600;">Home</a>
+          <a href="/happy-birthday-website" data-plus-nav="/happy-birthday-website" style="color:#1c1917;">Happy Birthday Website</a>
+          <a href="/wishing-website" data-plus-nav="/wishing-website" style="color:#1c1917;">Wishing Website</a>
+          <a href="/birthday-website-for-girlfriend" data-plus-nav="/birthday-website-for-girlfriend" style="color:#1c1917;">Birthday for Girlfriend</a>
+          <a href="/3d-birthday-website" data-plus-nav="/3d-birthday-website" style="color:#1c1917;">3D Birthday Worlds</a>
+          <a href="/terms" data-plus-nav="/terms" style="color:#57534e;">Terms</a>
+          <a href="/privacy" data-plus-nav="/privacy" style="color:#57534e;">Privacy</a>
+          <a href="/refunds" data-plus-nav="/refunds" style="color:#57534e;">Refunds</a>
+          <a href="/contact" data-plus-nav="/contact" style="color:#57534e;">Contact</a>
+        </nav>
       </div>
     </div>
   `;
@@ -250,9 +270,18 @@ export async function renderPlusPage(root, { onNavigate = (p) => { window.locati
     });
   });
 
-  root.querySelector('.js-plus-back')?.addEventListener('click', (e) => {
-    e.preventDefault();
-    onNavigate('/');
+  root.querySelectorAll('.js-plus-back').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      onNavigate('/');
+    });
+  });
+
+  root.querySelectorAll('[data-plus-nav]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      onNavigate(el.getAttribute('data-plus-nav') || '/');
+    });
   });
 
   root.querySelector('#csPlusActiveHost')?.addEventListener('click', (e) => {

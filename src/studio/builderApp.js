@@ -4,6 +4,9 @@
  * occasion selector, visual editor, live preview pane, and sharing modal.
  */
 
+import '../style.css';
+import './studioRedesign.css';
+import '../utils/gsapPlugins.js';
 import { TEMPLATES } from '../models/templateRegistry.js';
 import { resolveTemplateId } from '../../shared/templateAliases.js';
 import { studioStore, setEditorModeFlag } from '../state/studioStore.js';
@@ -22,6 +25,7 @@ import { renderLandingPage } from './components/landingPage.js';
 import { mountPreviewPane } from './components/previewPane.js';
 import { mountOccasionStrip } from './components/occasionStrip.js';
 import { mountToastBanner } from './components/toastBanner.js';
+import { setTasteStorefrontMode } from './tasteMode.js';
 
 /**
  * Mounts the Celebration Studio application into `root`.
@@ -54,6 +58,7 @@ export function renderStudioApp(root, { onNavigate } = {}) {
 
   async function renderEditorWorkspace() {
     setEditorModeFlag(true);
+    setTasteStorefrontMode(false);
 
     if (getAuthState().token && !getAuthState().user) {
       await initAuth();

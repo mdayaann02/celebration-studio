@@ -3,6 +3,10 @@
  * @description Razorpay-compliant Privacy Policy, Terms & Conditions, Refund Policy, and Contact pages/modals.
  */
 
+import '../../style.css';
+import '../landingGenZ.css';
+import '../landingSimplified.css';
+
 const LEGAL_SECTIONS = {
   privacy: {
     title: 'Privacy Policy',
@@ -78,12 +82,27 @@ export function renderLegalPage(root, kind = 'terms', onBack = () => { window.lo
           </nav>
         </div>
 
+        <nav aria-label="Breadcrumb" style="font-size:13px; color:#78716c; margin-bottom:16px;">
+          <a href="/" style="color:#2456d6; text-decoration:none; font-weight:600;">Home</a>
+          <span aria-hidden="true" style="margin:0 6px;">/</span>
+          <span>${sec.title}</span>
+        </nav>
+
         <article style="background:#ffffff; border:1px solid rgba(28,25,23,0.12); border-radius:24px; padding:28px 26px; line-height:1.7; font-size:15px; color:#292524; box-shadow:0 12px 32px rgba(28,25,23,0.05);">
           <div style="font-size:12px; color:#2b6748; text-transform:uppercase; letter-spacing:0.08em; font-weight:800; margin-bottom:6px;">Celebration Studio · Legal</div>
           <h1 style="margin:0 0 6px; font-family:'Fraunces',Georgia,serif; font-size:32px; color:#1c1917;">${sec.title}</h1>
           <p style="margin:0 0 22px; font-size:12.5px; color:#78716c;">Last updated: ${sec.updated}</p>
           ${sec.html}
         </article>
+
+        <nav aria-label="Explore Studio pages" style="margin-top:24px; display:flex; flex-wrap:wrap; gap:14px; font-size:13px;">
+          <a href="/" style="color:#2456d6; font-weight:600;">Celebration Studio</a>
+          <a href="/happy-birthday-website" style="color:#57534e;">Happy Birthday Website</a>
+          <a href="/wishing-website" style="color:#57534e;">Wishing Website</a>
+          <a href="/birthday-website-for-girlfriend" style="color:#57534e;">Partner Gifts</a>
+          <a href="/3d-birthday-website" style="color:#57534e;">3D Birthday Worlds</a>
+          <a href="/plus" style="color:#57534e;">Studio Plus</a>
+        </nav>
       </div>
     </div>
   `;

@@ -24,6 +24,12 @@ import { paymentRouter } from './routes/paymentRoutes.js';
 import { adminRouter } from './routes/adminRoutes.js';
 import { authRouter } from './routes/authRoutes.js';
 import { attachMuseumWebSocket } from './ws/museumSocketServer.js';
+import {
+  getSeoRoute,
+  renderSsrHtmlDocument,
+  buildNotFoundHtml,
+  normalizeRoutePath
+} from '../shared/seoRoutes.js';
 
 ensureUploadDirectories();
 siteRepository.init();
@@ -101,14 +107,35 @@ app.use(paymentRouter);
 app.use(adminRouter);
 app.use(authRouter);
 
-// Serve Vite built frontend
+// Serve Vite built frontend with full SSR metadata/content + true HTTP 404 handling
 if (fs.existsSync(SERVER_ENV.paths.distDir)) {
-  app.use(express.static(SERVER_ENV.paths.distDir));
-  app.use((req, res, next) => {
+  const indexHtmlPath = path.join(SERVER_ENV.paths.distDir, 'index.html');
+  app.use(express.static(SERVER_ENV.paths.distDir, { index: false, redirect: false }));
+  app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) {
       return next();
     }
-    return res.sendFile(path.join(SERVER_ENV.paths.distDir, 'index.html'));
+    const normPath = normalizeRoutePath(req.path);
+    const seoRoute = getSeoRoute(normPath);
+
+    if (seoRoute && fs.existsSync(indexHtmlPath)) {
+      const baseHtml = fs.readFileSync(indexHtmlPath, 'utf8');
+      res.setHeader('X-Robots-Tag', 'index, follow');
+      return res.status(200).type('html').send(renderSsrHtmlDocument(baseHtml, seoRoute));
+    }
+
+    if (req.path.startsWith('/s/') || normPath === '/dev-dashboard' || normPath === '/admin') {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+      return res.sendFile(indexHtmlPath);
+    }
+
+    if (/\.[a-z0-9]{1,8}$/i.test(req.path)) {
+      res.setHeader('X-Robots-Tag', 'noindex, follow');
+      return res.status(404).type('html').send(buildNotFoundHtml(req.path));
+    }
+
+    res.setHeader('X-Robots-Tag', 'noindex, follow');
+    return res.status(404).type('html').send(buildNotFoundHtml(req.path));
   });
 }
 

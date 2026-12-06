@@ -8,8 +8,7 @@ import { getActiveCelebrationData } from '../../services/sitePersistenceService.
 import { getTemplatePricingDisplay } from '../../services/paymentService.js';
 import { cartStore } from '../../state/cartStore.js';
 import { studioStore, setEditorModeFlag } from '../../state/studioStore.js';
-import { renderViewerApp } from '../../viewer/viewerApp.js';
-import { renderStudioIcons } from '../icons.js';
+import { setTasteStorefrontMode } from '../tasteMode.js';
 
 export const esc = (value) => String(value ?? '')
   .replace(/&/g, '&amp;')
@@ -52,41 +51,38 @@ export function clearPreviewArtifacts() {
 export function renderPolaroidCard(tmpl, index, recipientName, paymentConfig) {
   const price = getTemplatePricingDisplay(tmpl.id, paymentConfig);
   const inCart = cartStore.hasTemplate(tmpl.id);
-  const tilt = index % 2 === 0 ? '-1.1deg' : '1.05deg';
-  const tapeTone = ['is-lime', 'is-pink', 'is-cyan', 'is-amber'][index % 4];
   const priceLabel = price.isFree ? 'Free' : `₹${price.salePrice}`;
-  const cleanDesc = String(tmpl.description || tmpl.subtitle || tmpl.badge || 'Interactive celebration world')
+  const cleanDesc = String(tmpl.description || tmpl.subtitle || tmpl.badge || 'Interactive celebration link')
+    .replace(/\bunlock\b/gi, 'open')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 74);
 
   return `
-    <article class="om-polaroid-card" data-tid="${esc(tmpl.id)}" style="--card-tilt:${tilt};">
-      <span class="om-tape ${tapeTone}" aria-hidden="true"></span>
-
-      <button type="button" class="om-polaroid-media" data-act="preview" data-tid="${esc(tmpl.id)}"
-        aria-label="Preview ${esc(tmpl.name)}">
-        <img src="/images/previews/${esc(tmpl.id)}.webp" alt="${esc(tmpl.name)} preview" loading="lazy" />
-        <span class="om-media-overlay">
-          <span class="om-media-for">For ${esc(recipientName)}</span>
-          <span class="om-media-play"><i data-lucide="play"></i> Watch demo</span>
-        </span>
+    <article class="card cs-gift-card span-4" data-tid="${esc(tmpl.id)}">
+      <button type="button" class="cs-gift-media m-zoom" data-act="preview" data-tid="${esc(tmpl.id)}"
+        aria-label="Watch demo of ${esc(tmpl.name)} for ${esc(recipientName)}">
+        <img class="frame__img" src="/images/previews/${esc(tmpl.id)}.webp" alt="${esc(tmpl.name)} preview" width="480" height="300" loading="lazy" />
       </button>
 
-      <div class="om-polaroid-body">
-        <div class="om-polaroid-row">
-          <h3 class="om-polaroid-title">${esc(tmpl.name)}</h3>
-          <span class="om-polaroid-price ${price.isFree ? 'is-free' : ''}">${priceLabel}</span>
+      <div class="cs-gift-body">
+        <div class="cs-gift-head">
+          <h3>${esc(tmpl.name)}</h3>
+          <span class="cs-gift-price">${priceLabel}</span>
         </div>
-        <p class="om-polaroid-desc">${esc(cleanDesc)}${cleanDesc.length >= 74 ? '…' : ''}</p>
-        <div class="om-polaroid-actions">
-          <button type="button" class="om-btn-ghost" data-act="add-cart" data-tid="${esc(tmpl.id)}">
-            <i data-lucide="${inCart ? 'check' : 'shopping-bag'}"></i>
-            <span>${inCart ? 'In Cart' : 'Cart'}</span>
-          </button>
-          <button type="button" class="om-btn-make" data-act="customize" data-tid="${esc(tmpl.id)}">
-            <span>Make it</span>
-            <i data-lucide="arrow-right"></i>
+        <p class="cs-gift-desc">${esc(cleanDesc)}${cleanDesc.length >= 74 ? '…' : ''}</p>
+        <div class="cs-gift-actions">
+          <div class="cs-gift-actions-left">
+            <button type="button" class="cs-gift-link-btn link" data-act="preview" data-tid="${esc(tmpl.id)}">
+              Watch demo
+            </button>
+            <button type="button" class="cs-gift-link-btn link" data-act="customize" data-tid="${esc(tmpl.id)}">
+              <span>Edit link</span>
+              <svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true" width="12" height="12"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>
+            </button>
+          </div>
+          <button type="button" class="cs-gift-cart-btn" data-act="add-cart" data-tid="${esc(tmpl.id)}">
+            <span>${inCart ? 'In bag' : 'Add to bag'}</span>
           </button>
         </div>
       </div>
@@ -103,6 +99,7 @@ export function mountTemplatePreview(root, tid, recipientName, onExit, onCustomi
     recipientName: recipientName || baseData.recipientName
   };
   setEditorModeFlag(false);
+  setTasteStorefrontMode(false);
   document.body.classList.add('gz-preview-open');
   if (typeof window !== 'undefined') {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -146,6 +143,7 @@ export function mountTemplatePreview(root, tid, recipientName, onExit, onCustomi
 
   const exitPreview = () => {
     cleanup();
+    setTasteStorefrontMode(true);
     onExit();
     if (typeof window !== 'undefined' && prevScrollY > 0) {
       requestAnimationFrame(() => window.scrollTo({ top: prevScrollY, behavior: 'auto' }));
@@ -164,8 +162,13 @@ export function mountTemplatePreview(root, tid, recipientName, onExit, onCustomi
   });
 
   if (window.innerWidth <= 720 && hint) hint.textContent = 'Swipe to explore';
-  renderStudioIcons(root);
-  renderViewerApp(mount, tid, previewData, false);
+  Promise.all([
+    import('../icons.js'),
+    import('../../viewer/viewerApp.js')
+  ]).then(([{ renderStudioIcons }, { renderViewerApp }]) => {
+    renderStudioIcons(root);
+    renderViewerApp(mount, tid, previewData, false);
+  });
 }
 
 export function renderLandingFooter() {

@@ -4,6 +4,9 @@
  * featuring live recipient name preview, filtered template cards, demos, and occasion FAQs.
  */
 
+import '../../style.css';
+import '../landingGenZ.css';
+import '../landingSimplified.css';
 import { TEMPLATES } from '../../models/templateRegistry.js';
 import { fetchPaymentConfig } from '../../services/paymentService.js';
 import { trackFunnelEvent } from '../../services/analyticsService.js';
@@ -77,6 +80,7 @@ export function renderSeoLandingPage(root, route, { onOpenEditor, onNavigate }) 
             <a href="/happy-birthday-website" data-spa-nav="/happy-birthday-website">Birthday</a>
             <a href="/wishing-website" data-spa-nav="/wishing-website">Wishing</a>
             <a href="/3d-birthday-website" data-spa-nav="/3d-birthday-website">3D Worlds</a>
+            <a href="/plus" data-spa-nav="/plus">Studio Plus</a>
           </nav>
 
           <div class="cs-nav-cta-group" style="display:flex; align-items:center; gap:8px;">
@@ -128,7 +132,7 @@ export function renderSeoLandingPage(root, route, { onOpenEditor, onNavigate }) 
                   <span>Start customizing free</span>
                   <i data-lucide="arrow-right"></i>
                 </button>
-                <a href="/" data-spa-nav="/" class="om-btn-ghost om-seo-all-btn">Browse all 14 themes</a>
+                <a href="/" data-spa-nav="/" class="om-btn-ghost om-seo-all-btn">Browse all ${TEMPLATES.length} themes</a>
               </div>
             </div>
           </div>

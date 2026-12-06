@@ -330,3 +330,9 @@ export function logoutUser() {
   }
   saveSession('', null, '');
 }
+
+export function formatAuthNavLabel(user) {
+  if (!user) return 'Sign In';
+  const first = String(user.name || user.email || 'Account').trim().split(/\s+/)[0].slice(0, 12);
+  return first || 'Account';
+}

@@ -4,6 +4,8 @@
  * countdown lock gate, playful micro-interaction suite, and graceful error recovery.
  */
 
+import '../style.css';
+import '../utils/gsapPlugins.js';
 import { resolveTemplateId } from '../../shared/templateAliases.js';
 import { reportError } from '../services/errorService.js';
 import { checkCountdownLock, renderCountdownGate } from './countdownGate.js';

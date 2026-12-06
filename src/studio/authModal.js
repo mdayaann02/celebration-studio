@@ -4,6 +4,8 @@
  * Cloud Drafts, and Login Gate helper (`requireUserAuth`).
  */
 
+import '../style.css';
+import './studioRedesign.css';
 import { CLIENT_ENV, buildApiUrl } from '../config/env.js';
 import {
   getAuthState,
@@ -14,8 +16,10 @@ import {
   fetchMyAccount,
   fetchUserMedia,
   deleteUserMedia,
-  logoutUser
+  logoutUser,
+  formatAuthNavLabel
 } from '../services/authService.js';
+export { formatAuthNavLabel };
 import { renderStudioIcons } from './icons.js';
 
 const esc = (v) => String(v ?? '')
@@ -40,12 +44,6 @@ function loadGoogleGsiScript() {
     document.head.appendChild(s);
   });
   return gsiPromise;
-}
-
-export function formatAuthNavLabel(user) {
-  if (!user) return 'Sign In';
-  const first = String(user.name || user.email || 'Account').trim().split(/\s+/)[0].slice(0, 12);
-  return first || 'Account';
 }
 
 /**

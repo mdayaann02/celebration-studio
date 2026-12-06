@@ -18,14 +18,15 @@ export const SEO_ROUTES = {
   '/': {
     path: '/',
     kind: 'home',
-    title: 'Happy Birthday Website & Online Wishing Website Maker — Celebration Studio',
+    breadcrumbLabel: 'Celebration Studio',
+    title: 'Celebration Studio: interactive gift websites for birthdays and milestones',
     description:
-      'Create a personalized happy birthday website or online wishing website in 2 minutes. Add photos, custom music, 3D cake & rooms, and a heartfelt letter — share via one WhatsApp link from ₹29.',
+      'Build a personalized happy birthday website or online love letter with 3D rooms, custom tracks and your own photos. Preview every scene free and share one link from ₹29.',
     keywords:
       'happy birthday website, wishing website, birthday wishing website, online birthday wish maker, personalized birthday gift website, birthday link maker, 3d birthday website, celebration studio',
-    h1: 'Happy Birthday & Wishing Website Maker — Personalized Gift Links',
+    h1: 'Custom gift websites built in minutes',
     lead:
-      'Build a custom happy birthday website or interactive wishing website with their name, favorite photos, background music, 3D rooms, an interactive cake to cut, and your letter. Preview free and share one permanent WhatsApp link from ₹29.',
+      'Pick a 3D room, cake or letter, add your photos and track, and send one WhatsApp link from ₹29. Preview every scene free before checkout.',
     featuredTemplateIds: ['birthday', 'paigaam-bloom-birthday', 'birthday_paigaam', 'kitten_wish', 'real_3d_museum', 'ever_tide'],
     highlights: [
       { title: 'Interactive 3D Cake & Rooms', desc: 'Light candles, pop confetti, explore 3D galleries or sunset islands right inside any phone browser.' },
@@ -35,7 +36,7 @@ export const SEO_ROUTES = {
     faqs: [
       {
         q: 'How do I make a happy birthday website on Celebration Studio?',
-        a: 'Pick any birthday or wishing template, enter their name, add photos, music, and your letter, then preview the full experience for free before unlocking your shareable WhatsApp link.'
+        a: 'Pick any birthday or wishing template, enter their name, add photos, music, and your letter, then preview the full experience for free before publishing your shareable WhatsApp link.'
       },
       {
         q: 'Can I preview my wishing website before paying?',
@@ -59,6 +60,7 @@ export const SEO_ROUTES = {
   '/happy-birthday-website': {
     path: '/happy-birthday-website',
     kind: 'seo-landing',
+    breadcrumbLabel: 'Happy Birthday Website',
     badge: 'HAPPY BIRTHDAY WEBSITE MAKER',
     title: 'Happy Birthday Website Maker — Send a Custom Birthday Link | Celebration Studio',
     description:
@@ -85,7 +87,7 @@ export const SEO_ROUTES = {
       },
       {
         q: 'How long does the birthday website stay online?',
-        a: 'Once unlocked, your custom /s/ celebration link remains live so the birthday person can revisit and bookmark it anytime.'
+        a: 'Once published, your custom /s/ celebration link remains live so the birthday person can revisit and bookmark it anytime.'
       }
     ]
   },
@@ -93,10 +95,11 @@ export const SEO_ROUTES = {
   '/wishing-website': {
     path: '/wishing-website',
     kind: 'seo-landing',
+    breadcrumbLabel: 'Wishing Website',
     badge: 'ONLINE WISHING WEBSITE',
     title: 'Wishing Website Maker — Personalized Birthday, Love & Gift Links | Celebration Studio',
     description:
-      'Build a custom wishing website for birthdays, anniversaries, proposals, weddings, or apologies. Choose from 14 interactive 3D and scrapbook worlds and share in one link.',
+      'Build a custom wishing website for birthdays, anniversaries, proposals, weddings, or apologies. Choose from 17 interactive 3D and scrapbook worlds and share in one link.',
     keywords:
       'wishing website, birthday wishing website, online wishing website maker, personalized wishing link, surprise wishing page, digital wishing card',
     h1: 'Create an Interactive Wishing Website in Two Minutes',
@@ -104,7 +107,7 @@ export const SEO_ROUTES = {
       'Go beyond plain text messages and generic e-cards. Build an emotional wishing website with 3D rooms, twilight sky lanterns, custom soundtrack, and Polaroid memories for any occasion.',
     featuredTemplateIds: ['birthday', 'long_romance', 'ever_tide', 'kitten_wish', 'our_museum', 'wedding_invite'],
     highlights: [
-      { title: 'Birthdays, Anniversaries & Apologies', desc: '14 handcrafted wishing templates tailored for birthdays, romance, weddings, and heartfelt apologies.' },
+      { title: 'Birthdays, Anniversaries & Apologies', desc: '17 handcrafted wishing templates tailored for birthdays, romance, weddings, and heartfelt apologies.' },
       { title: 'Instant WhatsApp Preview Card', desc: 'Your shared link shows their name and preview image cleanly inside WhatsApp and Instagram DMs.' },
       { title: 'Built-In Countdown & Passcode', desc: 'Schedule a midnight reveal or lock your wishing website with a special date passcode.' }
     ],
@@ -119,7 +122,7 @@ export const SEO_ROUTES = {
       },
       {
         q: 'How do I share the wishing website?',
-        a: 'After unlocking, you get a clean permanent URL ready to copy and paste into WhatsApp, Instagram, SMS, or email.'
+        a: 'After publishing, you get a clean permanent URL ready to copy and paste into WhatsApp, Instagram, SMS, or email.'
       }
     ]
   },
@@ -127,6 +130,7 @@ export const SEO_ROUTES = {
   '/birthday-website-for-girlfriend': {
     path: '/birthday-website-for-girlfriend',
     kind: 'seo-landing',
+    breadcrumbLabel: 'Partner Birthday Gift',
     badge: 'ROMANTIC BIRTHDAY GIFT',
     title: 'Birthday Website for Girlfriend or Boyfriend — Romantic 3D Gift | Celebration Studio',
     description:
@@ -157,6 +161,7 @@ export const SEO_ROUTES = {
   '/3d-birthday-website': {
     path: '/3d-birthday-website',
     kind: 'seo-landing',
+    breadcrumbLabel: '3D Birthday Worlds',
     badge: 'INTERACTIVE 3D WORLDS',
     title: '3D Birthday & Wishing Websites — Interactive Virtual Worlds | Celebration Studio',
     description:
@@ -187,6 +192,7 @@ export const SEO_ROUTES = {
   '/plus': {
     path: '/plus',
     kind: 'plus',
+    breadcrumbLabel: 'Studio Plus',
     title: 'Celebration Studio Plus — 50% Off Gifts All Year or 3 Free Every Month',
     description:
       'Pay once for 12 months of Celebration Studio Plus (₹99) for 50% off every gift link up to ₹100, or Plus Unlimited (₹999) for 3 free gifts every month. No auto-renew.',
@@ -202,6 +208,7 @@ export const SEO_ROUTES = {
   '/terms': {
     path: '/terms',
     kind: 'legal',
+    breadcrumbLabel: 'Terms & Conditions',
     title: 'Terms & Conditions — Celebration Studio',
     description: 'Terms and Conditions for purchasing and sharing personalized digital celebration websites on Celebration Studio.',
     h1: 'Terms & Conditions — Celebration Studio',
@@ -210,6 +217,7 @@ export const SEO_ROUTES = {
   '/privacy': {
     path: '/privacy',
     kind: 'legal',
+    breadcrumbLabel: 'Privacy Policy',
     title: 'Privacy Policy — Celebration Studio',
     description: 'Privacy Policy detailing minimal data collection, Razorpay payment security, and content deletion requests on Celebration Studio.',
     h1: 'Privacy Policy — Celebration Studio',
@@ -218,6 +226,7 @@ export const SEO_ROUTES = {
   '/refunds': {
     path: '/refunds',
     kind: 'legal',
+    breadcrumbLabel: 'Refund Policy',
     title: 'Cancellation & Refund Policy — Celebration Studio',
     description: 'Cancellation and 48-hour refund eligibility policy for digital celebration links on Celebration Studio.',
     h1: 'Cancellation & Refund Policy — Celebration Studio',
@@ -226,10 +235,21 @@ export const SEO_ROUTES = {
   '/contact': {
     path: '/contact',
     kind: 'legal',
+    breadcrumbLabel: 'Contact Us',
     title: 'Contact Us — Celebration Studio',
     description: 'Contact Celebration Studio support for order assistance, celebration links, or refund inquiries.',
     h1: 'Contact Us — Celebration Studio',
-    lead: 'Reach Celebration Studio support for order help, custom links, or refund requests.'
+    lead: 'Reach Celebration Studio support for order help, custom links, or refund requests.',
+    faqs: [
+      {
+        q: 'How fast does Celebration Studio respond to support requests?',
+        a: 'Support inquiries sent to mdayaann02@gmail.com are answered within 24 hours between 10:00 AM and 8:00 PM IST.'
+      },
+      {
+        q: 'How do I request a refund or report a failed link?',
+        a: 'Email your Razorpay payment ID or order ID within 48 hours so our team can verify and resolve it right away.'
+      }
+    ]
   }
 };
 
@@ -254,6 +274,14 @@ function escapeHtml(str) {
 
 export function buildJsonLd(route) {
   const canonical = `${SITE_ORIGIN}${route.path}`;
+  const breadcrumbId = `${canonical}#breadcrumb`;
+  const breadcrumbItems = route.path === '/'
+    ? [{ '@type': 'ListItem', position: 1, name: 'Celebration Studio', item: `${SITE_ORIGIN}/` }]
+    : [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+        { '@type': 'ListItem', position: 2, name: route.breadcrumbLabel || route.title, item: canonical }
+      ];
+
   const graphs = [
     {
       '@type': 'WebSite',
@@ -268,7 +296,13 @@ export function buildJsonLd(route) {
       url: canonical,
       name: route.title,
       description: route.description,
-      isPartOf: { '@id': `${SITE_ORIGIN}/#website` }
+      isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+      breadcrumb: { '@id': breadcrumbId }
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': breadcrumbId,
+      itemListElement: breadcrumbItems
     }
   ];
 
@@ -285,7 +319,7 @@ export function buildJsonLd(route) {
         priceCurrency: 'INR',
         lowPrice: '29',
         highPrice: '199',
-        offerCount: '14'
+        offerCount: '17'
       }
     });
   }
@@ -324,6 +358,10 @@ export function buildSsrFallbackHtml(route) {
     { href: '/contact', label: 'Contact' }
   ];
 
+  const breadcrumbHtml = route.path === '/'
+    ? ''
+    : `<nav aria-label="Breadcrumb" style="font-size:13px;margin:12px 0 18px;color:#5a5850;"><a href="/" style="color:#2456d6;">Home</a> <span aria-hidden="true">/</span> <span>${escapeHtml(route.breadcrumbLabel || route.title)}</span></nav>`;
+
   const highlightsHtml = Array.isArray(route.highlights)
     ? `<ul>${route.highlights.map((h) => `<li><strong>${escapeHtml(h.title)}:</strong> ${escapeHtml(h.desc)}</li>`).join('')}</ul>`
     : '';
@@ -333,20 +371,112 @@ export function buildSsrFallbackHtml(route) {
     : '';
 
   return `
-    <main style="max-width:960px;margin:0 auto;padding:32px 20px;color:#1c1917;background:#faf7f2;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;">
-      <header>
-        <p><a href="/" style="color:#2b6748;font-weight:700;text-decoration:none;">Celebration Studio</a></p>
-        <nav aria-label="Primary pages">${links.slice(0, 5).map((l) => `<a href="${l.href}" style="color:#1c1917;margin-right:16px;">${escapeHtml(l.label)}</a>`).join('')}</nav>
-      </header>
+    <header style="max-width:960px;margin:0 auto;padding:24px 20px 0;font-family:system-ui,-apple-system,sans-serif;">
+      <p><a href="/" style="color:#2456d6;font-weight:700;text-decoration:none;">Celebration Studio</a></p>
+      <nav aria-label="Primary pages">${links.slice(0, 6).map((l) => `<a href="${l.href}" style="color:#26251e;margin-right:16px;">${escapeHtml(l.label)}</a>`).join('')}</nav>
+    </header>
+    <main style="max-width:960px;margin:0 auto;padding:24px 20px;color:#26251e;background:#dfdedb;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;">
+      ${breadcrumbHtml}
       <section>
         <h1>${escapeHtml(route.h1)}</h1>
         <p>${escapeHtml(route.lead)}</p>
         ${highlightsHtml}
       </section>
       ${faqsHtml}
-      <footer style="margin-top:32px;border-top:1px solid rgba(28,25,23,0.12);padding-top:16px;">
-        <nav aria-label="Footer links">${links.map((l) => `<a href="${l.href}" style="color:#2b6748;margin-right:14px;">${escapeHtml(l.label)}</a>`).join('')}</nav>
-      </footer>
     </main>
+    <footer style="max-width:960px;margin:0 auto;padding:16px 20px 32px;border-top:1px solid rgba(38,37,30,0.12);font-family:system-ui,-apple-system,sans-serif;">
+      <nav aria-label="Footer links">${links.map((l) => `<a href="${l.href}" style="color:#2456d6;margin-right:14px;">${escapeHtml(l.label)}</a>`).join('')}</nav>
+    </footer>
   `.trim();
+}
+
+export function renderSsrHtmlDocument(templateHtml, route) {
+  const canonicalUrl = `${SITE_ORIGIN}${route.path}`;
+  const jsonLd = buildJsonLd(route);
+  const ssrBody = buildSsrFallbackHtml(route);
+
+  return String(templateHtml)
+    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(route.title)}</title>`)
+    .replace(
+      /<meta\s+name=["']description["']\s+content=["'][^"']*["']\s*\/?>/i,
+      `<meta name="description" content="${escapeHtml(route.description)}" />`
+    )
+    .replace(
+      /<meta\s+name=["']robots["']\s+content=["'][^"']*["']\s*\/?>/i,
+      '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />'
+    )
+    .replace(
+      /<link\s+rel=["']canonical["']\s+href=["'][^"']*["']\s*\/?>/i,
+      `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`
+    )
+    .replace(
+      /<meta\s+property=["']og:url["']\s+content=["'][^"']*["']\s*\/?>/i,
+      `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`
+    )
+    .replace(
+      /<meta\s+property=["']og:title["']\s+content=["'][^"']*["']\s*\/?>/i,
+      `<meta property="og:title" content="${escapeHtml(route.title)}" />`
+    )
+    .replace(
+      /<meta\s+property=["']og:description["']\s+content=["'][^"']*["']\s*\/?>/i,
+      `<meta property="og:description" content="${escapeHtml(route.description)}" />`
+    )
+    .replace(
+      /<meta\s+name=["']twitter:title["']\s+content=["'][^"']*["']\s*\/?>/i,
+      `<meta name="twitter:title" content="${escapeHtml(route.title)}" />`
+    )
+    .replace(
+      /<meta\s+name=["']twitter:description["']\s+content=["'][^"']*["']\s*\/?>/i,
+      `<meta name="twitter:description" content="${escapeHtml(route.description)}" />`
+    )
+    .replace(
+      /<script\s+type=["']application\/ld\+json["']\s+id=["']cs-jsonld["']>[\s\S]*?<\/script>/i,
+      `<script type="application/ld+json" id="cs-jsonld">${jsonLd}</script>`
+    )
+    .replace(
+      /<div\s+id=["']app["']><\/div>/i,
+      `<div id="app">${ssrBody}</div>`
+    );
+}
+
+export function buildNotFoundHtml(pathname = '') {
+  const safePath = escapeHtml(pathname || '/');
+  return `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, follow" />
+    <title>404 — Page Not Found | Celebration Studio</title>
+    <meta name="description" content="The requested page could not be found on Celebration Studio." />
+    <link rel="icon" type="image/png" href="/images/brand/logo-square.png" />
+    <style>
+      body{margin:0;background:#dfdedb;color:#26251e;font-family:"Host Grotesk",system-ui,-apple-system,sans-serif;line-height:1.6}
+      .wrap{max-width:720px;margin:0 auto;padding:72px 24px}
+      .crumb{font-size:13px;color:#5a5850;margin-bottom:20px}
+      .crumb a{color:#2456d6;text-decoration:none}
+      h1{font-size:clamp(32px,5vw,52px);line-height:1.08;letter-spacing:-0.03em;margin:0 0 14px;font-weight:500}
+      p{color:#5a5850;margin:0 0 28px;font-size:18px}
+      .btn{display:inline-flex;align-items:center;height:44px;padding:0 22px;border-radius:999px;background:#2456d6;color:#fff;text-decoration:none;font-weight:500}
+      .links{display:flex;flex-wrap:wrap;gap:14px;margin-top:36px;padding-top:20px;border-top:1px solid rgba(38,37,30,.12);font-size:14px}
+      .links a{color:#26251e}
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <span>404</span></nav>
+      <h1>Page not found</h1>
+      <p>No celebration page exists at <code>${safePath}</code>. Pick a theme or browse our main pages below.</p>
+      <a class="btn" href="/">Go to Celebration Studio</a>
+      <nav class="links" aria-label="Site links">
+        <a href="/happy-birthday-website">Happy Birthday Websites</a>
+        <a href="/wishing-website">Wishing Websites</a>
+        <a href="/birthday-website-for-girlfriend">Partner Gifts</a>
+        <a href="/3d-birthday-website">3D Birthday Worlds</a>
+        <a href="/plus">Studio Plus</a>
+        <a href="/contact">Contact</a>
+      </nav>
+    </main>
+  </body>
+</html>`;
 }

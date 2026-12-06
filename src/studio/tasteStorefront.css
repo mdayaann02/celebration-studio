@@ -1,0 +1,736 @@
+/* ==========================================================================
+   Celebration Studio — Dealt Layout & Component Page CSS (tasteskill 2.5)
+   Uses ONLY section-level heights (--h / --hm), card panel --p-h, hero
+   collage layout, app-frame split panes, and storefront theme catalog styling.
+   ========================================================================== */
+
+:root[data-cs-mode="storefront"] {
+  --ink: #26251e;
+  --muted: #4b4942;
+}
+
+:root[data-cs-mode="storefront"] body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-text);
+  line-height: 1.5;
+}
+
+/* Header & Nav enhancements within system.css */
+.cs-logo-mark-img {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex: none;
+}
+
+.nav__actions .cs-nav-btn-link {
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.cs-cart-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Nav Cards Mega Menu */
+.menu-card .panel {
+  --p-h: 170px;
+}
+
+.menu-card .panel > img.frame__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Dealt Hero: hero--collage (gradient-mesh + cursor-spotlight on sand lit ground) */
+.hero--collage .hero__art {
+  background:
+    radial-gradient(75% 65% at 18% 12%, color-mix(in oklab, var(--ground-surface) 84%, white), transparent 72%),
+    radial-gradient(65% 55% at 88% 96%, color-mix(in oklab, var(--ground-bg) 82%, var(--ground-accent)), transparent 70%),
+    var(--ground-bg);
+}
+
+.hero__art > .ly-piece--note {
+  left: var(--s-6);
+  bottom: var(--s-6);
+  width: 300px;
+  z-index: 2;
+}
+
+.hero__proof {
+  font-size: var(--t-small);
+  color: var(--muted);
+}
+
+.hero-notice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--t-small);
+  color: var(--muted);
+}
+
+.hero-notice button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: var(--action);
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Cut room for collage main window (system UI window, rightmost status stays clear) */
+.hero__art .ui-win {
+  --u-bg: #ffffff;
+  --u-fill: #f6f5f2;
+  --u-fill-2: #eceae4;
+  --u-ink: #26251e;
+  --u-muted: #5a5850;
+  --u-soft: #757268;
+  --u-accent: #2456d6;
+  --u-accent-text: #1c44b0;
+  --u-tint: rgba(36, 86, 214, 0.1);
+  --u-line: rgba(38, 37, 30, 0.08);
+  --u-line-2: rgba(38, 37, 30, 0.14);
+}
+
+.hero__art .ui-win__main {
+  padding-right: var(--ly-cut-room);
+}
+
+.hero__art .ui-win__cols,
+.hero__art .ui-win__row {
+  grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1.15fr) 92px;
+}
+
+.hero__art .ui-win__row img.cs-win-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  object-fit: cover;
+  display: block;
+}
+
+.cs-note-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  font-size: 13px;
+  color: #3d4039;
+  border-top: 1px solid rgba(38, 37, 30, 0.08);
+}
+
+.cs-note-line:first-of-type {
+  border-top: 0;
+}
+
+.cs-note-line i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: rgba(36, 86, 214, 0.12);
+  color: #1c44b0;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cs-note-line b {
+  font-weight: 500;
+  color: #26251e;
+}
+
+.d-card {
+  background: #ffffff;
+  color: #26251e;
+  border: 1px solid rgba(38, 37, 30, 0.1);
+  border-radius: var(--r-md);
+  padding: var(--s-4);
+  box-shadow: 0 18px 40px -18px rgba(38, 37, 30, 0.25);
+}
+
+.d-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-bottom: var(--s-2);
+}
+
+.d-card__row h5 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: #26251e;
+}
+
+.d-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  background: rgba(36, 86, 214, 0.12);
+  color: #1c44b0;
+}
+
+/* Keep dealt section heights & top alignment intact over backgrounds.css */
+main > section:is(#themes.bg-field, #pricing.bg-dots) {
+  display: flex;
+  align-content: stretch;
+  padding-top: var(--padt);
+  padding-bottom: calc(var(--padb) + var(--bar, 0px));
+}
+
+@media (max-width: 767px) {
+  main > section:is(#themes.bg-field, #pricing.bg-dots) {
+    min-height: calc(var(--hm, var(--h, 1)) * 100lvh) !important;
+  }
+}
+
+@media (max-width: 639px) {
+  .hero--collage .hero__text > * + * {
+    margin-top: var(--s-3);
+  }
+  .hero--collage .hero__text > .btn-row {
+    margin-top: var(--s-4);
+  }
+  .hero--collage .hero__art {
+    min-height: 190px;
+    margin-top: var(--s-4);
+  }
+}
+
+@media (max-width: 1023px) {
+  .hero__art > .ly-piece--note {
+    left: var(--s-4);
+    bottom: var(--s-4);
+    width: 268px;
+  }
+}
+
+/* Section 2: #themes Storefront Catalogue Grid & Controls */
+#themes .cs-catalog-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  margin-bottom: var(--s-6);
+}
+
+#themes .cs-filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+#themes .cs-recipient-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-btn);
+  padding: 0 6px 0 14px;
+  min-height: 44px;
+}
+
+#themes .cs-recipient-inline label {
+  font-size: var(--t-label);
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+#themes .cs-recipient-inline input {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 500 var(--t-small)/1 var(--font-text);
+  width: 148px;
+  min-height: 44px;
+  padding: 10px 4px;
+}
+
+#themes .cs-recipient-inline input:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+
+#themes .cs-gift-grid {
+  row-gap: var(--s-5);
+}
+
+#themes .cs-gift-card {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+#themes .cs-gift-media {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--surface);
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+#themes .cs-gift-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+#themes .cs-gift-body {
+  padding: var(--s-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  flex: 1 1 auto;
+}
+
+#themes .cs-gift-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+#themes .cs-gift-head h3 {
+  margin: 0;
+  font-size: var(--t-card);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+#themes .cs-gift-price {
+  font-family: var(--font-mono);
+  font-size: var(--t-small);
+  font-weight: 500;
+  color: var(--action);
+  white-space: nowrap;
+}
+
+#themes .cs-gift-desc {
+  margin: 0;
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--ink);
+  flex: 1 1 auto;
+}
+
+#themes .cs-gift-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--line);
+}
+
+#themes .cs-gift-actions-left {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+#themes .cs-gift-link-btn {
+  border: 0;
+  background: transparent;
+  padding: 6px 0;
+  font: 500 var(--t-small)/1.2 var(--font-text);
+  color: var(--action);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+#themes .cs-gift-cart-btn {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-btn);
+  font: 500 var(--t-small)/1 var(--font-text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#themes .cs-catalog-more {
+  margin-top: var(--s-5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+
+/* Expanded / collapsed initial theme count so initial viewport fits 1 desktop screen cleanly without overflow */
+#themes:not(.is-expanded) .cs-gift-card:nth-child(n+4) {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  #themes:not(.is-expanded) .cs-gift-card:nth-child(n+3) {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  #themes.is-expanded {
+    height: auto !important;
+  }
+}
+
+@media (max-width: 380px) {
+  header.nav:not(.is-open) .nav__actions {
+    display: none;
+  }
+  header.nav .nav__toggle {
+    margin-left: auto;
+  }
+}
+
+.picker_wrapper:focus,
+.picker_wrapper:focus-visible {
+  outline: 2px solid var(--action, #2456d6);
+  outline-offset: 2px;
+}
+
+#themes.is-expanded {
+  height: auto !important;
+  min-height: calc(var(--h, 2) * 100svh);
+}
+
+/* Section 3: app-frame recipe (sections-library.md) */
+.app.ui {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  margin-top: var(--s-6);
+  background: #ffffff;
+  color: #26251e;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  --u-bg: #ffffff;
+  --u-fill: #f6f5f2;
+  --u-fill-2: #eceae4;
+  --u-ink: #26251e;
+  --u-muted: #5a5850;
+  --u-soft: #757268;
+  --u-accent: #2456d6;
+  --u-accent-text: #1c44b0;
+  --u-tint: rgba(36, 86, 214, 0.1);
+  --u-line: rgba(38, 37, 30, 0.08);
+  --u-line-2: rgba(38, 37, 30, 0.14);
+}
+
+.app > .app__pane {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app > .app__pane--open {
+  padding: 20px 24px 0;
+  display: flex;
+  justify-content: center;
+}
+
+.app > .app__pane--open .ui-doc {
+  width: 100%;
+  max-width: 580px;
+  height: 100%;
+  padding-right: 178px;
+}
+
+@media (max-width: 639px) {
+  .app > .app__pane--open {
+    padding: 16px 14px 0;
+  }
+  .app > .app__pane--open .ui-doc {
+    padding-right: 48px;
+  }
+}
+
+.app > .app__pane + .app__pane {
+  border-left: 1px solid rgba(38, 37, 30, 0.1);
+}
+
+.app > .app__pane > .ui-panel {
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.app > .app__pane::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 56px;
+  background: linear-gradient(transparent, #ffffff);
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .app.ui {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
+}
+
+@media (max-width: 1023px) {
+  .app.ui {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .app > .app__pane--list {
+    max-height: 244px;
+  }
+  .app > .app__pane--list::after {
+    display: none;
+  }
+  .app .ui-win__side {
+    display: none;
+  }
+  .app .ui-win__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app > .app__pane + .app__pane {
+    border-left: 0;
+    border-top: 1px solid rgba(38, 37, 30, 0.1);
+  }
+}
+
+@media (max-width: 639px) {
+  .app.ui {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .app > .app__pane--list {
+    display: none;
+  }
+  .app > .app__pane + .app__pane {
+    border-top: 0;
+  }
+}
+
+/* Section 4: tabs-tour dark-band (.ground-inverse) */
+#worlds .panel {
+  --p-h: 640px;
+}
+
+#worlds .cs-tab-panels {
+  margin-top: var(--s-5);
+}
+
+#worlds .cs-tab-panel[hidden] {
+  display: none;
+}
+
+#worlds .cs-tab-panel p {
+  font-size: var(--t-lead);
+  color: var(--ink);
+  max-width: 44ch;
+  margin-bottom: var(--s-5);
+}
+
+#worlds .cs-tab-stage-panel {
+  height: 640px;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--ground-bg);
+  position: relative;
+}
+
+#worlds .cs-tab-stage-panel img.frame__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (max-width: 1023px) {
+  #worlds .panel,
+  #worlds .cs-tab-stage-panel {
+    --p-h: 400px;
+    height: 400px;
+  }
+}
+
+@media (max-width: 639px) {
+  #worlds .panel,
+  #worlds .cs-tab-stage-panel {
+    --p-h: 280px;
+    height: 280px;
+  }
+}
+
+/* Section 5: 2x2 features cards (#how) */
+#how .panel {
+  --p-h: 280px;
+}
+
+#how .panel > img.frame__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+#how .dg {
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 639px) {
+  #how .panel {
+    --p-h: 190px;
+  }
+}
+
+/* Section 6: letters-assemble statement (#statement) */
+#statement .mo-la__type {
+  font-size: clamp(36px, 5.4vw, 76px);
+  line-height: 1.04;
+  letter-spacing: var(--display-tracking-xl);
+  font-weight: var(--display-weight);
+  max-width: 16ch;
+  margin: 0 0 var(--s-5);
+}
+
+#statement .mo-la__sub {
+  font-size: var(--t-lead);
+  color: var(--ink);
+  max-width: 46ch;
+  margin-bottom: var(--s-8);
+}
+
+#statement .cs-steps-strip {
+  padding-top: var(--s-4);
+}
+
+#pricing .grid--top > .span-4,
+#pricing .card--plan {
+  height: 100%;
+}
+
+.cs-plan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.cs-pricing-visual {
+  --p-h: 224px;
+  height: 224px;
+  margin-top: auto;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+}
+
+.cs-pricing-visual > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cs-pay-marks {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+}
+
+.cs-pay-marks img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+#faq .cs-faq-visual {
+  --p-h: 220px;
+  height: 220px;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  margin-top: var(--s-3);
+}
+
+#faq .cs-faq-visual > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+#statement .cs-step-num {
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  color: var(--action);
+  display: block;
+  margin-bottom: var(--s-2);
+}
+
+/* Tablet and mobile explicit screen counts per layout-v4.md */
+@media (min-width: 640px) and (max-width: 1023px) {
+  #themes { --h: 1; }
+  #themes .cs-gift-grid > .cs-gift-card { grid-column: auto / span 6; }
+  #worlds { --h: 1; }
+  #how { --h: 1; }
+  #pricing { --h: 1; }
+  #faq { --h: 1; }
+}
+
+/* Footer close-word scaling so "Celebration Studio" never clips or wraps */
+footer.closing .close__word {
+  font-size: clamp(32px, 6.2vw, 96px);
+  line-height: 1.06;
+  padding-top: 0.06em;
+  overflow: visible;
+  letter-spacing: var(--display-tracking-xl);
+  white-space: nowrap;
+}
+
+footer.closing .footer__legal .credits {
+  font-size: var(--t-small);
+}

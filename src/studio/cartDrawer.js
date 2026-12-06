@@ -4,6 +4,8 @@
  * promo codes, direct item editing, Razorpay checkout, and publishing all unlocked share links.
  */
 
+import '../style.css';
+import './studioRedesign.css';
 import confetti from 'canvas-confetti';
 import { cartStore } from '../state/cartStore.js';
 import { studioStore } from '../state/studioStore.js';

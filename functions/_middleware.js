@@ -1,28 +1,87 @@
 /**
  * @file functions/_middleware.js
- * @description Cloudflare Pages Edge SEO middleware.
- * Injects route-specific <title>, <meta>, canonical URLs, JSON-LD schema, and pre-rendered
- * semantic fallback HTML into #app so crawlers receive unique, indexable HTML per route.
+ * @description Cloudflare Pages Edge SSR & SEO middleware.
+ * Injects route-specific <title>, <meta>, canonical URLs, BreadcrumbList + FAQPage JSON-LD schema,
+ * and semantic SSR HTML into #app. Returns real HTTP 404 (noindex) for unknown routes instead of Soft 200.
  */
 
 import {
   SITE_ORIGIN,
   getSeoRoute,
   buildJsonLd,
-  buildSsrFallbackHtml
+  buildSsrFallbackHtml,
+  buildNotFoundHtml,
+  normalizeRoutePath
 } from '../shared/seoRoutes.js';
+
+const STATIC_PREFIXES = [
+  '/assets/',
+  '/images/',
+  '/audio/',
+  '/bloom/',
+  '/paigaam/',
+  '/textures/',
+  '/video/',
+  '/uploads/',
+  '/api/',
+  '/s/'
+];
+
+const STATIC_EXACT = new Set([
+  '/robots.txt',
+  '/sitemap.xml',
+  '/favicon.ico',
+  '/share.jpg',
+  '/404.html',
+  '/index.html',
+  '/google686fa5d1633649b9.html'
+]);
+
+const NOINDEX_APP_PATHS = new Set(['/dev-dashboard', '/admin']);
 
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);
-  const route = getSeoRoute(url.pathname);
-  if (!route) {
+  const rawPath = url.pathname || '/';
+  const normPath = normalizeRoutePath(rawPath);
+
+  if (
+    STATIC_EXACT.has(normPath) ||
+    STATIC_PREFIXES.some((prefix) => rawPath.startsWith(prefix)) ||
+    /\.[a-z0-9]{1,8}$/i.test(rawPath)
+  ) {
     return context.next();
   }
 
-  const response = await context.next();
-  const contentType = response.headers.get('content-type') || '';
-  if (!response.ok || !contentType.includes('text/html')) {
-    return response;
+  const route = getSeoRoute(normPath);
+
+  if (!route && !NOINDEX_APP_PATHS.has(normPath)) {
+    return new Response(buildNotFoundHtml(rawPath), {
+      status: 404,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'X-Robots-Tag': 'noindex, follow',
+        'Cache-Control': 'no-store'
+      }
+    });
+  }
+
+  const assetRes = await context.env.ASSETS.fetch(new URL('/', url.origin));
+  const contentType = assetRes.headers.get('content-type') || '';
+  if (!assetRes.ok || !contentType.includes('text/html')) {
+    return assetRes;
+  }
+
+  if (NOINDEX_APP_PATHS.has(normPath)) {
+    const out = new HTMLRewriter()
+      .on('meta[name="robots"]', {
+        element(el) {
+          el.setAttribute('content', 'noindex, nofollow');
+        }
+      })
+      .transform(assetRes);
+    const headers = new Headers(out.headers);
+    headers.set('X-Robots-Tag', 'noindex, nofollow');
+    return new Response(out.body, { status: out.status, headers });
   }
 
   const canonicalUrl = `${SITE_ORIGIN}${route.path}`;
@@ -44,6 +103,11 @@ export async function onRequestGet(context) {
     .on('meta[name="keywords"]', {
       element(el) {
         if (route.keywords) el.setAttribute('content', route.keywords);
+      }
+    })
+    .on('meta[name="robots"]', {
+      element(el) {
+        el.setAttribute('content', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
       }
     })
     .on('link[rel="canonical"]', {
@@ -95,5 +159,8 @@ export async function onRequestGet(context) {
     });
   }
 
-  return rewriter.transform(response);
+  const transformed = rewriter.transform(assetRes);
+  const headers = new Headers(transformed.headers);
+  headers.set('X-Robots-Tag', 'index, follow');
+  return new Response(transformed.body, { status: 200, headers });
 }

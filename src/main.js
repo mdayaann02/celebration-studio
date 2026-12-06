@@ -4,11 +4,6 @@
  * Routes `/s/:slug` short links, encoded `#site=` links, explicit viewer mode, and default Celebration Studio editor.
  */
 
-import './style.css';
-import './studio/studioRedesign.css';
-import './studio/landingGenZ.css';
-import './studio/landingSimplified.css';
-import './utils/gsapPlugins.js';
 import { resolveTemplateId } from '../shared/templateAliases.js';
 import { TEMPLATES } from './models/templateRegistry.js';
 import {
@@ -21,14 +16,9 @@ import {
 } from './services/sitePersistenceService.js';
 import { installGlobalErrorHandlers, reportError } from './services/errorService.js';
 import { setEditorModeFlag } from './state/studioStore.js';
-import { renderStudioApp } from './studio/builderApp.js';
-import { renderDevDashboard } from './studio/devDashboard.js';
-import { renderLegalPage } from './studio/components/legalPages.js';
-import { renderSeoLandingPage } from './studio/components/seoLandingPages.js';
-import { renderPlusPage } from './studio/plusPage.js';
-import { renderViewerApp } from './viewer/viewerApp.js';
+import { setTasteStorefrontMode } from './studio/tasteMode.js';
 import { initGoogleAnalytics, trackPageView } from './services/analyticsService.js';
-import { SITE_ORIGIN, getSeoRoute, normalizeRoutePath } from '../shared/seoRoutes.js';
+import { SITE_ORIGIN, getSeoRoute, normalizeRoutePath, buildJsonLd } from '../shared/seoRoutes.js';
 
 installGlobalErrorHandlers();
 initGoogleAnalytics();
@@ -39,9 +29,16 @@ function applyClientSeoHead(route) {
   const canonicalUrl = `${SITE_ORIGIN}${route.path}`;
   document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonicalUrl);
   document.querySelector('meta[name="description"]')?.setAttribute('content', route.description);
+  document.querySelector('meta[name="robots"]')?.setAttribute('content', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
   document.querySelector('meta[property="og:url"]')?.setAttribute('content', canonicalUrl);
   document.querySelector('meta[property="og:title"]')?.setAttribute('content', route.title);
   document.querySelector('meta[property="og:description"]')?.setAttribute('content', route.description);
+  document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', route.title);
+  document.querySelector('meta[name="twitter:description"]')?.setAttribute('content', route.description);
+  const ldEl = document.getElementById('cs-jsonld');
+  if (ldEl) {
+    ldEl.textContent = buildJsonLd(route);
+  }
 }
 
 function navigateTo(path) {
@@ -67,15 +64,21 @@ function renderLoadingScreen(root) {
 
 function renderNotFoundScreen(root) {
   root.innerHTML = `
-    <div class="site-loading-screen" style="display:flex; flex-direction:column; height:100vh; align-items:center; justify-content:center; color:#1c1917; background:radial-gradient(circle at 50% 35%, #fffdf9 0%, #faf7f2 65%, #f4ede3 100%); font-family:'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; text-align:center; padding:24px;">
-      <div style="font-size:52px; margin-bottom:16px;">💌</div>
-      <h2 style="font-family:'Fraunces', Georgia, serif; font-size:28px; font-weight:800; margin-bottom:8px; color:#1c1917;">Celebration Not Found</h2>
-      <p style="font-size:14px; color:#57534e; max-width:340px; line-height:1.6; margin-bottom:24px;">
-        We couldn't load this celebration link. It may have expired or the link may be incomplete.
+    <div class="site-loading-screen" style="display:flex; flex-direction:column; min-height:100vh; align-items:center; justify-content:center; color:#26251e; background:#dfdedb; font-family:'Host Grotesk', system-ui, -apple-system, sans-serif; text-align:center; padding:24px;">
+      <nav aria-label="Breadcrumb" style="font-size:13px; color:#5a5850; margin-bottom:14px;"><a href="/" style="color:#2456d6; text-decoration:none;">Home</a> / <span>404</span></nav>
+      <h1 style="font-size:clamp(32px,5vw,48px); font-weight:500; margin:0 0 10px; color:#26251e; letter-spacing:-0.03em;">Page not found</h1>
+      <p style="font-size:15px; color:#5a5850; max-width:380px; line-height:1.6; margin:0 0 24px;">
+        No celebration page exists at this link, or the surprise may have expired.
       </p>
-      <a href="/" style="display:inline-block; padding:12px 24px; border-radius:999px; border:1.5px solid #1c1917; background:#e4f38a; color:#1c1917; font-weight:800; text-decoration:none; box-shadow:3px 3px 0 #1c1917;">
-        Open Celebration Studio ✨
+      <a href="/" style="display:inline-flex; align-items:center; height:44px; padding:0 22px; border-radius:999px; background:#2456d6; color:#ffffff; font-weight:500; text-decoration:none;">
+        Open Celebration Studio
       </a>
+      <nav aria-label="Explore Studio pages" style="margin-top:28px; display:flex; flex-wrap:wrap; justify-content:center; gap:14px; font-size:13.5px;">
+        <a href="/happy-birthday-website" style="color:#26251e;">Happy Birthday Websites</a>
+        <a href="/wishing-website" style="color:#26251e;">Wishing Websites</a>
+        <a href="/plus" style="color:#26251e;">Studio Plus</a>
+        <a href="/contact" style="color:#26251e;">Contact</a>
+      </nav>
     </div>
   `;
 }
@@ -95,10 +98,12 @@ async function initApp() {
       const slug = pathname.split('/s/')[1]?.replace(/\/$/, '').toLowerCase();
       if (slug) {
         setEditorModeFlag(false);
+        setTasteStorefrontMode(false);
         renderLoadingScreen(root);
 
         const site = await fetchSiteBySlug(slug);
         if (site?.data) {
+          const { renderViewerApp } = await import('./viewer/viewerApp.js');
           await renderViewerApp(root, site.templateId || 'blossom', site.data, isMakerReview);
           return;
         }
@@ -121,6 +126,8 @@ async function initApp() {
     const decodedSite = decodeSiteFromUrl();
     if (decodedSite?.isShared) {
       setEditorModeFlag(false);
+      setTasteStorefrontMode(false);
+      const { renderViewerApp } = await import('./viewer/viewerApp.js');
       await renderViewerApp(root, decodedSite.templateId, decodedSite.data, decodedSite.isMakerReview);
       return;
     }
@@ -138,10 +145,12 @@ async function initApp() {
 
     if (isExplicitViewer) {
       setEditorModeFlag(false);
+      setTasteStorefrontMode(false);
       const rawTmpl = searchParams.get('template') || (hash.startsWith('template=') ? hash.substring(9) : null);
       const tmplQuery = rawTmpl ? resolveTemplateId(rawTmpl, rawTmpl) : null;
       const activeTemplateId = (tmplQuery && TEMPLATES[tmplQuery]) ? tmplQuery : getPublishedTemplateId();
       const celebrationData = getActiveCelebrationData(activeTemplateId);
+      const { renderViewerApp } = await import('./viewer/viewerApp.js');
       await renderViewerApp(root, activeTemplateId, celebrationData, isMakerReview);
       return;
     }
@@ -155,6 +164,8 @@ async function initApp() {
       searchParams.get('dev') === 'true';
 
     if (isDevConsole) {
+      setTasteStorefrontMode(false);
+      const { renderDevDashboard } = await import('./studio/devDashboard.js');
       renderDevDashboard(root);
       return;
     }
@@ -166,7 +177,9 @@ async function initApp() {
       : (['terms', 'privacy', 'refunds', 'contact'].includes(hash) ? hash : null);
     if (legalTarget) {
       setEditorModeFlag(false);
+      setTasteStorefrontMode(false);
       applyClientSeoHead(getSeoRoute(`/${legalTarget}`));
+      const { renderLegalPage } = await import('./studio/components/legalPages.js');
       renderLegalPage(root, legalTarget, () => navigateTo('/'));
       return;
     }
@@ -179,11 +192,14 @@ async function initApp() {
 
     if (isPlusRoute) {
       setEditorModeFlag(true);
+      setTasteStorefrontMode(false);
       applyClientSeoHead(getSeoRoute('/plus'));
+      const { renderPlusPage } = await import('./studio/plusPage.js');
       await renderPlusPage(root, {
         onNavigate: navigateTo,
-        onOpenEditor: () => {
+        onOpenEditor: async () => {
           window.history.pushState({}, '', '/?edit=true');
+          const { renderStudioApp } = await import('./studio/builderApp.js');
           renderStudioApp(root, { onNavigate: navigateTo });
         }
       });
@@ -194,11 +210,14 @@ async function initApp() {
     const seoRoute = getSeoRoute(pathname);
     if (seoRoute && seoRoute.kind === 'seo-landing') {
       setEditorModeFlag(true);
+      setTasteStorefrontMode(false);
       applyClientSeoHead(seoRoute);
+      const { renderSeoLandingPage } = await import('./studio/components/seoLandingPages.js');
       renderSeoLandingPage(root, seoRoute, {
-        onOpenEditor: (tid) => {
+        onOpenEditor: async (tid) => {
           const url = tid ? `/?template=${encodeURIComponent(tid)}&edit=true` : '/?edit=true';
           window.history.pushState({}, '', url);
+          const { renderStudioApp } = await import('./studio/builderApp.js');
           renderStudioApp(root, { onNavigate: navigateTo });
         },
         onNavigate: navigateTo
@@ -206,10 +225,33 @@ async function initApp() {
       return;
     }
 
-    // 4. Default route: Celebration Studio Editor / Home
+    // 4. Default route: Celebration Studio Editor / Home vs 404
+    const cleanHome = normalizeRoutePath(pathname);
+    if (cleanHome !== '/' && cleanHome !== '/index.html') {
+      setEditorModeFlag(false);
+      setTasteStorefrontMode(false);
+      await import('./style.css');
+      document.title = '404 — Page Not Found | Celebration Studio';
+      document.querySelector('meta[name="robots"]')?.setAttribute('content', 'noindex, follow');
+      renderNotFoundScreen(root);
+      return;
+    }
+
     setEditorModeFlag(true);
     applyClientSeoHead(getSeoRoute('/'));
-    renderStudioApp(root, { onNavigate: navigateTo });
+    const sp = new URLSearchParams(window.location.search);
+    const hsh = window.location.hash.replace(/^#/, '');
+    const needsStudioDirectly = Boolean(sp.get('edit') === 'true' || sp.get('template') || hsh.startsWith('template='));
+    if (needsStudioDirectly) {
+      const { renderStudioApp } = await import('./studio/builderApp.js');
+      renderStudioApp(root, { onNavigate: navigateTo });
+    } else {
+      const { renderLandingPage } = await import('./studio/components/landingPage.js');
+      renderLandingPage(root, async () => {
+        const { renderStudioApp } = await import('./studio/builderApp.js');
+        renderStudioApp(root, { onNavigate: navigateTo });
+      }, navigateTo);
+    }
   } catch (err) {
     reportError(err, 'main.initApp');
     renderNotFoundScreen(root);

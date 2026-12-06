@@ -10,3 +10,6 @@ uploads/temp
 data/payment_config.json
 data/payments.json
 data/users.json
+data/media_vault.json
+data/user_drafts.json
+.taste-skill
