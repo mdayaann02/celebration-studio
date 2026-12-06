@@ -492,437 +492,536 @@ function extractWeddingFns(container, data) {
   });
 }
 
-export const weddingEditor = {
-  render(specificBox, data) {
-    const fns = (data.functions && data.functions.length > 0) ? data.functions : [
-      { id: 'haldi', name: 'Haldi', subtitle: 'Mangal Snanam', time: '10:00 AM - 1:00 PM', date: 'Friday, 19th February 2027', venueName: 'Poolside Courtyard', venueAddress: 'The Palace Lawns, Udaipur', mapUrl: 'https://maps.google.com/?q=The+Palace+Lawns+Udaipur', dressCode: 'Shades of Yellow', accent: '#E8B85C', image: 'https://media.shubhweds.in/template-6/function-haldi.webp' },
-      { id: 'mehendi', name: 'Mehendi', subtitle: 'Henna & Melodies', time: '4:00 PM - 8:00 PM', date: 'Friday, 19th February 2027', venueName: 'Garden Terrace', venueAddress: 'The Palace Lawns, Udaipur', mapUrl: 'https://maps.google.com/?q=The+Palace+Lawns+Udaipur', dressCode: 'Greens & Pastels', accent: '#9DAA80', image: 'https://media.shubhweds.in/template-6/function-mehendi.webp' },
-      { id: 'sangeet', name: 'Sangeet', subtitle: 'Music, Dance & Celebration', time: '7:30 PM - 11:30 PM', date: 'Saturday, 20th February 2027', venueName: 'Grand Ballroom', venueAddress: 'The Palace Lawns, Udaipur', mapUrl: 'https://maps.google.com/?q=The+Palace+Lawns+Udaipur', dressCode: 'Indo-Western Glam', accent: '#C78A9A', image: 'https://media.shubhweds.in/template-6/function-sangeet.webp' },
-      { id: 'wedding', name: 'Wedding', subtitle: 'Shubh Vivah', time: '7:00 PM Onwards', date: 'Sunday, 21st February 2027', venueName: 'The Palace Lawns', venueAddress: 'Udaipur, Rajasthan', mapUrl: 'https://maps.google.com/?q=The+Palace+Lawns+Udaipur', dressCode: 'Traditional Ethnic', accent: '#A8485E', image: 'https://media.shubhweds.in/template-6/function-wedding.webp' }
-    ];
+function createWeddingLikeEditor(cfg) {
+  return {
+    render(specificBox, data) {
+      const fns = (data.functions && data.functions.length > 0) ? data.functions : cfg.defaultFunctions;
+      const gal = (data.gallery && data.gallery.length > 0) ? data.gallery : cfg.defaultGallery;
+      const blessingsList = (data.blessings && data.blessings.length > 0)
+        ? data.blessings.join('\n')
+        : cfg.defaultBlessings.join('\n');
 
-    const gal = (data.gallery && data.gallery.length > 0) ? data.gallery : [
-      { src: '/images/sunset.jpg', caption: 'Where our journey began', note: 'A serendipitous meeting that turned into a lifetime promise.' },
-      { src: '/images/always_you.jpg', caption: 'Hand in hand towards forever', note: 'Through every sunset, laughter, and adventure.' },
-      { src: '/images/pretty.jpg', caption: 'Our little world of joy', note: 'Every moment with you feels like home.' },
-      { src: '/images/queen.jpg', caption: 'Forever begins here', note: 'Looking ahead to a lifetime of love and togetherness.' }
-    ];
+      let rsvpsCount = 0;
+      try {
+        const stored = JSON.parse(localStorage.getItem(cfg.rsvpStorageKey) || '[]');
+        rsvpsCount = stored.length;
+      } catch {
+        // ignore storage error
+      }
 
-    const blessingsList = (data.blessings && data.blessings.length > 0) ? data.blessings.join('\n') : [
-      'May you keep choosing each other, every single day.',
-      'Wishing you a lifetime of laughter, harmony and long talks.',
-      'May your home always bloom with peace and prosperity.',
-      'Two souls, two families, one eternal love story.'
-    ].join('\n');
+      specificBox.innerHTML = `
+        <div class="section-title">${cfg.sectionTitle}</div>
 
-    let rsvpsCount = 0;
-    try {
-      const stored = JSON.parse(localStorage.getItem('shubh_wedding_rsvps') || '[]');
-      rsvpsCount = stored.length;
-    } catch {
-      // ignore storage error
-    }
-
-    specificBox.innerHTML = `
-      <div class="section-title">💍 Royal Wedding Invitation Settings (ShubhWeds)</div>
-
-      <div style="background:rgba(168,72,94,0.08); border:1px solid rgba(168,72,94,0.22); border-radius:12px; padding:16px; margin-bottom:18px;">
-        <h4 style="color:#a8485e; font-size:14px; font-weight:700; margin-bottom:10px;">👑 Groom, Bride &amp; Family Lineage</h4>
-        <div class="editor-grid-2">
-          <div class="form-group">
-            <label class="form-label">Groom's Name</label>
-            <input type="text" class="form-input" id="edWeddingGroom" value="${escapeAttr(data.groomName || 'You')}" />
+        <div style="background:rgba(168,72,94,0.08); border:1px solid rgba(168,72,94,0.22); border-radius:12px; padding:16px; margin-bottom:18px;">
+          <h4 style="color:${cfg.accentColor}; font-size:14px; font-weight:700; margin-bottom:10px;">👑 Groom, Bride &amp; Family Lineage</h4>
+          <div class="editor-grid-2">
+            <div class="form-group">
+              <label class="form-label">Groom's Name</label>
+              <input type="text" class="form-input" id="edWeddingGroom" value="${escapeAttr(data.groomName || 'You')}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Groom's Parents (S/O)</label>
+              <input type="text" class="form-input" id="edWeddingGroomParents" value="${escapeAttr(data.groomParents || cfg.groomParents)}" />
+            </div>
           </div>
-          <div class="form-group">
-            <label class="form-label">Groom's Parents (S/O)</label>
-            <input type="text" class="form-input" id="edWeddingGroomParents" value="${escapeAttr(data.groomParents || 'S/O Shri Rajiv Kapoor & Smt. Meera Kapoor')}" />
+          <div class="editor-grid-2">
+            <div class="form-group">
+              <label class="form-label">Bride's Name</label>
+              <input type="text" class="form-input" id="edWeddingBride" value="${escapeAttr(data.brideName || 'Your Beloved')}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Bride's Parents (D/O)</label>
+              <input type="text" class="form-input" id="edWeddingBrideParents" value="${escapeAttr(data.brideParents || cfg.brideParents)}" />
+            </div>
           </div>
-        </div>
-        <div class="editor-grid-2">
-          <div class="form-group">
-            <label class="form-label">Bride's Name</label>
-            <input type="text" class="form-input" id="edWeddingBride" value="${escapeAttr(data.brideName || 'Your Beloved')}" />
+          <div class="editor-grid-2">
+            <div class="form-group">
+              <label class="form-label">Families Signoff Line</label>
+              <input type="text" class="form-input" id="edWeddingFamiliesLine" value="${escapeAttr(data.familiesLine || cfg.familiesLine)}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Wedding Hashtag</label>
+              <input type="text" class="form-input" id="edWeddingHashtag" value="${escapeAttr(data.hashtag || cfg.hashtag)}" />
+            </div>
           </div>
-          <div class="form-group">
-            <label class="form-label">Bride's Parents (D/O)</label>
-            <input type="text" class="form-input" id="edWeddingBrideParents" value="${escapeAttr(data.brideParents || 'D/O Shri Arvind Shah & Smt. Kavita Shah')}" />
-          </div>
-        </div>
-        <div class="editor-grid-2">
-          <div class="form-group">
-            <label class="form-label">Families Signoff Line</label>
-            <input type="text" class="form-input" id="edWeddingFamiliesLine" value="${escapeAttr(data.familiesLine || 'the Kapoor and Shah families')}" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Wedding Hashtag</label>
-            <input type="text" class="form-input" id="edWeddingHashtag" value="${escapeAttr(data.hashtag || '#YouAndYourBeloved')}" />
-          </div>
-        </div>
-      </div>
-
-      <div style="background:rgba(201,169,110,0.1); border:1px solid rgba(201,169,110,0.3); border-radius:12px; padding:16px; margin-bottom:18px;">
-        <h4 style="color:#8f6f3c; font-size:14px; font-weight:700; margin-bottom:10px;">🕉️ Sacred Ganesh Invocation &amp; Shloka</h4>
-        <div class="form-group">
-          <label class="form-label">Invocation Line</label>
-          <input type="text" class="form-input" id="edWeddingInvocation" value="${escapeAttr(data.invocation || '॥ श्री गणेशाय नमः ॥')}" />
-        </div>
-        <div class="editor-grid-2">
-          <div class="form-group">
-            <label class="form-label">Sanskrit Shloka Line 1</label>
-            <input type="text" class="form-input" id="edWeddingShloka1" value="${escapeAttr(data.shlokaLine1 || 'वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ।')}" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Sanskrit Shloka Line 2</label>
-            <input type="text" class="form-input" id="edWeddingShloka2" value="${escapeAttr(data.shlokaLine2 || 'निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥')}" />
-          </div>
-        </div>
-        <div class="editor-grid-2">
-          <div class="form-group">
-            <label class="form-label">Blessing Intro</label>
-            <input type="text" class="form-input" id="edWeddingBlessingIntro" value="${escapeAttr(data.blessingIntro || 'With the blessings of Lord Ganesha')}" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Invitation Kicker</label>
-            <input type="text" class="form-input" id="edWeddingInvitationKicker" value="${escapeAttr(data.invitationKicker || 'we request the honour of your presence at the wedding celebration of')}" />
-          </div>
-        </div>
-      </div>
-
-      <div style="background:rgba(85,101,63,0.08); border:1px solid rgba(85,101,63,0.22); border-radius:12px; padding:16px; margin-bottom:18px;">
-        <h4 style="color:#55653f; font-size:14px; font-weight:700; margin-bottom:10px;">📅 Wedding Muhurat, Venue &amp; Scratch Card</h4>
-        <div class="editor-grid-2">
-          <div class="form-group">
-            <label class="form-label">Muhurat Date &amp; Time (auto-fills display &amp; scratch card)</label>
-            <input type="datetime-local" class="form-input" id="edWeddingEventDate" value="${escapeAttr((data.eventDate || '2027-02-21T19:00').substring(0, 16))}" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Wedding Display Date (optional override)</label>
-            <input type="text" class="form-input" id="edWeddingDateDisplay" value="${escapeAttr(data.weddingDateDisplay || 'Sunday, 21st February 2027')}" />
-          </div>
-        </div>
-        <div class="editor-grid-2">
-          <div class="form-group">
-            <label class="form-label">Ceremony Title</label>
-            <input type="text" class="form-input" id="edWeddingCeremonyTitle" value="${escapeAttr(data.ceremonyTitle || 'Shubh Vivah')}" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Venue Name</label>
-            <input type="text" class="form-input" id="edWeddingVenueName" value="${escapeAttr(data.venueName || 'The Oberoi Udaivilas')}" />
-          </div>
-        </div>
-        <div class="editor-grid-2">
-          <div class="form-group">
-            <label class="form-label">Venue City</label>
-            <input type="text" class="form-input" id="edWeddingVenueCity" value="${escapeAttr(data.venueCity || 'Udaipur, Rajasthan')}" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Google Maps Directions URL</label>
-            <input type="text" class="form-input" id="edWeddingMapUrl" value="${escapeAttr(data.mapUrl || 'https://maps.google.com/?q=The+Oberoi+Udaivilas+Udaipur')}" />
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Venue Full Address</label>
-          <input type="text" class="form-input" id="edWeddingVenueAddress" value="${escapeAttr(data.venueAddress || 'Haridas Ji Ki Magri, Mulla Talai, Udaipur, Rajasthan 313001')}" />
         </div>
 
-        <div style="font-size:12px; font-weight:700; color:#55653f; margin-top:12px; margin-bottom:6px;">Scratch Card Date Elements (auto-synced, editable):</div>
-        <div class="editor-grid-4" style="display:grid; grid-template-columns: repeat(4, 1fr); gap:8px;">
-          <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label" style="font-size:10px;">Day</label>
-            <input type="text" class="form-input" id="edWeddingSaveDay" value="${escapeAttr(data.saveDateDay || 'Sunday')}" />
+        <div style="background:rgba(201,169,110,0.1); border:1px solid rgba(201,169,110,0.3); border-radius:12px; padding:16px; margin-bottom:18px;">
+          <h4 style="color:#8f6f3c; font-size:14px; font-weight:700; margin-bottom:10px;">${cfg.invocationSectionTitle}</h4>
+          <div class="form-group">
+            <label class="form-label">${cfg.invocationLabel}</label>
+            <input type="text" class="form-input" id="edWeddingInvocation" value="${escapeAttr(data.invocation || cfg.invocation)}" />
           </div>
-          <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label" style="font-size:10px;">Date Num</label>
-            <input type="text" class="form-input" id="edWeddingSaveNum" value="${escapeAttr(data.saveDateNum || '21')}" />
+          <div class="editor-grid-2">
+            <div class="form-group">
+              <label class="form-label">${cfg.verse1Label}</label>
+              <input type="text" class="form-input" id="edWeddingShloka1" value="${escapeAttr(data.shlokaLine1 || cfg.shlokaLine1)}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">${cfg.verse2Label}</label>
+              <input type="text" class="form-input" id="edWeddingShloka2" value="${escapeAttr(data.shlokaLine2 || cfg.shlokaLine2)}" />
+            </div>
           </div>
-          <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label" style="font-size:10px;">Month</label>
-            <input type="text" class="form-input" id="edWeddingSaveMonth" value="${escapeAttr(data.saveDateMonth || 'February')}" />
-          </div>
-          <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label" style="font-size:10px;">Year</label>
-            <input type="text" class="form-input" id="edWeddingSaveYear" value="${escapeAttr(data.saveDateYear || '2027')}" />
+          <div class="editor-grid-2">
+            <div class="form-group">
+              <label class="form-label">${cfg.blessingIntroLabel}</label>
+              <input type="text" class="form-input" id="edWeddingBlessingIntro" value="${escapeAttr(data.blessingIntro || cfg.blessingIntro)}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Invitation Kicker</label>
+              <input type="text" class="form-input" id="edWeddingInvitationKicker" value="${escapeAttr(data.invitationKicker || cfg.invitationKicker)}" />
+            </div>
           </div>
         </div>
-      </div>
 
-      <div style="background:rgba(232,184,92,0.1); border:1px solid rgba(232,184,92,0.3); border-radius:12px; padding:16px; margin-bottom:18px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h4 style="color:#b45309; font-size:14px; font-weight:700; margin:0;">✨ Wedding Itinerary &amp; Ceremonies (${fns.length})</h4>
-          <button type="button" id="btnAddWeddingFn" style="background:rgba(245,158,11,0.2); border:1px solid #f59e0b; color:#b45309; padding:4px 10px; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer;">
-            + Add Ceremony
-          </button>
+        <div style="background:rgba(85,101,63,0.08); border:1px solid rgba(85,101,63,0.22); border-radius:12px; padding:16px; margin-bottom:18px;">
+          <h4 style="color:#55653f; font-size:14px; font-weight:700; margin-bottom:10px;">${cfg.dateSectionTitle}</h4>
+          <div class="editor-grid-2">
+            <div class="form-group">
+              <label class="form-label">Ceremony Date &amp; Time (auto-fills display &amp; scratch card)</label>
+              <input type="datetime-local" class="form-input" id="edWeddingEventDate" value="${escapeAttr((data.eventDate || '2027-02-21T19:00').substring(0, 16))}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Display Date (optional override)</label>
+              <input type="text" class="form-input" id="edWeddingDateDisplay" value="${escapeAttr(data.weddingDateDisplay || 'Sunday, 21st February 2027')}" />
+            </div>
+          </div>
+          <div class="editor-grid-2">
+            <div class="form-group">
+              <label class="form-label">Ceremony Title</label>
+              <input type="text" class="form-input" id="edWeddingCeremonyTitle" value="${escapeAttr(data.ceremonyTitle || cfg.ceremonyTitle)}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Venue Name</label>
+              <input type="text" class="form-input" id="edWeddingVenueName" value="${escapeAttr(data.venueName || cfg.venueName)}" />
+            </div>
+          </div>
+          <div class="editor-grid-2">
+            <div class="form-group">
+              <label class="form-label">Venue City</label>
+              <input type="text" class="form-input" id="edWeddingVenueCity" value="${escapeAttr(data.venueCity || cfg.venueCity)}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Google Maps Directions URL</label>
+              <input type="text" class="form-input" id="edWeddingMapUrl" value="${escapeAttr(data.mapUrl || cfg.mapUrl)}" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Venue Full Address</label>
+            <input type="text" class="form-input" id="edWeddingVenueAddress" value="${escapeAttr(data.venueAddress || cfg.venueAddress)}" />
+          </div>
+
+          <div style="font-size:12px; font-weight:700; color:#55653f; margin-top:12px; margin-bottom:6px;">Scratch Card Date Elements (auto-synced, editable):</div>
+          <div class="editor-grid-4" style="display:grid; grid-template-columns: repeat(4, 1fr); gap:8px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" style="font-size:10px;">Day</label>
+              <input type="text" class="form-input" id="edWeddingSaveDay" value="${escapeAttr(data.saveDateDay || 'Sunday')}" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" style="font-size:10px;">Date Num</label>
+              <input type="text" class="form-input" id="edWeddingSaveNum" value="${escapeAttr(data.saveDateNum || '21')}" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" style="font-size:10px;">Month</label>
+              <input type="text" class="form-input" id="edWeddingSaveMonth" value="${escapeAttr(data.saveDateMonth || 'February')}" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" style="font-size:10px;">Year</label>
+              <input type="text" class="form-input" id="edWeddingSaveYear" value="${escapeAttr(data.saveDateYear || '2027')}" />
+            </div>
+          </div>
         </div>
 
-        <div id="weddingFnsList">
-          ${fns.map((fn, i) => `
-            <div class="sub-card-editor wedding-fn-card" data-idx="${i}" style="margin-bottom:12px; background:rgba(255,255,255,0.7); border:1px solid rgba(205,177,126,0.5); border-radius:10px; padding:12px;">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                <span style="font-weight:700; font-size:12px; color:var(--text);">Ceremony #${i + 1}: ${escapeText(fn.name)}</span>
-                <button type="button" class="btn-del-wedding-fn" data-idx="${i}" style="background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3); color:#f87171; border-radius:6px; padding:2px 8px; font-size:11px; cursor:pointer;">
-                  <i data-lucide="trash-2"></i> Delete
-                </button>
+        <div style="background:rgba(232,184,92,0.1); border:1px solid rgba(232,184,92,0.3); border-radius:12px; padding:16px; margin-bottom:18px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h4 style="color:#b45309; font-size:14px; font-weight:700; margin:0;">✨ Itinerary &amp; Ceremonies (${fns.length})</h4>
+            <button type="button" id="btnAddWeddingFn" style="background:rgba(245,158,11,0.2); border:1px solid #f59e0b; color:#b45309; padding:4px 10px; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer;">
+              + Add Ceremony
+            </button>
+          </div>
+
+          <div id="weddingFnsList">
+            ${fns.map((fn, i) => `
+              <div class="sub-card-editor wedding-fn-card" data-idx="${i}" style="margin-bottom:12px; background:rgba(255,255,255,0.7); border:1px solid rgba(205,177,126,0.5); border-radius:10px; padding:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                  <span style="font-weight:700; font-size:12px; color:var(--text);">Ceremony #${i + 1}: ${escapeText(fn.name)}</span>
+                  <button type="button" class="btn-del-wedding-fn" data-idx="${i}" style="background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3); color:#f87171; border-radius:6px; padding:2px 8px; font-size:11px; cursor:pointer;">
+                    <i data-lucide="trash-2"></i> Delete
+                  </button>
+                </div>
+                <div class="editor-grid-2">
+                  <div class="form-group" style="margin-bottom:6px;">
+                    <label class="form-label" style="font-size:10px;">Event Name</label>
+                    <input type="text" class="form-input wfn-name" value="${escapeAttr(fn.name)}" />
+                  </div>
+                  <div class="form-group" style="margin-bottom:6px;">
+                    <label class="form-label" style="font-size:10px;">Subtitle</label>
+                    <input type="text" class="form-input wfn-sub" value="${escapeAttr(fn.subtitle || '')}" />
+                  </div>
+                </div>
+                <div class="editor-grid-2">
+                  <div class="form-group" style="margin-bottom:6px;">
+                    <label class="form-label" style="font-size:10px;">Date</label>
+                    <input type="text" class="form-input wfn-date" value="${escapeAttr(fn.date)}" />
+                  </div>
+                  <div class="form-group" style="margin-bottom:6px;">
+                    <label class="form-label" style="font-size:10px;">Time</label>
+                    <input type="text" class="form-input wfn-time" value="${escapeAttr(fn.time)}" />
+                  </div>
+                </div>
+                <div class="editor-grid-2">
+                  <div class="form-group" style="margin-bottom:6px;">
+                    <label class="form-label" style="font-size:10px;">Venue Name</label>
+                    <input type="text" class="form-input wfn-venue" value="${escapeAttr(fn.venueName)}" />
+                  </div>
+                  <div class="form-group" style="margin-bottom:6px;">
+                    <label class="form-label" style="font-size:10px;">Dress Code</label>
+                    <input type="text" class="form-input wfn-dress" value="${escapeAttr(fn.dressCode || '')}" />
+                  </div>
+                </div>
+                <div class="form-group" style="margin-bottom:6px;">
+                  <label class="form-label" style="font-size:10px;">Venue Full Address</label>
+                  <input type="text" class="form-input wfn-address" value="${escapeAttr(fn.venueAddress || '')}" />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" style="font-size:10px;">Ceremony Photo URL (or tap to upload)</label>
+                  <div style="display:flex; gap:6px;">
+                    <input type="text" class="form-input wfn-img" value="${escapeAttr(fn.image || '')}" />
+                    <label class="btn-thumb-upload" title="Upload photo" style="cursor:pointer; padding:6px 10px; background:#fff; border:1px solid #ccc; border-radius:6px;">
+                      <i data-lucide="camera"></i>
+                      <input type="file" class="file-upload-wedding-fn" data-idx="${i}" accept="image/*" style="display:none;" />
+                    </label>
+                  </div>
+                </div>
               </div>
-              <div class="editor-grid-2">
-                <div class="form-group" style="margin-bottom:6px;">
-                  <label class="form-label" style="font-size:10px;">Event Name</label>
-                  <input type="text" class="form-input wfn-name" value="${escapeAttr(fn.name)}" />
-                </div>
-                <div class="form-group" style="margin-bottom:6px;">
-                  <label class="form-label" style="font-size:10px;">Subtitle</label>
-                  <input type="text" class="form-input wfn-sub" value="${escapeAttr(fn.subtitle || '')}" />
-                </div>
-              </div>
-              <div class="editor-grid-2">
-                <div class="form-group" style="margin-bottom:6px;">
-                  <label class="form-label" style="font-size:10px;">Date</label>
-                  <input type="text" class="form-input wfn-date" value="${escapeAttr(fn.date)}" />
-                </div>
-                <div class="form-group" style="margin-bottom:6px;">
-                  <label class="form-label" style="font-size:10px;">Time</label>
-                  <input type="text" class="form-input wfn-time" value="${escapeAttr(fn.time)}" />
-                </div>
-              </div>
-              <div class="editor-grid-2">
-                <div class="form-group" style="margin-bottom:6px;">
-                  <label class="form-label" style="font-size:10px;">Venue Name</label>
-                  <input type="text" class="form-input wfn-venue" value="${escapeAttr(fn.venueName)}" />
-                </div>
-                <div class="form-group" style="margin-bottom:6px;">
-                  <label class="form-label" style="font-size:10px;">Dress Code</label>
-                  <input type="text" class="form-input wfn-dress" value="${escapeAttr(fn.dressCode || '')}" />
-                </div>
-              </div>
-              <div class="form-group" style="margin-bottom:6px;">
-                <label class="form-label" style="font-size:10px;">Venue Full Address</label>
-                <input type="text" class="form-input wfn-address" value="${escapeAttr(fn.venueAddress || '')}" />
-              </div>
-              <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label" style="font-size:10px;">Ceremony Photo URL (or tap to upload)</label>
-                <div style="display:flex; gap:6px;">
-                  <input type="text" class="form-input wfn-img" value="${escapeAttr(fn.image)}" />
-                  <label class="btn-thumb-upload" title="Upload photo" style="cursor:pointer; padding:6px 10px; background:#fff; border:1px solid #ccc; border-radius:6px;">
+            `).join('')}
+          </div>
+        </div>
+
+        <div style="background:rgba(205,177,126,0.12); border:1px solid rgba(205,177,126,0.3); border-radius:12px; padding:16px; margin-bottom:18px;">
+          <h4 style="color:#8f6f3c; font-size:14px; font-weight:700; margin-bottom:10px;">📸 Moments Gallery (4 Photos)</h4>
+          <div id="weddingGalList">
+            ${gal.map((g, i) => `
+              <div class="sub-card-editor wedding-gal-card" data-idx="${i}" style="margin-bottom:10px; background:rgba(255,255,255,0.7); border:1px solid rgba(205,177,126,0.4); border-radius:8px; padding:10px;">
+                <div style="display:flex; gap:10px; align-items:center; margin-bottom:6px;">
+                  <img src="${escapeAttr(g.src)}" style="width:48px; height:48px; object-fit:cover; border-radius:6px; border:1px solid #cdb17e;" id="wgalThumb_${i}" onerror="this.src='/images/sunset.jpg'" />
+                  <div style="flex:1;">
+                    <input type="text" class="form-input wgal-caption" value="${escapeAttr(g.caption || '')}" placeholder="Caption" style="font-size:12px; margin-bottom:4px;" />
+                    <input type="text" class="form-input wgal-src" value="${escapeAttr(g.src)}" placeholder="Image URL" style="font-size:11px;" />
+                  </div>
+                  <label class="btn-thumb-upload" title="Upload photo" style="cursor:pointer; padding:8px 10px; background:#fff; border:1px solid #ccc; border-radius:6px;">
                     <i data-lucide="camera"></i>
-                    <input type="file" class="file-upload-wedding-fn" data-idx="${i}" accept="image/*" style="display:none;" />
+                    <input type="file" class="file-upload-wedding-gal" data-idx="${i}" accept="image/*" style="display:none;" />
                   </label>
                 </div>
+                <input type="text" class="form-input wgal-note" value="${escapeAttr(g.note || '')}" placeholder="Memory note (optional)" style="font-size:11px;" />
               </div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div style="background:rgba(205,177,126,0.12); border:1px solid rgba(205,177,126,0.3); border-radius:12px; padding:16px; margin-bottom:18px;">
-        <h4 style="color:#8f6f3c; font-size:14px; font-weight:700; margin-bottom:10px;">📸 Romantic Moments Gallery (4 Photos)</h4>
-        <div id="weddingGalList">
-          ${gal.map((g, i) => `
-            <div class="sub-card-editor wedding-gal-card" data-idx="${i}" style="margin-bottom:10px; background:rgba(255,255,255,0.7); border:1px solid rgba(205,177,126,0.4); border-radius:8px; padding:10px;">
-              <div style="display:flex; gap:10px; align-items:center; margin-bottom:6px;">
-                <img src="${escapeAttr(g.src)}" style="width:48px; height:48px; object-fit:cover; border-radius:6px; border:1px solid #cdb17e;" id="wgalThumb_${i}" onerror="this.src='/images/sunset.jpg'" />
-                <div style="flex:1;">
-                  <input type="text" class="form-input wgal-caption" value="${escapeAttr(g.caption || '')}" placeholder="Caption (e.g. Where it all began)" style="font-size:12px; margin-bottom:4px;" />
-                  <input type="text" class="form-input wgal-src" value="${escapeAttr(g.src)}" placeholder="Image URL" style="font-size:11px;" />
-                </div>
-                <label class="btn-thumb-upload" title="Upload photo" style="cursor:pointer; padding:8px 10px; background:#fff; border:1px solid #ccc; border-radius:6px;">
-                  <i data-lucide="camera"></i>
-                  <input type="file" class="file-upload-wedding-gal" data-idx="${i}" accept="image/*" style="display:none;" />
-                </label>
-              </div>
-              <input type="text" class="form-input wgal-note" value="${escapeAttr(g.note || '')}" placeholder="Romantic memory note (optional)" style="font-size:11px;" />
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div style="background:rgba(168,72,94,0.08); border:1px solid rgba(168,72,94,0.22); border-radius:12px; padding:16px; margin-bottom:18px;">
-        <h4 style="color:#a8485e; font-size:14px; font-weight:700; margin-bottom:10px;">💌 RSVP &amp; Wedding Blessings</h4>
-        <div class="form-group">
-          <label class="form-label">RSVP Reply-by Deadline</label>
-          <input type="text" class="form-input" id="edWeddingRsvpDeadline" value="${escapeAttr(data.rsvpDeadline || 'Kindly reply by 10 January 2027')}" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Family Gratitude Message</label>
-          <textarea rows="2" class="form-textarea" id="edWeddingThanksMessage">${escapeText(data.thanksMessage || 'for your love and blessings. Our celebration will not be complete without you.')}</textarea>
-        </div>
-        <div class="form-group" style="margin-bottom:12px;">
-          <label class="form-label">Wedding Blessings (One quote per line for butterflies)</label>
-          <textarea rows="5" class="form-textarea" id="edWeddingBlessings">${escapeText(blessingsList)}</textarea>
-        </div>
-
-        <div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:12px; display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <span style="font-weight:700; font-size:13px; color:var(--text);">Guest RSVPs Collected:</span>
-            <span style="margin-left:6px; font-size:13px; font-weight:800; color:#a8485e;">${rsvpsCount} response${rsvpsCount !== 1 ? 's' : ''}</span>
+            `).join('')}
           </div>
-          <button type="button" id="btnViewWeddingRsvps" style="background:rgba(168,72,94,0.12); border:1px solid #a8485e; color:#a8485e; border-radius:6px; padding:4px 12px; font-size:11px; font-weight:700; cursor:pointer;">
-            View Guest List
-          </button>
         </div>
-        <div id="weddingRsvpsPanel" style="display:none; margin-top:10px; background:#0f172a; color:#f8fafc; border-radius:10px; padding:12px; font-size:12px; line-height:1.5;"></div>
-      </div>
 
-      <div style="background:rgba(201,169,110,0.1); border:1px solid rgba(201,169,110,0.3); border-radius:12px; padding:16px; margin-bottom:18px;">
-        <h4 style="color:#8f6f3c; font-size:14px; font-weight:700; margin-bottom:10px;">🎵 Royal Shehnai Soundtrack</h4>
-        <div class="form-group" style="margin-bottom:0;">
-          <label class="form-label">Audio Track URL (Sunehra Shehnai)</label>
-          <input type="text" class="form-input" id="edWeddingAudioSrc" value="${escapeAttr(data.audioSrc || 'https://media.shubhweds.in/videos/sunehra.mp3')}" />
-        </div>
-      </div>
-    `;
-  },
+        <div style="background:rgba(168,72,94,0.08); border:1px solid rgba(168,72,94,0.22); border-radius:12px; padding:16px; margin-bottom:18px;">
+          <h4 style="color:${cfg.accentColor}; font-size:14px; font-weight:700; margin-bottom:10px;">💌 ${cfg.rsvpSectionTitle}</h4>
+          <div class="form-group">
+            <label class="form-label">RSVP Reply-by Deadline</label>
+            <input type="text" class="form-input" id="edWeddingRsvpDeadline" value="${escapeAttr(data.rsvpDeadline || 'Kindly reply by 10 January 2027')}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Family Gratitude Message</label>
+            <textarea rows="2" class="form-textarea" id="edWeddingThanksMessage">${escapeText(data.thanksMessage || cfg.thanksMessage)}</textarea>
+          </div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label">${cfg.blessingsLabel}</label>
+            <textarea rows="5" class="form-textarea" id="edWeddingBlessings">${escapeText(blessingsList)}</textarea>
+          </div>
 
-  bind(container, _specificBox, { data, emitChange, rerender }) {
-    container.querySelector('#btnViewWeddingRsvps')?.addEventListener('click', () => {
-      const panel = container.querySelector('#weddingRsvpsPanel');
-      if (!panel) return;
-      try {
-        const stored = JSON.parse(localStorage.getItem('shubh_wedding_rsvps') || '[]');
-        panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
-        if (stored.length === 0) {
-          panel.textContent = 'No guest RSVPs received yet! Once guests submit their RSVP on your invitation, they will appear here.';
-        } else {
-          panel.innerHTML = stored.map((r, i) => `
-            <div style="padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.1);">
-              <strong>${i + 1}. ${escapeText(r.fullName)}</strong> (${escapeText(r.phone || 'No phone')}) —
-              ${r.attending ? `✅ Attending (${escapeText(r.guestsCount)} guests)` : '❌ Regrets'}
-              ${r.message ? `<div style="opacity:0.85;">“${escapeText(r.message)}”</div>` : ''}
+          <div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:12px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <span style="font-weight:700; font-size:13px; color:var(--text);">Guest RSVPs Collected:</span>
+              <span style="margin-left:6px; font-size:13px; font-weight:800; color:${cfg.accentColor};">${rsvpsCount} response${rsvpsCount !== 1 ? 's' : ''}</span>
             </div>
-          `).join('');
+            <button type="button" id="btnViewWeddingRsvps" style="background:rgba(168,72,94,0.12); border:1px solid ${cfg.accentColor}; color:${cfg.accentColor}; border-radius:6px; padding:4px 12px; font-size:11px; font-weight:700; cursor:pointer;">
+              View Guest List
+            </button>
+          </div>
+          <div id="weddingRsvpsPanel" style="display:none; margin-top:10px; background:#0f172a; color:#f8fafc; border-radius:10px; padding:12px; font-size:12px; line-height:1.5;"></div>
+        </div>
+
+        <div style="background:rgba(201,169,110,0.1); border:1px solid rgba(201,169,110,0.3); border-radius:12px; padding:16px; margin-bottom:18px;">
+          <h4 style="color:#8f6f3c; font-size:14px; font-weight:700; margin-bottom:10px;">${cfg.audioTitle}</h4>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">${cfg.audioFieldLabel}</label>
+            <input type="text" class="form-input" id="edWeddingAudioSrc" value="${escapeAttr(data.audioSrc || cfg.defaultAudioSrc)}" />
+          </div>
+        </div>
+      `;
+    },
+
+    bind(container, _specificBox, { data, emitChange, rerender }) {
+      container.querySelector('#btnViewWeddingRsvps')?.addEventListener('click', () => {
+        const panel = container.querySelector('#weddingRsvpsPanel');
+        if (!panel) return;
+        try {
+          const stored = JSON.parse(localStorage.getItem(cfg.rsvpStorageKey) || '[]');
+          panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+          if (stored.length === 0) {
+            panel.textContent = 'No guest RSVPs received yet! Once guests submit their RSVP on your invitation, they will appear here.';
+          } else {
+            panel.innerHTML = stored.map((r, i) => `
+              <div style="padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.1);">
+                <strong>${i + 1}. ${escapeText(r.fullName)}</strong> (${escapeText(r.phone || 'No phone')}) —
+                ${r.attending ? `✅ Attending (${escapeText(r.guestsCount)} guests)` : '❌ Regrets'}
+                ${r.message ? `<div style="opacity:0.85;">“${escapeText(r.message)}”</div>` : ''}
+              </div>
+            `).join('');
+          }
+        } catch {
+          studioStore.notify({
+            type: 'error',
+            title: 'RSVP Read Error',
+            subtitle: 'Could not read saved guest RSVPs from browser storage.'
+          });
         }
-      } catch {
-        studioStore.notify({
-          type: 'error',
-          title: 'RSVP Read Error',
-          subtitle: 'Could not read saved guest RSVPs from browser storage.'
-        });
-      }
-    });
-
-    container.querySelector('#btnAddWeddingFn')?.addEventListener('click', (e) => {
-      e.preventDefault();
-      const currentFns = extractWeddingFns(container, data);
-      currentFns.push({
-        id: `fn_${Date.now()}`,
-        name: 'Reception',
-        subtitle: 'Dinner & Celebrations',
-        date: 'Monday, 22nd February 2027',
-        time: '7:30 PM Onwards',
-        venueName: 'The Palace Gardens',
-        venueAddress: 'Udaipur, Rajasthan',
-        dressCode: 'Black Tie / Evening Glam',
-        accent: '#a8485e',
-        image: 'https://media.shubhweds.in/template-6/function-wedding.webp',
-        mapUrl: ''
       });
-      data.functions = currentFns;
-      rerender();
-      emitChange();
-    });
 
-    container.querySelectorAll('.btn-del-wedding-fn').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
+      container.querySelector('#btnAddWeddingFn')?.addEventListener('click', (e) => {
         e.preventDefault();
-        const idx = Number.parseInt(btn.getAttribute('data-idx') || '-1', 10);
         const currentFns = extractWeddingFns(container, data);
-        if (idx >= 0 && idx < currentFns.length) {
-          currentFns.splice(idx, 1);
-          data.functions = currentFns;
-          rerender();
-          emitChange();
-        }
+        currentFns.push({ ...cfg.newCeremonyTemplate, id: `fn_${Date.now()}` });
+        data.functions = currentFns;
+        rerender();
+        emitChange();
       });
-    });
 
-    container.querySelectorAll('.file-upload-wedding-fn').forEach((inp) => {
-      const idx = inp.getAttribute('data-idx');
-      bindSingleFileUpload(inp, {
-        getTargetInput: () => container.querySelector(`.wedding-fn-card[data-idx="${idx}"] .wfn-img`),
-        onSuccess: () => emitChange()
+      container.querySelectorAll('.btn-del-wedding-fn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          const idx = Number.parseInt(btn.getAttribute('data-idx') || '-1', 10);
+          const currentFns = extractWeddingFns(container, data);
+          if (idx >= 0 && idx < currentFns.length) {
+            currentFns.splice(idx, 1);
+            data.functions = currentFns;
+            rerender();
+            emitChange();
+          }
+        });
       });
-    });
 
-    container.querySelectorAll('.file-upload-wedding-gal').forEach((inp) => {
-      const idx = inp.getAttribute('data-idx');
-      bindSingleFileUpload(inp, {
-        getTargetInput: () => container.querySelector(`.wedding-gal-card[data-idx="${idx}"] .wgal-src`),
-        getThumbImg: () => container.querySelector(`#wgalThumb_${idx}`),
-        onSuccess: () => emitChange()
+      container.querySelectorAll('.file-upload-wedding-fn').forEach((inp) => {
+        const idx = inp.getAttribute('data-idx');
+        bindSingleFileUpload(inp, {
+          getTargetInput: () => container.querySelector(`.wedding-fn-card[data-idx="${idx}"] .wfn-img`),
+          onSuccess: () => emitChange()
+        });
       });
-    });
 
-    const weddingIsoInp = container.querySelector('#edWeddingEventDate');
-    weddingIsoInp?.addEventListener('change', () => {
-      const dt = new Date(weddingIsoInp.value);
-      if (Number.isNaN(dt.getTime())) return;
-      const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-      const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-      const dayName = weekdays[dt.getDay()];
-      const dayNum = dt.getDate();
-      const monthName = months[dt.getMonth()];
-      const yearNum = String(dt.getFullYear());
-      const ord = (n) => (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
+      container.querySelectorAll('.file-upload-wedding-gal').forEach((inp) => {
+        const idx = inp.getAttribute('data-idx');
+        bindSingleFileUpload(inp, {
+          getTargetInput: () => container.querySelector(`.wedding-gal-card[data-idx="${idx}"] .wgal-src`),
+          getThumbImg: () => container.querySelector(`#wgalThumb_${idx}`),
+          onSuccess: () => emitChange()
+        });
+      });
 
-      const setVal = (sel, val) => { const el = container.querySelector(sel); if (el) el.value = val; };
-      setVal('#edWeddingDateDisplay', `${dayName}, ${dayNum}${ord(dayNum)} ${monthName} ${yearNum}`);
-      setVal('#edWeddingSaveDay', dayName);
-      setVal('#edWeddingSaveNum', String(dayNum));
-      setVal('#edWeddingSaveMonth', monthName);
-      setVal('#edWeddingSaveYear', yearNum);
-      emitChange();
-    });
-  },
+      const weddingIsoInp = container.querySelector('#edWeddingEventDate');
+      weddingIsoInp?.addEventListener('change', () => {
+        const dt = new Date(weddingIsoInp.value);
+        if (Number.isNaN(dt.getTime())) return;
+        const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        const dayName = weekdays[dt.getDay()];
+        const dayNum = dt.getDate();
+        const monthName = months[dt.getMonth()];
+        const yearNum = String(dt.getFullYear());
+        const ord = (n) => (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
 
-  extract(container, updated, _templateId, data) {
-    const map = [
-      ['#edWeddingGroom', 'groomName'],
-      ['#edWeddingGroomParents', 'groomParents'],
-      ['#edWeddingBride', 'brideName'],
-      ['#edWeddingBrideParents', 'brideParents'],
-      ['#edWeddingFamiliesLine', 'familiesLine'],
-      ['#edWeddingHashtag', 'hashtag'],
-      ['#edWeddingEventDate', 'eventDate'],
-      ['#edWeddingDateDisplay', 'weddingDateDisplay'],
-      ['#edWeddingCeremonyTitle', 'ceremonyTitle'],
-      ['#edWeddingVenueName', 'venueName'],
-      ['#edWeddingVenueCity', 'venueCity'],
-      ['#edWeddingVenueAddress', 'venueAddress'],
-      ['#edWeddingMapUrl', 'mapUrl'],
-      ['#edWeddingInvocation', 'invocation'],
-      ['#edWeddingShloka1', 'shlokaLine1'],
-      ['#edWeddingShloka2', 'shlokaLine2'],
-      ['#edWeddingBlessingIntro', 'blessingIntro'],
-      ['#edWeddingInvitationKicker', 'invitationKicker'],
-      ['#edWeddingSaveDay', 'saveDateDay'],
-      ['#edWeddingSaveNum', 'saveDateNum'],
-      ['#edWeddingSaveMonth', 'saveDateMonth'],
-      ['#edWeddingSaveYear', 'saveDateYear'],
-      ['#edWeddingRsvpDeadline', 'rsvpDeadline'],
-      ['#edWeddingThanksMessage', 'thanksMessage']
-    ];
-    map.forEach(([sel, key]) => {
-      const el = container.querySelector(sel);
-      if (el) updated[key] = el.value;
-    });
+        const setVal = (sel, val) => { const el = container.querySelector(sel); if (el) el.value = val; };
+        setVal('#edWeddingDateDisplay', `${dayName}, ${dayNum}${ord(dayNum)} ${monthName} ${yearNum}`);
+        setVal('#edWeddingSaveDay', dayName);
+        setVal('#edWeddingSaveNum', String(dayNum));
+        setVal('#edWeddingSaveMonth', monthName);
+        setVal('#edWeddingSaveYear', yearNum);
+        emitChange();
+      });
+    },
 
-    const elBlessings = container.querySelector('#edWeddingBlessings');
-    if (elBlessings) updated.blessings = elBlessings.value.split('\n').map((s) => s.trim()).filter(Boolean);
+    extract(container, updated, _templateId, data) {
+      const map = [
+        ['#edWeddingGroom', 'groomName'],
+        ['#edWeddingGroomParents', 'groomParents'],
+        ['#edWeddingBride', 'brideName'],
+        ['#edWeddingBrideParents', 'brideParents'],
+        ['#edWeddingFamiliesLine', 'familiesLine'],
+        ['#edWeddingHashtag', 'hashtag'],
+        ['#edWeddingEventDate', 'eventDate'],
+        ['#edWeddingDateDisplay', 'weddingDateDisplay'],
+        ['#edWeddingCeremonyTitle', 'ceremonyTitle'],
+        ['#edWeddingVenueName', 'venueName'],
+        ['#edWeddingVenueCity', 'venueCity'],
+        ['#edWeddingVenueAddress', 'venueAddress'],
+        ['#edWeddingMapUrl', 'mapUrl'],
+        ['#edWeddingInvocation', 'invocation'],
+        ['#edWeddingShloka1', 'shlokaLine1'],
+        ['#edWeddingShloka2', 'shlokaLine2'],
+        ['#edWeddingBlessingIntro', 'blessingIntro'],
+        ['#edWeddingInvitationKicker', 'invitationKicker'],
+        ['#edWeddingSaveDay', 'saveDateDay'],
+        ['#edWeddingSaveNum', 'saveDateNum'],
+        ['#edWeddingSaveMonth', 'saveDateMonth'],
+        ['#edWeddingSaveYear', 'saveDateYear'],
+        ['#edWeddingRsvpDeadline', 'rsvpDeadline'],
+        ['#edWeddingThanksMessage', 'thanksMessage']
+      ];
+      map.forEach(([sel, key]) => {
+        const el = container.querySelector(sel);
+        if (el) updated[key] = el.value;
+      });
 
-    const elWeddingAudio = container.querySelector('#edWeddingAudioSrc');
-    if (elWeddingAudio && elWeddingAudio.value.trim()) updated.audioSrc = elWeddingAudio.value.trim();
+      const elBlessings = container.querySelector('#edWeddingBlessings');
+      if (elBlessings) updated.blessings = elBlessings.value.split('\n').map((s) => s.trim()).filter(Boolean);
 
-    updated.recipientName = `${updated.groomName || 'You'} & ${updated.brideName || 'Your Beloved'}`;
-    updated.senderName = updated.familiesLine || 'the Kapoor and Shah families';
+      const elWeddingAudio = container.querySelector('#edWeddingAudioSrc');
+      if (elWeddingAudio && elWeddingAudio.value.trim()) updated.audioSrc = elWeddingAudio.value.trim();
 
-    const fns = extractWeddingFns(container, data);
-    if (fns.length > 0) updated.functions = fns;
+      updated.recipientName = `${updated.groomName || 'You'} & ${updated.brideName || 'Your Beloved'}`;
+      updated.senderName = updated.familiesLine || cfg.familiesLine;
 
-    const galCards = container.querySelectorAll('.wedding-gal-card');
-    if (galCards.length > 0) {
-      updated.gallery = Array.from(galCards).map((c) => ({
-        src: c.querySelector('.wgal-src')?.value || '/images/sunset.jpg',
-        caption: c.querySelector('.wgal-caption')?.value || '',
-        note: c.querySelector('.wgal-note')?.value || ''
-      }));
+      const fns = extractWeddingFns(container, data);
+      if (fns.length > 0) updated.functions = fns;
+
+      const galCards = container.querySelectorAll('.wedding-gal-card');
+      if (galCards.length > 0) {
+        updated.gallery = Array.from(galCards).map((c) => ({
+          src: c.querySelector('.wgal-src')?.value || '/images/sunset.jpg',
+          caption: c.querySelector('.wgal-caption')?.value || '',
+          note: c.querySelector('.wgal-note')?.value || ''
+        }));
+      }
     }
+  };
+}
+
+export const weddingEditor = createWeddingLikeEditor({
+  sectionTitle: '💍 Royal Wedding Invitation Settings (ShubhWeds)',
+  accentColor: '#a8485e',
+  rsvpStorageKey: 'shubh_wedding_rsvps',
+  groomParents: 'S/O Shri Rajiv Kapoor & Smt. Meera Kapoor',
+  brideParents: 'D/O Shri Arvind Shah & Smt. Kavita Shah',
+  familiesLine: 'the Kapoor and Shah families',
+  hashtag: '#YouAndYourBeloved',
+  invocationSectionTitle: '🕉️ Sacred Ganesh Invocation &amp; Shloka',
+  invocationLabel: 'Invocation Line',
+  verse1Label: 'Sanskrit Shloka Line 1',
+  verse2Label: 'Sanskrit Shloka Line 2',
+  blessingIntroLabel: 'Blessing Intro',
+  invocation: '॥ श्री गणेशाय नमः ॥',
+  shlokaLine1: 'वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ।',
+  shlokaLine2: 'निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥',
+  blessingIntro: 'With the blessings of Lord Ganesha',
+  invitationKicker: 'we request the honour of your presence at the wedding celebration of',
+  dateSectionTitle: '📅 Wedding Muhurat, Venue &amp; Scratch Card',
+  ceremonyTitle: 'Shubh Vivah',
+  venueName: 'The Oberoi Udaivilas',
+  venueCity: 'Udaipur, Rajasthan',
+  venueAddress: 'Haridas Ji Ki Magri, Mulla Talai, Udaipur, Rajasthan 313001',
+  mapUrl: 'https://maps.google.com/?q=The+Oberoi+Udaivilas+Udaipur',
+  rsvpSectionTitle: 'RSVP &amp; Wedding Blessings',
+  thanksMessage: 'for your love and blessings. Our celebration will not be complete without you.',
+  blessingsLabel: 'Wedding Blessings (One quote per line for butterflies)',
+  audioTitle: '🎵 Royal Shehnai Soundtrack',
+  audioFieldLabel: 'Audio Track URL (Sunehra Shehnai)',
+  defaultAudioSrc: 'https://media.shubhweds.in/videos/sunehra.mp3',
+  defaultFunctions: [
+    { id: 'haldi', name: 'Haldi', subtitle: 'Mangal Snanam', time: '10:00 AM - 1:00 PM', date: 'Friday, 19th February 2027', venueName: 'Poolside Courtyard', venueAddress: 'The Palace Lawns, Udaipur', mapUrl: 'https://maps.google.com/?q=The+Palace+Lawns+Udaipur', dressCode: 'Shades of Yellow', accent: '#E8B85C', image: 'https://media.shubhweds.in/template-6/function-haldi.webp' },
+    { id: 'mehendi', name: 'Mehendi', subtitle: 'Henna & Melodies', time: '4:00 PM - 8:00 PM', date: 'Friday, 19th February 2027', venueName: 'Garden Terrace', venueAddress: 'The Palace Lawns, Udaipur', mapUrl: 'https://maps.google.com/?q=The+Palace+Lawns+Udaipur', dressCode: 'Greens & Pastels', accent: '#9DAA80', image: 'https://media.shubhweds.in/template-6/function-mehendi.webp' },
+    { id: 'sangeet', name: 'Sangeet', subtitle: 'Music, Dance & Celebration', time: '7:30 PM - 11:30 PM', date: 'Saturday, 20th February 2027', venueName: 'Grand Ballroom', venueAddress: 'The Palace Lawns, Udaipur', mapUrl: 'https://maps.google.com/?q=The+Palace+Lawns+Udaipur', dressCode: 'Indo-Western Glam', accent: '#C78A9A', image: 'https://media.shubhweds.in/template-6/function-sangeet.webp' },
+    { id: 'wedding', name: 'Wedding', subtitle: 'Shubh Vivah', time: '7:00 PM Onwards', date: 'Sunday, 21st February 2027', venueName: 'The Palace Lawns', venueAddress: 'Udaipur, Rajasthan', mapUrl: 'https://maps.google.com/?q=The+Palace+Lawns+Udaipur', dressCode: 'Traditional Ethnic', accent: '#A8485E', image: 'https://media.shubhweds.in/template-6/function-wedding.webp' }
+  ],
+  defaultGallery: [
+    { src: '/images/sunset.jpg', caption: 'Where our journey began', note: 'A serendipitous meeting that turned into a lifetime promise.' },
+    { src: '/images/always_you.jpg', caption: 'Hand in hand towards forever', note: 'Through every sunset, laughter, and adventure.' },
+    { src: '/images/pretty.jpg', caption: 'Our little world of joy', note: 'Every moment with you feels like home.' },
+    { src: '/images/queen.jpg', caption: 'Forever begins here', note: 'Looking ahead to a lifetime of love and togetherness.' }
+  ],
+  defaultBlessings: [
+    'May you keep choosing each other, every single day.',
+    'Wishing you a lifetime of laughter, harmony and long talks.',
+    'May your home always bloom with peace and prosperity.',
+    'Two souls, two families, one eternal love story.'
+  ],
+  newCeremonyTemplate: {
+    name: 'Reception',
+    subtitle: 'Dinner & Celebrations',
+    date: 'Monday, 22nd February 2027',
+    time: '7:30 PM Onwards',
+    venueName: 'The Palace Gardens',
+    venueAddress: 'Udaipur, Rajasthan',
+    dressCode: 'Black Tie / Evening Glam',
+    accent: '#a8485e',
+    image: 'https://media.shubhweds.in/template-6/function-wedding.webp',
+    mapUrl: ''
   }
-};
+});
+
+export const nikahEditor = createWeddingLikeEditor({
+  sectionTitle: '🌙 Royal Nikah Invitation Settings (Mughal Heritage)',
+  accentColor: '#0f3327',
+  rsvpStorageKey: 'nikah_wedding_rsvps',
+  groomParents: 'S/O Janab Tariq Siddiqui & Mohtarma Farida Begum',
+  brideParents: 'D/O Janab Imran Qureshi & Mohtarma Sabiha Begum',
+  familiesLine: 'the Siddiqui and Qureshi families',
+  hashtag: '#NikahMubarak',
+  invocationSectionTitle: '🌙 Bismillah &amp; Sacred Quranic Ayah',
+  invocationLabel: 'Bismillah Calligraphy',
+  verse1Label: 'Quranic Ayah Line 1',
+  verse2Label: 'Quranic Ayah Line 2',
+  blessingIntroLabel: 'Verse Translation / Blessing',
+  invocation: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+  shlokaLine1: 'وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا',
+  shlokaLine2: 'لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً',
+  blessingIntro: '“And He placed between you affection and mercy.” — Surah Ar-Rum (30:21)',
+  invitationKicker: 'In the name of Allah, the Most Gracious, the Most Merciful, we request your presence and duas at the Nikah of',
+  dateSectionTitle: '📅 Nikah Date, Venue &amp; Crescent Scratch Card',
+  ceremonyTitle: 'Aqd-e-Nikah',
+  venueName: 'Taj Falaknuma Palace',
+  venueCity: 'Hyderabad, Telangana',
+  venueAddress: 'Engine Bowli, Falaknuma, Hyderabad, Telangana 500053',
+  mapUrl: 'https://maps.google.com/?q=Taj+Falaknuma+Palace+Hyderabad',
+  rsvpSectionTitle: 'RSVP &amp; Wedding Duas',
+  thanksMessage: 'for honouring our union with your presence and heartfelt duas. May Allah bless your homes with abundant peace and joy.',
+  blessingsLabel: 'Wedding Duas (One prayer per line for rising Dua lanterns)',
+  audioTitle: '🎵 Nikah Nasheed / Sufi Soundtrack',
+  audioFieldLabel: 'Audio Track URL',
+  defaultAudioSrc: '/audio/alfaaz.mp3',
+  defaultFunctions: [
+    { id: 'dholki', name: 'Dholki & Manjha', subtitle: 'Saffron, Songs & Warm Blessings', time: '4:00 PM - 8:00 PM', date: 'Friday, 19th February 2027', venueName: 'Noor Mahal Courtyard', venueAddress: 'Falaknuma Lawns, Hyderabad', mapUrl: 'https://maps.google.com/?q=Taj+Falaknuma+Palace+Hyderabad', dressCode: 'Saffron Yellow & Ivory', accent: '#d99b26', image: '' },
+    { id: 'mehndi', name: 'Rasm-e-Heena', subtitle: 'Henna, Chai & Sufi Melodies', time: '6:30 PM - 10:30 PM', date: 'Saturday, 20th February 2027', venueName: 'Chahar Bagh Terrace', venueAddress: 'Falaknuma Lawns, Hyderabad', mapUrl: 'https://maps.google.com/?q=Taj+Falaknuma+Palace+Hyderabad', dressCode: 'Emerald Green & Antique Gold', accent: '#1f5a46', image: '' },
+    { id: 'nikah', name: 'Aqd-e-Nikah', subtitle: 'The Sacred Covenant & Khutbah', time: '6:00 PM Sharp (After Maghrib)', date: 'Sunday, 21st February 2027', venueName: 'Grand Marble Darbar', venueAddress: 'Taj Falaknuma Palace, Hyderabad', mapUrl: 'https://maps.google.com/?q=Taj+Falaknuma+Palace+Hyderabad', dressCode: 'Traditional Royal Sherwani & Gharara', accent: '#8c3b4a', image: '' },
+    { id: 'walima', name: 'Walima Reception', subtitle: 'Grand Feast & Family Blessings', time: '7:30 PM Onwards', date: 'Monday, 22nd February 2027', venueName: 'Nizam Durbar Hall', venueAddress: 'Taj Falaknuma Palace, Hyderabad', mapUrl: 'https://maps.google.com/?q=Taj+Falaknuma+Palace+Hyderabad', dressCode: 'Midnight Sapphire & Gold', accent: '#172b42', image: '' }
+  ],
+  defaultGallery: [
+    { src: '/images/sunset.jpg', caption: 'Written in Allah’s finest plan', note: 'A prayer answered with serenity and grace.' },
+    { src: '/images/always_you.jpg', caption: 'Two souls, one shared Dua', note: 'Walking together in faith, kindness, and gratitude.' },
+    { src: '/images/pretty.jpg', caption: 'Grace, warmth, and serenity', note: 'Moments framed by timeless light.' },
+    { src: '/images/queen.jpg', caption: 'Insha’Allah, forever begins here', note: 'Looking ahead to a lifetime of barakah.' }
+  ],
+  defaultBlessings: [
+    'Barakallahu lakuma wa baraka ’alaykuma wa jama’a baynakuma fi khayr.',
+    'May Allah grant your home Sakina (tranquility), Mawaddah (love), and Rahmah (mercy).',
+    'May your bond grow deeper in faith, kindness, and gratitude every day.',
+    'Two hearts united for the sake of Allah, forever blessed, Ameen.'
+  ],
+  newCeremonyTemplate: {
+    name: 'Walima Dinner',
+    subtitle: 'Family Feast & Blessings',
+    date: 'Monday, 22nd February 2027',
+    time: '7:30 PM Onwards',
+    venueName: 'Royal Durbar Hall',
+    venueAddress: 'Hyderabad, Telangana',
+    dressCode: 'Sapphire & Antique Gold',
+    accent: '#172b42',
+    image: '',
+    mapUrl: ''
+  }
+});

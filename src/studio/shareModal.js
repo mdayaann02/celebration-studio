@@ -70,7 +70,7 @@ export function openShareModal(templateId, data) {
 
       <div class="share-modal-body">
         <p class="share-info-text">
-          ${['wedding_invite', 'wedding', 'shubh_weds'].includes(templateId)
+          ${['wedding_invite', 'wedding', 'shubh_weds', 'nikah_invite', 'nikah', 'royal_nikah'].includes(templateId)
             ? `Share this invitation with your guests for <strong>${escHtml(recipientName)}</strong>.`
             : `Share this link with <strong>${escHtml(recipientName)}</strong>.`}
           ${isLocked ? `It is locked with a countdown until <strong>${escHtml(dateStr)}</strong>.` : 'It opens immediately with your music, photos &amp; animations.'}

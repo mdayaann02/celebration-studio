@@ -1,0 +1,1779 @@
+/* Google Fonts for Royal Nikah (Mughal & Islamic Calligraphy) */
+@import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Great+Vibes&family=Marcellus&display=swap');
+
+/* ============================================================================
+   Royal Nikah Invitation — Mughal Emerald, Ivory Parchment & Burnished Gold
+   ============================================================================ */
+
+.nikah-site {
+  --emerald-950: #081e17;
+  --emerald-900: #0e3024;
+  --emerald-800: #154233;
+  --emerald-700: #1f5a46;
+  --emerald-500: #3d7a63;
+  --gold-700: #8f6c2a;
+  --gold-500: #c89b3c;
+  --gold-300: #e5c67b;
+  --gold-100: #f9eccb;
+  --ivory: #fbf6eb;
+  --paper: #f6ede0;
+  --ink: #2b2118;
+  --ink-soft: #6c5b48;
+  --attar: #8c3b4a;
+  --sapphire: #172b42;
+  --line: rgba(200, 155, 60, 0.55);
+
+  --arabic: "Amiri", "Noto Naskh Arabic", "Times New Roman", serif;
+  --script: "Great Vibes", "Segoe Script", cursive;
+  --caps: "Cinzel", "Marcellus", "Cormorant Garamond", Georgia, serif;
+  --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+
+  --vh: 1vh;
+  --u: calc(var(--vh) * 0.5625);
+  --thanks-h: max(calc(var(--vh) * 100), 600px);
+
+  position: relative;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--serif);
+  -webkit-font-smoothing: antialiased;
+  background-color: var(--paper);
+  /* Crisp subtle Islamic 8-point Girih star tile watermark */
+  background-image:
+    radial-gradient(80% 55% at 15% 15%, rgba(200, 155, 60, 0.16) 0%, transparent 65%),
+    radial-gradient(75% 55% at 88% 22%, rgba(21, 66, 51, 0.10) 0%, transparent 65%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23c89b3c' stroke-opacity='0.14' stroke-width='0.9'%3E%3Cpolygon points='48,6 60,36 90,48 60,60 48,90 36,60 6,48 36,36'/%3E%3Cpolygon points='18,18 48,30 78,18 66,48 78,78 48,66 18,78 30,48'/%3E%3Ccircle cx='48' cy='48' r='12'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: auto, auto, 96px 96px;
+}
+
+@supports (height: 1svh) {
+  .nikah-site { --vh: 1svh; }
+}
+
+.nikah-site *,
+.nikah-site *::before,
+.nikah-site *::after {
+  box-sizing: border-box;
+}
+
+.nikah-site button {
+  font: inherit;
+  color: inherit;
+}
+
+.nikah-3d-host {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.92;
+}
+
+.nikah-site > main,
+.nikah-site > .nk-intro {
+  position: relative;
+  z-index: 3;
+}
+
+.nikah-site > .nk-intro {
+  z-index: 4;
+}
+
+/* ============================================================================
+   1. Multi-page Gatefold Controller
+   ============================================================================ */
+
+.nikah-site .nk-page {
+  display: none !important;
+  min-height: 100dvh;
+}
+
+.nikah-site .nk-page.is-active-page {
+  display: block !important;
+}
+
+.nk-page-actions {
+  display: flex;
+  justify-content: center;
+  padding: 24px 18px 46px;
+  position: relative;
+  z-index: 5;
+}
+
+.nk-next-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 28px;
+  min-height: 46px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--gold-300);
+  background: linear-gradient(135deg, var(--emerald-900) 0%, var(--emerald-950) 100%);
+  color: var(--gold-100);
+  font-family: var(--caps);
+  font-size: 12.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 14px 28px -10px rgba(8, 30, 23, 0.55), inset 0 1px 0 rgba(249, 236, 203, 0.25);
+  transition: transform 0.22s ease, filter 0.22s ease, box-shadow 0.22s ease;
+}
+
+.nk-next-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.09);
+  box-shadow: 0 18px 32px -10px rgba(8, 30, 23, 0.65);
+}
+
+.nk-next-btn--light {
+  background: rgba(251, 246, 235, 0.94);
+  color: var(--emerald-900);
+  border-color: var(--gold-500);
+}
+
+/* ============================================================================
+   2. Page 0 — Carved Mughal Mashrabiya Doors & Moonlit Courtyard
+   ============================================================================ */
+
+.nk-intro {
+  position: relative;
+  height: 100vh;
+  height: calc(var(--vh) * 100);
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #123c2e 0%, #081e17 72%, #04110d 100%);
+  isolation: isolate;
+}
+
+.nk-intro__backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 50% at 50% 40%, rgba(200, 155, 60, 0.16) 0%, transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23e5c67b' stroke-opacity='0.11' stroke-width='0.9'%3E%3Cpolygon points='60,8 74,46 112,60 74,74 60,112 46,74 8,60 46,46'/%3E%3Ccircle cx='60' cy='60' r='16'/%3E%3C/g%3E%3C/svg%3E");
+  opacity: 0.9;
+}
+
+.nk-stage {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(var(--u) * 100);
+  max-width: 100%;
+  height: 100%;
+  transform: translateX(-50%);
+  overflow: hidden;
+  box-shadow: 0 0 90px rgba(0, 0, 0, 0.65);
+}
+
+@media (max-aspect-ratio: 9/16) {
+  .nk-stage {
+    width: 100%;
+  }
+  .nikah-site {
+    --u: 1vw;
+  }
+}
+
+/* Moonlit Mughal Courtyard behind doors */
+.nk-courtyard {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(62% 45% at 50% 24%, rgba(249, 236, 203, 0.22) 0%, rgba(200, 155, 60, 0.08) 42%, transparent 72%),
+    linear-gradient(180deg, #071923 0%, #0d2b25 46%, #13392c 76%, #091d16 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: transform 14s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.nk-intro.is-opened .nk-courtyard {
+  transform: scale(1.05);
+}
+
+.nk-courtyard__stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.nk-courtyard__stars i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--gold-100);
+  box-shadow: 0 0 8px rgba(249, 236, 203, 0.85);
+  animation: nk-twinkle 3.2s ease-in-out infinite;
+}
+
+.nk-courtyard__arch-frame {
+  position: absolute;
+  inset: 4% 5%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.nk-courtyard__crescent {
+  position: absolute;
+  top: 11%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(var(--u) * 18);
+  height: calc(var(--u) * 18);
+  opacity: 0;
+  transition: opacity 1.1s ease 0.45s, transform 1.2s ease 0.45s;
+  z-index: 2;
+}
+
+.nk-intro.is-opened .nk-courtyard__crescent {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.nk-courtyard__lanterns {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 32%;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 1s ease 0.55s;
+}
+
+.nk-intro.is-opened .nk-courtyard__lanterns {
+  opacity: 1;
+}
+
+.nk-courtyard__lantern {
+  position: absolute;
+  top: -4px;
+  width: calc(var(--u) * 10);
+  transform-origin: top center;
+  animation: nk-sway 4.8s ease-in-out infinite;
+}
+
+.nk-courtyard__lantern--l { left: 10%; animation-delay: 0s; }
+.nk-courtyard__lantern--r { right: 10%; animation-delay: -2.2s; }
+
+.nk-courtyard__fountain {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 26%;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(180deg, transparent 0%, rgba(7, 25, 35, 0.55) 45%, rgba(5, 16, 12, 0.92) 100%);
+}
+
+/* Hero Names Inside Courtyard */
+.nk-hero {
+  position: relative;
+  z-index: 4;
+  text-align: center;
+  padding: 0 calc(var(--u) * 8);
+  margin-top: calc(var(--u) * 4);
+}
+
+.nk-hero__bismillah {
+  margin: 0 0 calc(var(--u) * 2.2);
+  font-family: var(--arabic);
+  font-size: calc(var(--u) * 5.2);
+  color: var(--gold-300);
+  text-shadow: 0 2px 16px rgba(200, 155, 60, 0.45);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.8s ease 0.5s, transform 0.8s ease 0.5s;
+}
+
+.nk-hero__lead {
+  margin: 0 0 calc(var(--u) * 2);
+  font-family: var(--caps);
+  font-size: calc(var(--u) * 2.5);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(249, 236, 203, 0.86);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.8s ease 0.7s, transform 0.8s ease 0.7s;
+}
+
+.nk-hero__names {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 0.5);
+  font-family: var(--script);
+  font-weight: 400;
+  font-size: calc(var(--u) * 14.2);
+  line-height: 1.02;
+  color: var(--ivory);
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.55), 0 0 22px rgba(229, 198, 123, 0.35);
+}
+
+.nk-hero__name {
+  opacity: 0;
+  transform: translateY(14px) scale(0.97);
+  transition: opacity 0.9s ease var(--d, 0.9s), transform 0.9s ease var(--d, 0.9s);
+}
+
+.nk-hero__amp {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: calc(var(--u) * 6.5);
+  color: var(--gold-300);
+  opacity: 0;
+  transition: opacity 0.8s ease 1.15s;
+}
+
+.nk-hero__divider {
+  width: calc(var(--u) * 46);
+  height: calc(var(--u) * 5.2);
+  margin: calc(var(--u) * 2.2) auto calc(var(--u) * 1.6);
+  color: var(--gold-300);
+  opacity: 0;
+  transition: opacity 0.8s ease 1.45s;
+}
+
+.nk-hero__tag {
+  margin: 0;
+  font-family: var(--caps);
+  font-size: calc(var(--u) * 2.6);
+  letter-spacing: 0.22em;
+  color: var(--gold-100);
+  opacity: 0;
+  transition: opacity 0.8s ease 1.65s;
+}
+
+.nk-intro.is-opened .nk-hero__bismillah,
+.nk-intro.is-opened .nk-hero__lead,
+.nk-intro.is-opened .nk-hero__name,
+.nk-intro.is-opened .nk-hero__amp,
+.nk-intro.is-opened .nk-hero__divider,
+.nk-intro.is-opened .nk-hero__tag {
+  opacity: 1;
+  transform: none;
+}
+
+/* 3D Perspective Carved Mashrabiya Double Doors */
+.nk-doors {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  perspective: 1600px;
+  display: flex;
+  pointer-events: auto;
+  transition: pointer-events 0s linear 1.3s;
+}
+
+.nk-intro.is-opened .nk-doors {
+  pointer-events: none;
+}
+
+.nk-door {
+  position: relative;
+  width: 50%;
+  height: 100%;
+  background:
+    linear-gradient(180deg, #0d3124 0%, #144434 45%, #0c2b20 100%);
+  border: 2px solid rgba(200, 155, 60, 0.55);
+  box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  transition: transform 1.45s cubic-bezier(0.22, 0.82, 0.25, 1), opacity 0.5s ease 1.05s;
+  will-change: transform;
+}
+
+.nk-door--left {
+  transform-origin: left center;
+  border-right: 1.5px solid rgba(229, 198, 123, 0.72);
+}
+
+.nk-door--right {
+  transform-origin: right center;
+  border-left: 1.5px solid rgba(229, 198, 123, 0.72);
+}
+
+.nk-intro.is-opening .nk-door--left,
+.nk-intro.is-opened .nk-door--left {
+  transform: rotateY(-106deg);
+  opacity: 0;
+}
+
+.nk-intro.is-opening .nk-door--right,
+.nk-intro.is-opened .nk-door--right {
+  transform: rotateY(106deg);
+  opacity: 0;
+}
+
+.nk-door__lattice {
+  position: absolute;
+  inset: 3.5% 6%;
+  width: 88%;
+  height: 93%;
+  pointer-events: none;
+}
+
+/* Royal Crescent & 8-Point Star Seal Button */
+.nk-seal-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 8;
+  width: calc(var(--u) * 34);
+  height: calc(var(--u) * 34);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  transition: transform 0.35s ease, opacity 0.45s ease;
+}
+
+.nk-seal-btn:hover {
+  transform: translate(-50%, -50%) scale(1.05);
+}
+
+.nk-intro.is-opening .nk-seal-btn,
+.nk-intro.is-opened .nk-seal-btn {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(1.25);
+  pointer-events: none;
+}
+
+.nk-seal__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #f4da93 0%, #c89b3c 55%, #7c5b1b 100%);
+  box-shadow:
+    0 12px 35px rgba(0, 0, 0, 0.65),
+    0 0 28px rgba(229, 198, 123, 0.42),
+    inset 0 2px 6px rgba(255, 252, 238, 0.65);
+  display: grid;
+  place-items: center;
+  animation: nk-pulse-glow 2.8s ease-in-out infinite;
+}
+
+.nk-seal__inner {
+  width: 82%;
+  height: 82%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 45% 35%, #164937 0%, #092119 100%);
+  border: 1.5px solid rgba(249, 236, 203, 0.65);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 0.8);
+  padding: calc(var(--u) * 2);
+}
+
+.nk-seal__star {
+  width: calc(var(--u) * 10);
+  height: calc(var(--u) * 10);
+  color: var(--gold-300);
+}
+
+.nk-seal__cta {
+  font-family: var(--caps);
+  font-size: calc(var(--u) * 2.5);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-100);
+}
+
+/* Skip & Open Cue */
+.nk-skip-btn {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  right: 16px;
+  z-index: 9;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  border: 1px solid rgba(229, 198, 123, 0.45);
+  background: rgba(8, 30, 23, 0.72);
+  color: var(--gold-100);
+  font-family: var(--caps);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+.nk-scroll-cue {
+  position: absolute;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 9;
+  padding: 12px 26px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--gold-300);
+  background: linear-gradient(135deg, rgba(14, 48, 36, 0.92), rgba(8, 30, 23, 0.95));
+  color: var(--gold-100);
+  font-family: var(--caps);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.6s ease 1.4s, transform 0.6s ease 1.4s;
+}
+
+.nk-intro.is-opened .nk-scroll-cue {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Music Toggle Floating Button */
+.nk-music-btn {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  left: 16px;
+  z-index: 40;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold-500);
+  background: rgba(251, 246, 235, 0.9);
+  color: var(--emerald-900);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 6px 18px rgba(8, 30, 23, 0.22);
+  backdrop-filter: blur(8px);
+  transition: opacity 0.4s ease, transform 0.2s ease;
+}
+
+.nk-music-btn.is-shown {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.nk-music-btn svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nk-music-btn .nk-music-slash {
+  position: absolute;
+  opacity: 0;
+}
+
+.nk-music-btn.is-muted .nk-music-slash {
+  opacity: 1;
+}
+
+/* Gold Motes */
+.nk-motes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 3;
+}
+
+.nk-motes i {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8dc 0%, #e5c67b 65%, transparent 100%);
+  opacity: 0;
+  animation: nk-mote-rise 7.5s linear infinite;
+}
+
+.nk-motes i:nth-child(1) { left: 12%; bottom: 10%; animation-delay: 0s; }
+.nk-motes i:nth-child(2) { left: 26%; bottom: 18%; animation-delay: 1.1s; width: 5px; height: 5px; }
+.nk-motes i:nth-child(3) { left: 42%; bottom: 8%; animation-delay: 2.3s; }
+.nk-motes i:nth-child(4) { left: 58%; bottom: 14%; animation-delay: 0.7s; width: 3px; height: 3px; }
+.nk-motes i:nth-child(5) { left: 74%; bottom: 12%; animation-delay: 1.9s; }
+.nk-motes i:nth-child(6) { left: 88%; bottom: 20%; animation-delay: 3.1s; width: 5px; height: 5px; }
+.nk-motes i:nth-child(7) { left: 19%; bottom: 25%; animation-delay: 3.9s; }
+.nk-motes i:nth-child(8) { left: 66%; bottom: 22%; animation-delay: 2.7s; }
+
+/* ============================================================================
+   3. Page 1 — Sacred Bismillah Mehrab Arch & Scratch-to-Reveal Date
+   ============================================================================ */
+
+.nk-invitation {
+  position: relative;
+  padding: clamp(28px, 6vw, 68px) clamp(14px, 4vw, 32px) clamp(24px, 4vw, 40px);
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.nk-invitation__stage {
+  position: relative;
+  width: min(560px, 100%);
+  padding-top: 44px;
+}
+
+/* Hanging Fanoos Brass Lanterns */
+.nk-fanoos {
+  position: absolute;
+  top: -12px;
+  pointer-events: none;
+  z-index: 4;
+  transform-origin: top center;
+  animation: nk-sway 5.4s ease-in-out infinite;
+}
+
+.nk-fanoos--1 { left: 4%; width: clamp(46px, 11vw, 72px); animation-delay: 0s; }
+.nk-fanoos--2 { left: 50%; margin-left: -26px; width: 52px; top: -18px; animation-delay: -1.8s; }
+.nk-fanoos--3 { right: 4%; width: clamp(46px, 11vw, 72px); animation-delay: -3.2s; }
+
+/* Mughal Cusped Mehrab Arch Card */
+.nk-arch {
+  position: relative;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(229, 198, 123, 0.14) 0%, transparent 60%),
+    linear-gradient(180deg, #fffcf6 0%, #fbf4e6 55%, #f5ead6 100%);
+  border: 2px solid var(--gold-500);
+  border-radius: 260px 260px 22px 22px;
+  padding: clamp(64px, 13vw, 96px) clamp(22px, 6vw, 52px) clamp(38px, 7vw, 56px);
+  text-align: center;
+  box-shadow:
+    0 24px 60px -20px rgba(8, 30, 23, 0.28),
+    inset 0 0 0 7px rgba(251, 246, 235, 0.92),
+    inset 0 0 0 9px rgba(200, 155, 60, 0.45);
+}
+
+.nk-arch::before {
+  content: '';
+  position: absolute;
+  inset: 14px;
+  border-radius: 246px 246px 14px 14px;
+  border: 1px dashed rgba(15, 51, 39, 0.25);
+  pointer-events: none;
+}
+
+.nk-arch__crown {
+  width: clamp(110px, 28vw, 160px);
+  height: auto;
+  margin: 0 auto 10px;
+  display: block;
+  color: var(--gold-700);
+}
+
+.nk-arabic-bismillah {
+  margin: 4px 0 8px;
+  font-family: var(--arabic);
+  font-size: clamp(22px, 5vw, 31px);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--emerald-900);
+}
+
+.nk-ayah {
+  margin: 0 auto 8px;
+  max-width: 410px;
+  font-family: var(--arabic);
+  font-size: clamp(15px, 3.4vw, 19px);
+  line-height: 1.75;
+  color: var(--gold-700);
+}
+
+.nk-blessing-en {
+  margin: 0 auto 14px;
+  max-width: 390px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(14px, 3vw, 16px);
+  color: var(--ink-soft);
+}
+
+.nk-kicker {
+  margin: 0 auto 16px;
+  max-width: 380px;
+  font-family: var(--caps);
+  font-size: clamp(10.5px, 2.3vw, 12px);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1.7;
+  color: var(--emerald-800);
+}
+
+.nk-arch__divider {
+  width: min(260px, 78%);
+  height: 24px;
+  margin: 10px auto;
+  color: var(--gold-500);
+}
+
+.nk-couple {
+  margin: 14px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.nk-person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.nk-person__name {
+  font-family: var(--script);
+  font-weight: 400;
+  font-size: clamp(42px, 9.5vw, 62px);
+  line-height: 1.05;
+  color: var(--emerald-900);
+}
+
+.nk-person__parents {
+  font-family: var(--serif);
+  font-size: clamp(13px, 2.8vw, 15px);
+  color: var(--ink-soft);
+  letter-spacing: 0.02em;
+}
+
+.nk-couple__and {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(22px, 4.5vw, 28px);
+  color: var(--gold-700);
+}
+
+.nk-details {
+  margin-top: 14px;
+  padding-top: 10px;
+}
+
+.nk-details__date {
+  margin: 0 0 6px;
+  font-family: var(--caps);
+  font-size: clamp(13px, 3vw, 15.5px);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.nk-details__ceremony {
+  margin: 0 0 5px;
+  font-family: var(--script);
+  font-size: clamp(28px, 6vw, 36px);
+  color: var(--attar);
+}
+
+.nk-details__venue {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(15px, 3.2vw, 17px);
+  color: var(--ink-soft);
+}
+
+/* Scratch-to-Reveal Islamic Rub el Hizb Star Medallion */
+.nk-save-date {
+  padding: clamp(24px, 5vw, 48px) 18px 18px;
+  text-align: center;
+}
+
+.nk-sec-kicker {
+  margin: 0 0 6px;
+  font-family: var(--caps);
+  font-size: 11.5px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gold-700);
+}
+
+.nk-sec-title {
+  margin: 0 0 10px;
+  font-family: var(--script);
+  font-weight: 400;
+  font-size: clamp(38px, 8.5vw, 54px);
+  line-height: 1.05;
+  color: var(--emerald-900);
+}
+
+.nk-sec-vine {
+  width: 210px;
+  height: 24px;
+  color: var(--gold-500);
+  margin: 0 auto 22px;
+  display: block;
+}
+
+.nk-medallion {
+  position: relative;
+  width: min(300px, 76vw);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto 18px;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.nk-medallion:active { cursor: grabbing; }
+
+.nk-medallion__ground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--emerald-900);
+  filter: drop-shadow(0 16px 32px rgba(8, 30, 23, 0.25));
+}
+
+.nk-medallion__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.nk-medallion__prize {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--gold-100);
+  z-index: 1;
+  padding: 18px;
+}
+
+.nk-medallion__day {
+  font-family: var(--caps);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold-300);
+}
+
+.nk-medallion__num {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(46px, 11vw, 62px);
+  line-height: 0.95;
+  margin: 4px 0 2px;
+}
+
+.nk-medallion__month {
+  font-family: var(--script);
+  font-size: clamp(26px, 6vw, 34px);
+  color: var(--gold-100);
+}
+
+.nk-medallion__year {
+  font-family: var(--caps);
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  color: var(--gold-300);
+  margin-top: 2px;
+}
+
+.nk-medallion__foil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+
+.nk-medallion__edge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+  color: var(--gold-300);
+}
+
+.nk-medallion__hand {
+  position: absolute;
+  right: 16%;
+  bottom: 18%;
+  width: 34px;
+  height: 34px;
+  z-index: 4;
+  fill: none;
+  stroke: var(--gold-100);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+  animation: nk-scratch-nudge 2s ease-in-out infinite;
+}
+
+.nk-medallion__burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.nk-medallion__burst svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--s, 18px);
+  height: var(--s, 18px);
+  color: var(--c, #e5c67b);
+  animation: nk-star-burst 1.5s cubic-bezier(0.18, 0.75, 0.3, 1) var(--w, 0ms) forwards;
+}
+
+.nk-save-date__hint {
+  margin: 0 0 18px;
+  font-size: 16px;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.nk-save-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 24px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--gold-500);
+  background: rgba(255, 252, 245, 0.92);
+  color: var(--emerald-900);
+  text-decoration: none;
+  font-family: var(--caps);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  box-shadow: 0 8px 20px -10px rgba(8, 30, 23, 0.35);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.nk-save-btn:hover {
+  transform: translateY(-2px);
+  background: #fff;
+}
+
+.nk-save-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+/* ============================================================================
+   4. Page 2 — Ceremonies & Celebrations Itinerary
+   ============================================================================ */
+
+.nk-functions {
+  padding: clamp(32px, 6vw, 60px) clamp(14px, 4vw, 28px) 16px;
+  text-align: center;
+}
+
+.nk-functions__list {
+  position: relative;
+  width: min(620px, 100%);
+  margin: 22px auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.nk-fn-card {
+  position: relative;
+  background: linear-gradient(180deg, #fffdf9 0%, #f9f1e2 100%);
+  border: 2px solid var(--gold-500);
+  border-radius: 180px 180px 20px 20px;
+  padding: 36px clamp(20px, 5vw, 38px) 28px;
+  box-shadow:
+    0 20px 44px -18px rgba(8, 30, 23, 0.22),
+    inset 0 0 0 6px rgba(251, 246, 235, 0.9),
+    inset 0 0 0 7.5px color-mix(in srgb, var(--accent, #c89b3c) 45%, transparent);
+  text-align: center;
+}
+
+.nk-fn-card__badge {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent, #1f5a46) 22%, #fff8eb), color-mix(in srgb, var(--accent, #1f5a46) 10%, #f3e5cc));
+  border: 1.5px solid var(--gold-500);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 22px -10px rgba(8, 30, 23, 0.25);
+  overflow: hidden;
+}
+
+.nk-fn-card__badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nk-fn-card__badge svg {
+  width: 46px;
+  height: 46px;
+}
+
+.nk-fn-card__name {
+  margin: 0 0 4px;
+  font-family: var(--script);
+  font-weight: 400;
+  font-size: clamp(34px, 7.5vw, 44px);
+  line-height: 1.05;
+  color: var(--emerald-900);
+}
+
+.nk-fn-card__subtitle {
+  margin: 0 0 10px;
+  font-family: var(--caps);
+  font-size: 11.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-700);
+}
+
+.nk-fn-card__divider {
+  display: block;
+  width: 72px;
+  height: 1.5px;
+  margin: 0 auto 16px;
+  background: linear-gradient(90deg, transparent, var(--gold-500), transparent);
+}
+
+.nk-fn-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 16.5px;
+  color: var(--ink);
+}
+
+.nk-fn-card__line {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.nk-fn-icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--gold-700);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.nk-fn-card__address {
+  margin: 2px 0 6px;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+
+.nk-fn-card__dress {
+  margin: 8px auto 0;
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 9999px;
+  background: rgba(15, 51, 39, 0.06);
+  border: 1px solid rgba(200, 155, 60, 0.35);
+  font-size: 13.5px;
+  color: var(--emerald-900);
+}
+
+.nk-fn-btn {
+  margin-top: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 20px;
+  border-radius: 9999px;
+  border: 1.25px solid var(--gold-500);
+  background: #fffcf6;
+  color: var(--emerald-900);
+  text-decoration: none;
+  font-family: var(--caps);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.nk-fn-btn:hover {
+  transform: translateY(-1px);
+  background: var(--gold-100);
+}
+
+/* ============================================================================
+   5. Page 3 — Mughal Countdown Plaque & Arched Gallery
+   ============================================================================ */
+
+.nk-countdown {
+  padding: clamp(32px, 6vw, 56px) 16px 22px;
+  text-align: center;
+}
+
+.nk-plaque {
+  position: relative;
+  width: min(560px, 100%);
+  margin: 18px auto 14px;
+  padding: 26px 18px;
+  border-radius: 26px;
+  background: linear-gradient(145deg, #0f3327 0%, #092119 100%);
+  border: 2px solid var(--gold-500);
+  box-shadow:
+    0 22px 46px -18px rgba(8, 30, 23, 0.45),
+    inset 0 0 0 5px rgba(200, 155, 60, 0.22);
+}
+
+.nk-plaque__windows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.nk-plaque__window {
+  padding: 14px 6px;
+  border-radius: 50px 50px 10px 10px;
+  background: linear-gradient(180deg, rgba(251, 246, 235, 0.98) 0%, rgba(243, 231, 208, 0.95) 100%);
+  border: 1.5px solid var(--gold-300);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.nk-plaque__num {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(28px, 6.5vw, 40px);
+  line-height: 1;
+  color: var(--emerald-900);
+}
+
+.nk-plaque__label {
+  margin-top: 4px;
+  font-family: var(--caps);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-700);
+}
+
+.nk-countdown__note {
+  margin: 8px 0 0;
+  font-style: italic;
+  font-size: 17px;
+  color: var(--ink-soft);
+}
+
+/* Arched Portraits Gallery */
+.nk-gallery {
+  padding: 24px 16px 10px;
+  text-align: center;
+}
+
+.nk-album {
+  width: min(460px, 100%);
+  margin: 16px auto 0;
+}
+
+.nk-album__viewer {
+  position: relative;
+}
+
+.nk-album__stage {
+  position: relative;
+  width: min(330px, 82vw);
+  aspect-ratio: 3 / 4;
+  margin: 0 auto;
+  border-radius: 170px 170px 18px 18px;
+  padding: 12px;
+  background: linear-gradient(135deg, #e5c67b 0%, #c89b3c 50%, #9b7325 100%);
+  box-shadow: 0 22px 44px -18px rgba(8, 30, 23, 0.42);
+  cursor: zoom-in;
+}
+
+.nk-album__window {
+  width: 100%;
+  height: 100%;
+  border-radius: 160px 160px 10px 10px;
+  overflow: hidden;
+  border: 3px solid var(--ivory);
+  background: var(--emerald-950);
+}
+
+.nk-album__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.55s ease;
+}
+
+.nk-album__arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold-500);
+  background: rgba(251, 246, 235, 0.94);
+  color: var(--emerald-900);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(8, 30, 23, 0.22);
+}
+
+.nk-album__arrow--prev { left: 4px; }
+.nk-album__arrow--next { right: 4px; }
+
+.nk-album__arrow svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.nk-album__caption {
+  margin: 14px 0 10px;
+  font-style: italic;
+  font-size: 18px;
+  color: var(--emerald-900);
+}
+
+.nk-album__thumbs {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.nk-thumb {
+  width: 58px;
+  height: 74px;
+  padding: 3px;
+  border-radius: 32px 32px 8px 8px;
+  border: 1.5px solid rgba(200, 155, 60, 0.45);
+  background: #fff;
+  cursor: pointer;
+  opacity: 0.65;
+  transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.nk-thumb.is-on {
+  opacity: 1;
+  transform: translateY(-3px);
+  border-color: var(--emerald-900);
+  box-shadow: 0 8px 16px -6px rgba(8, 30, 23, 0.35);
+}
+
+.nk-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 28px 28px 5px 5px;
+  display: block;
+}
+
+/* Lightbox */
+.nk-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(6, 22, 17, 0.92);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(8px);
+}
+
+.nk-lightbox.is-open { display: flex; }
+
+.nk-lightbox__img {
+  max-width: min(92vw, 760px);
+  max-height: 76vh;
+  border-radius: 16px;
+  border: 2px solid var(--gold-300);
+  object-fit: contain;
+}
+
+.nk-lightbox__caption {
+  text-align: center;
+  color: var(--gold-100);
+  font-size: 17px;
+  font-style: italic;
+  margin: 12px 0 0;
+}
+
+.nk-lightbox__close,
+.nk-lightbox__nav {
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--gold-300);
+  background: rgba(14, 48, 36, 0.85);
+  color: var(--gold-100);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+}
+
+.nk-lightbox__close { top: 18px; right: 18px; }
+.nk-lightbox__prev { left: 16px; top: 50%; transform: translateY(-50%); }
+.nk-lightbox__next { right: 16px; top: 50%; transform: translateY(-50%); }
+
+/* ============================================================================
+   6. Page 4 — RSVP Card
+   ============================================================================ */
+
+.nk-rsvp {
+  padding: clamp(32px, 6vw, 60px) 16px 14px;
+  text-align: center;
+}
+
+.nk-rsvp__card {
+  width: min(500px, 100%);
+  margin: 18px auto 0;
+  padding: clamp(26px, 5vw, 38px) clamp(20px, 5vw, 34px);
+  border-radius: 26px;
+  background: linear-gradient(180deg, #fffdf8 0%, #f8efe0 100%);
+  border: 2px solid var(--gold-500);
+  box-shadow:
+    0 22px 46px -18px rgba(8, 30, 23, 0.24),
+    inset 0 0 0 6px rgba(251, 246, 235, 0.92),
+    inset 0 0 0 7px rgba(200, 155, 60, 0.35);
+  text-align: left;
+}
+
+.nk-rsvp__intro {
+  margin: 0 0 18px;
+  text-align: center;
+  font-style: italic;
+  font-size: 17px;
+  color: var(--ink-soft);
+}
+
+.nk-rsvp__field {
+  margin: 0 0 16px;
+  border: 0;
+  padding: 0;
+}
+
+.nk-rsvp__label {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--caps);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--emerald-900);
+}
+
+.nk-rsvp__input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1.25px solid rgba(200, 155, 60, 0.55);
+  background: rgba(255, 255, 255, 0.88);
+  font-family: var(--serif);
+  font-size: 16px;
+  color: var(--ink);
+  outline: none;
+}
+
+.nk-rsvp__input:focus {
+  border-color: var(--emerald-800);
+  box-shadow: 0 0 0 3px rgba(21, 66, 51, 0.12);
+}
+
+.nk-rsvp__choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.nk-rsvp__choice {
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1.25px solid rgba(200, 155, 60, 0.55);
+  background: rgba(255, 255, 255, 0.78);
+  font-family: var(--serif);
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nk-rsvp__choice[aria-pressed="true"] {
+  background: var(--emerald-900);
+  color: var(--gold-100);
+  border-color: var(--gold-500);
+  font-weight: 600;
+}
+
+.nk-rsvp__stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nk-rsvp__step {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.25px solid var(--gold-500);
+  background: #fff;
+  color: var(--emerald-900);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.nk-rsvp__count {
+  width: 68px;
+  text-align: center;
+}
+
+.nk-rsvp__send {
+  width: 100%;
+  margin-top: 6px;
+  padding: 13px 20px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--gold-300);
+  background: linear-gradient(135deg, var(--emerald-900) 0%, var(--emerald-950) 100%);
+  color: var(--gold-100);
+  font-family: var(--caps);
+  font-size: 12.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.nk-rsvp__done {
+  text-align: center;
+  padding: 16px 8px;
+}
+
+.nk-rsvp__done-title {
+  margin: 10px 0 8px;
+  font-family: var(--script);
+  font-size: 36px;
+  font-weight: 400;
+  color: var(--emerald-900);
+}
+
+.nk-rsvp__done-note {
+  margin: 0 0 18px;
+  font-size: 16px;
+  color: var(--ink-soft);
+}
+
+.nk-rsvp__again {
+  padding: 9px 18px;
+  border-radius: 9999px;
+  border: 1px solid var(--gold-500);
+  background: #fff;
+  color: var(--emerald-900);
+  font-family: var(--caps);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* ============================================================================
+   7. Page 5 — Moonlit Mughal Courtyard & Send a Dua Lantern
+   ============================================================================ */
+
+.nk-thanks {
+  position: relative;
+  min-height: 76vh;
+  padding: clamp(46px, 8vw, 84px) 18px 46px;
+  background:
+    radial-gradient(60% 45% at 50% 18%, rgba(229, 198, 123, 0.22) 0%, transparent 65%),
+    linear-gradient(180deg, #071a1e 0%, #0d2c25 56%, #091f18 100%);
+  color: var(--ivory);
+  text-align: center;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.nk-thanks__sky-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.nk-thanks__words {
+  position: relative;
+  z-index: 3;
+  max-width: 520px;
+}
+
+.nk-thanks__kicker {
+  margin: 0 0 8px;
+  font-family: var(--caps);
+  font-size: 11.5px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gold-300);
+}
+
+.nk-thanks__title {
+  margin: 0 0 12px;
+  font-family: var(--script);
+  font-weight: 400;
+  font-size: clamp(46px, 11vw, 66px);
+  line-height: 1.05;
+  color: var(--ivory);
+}
+
+.nk-thanks__arabic {
+  margin: 0 0 14px;
+  font-family: var(--arabic);
+  font-size: clamp(20px, 4.5vw, 26px);
+  color: var(--gold-300);
+}
+
+.nk-thanks__message {
+  margin: 0 auto 22px;
+  max-width: 440px;
+  font-size: clamp(17px, 3.6vw, 20px);
+  line-height: 1.55;
+  color: rgba(251, 246, 235, 0.9);
+}
+
+.nk-thanks__sign {
+  margin: 0 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nk-thanks__names {
+  font-family: var(--script);
+  font-size: clamp(34px, 7.5vw, 44px);
+  color: var(--gold-100);
+}
+
+.nk-thanks__families {
+  font-style: italic;
+  font-size: 16px;
+  color: rgba(249, 236, 203, 0.8);
+}
+
+.nk-thanks__tag {
+  margin: 8px 0 0;
+  font-family: var(--caps);
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  color: var(--gold-300);
+}
+
+/* Falling Jasmine & Rose Petals */
+.nk-petals {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.nk-petals i {
+  position: absolute;
+  top: -12%;
+  width: 10px;
+  height: 14px;
+  border-radius: 70% 30% 60% 40%;
+  background: radial-gradient(circle at 35% 35%, #fffcf5 0%, #f5d8c8 70%, #d99b9b 100%);
+  opacity: 0.72;
+  animation: nk-petal-fall 9s linear infinite;
+}
+
+.nk-petals i:nth-child(2n) {
+  background: radial-gradient(circle at 35% 35%, #fff5f6 0%, #dca4ab 75%, #a85b67 100%);
+}
+
+.nk-petals i:nth-child(1) { left: 8%; animation-delay: 0s; animation-duration: 8.5s; }
+.nk-petals i:nth-child(2) { left: 19%; animation-delay: 1.4s; animation-duration: 10s; }
+.nk-petals i:nth-child(3) { left: 32%; animation-delay: 2.8s; animation-duration: 9.2s; }
+.nk-petals i:nth-child(4) { left: 46%; animation-delay: 0.6s; animation-duration: 11s; }
+.nk-petals i:nth-child(5) { left: 59%; animation-delay: 3.4s; animation-duration: 8.8s; }
+.nk-petals i:nth-child(6) { left: 72%; animation-delay: 1.9s; animation-duration: 10.4s; }
+.nk-petals i:nth-child(7) { left: 84%; animation-delay: 4.1s; animation-duration: 9.5s; }
+.nk-petals i:nth-child(8) { left: 93%; animation-delay: 2.2s; animation-duration: 11.2s; }
+
+/* Dua Footer */
+.nk-foot {
+  position: relative;
+  padding: 36px 18px 46px;
+  background: linear-gradient(180deg, #091f18 0%, #05130e 100%);
+  border-top: 1px solid rgba(200, 155, 60, 0.3);
+  color: var(--ivory);
+  text-align: center;
+  overflow: hidden;
+}
+
+.nk-foot__kicker {
+  margin: 0 0 12px;
+  font-family: var(--caps);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold-300);
+}
+
+.nk-foot__send {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 26px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--gold-300);
+  background: linear-gradient(135deg, #1b4d3e 0%, #0e3024 100%);
+  color: var(--gold-100);
+  font-family: var(--caps);
+  font-size: 12.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.nk-foot__send:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+
+.nk-foot__send svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--gold-300);
+  stroke-width: 1.7;
+}
+
+.nk-foot__note {
+  margin: 14px auto 0;
+  max-width: 440px;
+  min-height: 26px;
+  font-style: italic;
+  font-size: 17px;
+  color: var(--gold-100);
+  transition: opacity 0.22s ease;
+}
+
+.nk-foot__note.is-hidden { opacity: 0; }
+
+.nk-foot__when {
+  margin: 24px 0 8px;
+  font-family: var(--caps);
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(249, 236, 203, 0.72);
+}
+
+.nk-foot__flight {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 80;
+}
+
+/* ============================================================================
+   8. Keyframes & Reduced Motion
+   ============================================================================ */
+
+@keyframes nk-sway {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
+}
+
+@keyframes nk-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+@keyframes nk-pulse-glow {
+  0%, 100% { box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65), 0 0 22px rgba(229, 198, 123, 0.35); }
+  50% { box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65), 0 0 40px rgba(229, 198, 123, 0.68); }
+}
+
+@keyframes nk-mote-rise {
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  15% { opacity: 0.85; }
+  85% { opacity: 0.65; }
+  100% { transform: translateY(-220px) scale(1.1); opacity: 0; }
+}
+
+@keyframes nk-scratch-nudge {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-10px, -8px); }
+}
+
+@keyframes nk-star-burst {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(var(--r)); }
+}
+
+@keyframes nk-petal-fall {
+  0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+  15% { opacity: 0.8; }
+  85% { opacity: 0.6; }
+  100% { transform: translateY(82vh) translateX(34px) rotate(260deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nk-fanoos,
+  .nk-courtyard__lantern,
+  .nk-courtyard__stars i,
+  .nk-motes i,
+  .nk-petals i,
+  .nk-seal__ring,
+  .nk-medallion__hand {
+    animation: none !important;
+  }
+  .nikah-3d-host { opacity: 0.45; }
+}

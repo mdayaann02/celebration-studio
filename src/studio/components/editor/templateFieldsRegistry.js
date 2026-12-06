@@ -12,7 +12,7 @@ import {
 } from './templates/romanceEditors.js';
 import { birthdayEditor, paigaamEditor, paigaamBloomEditor } from './templates/birthdayEditors.js';
 import { sorryEditor, kintsugiEditor, kittenEditor } from './templates/apologyEditors.js';
-import { museumEditor, everTideEditor, weddingEditor } from './templates/worldAndWeddingEditors.js';
+import { museumEditor, everTideEditor, weddingEditor, nikahEditor } from './templates/worldAndWeddingEditors.js';
 
 const TEMPLATE_EDITORS = {
   tree: treeEditor,
@@ -29,7 +29,8 @@ const TEMPLATE_EDITORS = {
   real_3d_museum: museumEditor,
   our_museum: museumEditor,
   ever_tide: everTideEditor,
-  wedding_invite: weddingEditor
+  wedding_invite: weddingEditor,
+  nikah_invite: nikahEditor
 };
 
 /**

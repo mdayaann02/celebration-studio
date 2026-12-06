@@ -144,6 +144,7 @@ export function getTemplatePricingDisplay(templateId, paymentConfig) {
     our_museum: 149,
     ever_tide: 149,
     wedding_invite: 149,
+    nikah_invite: 169,
     long_romance: 129,
     'paigaam-bloom-birthday': 129,
     bloom_reveal: 79,

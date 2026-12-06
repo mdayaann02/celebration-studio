@@ -46,6 +46,7 @@ function createDefaultConfig() {
       our_museum: 149,
       ever_tide: 149,
       wedding_invite: 149,
+      nikah_invite: 169,
       long_romance: 129,
       'paigaam-bloom-birthday': 129,
       kintsugi_apology: 99,
@@ -116,6 +117,7 @@ class PaymentService {
         const parsed = JSON.parse(fs.readFileSync(paymentConfigFile, 'utf-8') || '{}');
         this.config = { ...createDefaultConfig(), ...parsed };
         this.config.razorpay = { ...createDefaultConfig().razorpay, ...(parsed.razorpay || {}) };
+        this.config.templatePrices = { ...createDefaultConfig().templatePrices, ...(parsed.templatePrices || {}) };
       } catch (err) {
         console.warn('[PaymentService] Failed parsing payment_config.json, resetting defaults:', err.message);
         this.config = createDefaultConfig();

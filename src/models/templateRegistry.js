@@ -794,6 +794,143 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
       ]
     }
   },
+  nikah_invite: {
+    id: "nikah_invite",
+    name: "Royal Nikah Invitation",
+    badge: "Royal Nikah 🌙🕌",
+    icon: "🌙",
+    description: "Luxury Islamic & Mughal wedding invitation: 3D carved emerald-and-gold Mashrabiya doors opener, Bismillah & Surah Ar-Rum calligraphy arch, interactive 8-point star scratch-to-reveal date, Dholki/Mehndi/Nikah/Walima itinerary, live countdown, arched portrait album, RSVP, and glowing Dua lanterns.",
+    defaultTheme: {
+      primary: "#0f3327",
+      bgGradient: "linear-gradient(180deg, #0e3024 0%, #f6ede0 100%)",
+      accent: "#c89b3c"
+    },
+    defaultData: {
+      recipientName: "You & Your Beloved",
+      senderName: "Siddiqui & Qureshi Families",
+      groomName: "You",
+      groomParents: "S/O Janab Tariq Siddiqui & Mohtarma Farida Begum",
+      brideName: "Your Beloved",
+      brideParents: "D/O Janab Imran Qureshi & Mohtarma Sabiha Begum",
+      familiesLine: "the Siddiqui and Qureshi families",
+      hashtag: "#NikahMubarak",
+
+      eventDate: "2027-02-21T19:00",
+      weddingDateDisplay: "Sunday, 21st February 2027",
+      ceremonyTitle: "Aqd-e-Nikah",
+      venueName: "Taj Falaknuma Palace",
+      venueCity: "Hyderabad, Telangana",
+      venueAddress: "Engine Bowli, Falaknuma, Hyderabad, Telangana 500053",
+      mapUrl: "https://maps.google.com/?q=Taj+Falaknuma+Palace+Hyderabad",
+
+      invocation: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+      shlokaLine1: "وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا",
+      shlokaLine2: "لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً",
+      blessingIntro: "“And He placed between you affection and mercy.” — Surah Ar-Rum (30:21)",
+      invitationKicker: "In the name of Allah, the Most Gracious, the Most Merciful, we request your presence and duas at the Nikah of",
+
+      saveDateDay: "Sunday",
+      saveDateNum: "21",
+      saveDateMonth: "February",
+      saveDateYear: "2027",
+
+      audioTitle: "Alfaaz - Sufi Acoustic Score",
+      audioSubtitle: "ROYAL NIKAH SCORE",
+      audioSrc: "/audio/alfaaz.mp3",
+
+      functions: [
+        {
+          id: "dholki",
+          name: "Dholki & Manjha",
+          subtitle: "Saffron, Songs & Warm Blessings",
+          weekday: "Friday",
+          time: "4:00 PM - 8:00 PM",
+          date: "19 February 2027",
+          venueName: "Noor Mahal Courtyard",
+          venueAddress: "Falaknuma Lawns, Hyderabad",
+          mapUrl: "https://maps.google.com/?q=Taj+Falaknuma+Palace+Hyderabad",
+          dressCode: "Saffron Yellow & Ivory",
+          accent: "#d99b26",
+          image: ""
+        },
+        {
+          id: "mehndi",
+          name: "Rasm-e-Heena",
+          subtitle: "Henna, Chai & Sufi Melodies",
+          weekday: "Saturday",
+          time: "6:30 PM - 10:30 PM",
+          date: "20 February 2027",
+          venueName: "Chahar Bagh Terrace",
+          venueAddress: "Falaknuma Lawns, Hyderabad",
+          mapUrl: "https://maps.google.com/?q=Taj+Falaknuma+Palace+Hyderabad",
+          dressCode: "Emerald Green & Antique Gold",
+          accent: "#1f5a46",
+          image: ""
+        },
+        {
+          id: "nikah",
+          name: "Aqd-e-Nikah",
+          subtitle: "The Sacred Covenant & Khutbah",
+          weekday: "Sunday",
+          time: "6:00 PM Sharp (After Maghrib)",
+          date: "21 February 2027",
+          venueName: "Grand Marble Darbar",
+          venueAddress: "Taj Falaknuma Palace, Hyderabad",
+          mapUrl: "https://maps.google.com/?q=Taj+Falaknuma+Palace+Hyderabad",
+          dressCode: "Traditional Royal Sherwani & Gharara",
+          accent: "#8c3b4a",
+          image: ""
+        },
+        {
+          id: "walima",
+          name: "Walima Reception",
+          subtitle: "Grand Feast & Family Blessings",
+          weekday: "Monday",
+          time: "7:30 PM Onwards",
+          date: "22 February 2027",
+          venueName: "Nizam Durbar Hall",
+          venueAddress: "Taj Falaknuma Palace, Hyderabad",
+          mapUrl: "https://maps.google.com/?q=Taj+Falaknuma+Palace+Hyderabad",
+          dressCode: "Midnight Sapphire & Gold",
+          accent: "#172b42",
+          image: ""
+        }
+      ],
+
+      gallery: [
+        {
+          src: "/images/sunset.jpg",
+          caption: "Written in Allah’s finest plan",
+          note: "A prayer answered with serenity and grace."
+        },
+        {
+          src: "/images/always_you.jpg",
+          caption: "Two souls, one shared Dua",
+          note: "Walking together in faith, kindness, and gratitude."
+        },
+        {
+          src: "/images/pretty.jpg",
+          caption: "Grace, warmth, and serenity",
+          note: "Moments framed by timeless light."
+        },
+        {
+          src: "/images/queen.jpg",
+          caption: "Insha’Allah, forever begins here",
+          note: "Looking ahead to a lifetime of barakah."
+        }
+      ],
+
+      rsvpDeadline: "Kindly respond by 10 January 2027",
+      thanksMessage: "for honouring our union with your presence and heartfelt duas. May Allah bless your homes with abundant peace and joy.",
+      blessings: [
+        "Barakallahu lakuma wa baraka ’alaykuma wa jama’a baynakuma fi khayr.",
+        "May Allah grant your home Sakina (tranquility), Mawaddah (love), and Rahmah (mercy).",
+        "May your bond grow deeper in faith, kindness, and gratitude every day.",
+        "May every sunrise bring barakah and peace to your new life together.",
+        "Two hearts united for the sake of Allah, forever blessed, Ameen."
+      ]
+    }
+  },
   kitten_wish: {
     id: "kitten_wish",
     name: "Kitten Wish",
@@ -973,4 +1110,6 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
 // Aliases for seamless routing and backward compatibility
 TEMPLATES.wedding = TEMPLATES.wedding_invite;
 TEMPLATES.shubh_weds = TEMPLATES.wedding_invite;
+TEMPLATES.nikah = TEMPLATES.nikah_invite;
+TEMPLATES.royal_nikah = TEMPLATES.nikah_invite;
 

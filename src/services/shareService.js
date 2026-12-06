@@ -308,5 +308,9 @@ export function getOccasionWhatsAppMessage(templateId, data, safeUrl) {
     return `You are warmly invited to the wedding celebration of ${recipientName}! 💍✨\n\nTap below to view the ceremony schedule, venue directions, and RSVP:\n${safeUrl}`;
   }
 
+  if (tid === 'nikah_invite') {
+    return `Bismillah-ir-Rahman-ir-Rahim 🌙✨\n\nYou are warmly invited with heartfelt duas to the Royal Nikah of ${recipientName}.\n\nTap below to open the carved doors, view ceremony timings, and RSVP:\n${safeUrl}`;
+  }
+
   return `I made something very special just for you, ${recipientName}! ❤️✨\n\nOpen your surprise celebration website here:\n${safeUrl}`;
 }
