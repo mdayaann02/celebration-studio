@@ -76,6 +76,11 @@ paymentRouter.post(['/api/payments/verify', '/api/verify-payment'], paymentLimit
   return res.json({ success: true, ...result });
 }));
 
+paymentRouter.get('/api/payments/upi-status/:orderId', paymentLimiter, asyncHandler(async (req, res) => {
+  const result = await paymentService.checkUpiGatewayOrderStatus(req.params.orderId);
+  return res.json({ success: true, ...result });
+}));
+
 paymentRouter.post('/api/payments/failed', paymentLimiter, asyncHandler(async (req, res) => {
   const { orderId, paymentId, code, description, reason } = req.body || {};
   const result = await paymentService.recordPaymentFailure({ orderId, paymentId, code, description, reason });
@@ -83,8 +88,13 @@ paymentRouter.post('/api/payments/failed', paymentLimiter, asyncHandler(async (r
 }));
 
 paymentRouter.post('/api/payments/webhook', asyncHandler(async (req, res) => {
-  const signature = req.get('x-razorpay-signature') || '';
+  const rzpSignature = req.get('x-razorpay-signature') || '';
+  const upiSignature = req.get('x-signature') || '';
   const rawBody = req.rawBody || JSON.stringify(req.body || {});
-  const result = await paymentService.handleWebhook(rawBody, signature);
+  const result = await paymentService.handleWebhook(rawBody, upiSignature || rzpSignature, {
+    isUpiGateway: Boolean(upiSignature),
+    eventId: req.get('x-event-id') || '',
+    eventName: req.get('x-event') || ''
+  });
   return res.json({ success: true, ...result });
 }));

@@ -10,7 +10,7 @@ import { proxyJsonToBackend } from './_lib/proxy.js';
 export default async function handler(req, res) {
   if (handleCorsAndMethod(req, res, {
     methods: ['GET', 'POST', 'OPTIONS'],
-    extraHeaders: ['x-razorpay-signature'],
+    extraHeaders: ['x-razorpay-signature', 'x-signature', 'x-event', 'x-event-id'],
     noStore: true
   })) return;
 

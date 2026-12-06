@@ -61,11 +61,17 @@ export const SERVER_ENV = Object.freeze({
     usersDbFile: path.join(dataDir, 'users.json')
   }),
 
-  // Razorpay & Developer Dashboard Auth
+  // Razorpay, UPI Gateway & Developer Dashboard Auth
   razorpay: Object.freeze({
     keyId: process.env.RAZORPAY_KEY_ID || '',
     keySecret: process.env.RAZORPAY_KEY_SECRET || '',
     webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || ''
+  }),
+  upiGateway: Object.freeze({
+    baseUrl: (process.env.UPI_GATEWAY_URL || 'https://upi.155.248.255.29.sslip.io/api/v1').replace(/\/+$/, ''),
+    apiKey: process.env.UPI_GATEWAY_API_KEY || '',
+    apiSecret: process.env.UPI_GATEWAY_API_SECRET || '',
+    webhookSecret: process.env.UPI_GATEWAY_WEBHOOK_SECRET || ''
   }),
   devAdminKey: process.env.DEV_ADMIN_KEY || 'celebration-dev-2026',
   auth: Object.freeze({

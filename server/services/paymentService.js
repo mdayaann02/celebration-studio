@@ -31,10 +31,11 @@ function maskSecret(secret) {
 }
 
 function createDefaultConfig() {
+  const hasUpiEnv = Boolean(SERVER_ENV.upiGateway?.apiKey && SERVER_ENV.upiGateway?.apiSecret);
   const hasEnvKeys = Boolean(SERVER_ENV.razorpay.keyId && SERVER_ENV.razorpay.keySecret);
   return {
     paywallEnabled: true,
-    mode: hasEnvKeys ? 'razorpay' : 'sandbox', // 'razorpay' | 'sandbox'
+    mode: hasUpiEnv ? 'upi_gateway' : (hasEnvKeys ? 'razorpay' : 'sandbox'), // 'upi_gateway' | 'razorpay' | 'sandbox'
     allowSandboxFallback: true,
     currency: 'INR',
     defaultPriceInr: 99,
@@ -84,6 +85,12 @@ function createDefaultConfig() {
       keySecret: '',
       webhookSecret: ''
     },
+    upiGateway: {
+      baseUrl: '',
+      apiKey: '',
+      apiSecret: '',
+      webhookSecret: ''
+    },
     adminPasscodeHash: sha256Hex(SERVER_ENV.devAdminKey),
     adminTokenSecret: crypto.randomBytes(32).toString('hex'),
     unlockTokenSecret: crypto.randomBytes(32).toString('hex'),
@@ -117,6 +124,7 @@ class PaymentService {
         const parsed = JSON.parse(fs.readFileSync(paymentConfigFile, 'utf-8') || '{}');
         this.config = { ...createDefaultConfig(), ...parsed };
         this.config.razorpay = { ...createDefaultConfig().razorpay, ...(parsed.razorpay || {}) };
+        this.config.upiGateway = { ...createDefaultConfig().upiGateway, ...(parsed.upiGateway || {}) };
         this.config.templatePrices = { ...createDefaultConfig().templatePrices, ...(parsed.templatePrices || {}) };
       } catch (err) {
         console.warn('[PaymentService] Failed parsing payment_config.json, resetting defaults:', err.message);
@@ -184,6 +192,15 @@ class PaymentService {
     return { keyId, keySecret, webhookSecret };
   }
 
+  getActiveUpiGatewayCredentials() {
+    this.init();
+    const baseUrl = (this.config.upiGateway?.baseUrl || SERVER_ENV.upiGateway?.baseUrl || 'https://upi.155.248.255.29.sslip.io/api/v1').trim().replace(/\/+$/, '');
+    const apiKey = (this.config.upiGateway?.apiKey || SERVER_ENV.upiGateway?.apiKey || '').trim();
+    const apiSecret = (this.config.upiGateway?.apiSecret || SERVER_ENV.upiGateway?.apiSecret || '').trim();
+    const webhookSecret = (this.config.upiGateway?.webhookSecret || SERVER_ENV.upiGateway?.webhookSecret || '').trim();
+    return { baseUrl, apiKey, apiSecret, webhookSecret };
+  }
+
   getRazorpayClient() {
     const { keyId, keySecret } = this.getActiveRazorpayCredentials();
     if (!keyId || !keySecret) return null;
@@ -193,6 +210,11 @@ class PaymentService {
   getEffectiveMode() {
     this.init();
     if (!this.config.paywallEnabled) return 'free';
+    const { baseUrl, apiKey, apiSecret } = this.getActiveUpiGatewayCredentials();
+    if (this.config.mode === 'upi_gateway') {
+      if (baseUrl && apiKey && apiSecret) return 'upi_gateway';
+      return this.config.allowSandboxFallback ? 'sandbox' : 'upi_gateway_unconfigured';
+    }
     const { keyId, keySecret } = this.getActiveRazorpayCredentials();
     if (this.config.mode === 'razorpay' && keyId && keySecret) {
       return 'razorpay';
@@ -203,12 +225,14 @@ class PaymentService {
   getPublicConfig() {
     this.init();
     const { keyId } = this.getActiveRazorpayCredentials();
+    const { apiKey, apiSecret } = this.getActiveUpiGatewayCredentials();
     const effectiveMode = this.getEffectiveMode();
     return {
       paywallEnabled: Boolean(this.config.paywallEnabled),
       configuredMode: this.config.mode,
       effectiveMode,
       razorpayConfigured: Boolean(keyId),
+      upiGatewayConfigured: Boolean(apiKey && apiSecret),
       currency: this.config.currency || 'INR',
       defaultPriceInr: Number(this.config.defaultPriceInr || 99),
       mrpMultiplier: Number(this.config.mrpMultiplier || 2.5),
@@ -474,8 +498,105 @@ class PaymentService {
     }
 
     const effectiveMode = this.getEffectiveMode();
-    if (effectiveMode === 'razorpay_unconfigured') {
-      throw Object.assign(new Error('Razorpay keys are not configured yet. Configure them in .env or Developer Dashboard.'), { statusCode: 401 });
+    if (effectiveMode === 'razorpay_unconfigured' || effectiveMode === 'upi_gateway_unconfigured') {
+      throw Object.assign(new Error('Payment gateway credentials are not configured yet. Configure them in .env or Developer Dashboard.'), { statusCode: 401 });
+    }
+
+    if (effectiveMode === 'upi_gateway') {
+      const { baseUrl, apiKey, apiSecret } = this.getActiveUpiGatewayCredentials();
+      const clientOrderId = `cs_${crypto.randomBytes(8).toString('hex')}`;
+      const amountRupees = Math.max(1, Number((pricing.finalAmountPaise / 100).toFixed(2)));
+      const redirectUrl = `${SERVER_ENV.publicVercelUrl}/?upi_return=1&order_id=${encodeURIComponent(clientOrderId)}`;
+
+      let gwJson;
+      try {
+        const gwRes = await fetch(`${baseUrl}/orders`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            'X-Api-Key': apiKey,
+            'X-Api-Secret': apiSecret
+          },
+          body: JSON.stringify({
+            amount: amountRupees,
+            client_order_id: clientOrderId,
+            redirect_url: redirectUrl
+          })
+        });
+        gwJson = await gwRes.json().catch(() => ({}));
+        if (!gwRes.ok || gwJson?.success === false) {
+          throw new Error(gwJson?.message || gwJson?.error || `UPI Gateway returned HTTP ${gwRes.status}`);
+        }
+      } catch (err) {
+        const msg = err?.message || 'UPI Gateway order creation failed';
+        this.addLog('order_error', `UPI Gateway error: ${msg}`);
+        await this.persistDb();
+        throw Object.assign(new Error(msg), { statusCode: 502 });
+      }
+
+      const gwData = gwJson.data || gwJson;
+      const gatewayOrderId = gwData.order_id || gwData.id || clientOrderId;
+      const paymentUrl = gwData.payment_url || '';
+      const upiIntent = gwData.upi_intent || '';
+      const isTest = Boolean(gwData.test || gwData.environment === 'sandbox');
+
+      const orderRecord = {
+        orderId: clientOrderId,
+        gatewayOrderId,
+        paymentUrl,
+        upiIntent,
+        paymentId: null,
+        receipt,
+        mode: isTest ? 'upi_gateway_sandbox' : 'upi_gateway',
+        templateId: primaryTemplateId,
+        templateIds: coveredTemplates,
+        itemsCount: isCartOrder ? items.length : 1,
+        items: isCartOrder ? pricing.items : undefined,
+        recipientName: summaryRecipient,
+        customerName,
+        customerEmail,
+        customerPhone,
+        baseAmountInr: pricing.baseAmountInr,
+        discountInr: pricing.discountInr,
+        amountInr: pricing.finalAmountInr,
+        amountPaise: pricing.finalAmountPaise,
+        refundedPaise: 0,
+        currency: 'INR',
+        couponCode: pricing.appliedCoupon?.code || null,
+        status: 'created',
+        createdAt: now,
+        paidAt: null
+      };
+
+      this.db.orders.unshift(orderRecord);
+      this.addLog('order_created', `UPI Gateway order ${gatewayOrderId} created (₹${pricing.finalAmountInr})`, {
+        orderId: clientOrderId,
+        gatewayOrderId,
+        templateId: primaryTemplateId,
+        itemsCount: orderRecord.itemsCount
+      });
+      await this.persistDb();
+
+      return {
+        freeUnlock: false,
+        mode: 'upi_gateway',
+        order_id: clientOrderId,
+        gateway_order_id: gatewayOrderId,
+        paymentUrl,
+        upiIntent,
+        amount: pricing.finalAmountPaise,
+        currency: 'INR',
+        order: {
+          id: clientOrderId,
+          gatewayOrderId,
+          amount: pricing.finalAmountPaise,
+          currency: 'INR',
+          receipt
+        },
+        record: orderRecord,
+        pricing
+      };
     }
 
     if (effectiveMode === 'razorpay') {
@@ -712,8 +833,162 @@ class PaymentService {
     return { verified: true, order, unlockToken };
   }
 
-  async handleWebhook(rawBodyString, signature) {
+  async checkUpiGatewayOrderStatus(orderIdOrGatewayId) {
     this.init();
+    const lookup = String(orderIdOrGatewayId || '').trim();
+    if (!lookup) {
+      throw Object.assign(new Error('orderId is required'), { statusCode: 400 });
+    }
+    const order = this.db.orders.find((o) => o.orderId === lookup || o.gatewayOrderId === lookup);
+    if (!order) {
+      throw Object.assign(new Error('Order not found'), { statusCode: 404 });
+    }
+
+    const coveredTemplates = Array.isArray(order.templateIds) && order.templateIds.length
+      ? order.templateIds
+      : [order.templateId];
+
+    if (order.status === 'captured') {
+      const unlockToken = this.signUnlockToken({
+        orderId: order.orderId,
+        paymentId: order.paymentId || order.gatewayOrderId,
+        templateId: order.templateId,
+        templateIds: coveredTemplates,
+        mode: order.mode,
+        issuedAt: order.paidAt || new Date().toISOString()
+      });
+      return { paid: true, status: 'paid', order, unlockToken };
+    }
+
+    const { baseUrl, apiKey, apiSecret } = this.getActiveUpiGatewayCredentials();
+    if (!baseUrl || !apiKey || !apiSecret) {
+      throw Object.assign(new Error('UPI Gateway credentials not configured'), { statusCode: 500 });
+    }
+
+    const remoteId = order.gatewayOrderId || order.orderId;
+    const gwRes = await fetch(`${baseUrl}/orders/${encodeURIComponent(remoteId)}`, {
+      headers: {
+        Accept: 'application/json',
+        'X-Api-Key': apiKey,
+        'X-Api-Secret': apiSecret
+      }
+    });
+    const gwJson = await gwRes.json().catch(() => ({}));
+    if (!gwRes.ok || gwJson?.success === false) {
+      throw Object.assign(new Error(gwJson?.message || gwJson?.error || 'Unable to check UPI order status'), { statusCode: 502 });
+    }
+
+    const gwData = gwJson.data || gwJson;
+    const remoteStatus = String(gwData.status || 'pending').toLowerCase();
+
+    if (remoteStatus === 'paid' || remoteStatus === 'captured' || remoteStatus === 'completed') {
+      const now = new Date().toISOString();
+      order.status = 'captured';
+      order.paymentId = gwData.utr || gwData.txn_id || gwData.payment_id || remoteId;
+      order.method = 'upi';
+      order.paidAt = now;
+
+      if (order.couponCode) {
+        const c = this.config.coupons.find((item) => item.code === order.couponCode);
+        if (c) {
+          c.uses = (c.uses || 0) + 1;
+          await this.persistConfig();
+        }
+      }
+
+      const unlockToken = this.signUnlockToken({
+        orderId: order.orderId,
+        paymentId: order.paymentId,
+        templateId: order.templateId,
+        templateIds: coveredTemplates,
+        mode: order.mode,
+        issuedAt: now
+      });
+
+      this.addLog('payment_captured', `UPI Gateway payment ${order.paymentId} captured for ${order.orderId} (₹${order.amountInr})`, {
+        orderId: order.orderId,
+        gatewayOrderId: remoteId,
+        paymentId: order.paymentId
+      });
+      await this.persistDb();
+
+      return { paid: true, status: 'paid', order, unlockToken };
+    }
+
+    if (remoteStatus === 'expired' || remoteStatus === 'failed') {
+      order.status = remoteStatus === 'expired' ? 'failed' : remoteStatus;
+      order.errorDescription = `UPI order ${remoteStatus}`;
+      await this.persistDb();
+    }
+
+    return { paid: false, status: remoteStatus, order };
+  }
+
+  async handleWebhook(rawBodyString, signature, meta = {}) {
+    this.init();
+
+    if (meta.isUpiGateway || String(signature || '').includes('v1=')) {
+      const { webhookSecret } = this.getActiveUpiGatewayCredentials();
+      if (!webhookSecret) {
+        throw Object.assign(new Error('UPI Gateway webhook secret not configured'), { statusCode: 400 });
+      }
+      const match = /^t=(\d+),v1=([a-f0-9]{64})$/i.exec(String(signature || '').trim());
+      if (!match) {
+        this.addLog('webhook_rejected', 'Malformed UPI Gateway X-Signature header');
+        await this.persistDb();
+        throw Object.assign(new Error('Invalid UPI webhook signature format'), { statusCode: 400 });
+      }
+      const ts = Number(match[1]);
+      if (Math.abs(Math.floor(Date.now() / 1000) - ts) > 300) {
+        throw Object.assign(new Error('Stale UPI webhook timestamp'), { statusCode: 400 });
+      }
+      const expected = crypto.createHmac('sha256', webhookSecret).update(`${ts}.${rawBodyString}`).digest('hex');
+      if (!timingSafeHexEqual(expected, match[2].toLowerCase())) {
+        this.addLog('webhook_rejected', 'Invalid UPI Gateway webhook HMAC signature');
+        await this.persistDb();
+        throw Object.assign(new Error('Invalid webhook signature'), { statusCode: 400 });
+      }
+
+      const event = JSON.parse(rawBodyString || '{}');
+      const eventId = String(meta.eventId || event.event_id || '');
+      const eventName = String(meta.eventName || event.event || 'unknown');
+      this.db.processedWebhookEvents = Array.isArray(this.db.processedWebhookEvents) ? this.db.processedWebhookEvents : [];
+      if (eventId && this.db.processedWebhookEvents.includes(eventId)) {
+        return { ok: true, duplicate: true, event: eventName };
+      }
+      if (eventId) {
+        this.db.processedWebhookEvents.unshift(eventId);
+        if (this.db.processedWebhookEvents.length > 500) this.db.processedWebhookEvents.length = 500;
+      }
+
+      const payloadData = event.data || event.payload || event;
+      const clientOrderId = payloadData.client_order_id || '';
+      const gatewayOrderId = payloadData.order_id || '';
+      const order = this.db.orders.find((o) =>
+        (clientOrderId && o.orderId === clientOrderId) ||
+        (gatewayOrderId && (o.gatewayOrderId === gatewayOrderId || o.orderId === gatewayOrderId))
+      );
+
+      if (order) {
+        if (eventName === 'order.paid' && order.status !== 'captured') {
+          order.status = 'captured';
+          order.paymentId = payloadData.utr || payloadData.txn_id || order.gatewayOrderId || order.orderId;
+          order.method = 'upi';
+          order.paidAt = order.paidAt || new Date().toISOString();
+        } else if ((eventName === 'order.expired' || eventName === 'order.failed') && order.status !== 'captured') {
+          order.status = 'failed';
+          order.errorDescription = `UPI webhook ${eventName}`;
+        }
+      }
+
+      this.addLog('webhook_received', `UPI Webhook ${eventName}`, {
+        eventId: eventId || null,
+        orderId: order?.orderId || gatewayOrderId || null
+      });
+      await this.persistDb();
+      return { ok: true, event: eventName };
+    }
+
     const { webhookSecret } = this.getActiveRazorpayCredentials();
     if (!webhookSecret) {
       throw Object.assign(new Error('Webhook secret not configured'), { statusCode: 400 });
@@ -842,6 +1117,7 @@ class PaymentService {
       .reduce((acc, o) => acc + Number(o.amountPaise || 0), 0);
 
     const { keyId, keySecret, webhookSecret } = this.getActiveRazorpayCredentials();
+    const upiCreds = this.getActiveUpiGatewayCredentials();
 
     return {
       stats: {
@@ -874,6 +1150,15 @@ class PaymentService {
           hasWebhookSecret: Boolean(webhookSecret),
           webhookSecretMasked: webhookSecret ? '••••••••••••' : ''
         },
+        upiGateway: {
+          baseUrl: upiCreds.baseUrl,
+          hasApiKey: Boolean(upiCreds.apiKey),
+          apiKeyMasked: upiCreds.apiKey ? '••••••••••••' : '',
+          hasApiSecret: Boolean(upiCreds.apiSecret),
+          apiSecretMasked: upiCreds.apiSecret ? '••••••••••••' : '',
+          hasWebhookSecret: Boolean(upiCreds.webhookSecret),
+          webhookSecretMasked: upiCreds.webhookSecret ? '••••••••••••' : ''
+        },
         auth: {
           googleClientId: userAuthService.getGoogleClientId()
         },
@@ -891,7 +1176,7 @@ class PaymentService {
     if (typeof patch.paywallEnabled === 'boolean') {
       this.config.paywallEnabled = patch.paywallEnabled;
     }
-    if (patch.mode === 'razorpay' || patch.mode === 'sandbox') {
+    if (patch.mode === 'upi_gateway' || patch.mode === 'razorpay' || patch.mode === 'sandbox') {
       this.config.mode = patch.mode;
     }
     if (typeof patch.allowSandboxFallback === 'boolean') {
@@ -928,6 +1213,21 @@ class PaymentService {
       }
       if (typeof patch.razorpay.webhookSecret === 'string' && patch.razorpay.webhookSecret.trim() && !patch.razorpay.webhookSecret.includes('•')) {
         this.config.razorpay.webhookSecret = patch.razorpay.webhookSecret.trim();
+      }
+    }
+    if (patch.upiGateway && typeof patch.upiGateway === 'object') {
+      this.config.upiGateway = this.config.upiGateway || {};
+      if (typeof patch.upiGateway.baseUrl === 'string' && patch.upiGateway.baseUrl.trim()) {
+        this.config.upiGateway.baseUrl = patch.upiGateway.baseUrl.trim().replace(/\/+$/, '');
+      }
+      if (typeof patch.upiGateway.apiKey === 'string' && patch.upiGateway.apiKey.trim() && !patch.upiGateway.apiKey.includes('•')) {
+        this.config.upiGateway.apiKey = patch.upiGateway.apiKey.trim();
+      }
+      if (typeof patch.upiGateway.apiSecret === 'string' && patch.upiGateway.apiSecret.trim() && !patch.upiGateway.apiSecret.includes('•')) {
+        this.config.upiGateway.apiSecret = patch.upiGateway.apiSecret.trim();
+      }
+      if (typeof patch.upiGateway.webhookSecret === 'string' && patch.upiGateway.webhookSecret.trim() && !patch.upiGateway.webhookSecret.includes('•')) {
+        this.config.upiGateway.webhookSecret = patch.upiGateway.webhookSecret.trim();
       }
     }
     if (typeof patch.newAdminPasscode === 'string' && patch.newAdminPasscode.trim().length >= 6) {

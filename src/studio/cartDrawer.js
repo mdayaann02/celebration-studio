@@ -14,6 +14,7 @@ import {
   fetchCartQuote,
   createPaymentOrder,
   verifyPaymentOrder,
+  startUpiGatewayPolling,
   reportPaymentFailure,
   loadRazorpayCheckoutScript,
   getTemplatePricingDisplay,
@@ -379,6 +380,28 @@ export async function openCartDrawer(options = {}) {
 
         if (orderRes.freeUnlock && orderRes.unlockToken) {
           await finalizeCartPublish(orderRes.unlockToken);
+          return;
+        }
+
+        if (orderRes.mode === 'upi_gateway') {
+          if (orderRes.paymentUrl) window.open(orderRes.paymentUrl, '_blank', 'noopener');
+          statusMsg = orderRes.paymentUrl
+            ? `Complete UPI payment at ${orderRes.paymentUrl} — waiting for confirmation...`
+            : 'Waiting for UPI payment confirmation...';
+          statusErr = false;
+          render();
+
+          startUpiGatewayPolling(orderRes.order.id, {
+            onPaid: async (verified) => {
+              trackFunnelEvent('payment_success', { itemsCount: items.length, orderId: orderRes.order.id });
+              await finalizeCartPublish(verified.unlockToken);
+            },
+            onError: (err) => {
+              statusMsg = err.message;
+              statusErr = true;
+              render();
+            }
+          });
           return;
         }
 

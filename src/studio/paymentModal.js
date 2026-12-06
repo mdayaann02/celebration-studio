@@ -12,6 +12,7 @@ import {
   fetchPaymentQuote,
   createPaymentOrder,
   verifyPaymentOrder,
+  startUpiGatewayPolling,
   reportPaymentFailure,
   loadRazorpayCheckoutScript,
   getSavedUnlockToken,
@@ -150,19 +151,30 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
       </div>
 
       <div class="cs-pay-status" id="payStatusMsg">
-        ${initialCfg?.effectiveMode === 'sandbox'
-          ? '⚡ Razorpay Sandbox Mode active (configure live keys in Dev Console anytime).'
-          : '🔒 UPI, Cards, Netbanking & Wallets supported via Razorpay.'}
+        ${initialCfg?.effectiveMode === 'upi_gateway'
+          ? '⚡ Instant zero-fee UPI QR &amp; Apps (GPay, PhonePe, Paytm, BHIM).'
+          : initialCfg?.effectiveMode === 'sandbox'
+            ? '⚡ Sandbox Mode active (configure UPI Gateway or Razorpay in Dev Console anytime).'
+            : '🔒 UPI, Cards, Netbanking &amp; Wallets supported.'}
+      </div>
+
+      <div id="upiGatewayPanel" style="display:none; margin:10px 0; padding:12px; border-radius:12px; border:1px solid rgba(217,255,74,0.35); background:rgba(217,255,74,0.06); text-align:center;">
+        <div style="font-size:12.5px; color:#f6f1e6; margin-bottom:10px;">Complete your UPI payment in the opened tab, or tap below:</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
+          <a id="lnkUpiPayPage" href="#" target="_blank" rel="noopener" class="cs-btn-lime-pop" style="text-decoration:none; padding:9px 14px; font-size:12px;">Open UPI Payment Page ↗</a>
+          <a id="lnkUpiIntent" href="#" style="display:none; text-decoration:none; padding:9px 14px; font-size:12px; border-radius:999px; border:1px solid rgba(255,255,255,0.28); color:#fff;">Pay via UPI App</a>
+          <button type="button" id="btnUpiCheckNow" style="padding:9px 14px; font-size:12px; border-radius:999px; border:1px solid rgba(255,255,255,0.28); background:transparent; color:#fff; cursor:pointer;">I've Paid — Check</button>
+        </div>
       </div>
 
       <button type="button" class="cs-btn-lime-pop cs-pay-submit" id="btnProceedRazorpay">
         <i data-lucide="credit-card"></i>
-        <span id="btnPayText">Pay ₹${basePrice} with Razorpay</span>
+        <span id="btnPayText">${initialCfg?.effectiveMode === 'upi_gateway' ? `Pay ₹${basePrice} via UPI` : `Pay ₹${basePrice} with Razorpay`}</span>
       </button>
 
       <div class="cs-pay-foot">
         <i data-lucide="shield-check" style="width:14px; height:14px; color:#d9ff4a;"></i>
-        <span>256-bit HMAC Verified · Powered by Razorpay</span>
+        <span>${initialCfg?.effectiveMode === 'upi_gateway' ? 'Direct Merchant UPI · HMAC Verified' : '256-bit HMAC Verified · Powered by Razorpay'}</span>
       </div>
     </div>
   `;
@@ -170,7 +182,9 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
   document.body.appendChild(overlay);
   renderStudioIcons(overlay);
 
+  let stopUpiPoll = null;
   const closeModal = () => {
+    stopUpiPoll?.();
     document.removeEventListener('keydown', onKeyDown);
     overlay.remove();
   };
@@ -202,7 +216,9 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
     if (payTextEl) {
       payTextEl.textContent = activeQuote.isFree
         ? 'Unlock & Publish Free →'
-        : `Pay ₹${activeQuote.finalAmountInr} with Razorpay`;
+        : (initialCfg?.effectiveMode === 'upi_gateway'
+            ? `Pay ₹${activeQuote.finalAmountInr} via UPI`
+            : `Pay ₹${activeQuote.finalAmountInr} with Razorpay`);
     }
   }
 
@@ -272,6 +288,45 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
         saveUnlockToken(templateId, orderRes.unlockToken);
         closeModal();
         onUnlocked(templateId, data);
+        return;
+      }
+
+      if (orderRes.mode === 'upi_gateway') {
+        const upiPanel = overlay.querySelector('#upiGatewayPanel');
+        const lnkPage = overlay.querySelector('#lnkUpiPayPage');
+        const lnkIntent = overlay.querySelector('#lnkUpiIntent');
+        const btnCheck = overlay.querySelector('#btnUpiCheckNow');
+        if (lnkPage && orderRes.paymentUrl) lnkPage.href = orderRes.paymentUrl;
+        if (lnkIntent && orderRes.upiIntent) {
+          lnkIntent.href = orderRes.upiIntent;
+          lnkIntent.style.display = 'inline-flex';
+        }
+        if (upiPanel) upiPanel.style.display = 'block';
+        if (orderRes.paymentUrl) window.open(orderRes.paymentUrl, '_blank', 'noopener');
+        statusEl.textContent = 'Waiting for UPI payment confirmation...';
+
+        const poller = startUpiGatewayPolling(orderRes.order.id, {
+          onStatus: (st) => {
+            statusEl.textContent = `UPI payment status: ${st} — checking automatically...`;
+          },
+          onPaid: (verified) => {
+            trackFunnelEvent('payment_success', { templateId, orderId: orderRes.order.id });
+            saveUnlockToken(templateId, verified.unlockToken);
+            closeModal();
+            onUnlocked(templateId, data);
+          },
+          onError: (err) => {
+            payBtn.disabled = false;
+            statusEl.classList.add('is-error');
+            statusEl.textContent = err.message;
+          }
+        });
+        stopUpiPoll = poller.stop;
+        btnCheck?.addEventListener('click', () => {
+          statusEl.classList.remove('is-error');
+          statusEl.textContent = 'Checking UPI payment status...';
+          poller.checkNow();
+        });
         return;
       }
 

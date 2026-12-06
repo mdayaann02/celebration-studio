@@ -26,7 +26,7 @@ export async function proxyJsonToBackend(req, res, {
 
   try {
     const forwardHeaders = { 'Content-Type': 'application/json' };
-    for (const h of ['x-admin-token', 'authorization', 'x-razorpay-signature']) {
+    for (const h of ['x-admin-token', 'authorization', 'x-razorpay-signature', 'x-signature', 'x-event', 'x-event-id']) {
       if (req.headers?.[h]) forwardHeaders[h] = req.headers[h];
     }
 

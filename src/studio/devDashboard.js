@@ -339,8 +339,26 @@ export function renderDevDashboard(root) {
                 <input type="password" id="cfgWebhookSecret" class="cs-pay-input" value="" placeholder="${config.razorpay?.hasWebhookSecret ? 'Hidden — paste new Webhook Secret only to replace' : 'Optional webhook secret'}" autocomplete="new-password" />
               </div>
 
+              <h3 style="margin:20px 0 12px; font-size:16px;">UPI Gateway Credentials (Self-Hosted Free)</h3>
+              <div class="cs-pay-field">
+                <label>UPI Gateway API URL</label>
+                <input type="text" id="cfgUpiBaseUrl" class="cs-pay-input" value="${esc(config.upiGateway?.baseUrl || 'https://upi.155.248.255.29.sslip.io/api/v1')}" placeholder="https://upi.155.248.255.29.sslip.io/api/v1" />
+              </div>
+              <div class="cs-pay-field">
+                <label>UPI Gateway API Key ${config.upiGateway?.hasApiKey ? '<span class="cs-badge is-green" style="margin-left:6px;">Saved · Hidden</span>' : '<span class="cs-badge is-amber" style="margin-left:6px;">Not Set</span>'}</label>
+                <input type="password" id="cfgUpiApiKey" class="cs-pay-input" value="" placeholder="${config.upiGateway?.hasApiKey ? 'Hidden — paste new key only to replace' : 'Paste key_...'}" autocomplete="new-password" />
+              </div>
+              <div class="cs-pay-field">
+                <label>UPI Gateway API Secret ${config.upiGateway?.hasApiSecret ? '<span class="cs-badge is-green" style="margin-left:6px;">Saved · Hidden</span>' : '<span class="cs-badge is-amber" style="margin-left:6px;">Not Set</span>'}</label>
+                <input type="password" id="cfgUpiApiSecret" class="cs-pay-input" value="" placeholder="${config.upiGateway?.hasApiSecret ? 'Hidden — paste new secret only to replace' : 'Paste sec_...'}" autocomplete="new-password" />
+              </div>
+              <div class="cs-pay-field">
+                <label>UPI Gateway Webhook Secret ${config.upiGateway?.hasWebhookSecret ? '<span class="cs-badge is-green" style="margin-left:6px;">Saved · Hidden</span>' : '<span class="cs-badge is-amber" style="margin-left:6px;">Optional</span>'}</label>
+                <input type="password" id="cfgUpiWebhookSecret" class="cs-pay-input" value="" placeholder="${config.upiGateway?.hasWebhookSecret ? 'Hidden — paste new webhook secret only to replace' : 'Optional webhook secret'}" autocomplete="new-password" />
+              </div>
+
               <div style="padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,0.1); background:#0b0b09; font-size:12px; color:rgba(246,241,230,0.72); margin-top:10px;">
-                <div style="font-weight:800; color:#d9ff4a; margin-bottom:4px;">Razorpay Webhook Endpoint URL:</div>
+                <div style="font-weight:800; color:#d9ff4a; margin-bottom:4px;">Webhook Endpoint URL (Razorpay &amp; UPI Gateway):</div>
                 <code style="word-break:break-all;">${esc(window.location.origin)}/api/payments/webhook</code>
               </div>
             </div>
@@ -350,6 +368,7 @@ export function renderDevDashboard(root) {
               <div class="cs-pay-field">
                 <label>Gateway Mode</label>
                 <select id="cfgMode" class="cs-pay-input">
+                  <option value="upi_gateway" ${config.mode === 'upi_gateway' ? 'selected' : ''}>UPI Gateway (Self-Hosted Free)</option>
                   <option value="razorpay" ${config.mode === 'razorpay' ? 'selected' : ''}>Razorpay Official Checkout (Test / Live Keys)</option>
                   <option value="sandbox" ${config.mode === 'sandbox' ? 'selected' : ''}>Sandbox Demo Simulator</option>
                 </select>
@@ -460,6 +479,12 @@ export function renderDevDashboard(root) {
               keyId: panel.querySelector('#cfgKeyId').value.trim(),
               keySecret: panel.querySelector('#cfgKeySecret').value.trim(),
               webhookSecret: panel.querySelector('#cfgWebhookSecret').value.trim()
+            },
+            upiGateway: {
+              baseUrl: panel.querySelector('#cfgUpiBaseUrl')?.value.trim(),
+              apiKey: panel.querySelector('#cfgUpiApiKey')?.value.trim(),
+              apiSecret: panel.querySelector('#cfgUpiApiSecret')?.value.trim(),
+              webhookSecret: panel.querySelector('#cfgUpiWebhookSecret')?.value.trim()
             },
             auth: {
               googleClientId: panel.querySelector('#cfgGoogleClientId')?.value.trim() || ''

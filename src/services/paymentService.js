@@ -189,6 +189,70 @@ export async function verifyPaymentOrder(payload) {
   return json;
 }
 
+export async function checkUpiOrderStatus(orderId) {
+  const res = await fetch(buildApiUrl(`/api/payments/upi-status/${encodeURIComponent(orderId)}`), {
+    cache: 'no-store'
+  });
+  const json = await res.json();
+  if (!res.ok || !json.success) {
+    throw new Error(json.error || 'Unable to verify UPI payment status');
+  }
+  return json;
+}
+
+/**
+ * Opens hosted UPI Gateway payment URL in a new tab/window and polls until paid or cancelled.
+ * @returns {{ stop: () => void, checkNow: () => Promise<void> }}
+ */
+export function startUpiGatewayPolling(orderId, { onPaid, onStatus, onError } = {}) {
+  let stopped = false;
+  let attempts = 0;
+  const maxAttempts = 144; // ~6 minutes @ 2.5s
+  let timer = null;
+
+  async function pollOnce() {
+    if (stopped) return;
+    attempts++;
+    try {
+      const res = await checkUpiOrderStatus(orderId);
+      if (stopped) return;
+      if (res.paid && res.unlockToken) {
+        stop();
+        onPaid?.(res);
+        return;
+      }
+      if (res.status === 'expired' || res.status === 'failed') {
+        stop();
+        onError?.(new Error(`UPI payment ${res.status}. Please try again.`));
+        return;
+      }
+      onStatus?.(res.status || 'pending');
+    } catch (err) {
+      // Keep polling on transient errors unless attempts exhausted
+      if (attempts >= maxAttempts) {
+        stop();
+        onError?.(err);
+        return;
+      }
+    }
+    if (!stopped && attempts < maxAttempts) {
+      timer = setTimeout(pollOnce, 2500);
+    } else if (!stopped) {
+      stop();
+      onError?.(new Error('UPI payment verification timed out. If you paid, click "Check Status".'));
+    }
+  }
+
+  function stop() {
+    stopped = true;
+    if (timer) clearTimeout(timer);
+    timer = null;
+  }
+
+  timer = setTimeout(pollOnce, 2000);
+  return { stop, checkNow: pollOnce };
+}
+
 export function reportPaymentFailure(payload) {
   fetch(buildApiUrl('/api/payments/failed'), {
     method: 'POST',
