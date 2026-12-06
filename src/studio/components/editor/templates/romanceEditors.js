@@ -170,8 +170,36 @@ function renderRomanceTrackRow(t, idx) {
   `;
 }
 
+const ROMANCE_REASON_SUGGESTIONS = [
+  'You make ordinary days feel special',
+  'Your laugh is my favourite sound',
+  'You believed in me when I didn’t',
+  'The world is kinder with you in it',
+  'You remember the little things I forget',
+  'My worst days get shorter when you call'
+];
+
+const ROMANCE_LETTER_STARTERS = [
+  'I keep thinking about how lucky I got with you. You have seen me at my worst and stayed anyway, and I do not say thank you nearly enough for that 🤍',
+  'Every year I try to find the perfect words and every year I fall short, so here is the honest version. You make my most ordinary days feel worth remembering ✨'
+];
+
 export const longRomanceEditor = {
   render(specificBox, data) {
+    const cakeStyle = ['c', 'p', 'g'].includes(data.cakeStyle) ? data.cakeStyle : 'c';
+    const reasonsRaw = Array.isArray(data.reasons) ? data.reasons : [];
+    const reasonsSlots = Array.from({ length: 6 }, (_, i) => reasonsRaw[i] || '');
+
+    const polaroids = (Array.isArray(data.polaroids) && data.polaroids.length > 0)
+      ? data.polaroids.map((p) => (typeof p === 'string' ? { image: p, title: '' } : { ...p, title: p.title || p.caption || '' }))
+      : [
+          { image: '/images/couple/couple-01.webp', title: 'Our favourite sunset walk 🌅' },
+          { image: '/images/couple/couple-02.webp', title: 'Always laughing with you 🫶' },
+          { image: '/images/couple/couple-03.webp', title: 'Your breathtaking smile ✨' },
+          { image: '/images/couple/couple-04.webp', title: 'Adventures of a lifetime 💫' },
+          { image: '/images/couple/couple-08.webp', title: 'Forever & always 👑' }
+        ];
+
     const milestones = (data.milestones && data.milestones.length > 0) ? data.milestones : [
       { num: '01', icon: '✨', tag: 'THE SPARK', title: 'Where Our Story Began', date: 'June 14, 2022', image: '/images/couple/couple-01.webp', desc: 'One single glance that stopped time. A brief hello that quietly turned into the most meaningful connection of my entire life.' },
       { num: '02', icon: '🌙', tag: 'THE CONFESSION', title: 'Falling in Love with Your Soul', date: 'August 28, 2022', image: '/images/couple/couple-02.webp', desc: 'Laughing so hard our ribs hurt, talking until 4 AM about childhood dreams and life philosophies. I realized I was falling completely.' },
@@ -188,15 +216,105 @@ export const longRomanceEditor = {
       { id: 5, title: 'Golden Hour Sakura', artist: 'Orchestral Blossom', src: '/audio/blossom_song.mp3', tag: 'FOREVER YOURS 👑' }
     ];
 
-    specificBox.innerHTML = `
-      <div class="section-title">🌸 Long Romance Masterpiece Continuous Customization</div>
+    const cakeChoices = [
+      { id: 'c', name: 'Midnight Chocolate', desc: 'Rich dark cocoa layers with warm buttercream', swatch: 'linear-gradient(135deg,#6b4341,#301b19)', top: '#f3e3c3' },
+      { id: 'p', name: 'Strawberry Blush', desc: 'Soft rosé sponge with whipped cream drip', swatch: 'linear-gradient(135deg,#f8bbd0,#d96d97)', top: '#fff6fa' },
+      { id: 'g', name: 'Vanilla Gold', desc: 'Champagne golden sponge & caramel frost', swatch: 'linear-gradient(135deg,#f2dda9,#c9a45c)', top: '#fff8ee' }
+    ];
 
-      <div style="background:rgba(212,35,92,0.04); border:1px solid rgba(212,35,92,0.18); border-radius:14px; padding:16px; margin-bottom:20px;">
+    specificBox.innerHTML = `
+      <div class="section-title">💘✨ Velvet Cinema &amp; Blossom Journey</div>
+
+      <!-- 1. Turning Age & 3D Cake Flavor -->
+      <div style="background:rgba(255,138,61,0.06); border:1px solid rgba(255,207,150,0.22); border-radius:14px; padding:16px; margin-bottom:18px;">
+        <label class="form-label" style="font-weight:800; color:#fbbf24; font-size:15px; margin-bottom:10px; display:flex; align-items:center; gap:8px;">
+          <span>🎂</span> Milestone Age &amp; Animated Cake Flavor
+        </label>
+        <div class="editor-grid-2" style="margin-bottom:12px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Turning Age / Number (Optional)</label>
+            <input type="text" class="form-input" id="edRomanceAge" maxlength="3" inputmode="numeric" value="${escapeAttr(data.age || data.milestoneAge || '')}" placeholder="e.g. 19" />
+            <div class="editor-help-text" style="margin-top:4px;">Shows "and just like that, you're turning 19 ✨" in Blossom Tree &amp; Spotlight scenes.</div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Cake Flavor (Act 3 Self-Baking Cake)</label>
+            <input type="hidden" id="edRomanceCakeStyle" value="${escapeAttr(cakeStyle)}" />
+            <div style="display:flex; flex-direction:column; gap:7px;">
+              ${cakeChoices.map((ck) => `
+                <button type="button" class="lr-cake-opt" data-cake="${ck.id}" style="display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:11px; border:1.5px solid ${cakeStyle === ck.id ? '#ff8a3d' : 'rgba(255,255,255,0.12)'}; background:${cakeStyle === ck.id ? 'rgba(255,138,61,0.16)' : 'rgba(255,255,255,0.03)'}; color:inherit; text-align:left; cursor:pointer; transition:all 0.16s ease;">
+                  <span style="width:28px; height:24px; border-radius:6px; background:${ck.swatch}; border-top:4px solid ${ck.top}; flex-shrink:0;"></span>
+                  <span style="flex:1; min-width:0;">
+                    <strong style="display:block; font-size:12.5px;">${ck.name}</strong>
+                    <small style="display:block; font-size:11px; opacity:0.75;">${ck.desc}</small>
+                  </span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Poppable Balloons Love Reasons -->
+      <div style="background:rgba(255,143,177,0.06); border:1px solid rgba(255,143,177,0.22); border-radius:14px; padding:16px; margin-bottom:18px;">
+        <label class="form-label" style="font-weight:800; color:#f472b6; font-size:15px; margin-bottom:6px; display:flex; align-items:center; gap:8px;">
+          <span>🎈</span> Reasons They’re Loved (Poppable Balloons Act 4)
+        </label>
+        <div class="editor-help-text" style="margin-bottom:10px;">
+          Each filled line becomes a floating balloon they pop to reveal a glowing Reason card!
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          ${reasonsSlots.map((val, idx) => `
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="width:24px; text-align:center; font-size:16px;">🎈</span>
+              <input type="text" class="form-input lr-reason-inp" data-ri="${idx}" maxlength="90" value="${escapeAttr(val)}" placeholder="Reason #${idx + 1} (e.g. Your laugh is my favourite sound)" style="flex:1;" />
+            </div>
+          `).join('')}
+        </div>
+        <div style="margin-top:10px;">
+          <div style="font-size:11px; font-weight:700; opacity:0.75; margin-bottom:6px;">Tap to quick-add into an empty balloon:</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            ${ROMANCE_REASON_SUGGESTIONS.map((txt, i) => `
+              <button type="button" class="lr-reason-sug" data-sug-idx="${i}" style="padding:5px 10px; border-radius:999px; border:1px dashed rgba(255,207,150,0.45); background:rgba(255,255,255,0.04); color:#fbefe0; font-size:11.5px; cursor:pointer;">+ ${escapeText(txt)}</button>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Fairy-Light Clothesline Polaroids -->
+      <div style="background:rgba(251,191,36,0.05); border:1px solid rgba(251,191,36,0.22); border-radius:14px; padding:16px; margin-bottom:18px;">
+        ${renderGenPolaroidsBlock('lr', 'Fairy-Light Clothesline Polaroids (Act 5)', polaroids)}
+      </div>
+
+      <!-- 4. Wax-Sealed Walnut Envelope Letter & Treaty -->
+      <div style="background:rgba(212,35,92,0.05); border:1px solid rgba(212,35,92,0.22); border-radius:14px; padding:16px; margin-bottom:18px;">
+        <label class="form-label" style="font-weight:800; color:var(--primary); font-size:15px; margin-bottom:8px; display:flex; align-items:center; gap:8px;">
+          <span>💌</span> Wax-Sealed Walnut Envelope &amp; Magic Ink Letter (Act 6)
+        </label>
+        <div class="editor-help-text" style="margin-bottom:8px;">
+          Revealed word-by-word with golden glowing calligraphy inside a gold-ruled cream stationery sheet.
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+          ${ROMANCE_LETTER_STARTERS.map((st, idx) => `
+            <button type="button" class="lr-letter-starter" data-li="${idx}" style="padding:5px 10px; border-radius:10px; border:1px dashed rgba(212,35,92,0.45); background:rgba(212,35,92,0.08); color:inherit; font-size:11.5px; text-align:left; cursor:pointer;">+ Starter ${idx + 1}: "${escapeText(st.slice(0, 48))}…"</button>
+          `).join('')}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Love Letter Body</label>
+          <textarea rows="6" class="form-textarea" id="edRomanceLetter">${escapeText(data.letterText || '')}</textarea>
+        </div>
+        <div class="form-group" style="margin-top:12px;">
+          <label class="form-label" style="font-weight:800; color:#fbbf24;">💍 Eternal Promise Treaty Vow (Act 7 Finale)</label>
+          <textarea rows="3" class="form-textarea" id="edRomanceTreatyVow">${escapeText(data.treatyVow || 'I promise to love you on peaceful mornings and in wild storms, to cherish your laugh, to support your dreams, and to walk hand-in-hand with you through every tomorrow.')}</textarea>
+        </div>
+      </div>
+
+      <!-- 5. Soundtrack Mixtape, Spotify & YouTube -->
+      <div style="background:rgba(212,35,92,0.04); border:1px solid rgba(212,35,92,0.18); border-radius:14px; padding:16px; margin-bottom:18px;">
         <label class="form-label" style="font-weight:800; color:var(--primary); font-size:15px; margin-bottom:8px; display:flex; align-items:center; gap:8px;">
           <span>📻</span> Mixtape, Spotify &amp; YouTube Player
         </label>
         <div class="editor-help-text" style="margin-bottom:12px;">
-          Customize the music that plays during the continuous romance journey. Paste a Spotify track/playlist embed link or a YouTube video link!
+          Customize the background soundtrack &amp; interactive Mixtape drawer across the whole experience.
         </div>
         <div class="form-group">
           <label class="form-label">Spotify Embed Link or Playlist URL</label>
@@ -214,7 +332,7 @@ export const longRomanceEditor = {
         </div>
         <div class="editor-grid-2">
           <div class="form-group">
-            <label class="form-label">Song Title (on Cassette Label)</label>
+            <label class="form-label">Song Title (on Topbar Pill)</label>
             <input type="text" class="form-input" id="edRomanceAudioTitle" value="${escapeAttr(data.audioTitle || 'Our Romantic Theme')}" />
           </div>
           <div class="form-group">
@@ -232,12 +350,9 @@ export const longRomanceEditor = {
         <div style="margin-top:16px; padding-top:14px; border-top:1px dashed rgba(212,35,92,0.25);">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
             <label class="form-label" style="font-weight:800; color:var(--primary); font-size:13px; margin:0;">
-              🌸 Mixtape Songs Tracklist (Interactive in Chapter V)
+              🌸 Mixtape Songs Tracklist
             </label>
             <button type="button" class="btn-add-track" id="btnAddRomanceTrack" style="padding:4px 10px; font-size:11px; font-weight:700; background:#d4235c; color:#fff; border:none; border-radius:999px; cursor:pointer;">+ Add Song</button>
-          </div>
-          <div class="editor-help-text" style="margin-bottom:10px;">
-            These songs appear in the interactive playlist inside Chapter V. Viewers can tap any song to see and play it!
           </div>
           <div id="romanceTracksList">
             ${tracks.map((t, idx) => renderRomanceTrackRow(t, idx)).join('')}
@@ -245,55 +360,86 @@ export const longRomanceEditor = {
         </div>
       </div>
 
+      <!-- 6. Storytelling Chapters Strip -->
       <div style="background:rgba(251,191,36,0.06); border:1px solid rgba(251,191,36,0.25); border-radius:14px; padding:16px; margin-bottom:20px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <label class="form-label" style="font-weight:800; color:#b45309; font-size:15px; margin:0; display:flex; align-items:center; gap:8px;">
-            <span>🍃</span> Storytelling Milestones (Flying Leaf Transitions)
+            <span>✨</span> Memory Chapters Strip (Act 5 Carousel)
           </label>
-          <button type="button" class="btn-add-milestone" id="btnAddRomanceMilestone" style="padding:4px 10px; font-size:12px; font-weight:700; background:#d4235c; color:#fff; border:none; border-radius:9999px; cursor:pointer;">+ Add Milestone</button>
+          <button type="button" class="btn-add-milestone" id="btnAddRomanceMilestone" style="padding:4px 10px; font-size:12px; font-weight:700; background:#d4235c; color:#fff; border:none; border-radius:9999px; cursor:pointer;">+ Add Chapter</button>
         </div>
         <div class="editor-help-text" style="margin-bottom:12px;">
-          Each milestone is presented as a full-screen story chapter with image and text, dynamically swept by flying leaves.
+          Optional milestone cards shown beneath the Fairy-Light Polaroid string.
         </div>
         <div id="romanceMilestonesList">
           ${milestones.map((m, i) => `
             <div class="sub-card-editor romance-milestone-row" data-m-idx="${i}" style="margin-bottom:14px; border-radius:12px; padding:12px;">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                <span style="font-weight:800; font-size:12px; color:#d4235c;">#${escapeText(m.num || ('0' + (i + 1)))} • ${escapeText(m.tag || 'MILESTONE')}</span>
+                <span style="font-weight:800; font-size:12px; color:#d4235c;">#${escapeText(m.num || ('0' + (i + 1)))} • ${escapeText(m.tag || 'CHAPTER')}</span>
                 <button type="button" class="btn-del-milestone" data-i="${i}" style="background:none; border:none; color:#ef4444; cursor:pointer; font-size:14px;">✕</button>
               </div>
               <div class="editor-grid-2" style="margin-bottom:8px;">
-                <input type="text" class="form-input rmilestone-title" value="${escapeAttr(m.title || '')}" placeholder="Milestone Title" />
+                <input type="text" class="form-input rmilestone-title" value="${escapeAttr(m.title || '')}" placeholder="Chapter Title" />
                 <input type="text" class="form-input rmilestone-date" value="${escapeAttr(m.date || '')}" placeholder="Date (e.g. June 14, 2022)" />
               </div>
               <div style="margin-bottom:8px;">
-                <input type="text" class="form-input rmilestone-img" value="${escapeAttr(m.image || '')}" placeholder="Image URL (e.g. /images/couple/couple-01.webp)" />
+                <input type="text" class="form-input rmilestone-img" value="${escapeAttr(m.image || '')}" placeholder="Image URL" />
               </div>
               <div>
-                <textarea rows="3" class="form-textarea rmilestone-desc" placeholder="Story text for this milestone...">${escapeText(m.desc || '')}</textarea>
+                <textarea rows="3" class="form-textarea rmilestone-desc" placeholder="Story text for this chapter...">${escapeText(m.desc || '')}</textarea>
               </div>
             </div>
           `).join('')}
-        </div>
-      </div>
-
-      <div style="background:rgba(212,35,92,0.04); border:1px solid rgba(212,35,92,0.18); border-radius:14px; padding:16px; margin-bottom:20px;">
-        <label class="form-label" style="font-weight:800; color:var(--primary); font-size:15px; margin-bottom:8px; display:flex; align-items:center; gap:8px;">
-          <span>💌</span> Sacred Match Burning Letter
-        </label>
-        <div class="form-group">
-          <label class="form-label">Love Letter Body (Revealed after burning wax seal)</label>
-          <textarea rows="6" class="form-textarea" id="edRomanceLetter">${escapeText(data.letterText || '')}</textarea>
-        </div>
-        <div class="form-group" style="margin-top:14px;">
-          <label class="form-label" style="font-weight:800; color:#b45309;">💍 Treaty of Eternal Devotion Vow Text</label>
-          <textarea rows="3" class="form-textarea" id="edRomanceTreatyVow">${escapeText(data.treatyVow || 'I promise to love you on peaceful mornings and in wild storms, to cherish your laugh, to support your dreams, and to walk hand-in-hand with you through every tomorrow.')}</textarea>
         </div>
       </div>
     `;
   },
 
   bind(container, specificBox, { data, emitChange }) {
+    // Cake flavor selection
+    const hiddenCake = specificBox.querySelector('#edRomanceCakeStyle');
+    specificBox.querySelectorAll('.lr-cake-opt').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ck = btn.getAttribute('data-cake') || 'c';
+        if (hiddenCake) hiddenCake.value = ck;
+        specificBox.querySelectorAll('.lr-cake-opt').forEach((b) => {
+          const active = b === btn;
+          b.style.borderColor = active ? '#ff8a3d' : 'rgba(255,255,255,0.12)';
+          b.style.background = active ? 'rgba(255,138,61,0.16)' : 'rgba(255,255,255,0.03)';
+        });
+        emitChange();
+      });
+    });
+
+    // Reason quick-fill chips
+    specificBox.querySelectorAll('.lr-reason-sug').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const txt = ROMANCE_REASON_SUGGESTIONS[Number(btn.getAttribute('data-sug-idx'))] || '';
+        const inputs = Array.from(specificBox.querySelectorAll('.lr-reason-inp'));
+        const emptyInp = inputs.find((inp) => !inp.value.trim());
+        if (emptyInp && txt) {
+          emptyInp.value = txt;
+          btn.style.opacity = '0.45';
+          emitChange();
+        } else if (inputs.length && txt) {
+          inputs[inputs.length - 1].value = txt;
+          emitChange();
+        }
+      });
+    });
+
+    // Letter starter chips
+    specificBox.querySelectorAll('.lr-letter-starter').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const elLetter = specificBox.querySelector('#edRomanceLetter');
+        const txt = ROMANCE_LETTER_STARTERS[Number(btn.getAttribute('data-li'))] || '';
+        if (elLetter && txt) {
+          elLetter.value = elLetter.value.trim() ? `${elLetter.value.trim()}\n\n${txt}` : txt;
+          emitChange();
+        }
+      });
+    });
+
     const mList = specificBox.querySelector('#romanceMilestonesList');
     specificBox.querySelector('#btnAddRomanceMilestone')?.addEventListener('click', () => {
       if (!mList) return;
@@ -473,6 +619,27 @@ export const longRomanceEditor = {
   },
 
   extract(container, updated) {
+    const elAge = container.querySelector('#edRomanceAge');
+    const elCake = container.querySelector('#edRomanceCakeStyle');
+    if (elAge) updated.age = elAge.value.replace(/[^\d]/g, '').slice(0, 3);
+    if (elCake) updated.cakeStyle = elCake.value || 'c';
+
+    const reasonInps = container.querySelectorAll('.lr-reason-inp');
+    if (reasonInps.length > 0) {
+      updated.reasons = Array.from(reasonInps)
+        .map((inp) => inp.value.trim())
+        .filter(Boolean);
+    }
+
+    const lrPols = extractGenPols(container, 'lr');
+    if (lrPols.length > 0) {
+      updated.polaroids = lrPols.map((p) => ({
+        image: p.image,
+        caption: p.title || '',
+        note: p.note || ''
+      }));
+    }
+
     const elSpotify = container.querySelector('#edRomanceSpotify');
     const elYoutube = container.querySelector('#edRomanceYoutube');
     const elAudTitle = container.querySelector('#edRomanceAudioTitle');

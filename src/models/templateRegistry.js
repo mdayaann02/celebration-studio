@@ -21,6 +21,8 @@ export const TEMPLATES = {
     defaultData: {
       recipientName: "My Love",
       senderName: "Yours Forever",
+      age: "",
+      cakeStyle: "c",
       eventDate: "2026-11-25T00:00",
       enableCountdownLock: false,
       passcode: "1234",

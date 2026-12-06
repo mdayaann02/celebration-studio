@@ -109,7 +109,7 @@ function normalizeData(raw = {}) {
 
   const polaroids = rawPolaroids.slice(0, 6).map((p) => {
     if (typeof p === 'string') return { image: p, caption: '' };
-    return { image: p.image || p.url || '/images/couple/couple-01.webp', caption: p.caption || p.note || '' };
+    return { image: p.image || p.url || '/images/couple/couple-01.webp', caption: p.caption || p.title || p.note || '' };
   });
 
   const reasons = (Array.isArray(raw.reasons) && raw.reasons.length
