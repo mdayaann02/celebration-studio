@@ -208,38 +208,38 @@ export function renderSeoLandingPage(root, route, { onOpenEditor, onNavigate }) 
     if (!grid) return;
     grid.innerHTML = featuredTemplates.map((t, idx) => renderPolaroidCard(t, idx, recipientName, paymentConfig)).join('');
     renderStudioIcons(grid);
-
-    grid.querySelectorAll('[data-act]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const tid = btn.getAttribute('data-tid');
-        const act = btn.getAttribute('data-act');
-        if (!tid) return;
-        if (act === 'preview') {
-          trackFunnelEvent('template_preview', { templateId: tid, source: route.path });
-          renderPreview(tid);
-        } else if (act === 'add-cart') {
-          if (cartStore.hasTemplate(tid)) {
-            openCartDrawer({
-              onEditItem: (item) => {
-                studioStore.selectTemplate(item.templateId);
-                onOpenEditor(item.templateId);
-              }
-            });
-          } else {
-            requireUserAuth({
-              reason: 'Sign in to add celebrations to your account cart and save your uploads.',
-              onSuccess: () => {
-                cartStore.addItem({ templateId: tid, recipientName });
-              }
-            });
-          }
-        } else {
-          startEditor(tid);
-        }
-      });
-    });
   }
+
+  grid?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    e.stopPropagation();
+    const tid = btn.getAttribute('data-tid');
+    const act = btn.getAttribute('data-act');
+    if (!tid) return;
+    if (act === 'preview') {
+      trackFunnelEvent('template_preview', { templateId: tid, source: route.path });
+      renderPreview(tid);
+    } else if (act === 'add-cart') {
+      if (cartStore.hasTemplate(tid)) {
+        openCartDrawer({
+          onEditItem: (item) => {
+            studioStore.selectTemplate(item.templateId);
+            onOpenEditor(item.templateId);
+          }
+        });
+      } else {
+        requireUserAuth({
+          reason: 'Sign in to add celebrations to your account cart and save your uploads.',
+          onSuccess: () => {
+            cartStore.addItem({ templateId: tid, recipientName });
+          }
+        });
+      }
+    } else {
+      startEditor(tid);
+    }
+  });
 
   root.querySelector('#seoRecipientInput')?.addEventListener('input', (e) => {
     recipientName = e.target.value.trim() || 'Your Beloved';

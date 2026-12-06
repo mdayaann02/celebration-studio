@@ -1196,12 +1196,14 @@ html {
 
 /* ---------- Full-screen preview ---------- */
 body.gz-preview-open {
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .gz-preview-shell {
   min-height: 100dvh;
   background: #faf7f2;
+  position: relative;
 }
 
 .gz-preview-mount {

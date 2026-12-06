@@ -444,38 +444,38 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
     const visible = templates.filter((t) => matchesFilter(t, activeFilter, paymentConfig));
     grid.innerHTML = visible.map((t, i) => renderPolaroidCard(t, i, heroRecipient, paymentConfig)).join('');
     renderStudioIcons(grid);
-
-    grid.querySelectorAll('[data-act]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const tid = btn.getAttribute('data-tid');
-        const action = btn.getAttribute('data-act');
-        if (!tid) return;
-        if (navigator.vibrate) navigator.vibrate(12);
-        if (action === 'preview') {
-          trackFunnelEvent('template_preview', { templateId: tid });
-          renderFullScreenPreview(tid);
-        } else if (action === 'add-cart') {
-          if (cartStore.hasTemplate(tid)) {
-            openCart();
-          } else {
-            requireUserAuth({
-              reason: 'Sign in so items in your cart, uploaded photos, and purchases stay linked to your account.',
-              onSuccess: () => {
-                cartStore.addItem({ templateId: tid, recipientName: heroRecipient });
-              }
-            });
-          }
-        } else {
-          startEditor(tid);
-        }
-      });
-    });
   }
+
+  grid?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    e.stopPropagation();
+    const tid = btn.getAttribute('data-tid');
+    const action = btn.getAttribute('data-act');
+    if (!tid) return;
+    if (navigator.vibrate) navigator.vibrate(12);
+    if (action === 'preview') {
+      trackFunnelEvent('template_preview', { templateId: tid });
+      renderFullScreenPreview(tid);
+    } else if (action === 'add-cart') {
+      if (cartStore.hasTemplate(tid)) {
+        openCart();
+      } else {
+        requireUserAuth({
+          reason: 'Sign in so items in your cart, uploaded photos, and purchases stay linked to your account.',
+          onSuccess: () => {
+            cartStore.addItem({ templateId: tid, recipientName: heroRecipient });
+          }
+        });
+      }
+    } else {
+      startEditor(tid);
+    }
+  });
 
   function applyFilter(nextFilter) {
     activeFilter = nextFilter || 'all';
-    root.querySelectorAll('.om-occ-chip').forEach((b) => {
+    root.querySelectorAll('.om-occ-chip[data-filter]').forEach((b) => {
       const isActive = b.getAttribute('data-filter') === activeFilter;
       b.classList.toggle('is-active', isActive);
       b.setAttribute('aria-selected', String(isActive));
@@ -483,7 +483,7 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
     paintGrid();
   }
 
-  root.querySelectorAll('.om-occ-chip').forEach((btn) => {
+  root.querySelectorAll('.om-occ-chip[data-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
       applyFilter(btn.getAttribute('data-filter') || 'all');
       if (window.scrollY < 260) {

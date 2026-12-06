@@ -95,14 +95,27 @@ export function renderPolaroidCard(tmpl, index, recipientName, paymentConfig) {
 }
 
 export function mountTemplatePreview(root, tid, recipientName, onExit, onCustomize) {
+  const prevScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
   const baseData = getActiveCelebrationData(tid);
-  const previewData = { ...baseData, recipientName: recipientName || baseData.recipientName };
+  const previewData = {
+    ...baseData,
+    enableCountdownLock: false,
+    recipientName: recipientName || baseData.recipientName
+  };
   setEditorModeFlag(false);
   document.body.classList.add('gz-preview-open');
+  if (typeof window !== 'undefined') {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
 
   root.innerHTML = `
     <div class="gz-preview-shell">
-      <div id="landingPreviewMount" class="gz-preview-mount"></div>
+      <div id="landingPreviewMount" class="gz-preview-mount">
+        <div style="min-height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; background:#faf7f2; color:#1c1917; font-family:'Plus Jakarta Sans',system-ui,sans-serif;">
+          <img src="/images/brand/logo-square.png" alt="" style="width:48px; height:48px; border-radius:12px; border:1px solid rgba(28,25,23,0.14);" />
+          <div style="font-size:14px; font-weight:700; color:#57534e;">Opening live demo…</div>
+        </div>
+      </div>
       <div class="gz-preview-bar">
         <button type="button" class="gz-preview-back" id="btnPreviewBack">
           <i data-lucide="arrow-left"></i> All gifts
@@ -126,11 +139,17 @@ export function mountTemplatePreview(root, tid, recipientName, onExit, onCustomi
     if (mount?._cleanup) {
       try { mount._cleanup(); } catch { /* ignore */ }
     }
+    if (mount?._museumCleanup) {
+      try { mount._museumCleanup(); } catch { /* ignore */ }
+    }
   };
 
   const exitPreview = () => {
     cleanup();
     onExit();
+    if (typeof window !== 'undefined' && prevScrollY > 0) {
+      requestAnimationFrame(() => window.scrollTo({ top: prevScrollY, behavior: 'auto' }));
+    }
   };
 
   const onKeyDown = (e) => { if (e.key === 'Escape') exitPreview(); };
@@ -169,7 +188,7 @@ export function renderLandingFooter() {
             <i data-lucide="shield-check"></i>
             <span>Secured by Razorpay</span>
           </span>
-          <a href="/plus" data-spa-nav="/plus" style="color:#ffd37d; font-weight:700;">Studio Plus ✨</a>
+          <a href="/plus" data-spa-nav="/plus" style="color:#9f2d4f; font-weight:800;">Studio Plus ✨</a>
           <a href="/terms" data-spa-nav="/terms">Terms</a>
           <a href="/privacy" data-spa-nav="/privacy">Privacy</a>
           <a href="/refunds" data-spa-nav="/refunds">Refund Policy</a>
