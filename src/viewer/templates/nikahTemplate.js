@@ -1,8 +1,8 @@
-// src/viewer/templates/nikahTemplate.js — Royal Nikah Invitation (Mughal Emerald & Gold Aesthetics)
+// src/viewer/templates/nikahTemplate.js — Royal Nikah Invitation (Three.js 3D Courtyard & Mughal Aesthetics)
 
 import gsap from 'gsap';
 import './nikah.css';
-import { mountContinuous3DBackdrop } from '../shared/continuousBackdrop.js';
+import { mountNikahThreeEngine } from './nikahThreeEngine.js';
 
 function esc(value) {
   return String(value ?? '')
@@ -16,7 +16,6 @@ function esc(value) {
 function getCeremonySvg(id) {
   const key = String(id || '').toLowerCase();
   if (key.includes('dholki') || key.includes('manjha') || key.includes('haldi')) {
-    // Glowing brass oil lamp & saffron blooms
     return `
       <svg viewBox="0 0 64 64" fill="none" stroke="#8f6c2a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M32 10c3 5 6 8 6 12a6 6 0 1 1-12 0c0-4 3-7 6-12Z" fill="#e5c67b" fill-opacity="0.45"/>
@@ -29,7 +28,6 @@ function getCeremonySvg(id) {
     `;
   }
   if (key.includes('mehndi') || key.includes('mehendi') || key.includes('heena')) {
-    // Paisley & henna geometric motif
     return `
       <svg viewBox="0 0 64 64" fill="none" stroke="#154233" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M32 10c11 4 17 15 14 26-2 9-9 16-18 16-8 0-14-6-14-14 0-10 8-19 18-28Z" fill="#3d7a63" fill-opacity="0.18"/>
@@ -41,7 +39,6 @@ function getCeremonySvg(id) {
     `;
   }
   if (key.includes('walima') || key.includes('reception')) {
-    // Mughal dome & banquet starlight
     return `
       <svg viewBox="0 0 64 64" fill="none" stroke="#172b42" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M32 10v6M29 13h6" stroke="#c89b3c"/>
@@ -53,7 +50,6 @@ function getCeremonySvg(id) {
       </svg>
     `;
   }
-  // Default: Nikah crescent & intertwined rings under Mehrab arch
   return `
     <svg viewBox="0 0 64 64" fill="none" stroke="#8c3b4a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M14 52V28c0-9 8-15 18-18 10 3 18 9 18 18v24" stroke="#8f6c2a"/>
@@ -82,23 +78,6 @@ function getFanoosSvg(idSuffix = '1') {
       <path d="M32 135 L48 135 M31 150 L49 150 M33 165 L47 165" stroke="#e5c67b" stroke-width="1" opacity="0.7"/>
       <path d="M40 194 L40 208" stroke="#c89b3c" stroke-width="1.8"/>
       <circle cx="40" cy="211" r="3" fill="#e5c67b"/>
-    </svg>
-  `;
-}
-
-function getDoorLatticeSvg() {
-  return `
-    <svg class="nk-door__lattice" viewBox="0 0 300 720" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <defs>
-        <pattern id="nkGirihTile" width="60" height="60" patternUnits="userSpaceOnUse">
-          <polygon points="30,4 38,22 56,30 38,38 30,56 22,38 4,30 22,22" stroke="#e5c67b" stroke-opacity="0.34" stroke-width="1" fill="none"/>
-          <circle cx="30" cy="30" r="8" stroke="#e5c67b" stroke-opacity="0.28" stroke-width="0.9"/>
-        </pattern>
-      </defs>
-      <rect x="10" y="14" width="280" height="692" rx="14" stroke="#c89b3c" stroke-width="2" stroke-opacity="0.65"/>
-      <rect x="22" y="26" width="256" height="668" rx="10" stroke="#e5c67b" stroke-width="1" stroke-opacity="0.45" fill="url(#nkGirihTile)"/>
-      <path d="M40 180 C40 98, 100 62, 150 48 C200 62, 260 98, 260 180 L260 660 L40 660 Z" stroke="#e5c67b" stroke-width="2.2" stroke-opacity="0.78" fill="rgba(8,30,23,0.34)"/>
-      <path d="M56 190 C56 118, 108 84, 150 72 C192 84, 244 118, 244 190 L244 644 L56 644 Z" stroke="#c89b3c" stroke-width="1" stroke-opacity="0.5"/>
     </svg>
   `;
 }
@@ -219,16 +198,11 @@ export function renderNikahTemplate(container, data = {}, isMakerReview = false)
     'Two hearts united for the sake of Allah, forever blessed, Ameen.'
   ];
 
-  const starPositions = [
-    [10, 14], [22, 8], [34, 19], [48, 7], [63, 15], [76, 9], [89, 17],
-    [15, 29], [41, 27], [71, 28], [84, 34], [28, 38]
-  ];
-
   container.innerHTML = `
-    <div class="nikah-site">
+    <div class="nikah-site is-page-dark">
       <div class="nikah-3d-host" id="nikah3dHost" aria-hidden="true"></div>
 
-      <!-- SVG Symbols -->
+      <!-- Inline Reusable Arabesque Divider -->
       <svg width="0" height="0" style="position:absolute; width:0; height:0; overflow:hidden;" aria-hidden="true">
         <symbol id="nk-arabesque" viewBox="0 0 260 28">
           <g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
@@ -241,74 +215,43 @@ export function renderNikahTemplate(container, data = {}, isMakerReview = false)
             <circle cx="152" cy="14" r="1.8"/>
           </g>
         </symbol>
-        <symbol id="nk-rubelhizb" viewBox="0 0 100 100">
-          <rect x="18" y="18" width="64" height="64" rx="4"/>
-          <rect x="18" y="18" width="64" height="64" rx="4" transform="rotate(45 50 50)"/>
-        </symbol>
       </svg>
 
-      <!-- PAGE 0: Carved Emerald Mashrabiya Doors Opener -->
+      <!-- PAGE 0: 3D Mashrabiya Doors & Moonlit Courtyard -->
       <header class="nk-intro ${isEditorMode ? 'is-opened' : ''}" id="nikahIntro" data-nk-page="0">
-        <div class="nk-intro__backdrop" aria-hidden="true"></div>
-
         <div class="nk-stage">
-          <div class="nk-courtyard">
-            <div class="nk-courtyard__stars" aria-hidden="true">
-              ${starPositions.map(([l, t], idx) => `<i style="left:${l}%; top:${t}%; animation-delay:${(idx * 0.35).toFixed(2)}s;"></i>`).join('')}
-            </div>
+          <!-- Visible over closed 3D doors BEFORE opening -->
+          <div class="nk-door-crest" id="nikahDoorCrest">
+            <p class="nk-door-crest__bismillah" lang="ar" dir="rtl">${esc(invocation)}</p>
+            <p class="nk-door-crest__kicker">Royal Nikah Invitation</p>
+            <h2 class="nk-door-crest__names">${esc(groomName)} &amp; ${esc(brideName)}</h2>
 
-            <svg class="nk-courtyard__arch-frame" viewBox="0 0 400 720" preserveAspectRatio="none" fill="none" aria-hidden="true">
-              <path d="M24 700 L24 190 C24 95, 110 42, 200 22 C290 42, 376 95, 376 190 L376 700" stroke="#e5c67b" stroke-opacity="0.48" stroke-width="2"/>
-              <path d="M36 700 L36 196 C36 108, 116 58, 200 40 C284 58, 364 108, 364 196 L364 700" stroke="#c89b3c" stroke-opacity="0.3" stroke-width="1"/>
-            </svg>
-
-            <svg class="nk-courtyard__crescent" viewBox="0 0 100 100" fill="none" aria-hidden="true">
-              <path d="M58 18a32 32 0 1 0 24 53A26 26 0 1 1 58 18Z" fill="#f9eccb" opacity="0.92"/>
-              <polygon points="72,30 74.5,36 81,36.5 76,40.5 77.5,47 72,43.5 66.5,47 68,40.5 63,36.5 69.5,36" fill="#e5c67b"/>
-            </svg>
-
-            <div class="nk-courtyard__lanterns" aria-hidden="true">
-              <div class="nk-courtyard__lantern nk-courtyard__lantern--l">${getFanoosSvg('C1')}</div>
-              <div class="nk-courtyard__lantern nk-courtyard__lantern--r">${getFanoosSvg('C2')}</div>
-            </div>
-
-            <div class="nk-courtyard__fountain" aria-hidden="true"></div>
-
-            <div class="nk-hero">
-              <p class="nk-hero__bismillah" lang="ar" dir="rtl">${esc(invocation)}</p>
-              <p class="nk-hero__lead">With the blessings of our families</p>
-              <h1 class="nk-hero__names">
-                <span class="nk-hero__name" style="--d:.75s">${esc(groomName)}</span>
-                <span class="nk-hero__amp">&amp;</span>
-                <span class="nk-hero__name" style="--d:1.1s">${esc(brideName)}</span>
-              </h1>
-              <svg class="nk-hero__divider" aria-hidden="true"><use href="#nk-arabesque"/></svg>
-              <p class="nk-hero__tag">${esc(hashtag || 'Nikah Mubarak')}</p>
-            </div>
-
-            <div class="nk-motes" aria-hidden="true">
-              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-            </div>
-          </div>
-
-          <!-- Twin 3D Carved Mashrabiya Doors -->
-          <div class="nk-doors" id="nikahDoors">
-            <div class="nk-door nk-door--left">${getDoorLatticeSvg()}</div>
-            <div class="nk-door nk-door--right">${getDoorLatticeSvg()}</div>
-          </div>
-
-          <!-- Royal Seal Button -->
-          <button class="nk-seal-btn" id="nikahSealBtn" type="button" aria-label="Open the Royal Nikah invitation">
-            <span class="nk-seal__ring" aria-hidden="true">
-              <span class="nk-seal__inner">
-                <svg class="nk-seal__star" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.5">
-                  <use href="#nk-rubelhizb"/>
-                  <path d="M55 34a16 16 0 1 0 12 26 13 13 0 1 1-12-26Z" fill="currentColor" stroke="none"/>
-                </svg>
-                <span class="nk-seal__cta">Tap to open</span>
+            <button class="nk-seal-btn" id="nikahSealBtn" type="button" aria-label="Open the 3D Mashrabiya doors">
+              <span class="nk-seal__ring" aria-hidden="true">
+                <span class="nk-seal__inner">
+                  <svg class="nk-seal__star" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3">
+                    <rect x="20" y="20" width="60" height="60" rx="4"/>
+                    <rect x="20" y="20" width="60" height="60" rx="4" transform="rotate(45 50 50)"/>
+                    <path d="M55 34a16 16 0 1 0 12 26 13 13 0 1 1-12-26Z" fill="currentColor" stroke="none"/>
+                  </svg>
+                  <span class="nk-seal__cta">Tap to open</span>
+                </span>
               </span>
-            </span>
-          </button>
+            </button>
+          </div>
+
+          <!-- Illuminated Hero inside 3D Courtyard AFTER doors swing open -->
+          <div class="nk-hero" id="nikahHero">
+            <p class="nk-hero__bismillah" lang="ar" dir="rtl">${esc(invocation)}</p>
+            <p class="nk-hero__lead">With the blessings of our families</p>
+            <h1 class="nk-hero__names">
+              <span>${esc(groomName)}</span>
+              <span class="nk-hero__amp">&amp;</span>
+              <span>${esc(brideName)}</span>
+            </h1>
+            <svg class="nk-hero__divider" aria-hidden="true"><use href="#nk-arabesque"/></svg>
+            <p class="nk-hero__tag">${esc(hashtag || 'Nikah Mubarak')}</p>
+          </div>
         </div>
 
         ${isEditorMode ? '' : '<button class="nk-skip-btn" id="nikahSkipBtn" type="button">Skip intro</button>'}
@@ -390,8 +333,11 @@ export function renderNikahTemplate(container, data = {}, isMakerReview = false)
             <svg class="nk-sec-vine" aria-hidden="true"><use href="#nk-arabesque"/></svg>
 
             <div class="nk-medallion" id="nkScratchMedallion" tabindex="0" role="button" aria-label="Scratch the golden medallion to reveal the Nikah date">
-              <svg class="nk-medallion__ground" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
-                <use href="#nk-rubelhizb"/>
+              <!-- Explicit inline dark emerald 8-point star ground (never depends on external <use>) -->
+              <svg class="nk-medallion__ground" viewBox="0 0 100 100" aria-hidden="true">
+                <rect x="18" y="18" width="64" height="64" rx="4" fill="#0e3024" stroke="#c89b3c" stroke-width="1.5"/>
+                <rect x="18" y="18" width="64" height="64" rx="4" fill="#0e3024" stroke="#c89b3c" stroke-width="1.5" transform="rotate(45 50 50)"/>
+                <circle cx="50" cy="50" r="34" fill="#092119" stroke="#e5c67b" stroke-width="0.9" stroke-dasharray="2 2"/>
               </svg>
 
               <div class="nk-medallion__face">
@@ -403,11 +349,6 @@ export function renderNikahTemplate(container, data = {}, isMakerReview = false)
                 </p>
                 <canvas class="nk-medallion__foil" id="nkScratchCanvas" width="360" height="360" aria-hidden="true"></canvas>
               </div>
-
-              <svg class="nk-medallion__edge" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
-                <use href="#nk-rubelhizb"/>
-                <circle cx="50" cy="50" r="35" stroke-dasharray="2 3" opacity="0.7"/>
-              </svg>
 
               <svg class="nk-medallion__hand" id="nkScratchHand" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M22 14a8 8 0 0 1-8 8"/>
@@ -618,15 +559,9 @@ export function renderNikahTemplate(container, data = {}, isMakerReview = false)
           </div>
         </div>
 
-        <!-- PAGE 5: Moonlit Mughal Courtyard Thank You & Send a Dua Lantern -->
+        <!-- PAGE 5: Moonlit Mughal Courtyard Thank You & 3D Dua Lanterns -->
         <div class="nk-page" data-nk-page="5">
           <section class="nk-thanks" id="nkThanks" aria-labelledby="nkThanksTitle">
-            <svg class="nk-thanks__sky-svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-              <path d="M580 78a42 42 0 1 0 32 70A34 34 0 1 1 580 78Z" fill="#f9eccb" opacity="0.28"/>
-              <path d="M0 540 Q200 470 400 520 T800 500 L800 600 L0 600 Z" fill="#05130e" opacity="0.72"/>
-              <path d="M350 530 C350 470, 380 440, 400 426 C420 440, 450 470, 450 530" stroke="#e5c67b" stroke-opacity="0.22" stroke-width="2" fill="none"/>
-            </svg>
-
             <div class="nk-thanks__words">
               <p class="nk-thanks__kicker">With Gratitude &amp; Duas</p>
               <h2 class="nk-thanks__title" id="nkThanksTitle">JazakAllah Khair</h2>
@@ -640,13 +575,6 @@ export function renderNikahTemplate(container, data = {}, isMakerReview = false)
 
               <p class="nk-thanks__tag">${esc(hashtag)}</p>
             </div>
-
-            <div class="nk-petals" aria-hidden="true">
-              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-            </div>
-            <div class="nk-motes" aria-hidden="true">
-              <i></i><i></i><i></i><i></i><i></i><i></i>
-            </div>
           </section>
 
           <footer class="nk-foot">
@@ -656,16 +584,15 @@ export function renderNikahTemplate(container, data = {}, isMakerReview = false)
                 <path d="M12 2l3 5v10l-3 4-3-4V7l3-5z"/>
                 <circle cx="12" cy="12" r="2" fill="#e5c67b"/>
               </svg>
-              <span>Release a Dua Lantern</span>
+              <span>Release a 3D Dua Lantern</span>
             </button>
-            <p class="nk-foot__note" id="nkFootNote" aria-live="polite">Tap to send a glowing lantern &amp; prayer skyward.</p>
+            <p class="nk-foot__note" id="nkFootNote" aria-live="polite">Tap to send a glowing 3D lantern &amp; prayer skyward.</p>
 
             <p class="nk-foot__when">${esc(weddingDateDisplay)} · ${esc(venueName)}, ${esc(venueCity)}</p>
 
             <div class="nk-page-actions" style="padding-top:16px; padding-bottom:10px;">
               <button type="button" class="nk-next-btn nk-next-btn--light" id="nkReplayBtn">↺ Replay Invitation</button>
             </div>
-            <div class="nk-foot__flight" id="nkFootFlight" aria-hidden="true"></div>
           </footer>
         </div>
       </main>
@@ -684,7 +611,7 @@ export function renderNikahTemplate(container, data = {}, isMakerReview = false)
   `;
 
   // ============================================================================
-  // Interactive Controller
+  // Interactive Controller + Real Three.js 3D Engine
   // ============================================================================
   const root = container.querySelector('.nikah-site');
   const introEl = root.querySelector('#nikahIntro');
@@ -697,40 +624,29 @@ export function renderNikahTemplate(container, data = {}, isMakerReview = false)
   let isMusicPlaying = false;
   let doorOpened = isEditorMode;
 
-  // Continuous 3D Noor & Emerald Courtyard Backdrop
   const host3d = root.querySelector('#nikah3dHost');
-  const backdrop3d = mountContinuous3DBackdrop(host3d, {
-    alpha: true,
-    isDark: false,
-    bgHex: 0xf6ede0,
-    fogHex: 0xf6ede0,
-    fogDensity: 0.022,
-    keyHex: 0xffe4b2,
-    fillHex: 0x154233,
-    particleHex: 0xc89b3c,
-    accentHex: 0x8c3b4a,
-    particleCount: 165,
-    particleSize: 0.36,
-    particleOpacity: 0.72,
-    orbRadius: 3.3,
-    orbOpacity: 0.18
-  });
+  const threeEngine = mountNikahThreeEngine(host3d, { startOpened: isEditorMode });
 
-  const stagePalettes = [
-    { keyHex: 0xffe4b2, fillHex: 0x0e3024, particleHex: 0xe5c67b, accentHex: 0x3d7a63 },
-    { keyHex: 0xffe9c2, fillHex: 0x1f5a46, particleHex: 0xc89b3c, accentHex: 0x8c3b4a },
-    { keyHex: 0xffe2ad, fillHex: 0x172b42, particleHex: 0xe5c67b, accentHex: 0x8c3b4a },
-    { keyHex: 0xffe8c2, fillHex: 0x154233, particleHex: 0xd99b26, accentHex: 0x8f6c2a },
-    { keyHex: 0xffedd1, fillHex: 0x1f5a46, particleHex: 0xe5c67b, accentHex: 0x8c3b4a },
-    { keyHex: 0xffdf9e, fillHex: 0x092119, particleHex: 0xf9eccb, accentHex: 0x3d7a63 }
-  ];
-
-  function updateVh() {
-    const vh = window.innerHeight * 0.01;
-    root.style.setProperty('--vh', `${vh}px`);
+  // Container-aware responsive viewport & --u sizing (prevents clipping inside preview frames!)
+  function updateSizing() {
+    const h = Math.max(480, scrollRoot ? scrollRoot.clientHeight : window.innerHeight);
+    const w = Math.max(300, root.clientWidth || window.innerWidth);
+    root.style.setProperty('--vh', `${h * 0.01}px`);
+    root.style.setProperty('--u', `${Math.min(w, h * 0.5625) * 0.01}px`);
   }
-  updateVh();
-  window.addEventListener('resize', updateVh);
+  updateSizing();
+  const sizeObs = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateSizing) : null;
+  sizeObs?.observe(root);
+  window.addEventListener('resize', updateSizing);
+
+  const scrollTarget = scrollRoot || window;
+  const onScroll3d = () => {
+    const docEl = scrollRoot || document.documentElement;
+    const scrollTop = scrollRoot ? scrollRoot.scrollTop : (window.scrollY || docEl.scrollTop || 0);
+    const maxScroll = Math.max(1, docEl.scrollHeight - (scrollRoot ? scrollRoot.clientHeight : window.innerHeight));
+    threeEngine.setScrollProgress(scrollTop / maxScroll);
+  };
+  scrollTarget.addEventListener('scroll', onScroll3d, { passive: true });
 
   function toggleMusic(forcePlay) {
     if (!musicAudio) return;
@@ -756,24 +672,22 @@ export function renderNikahTemplate(container, data = {}, isMakerReview = false)
     doorOpened = true;
     introEl.classList.add('is-opening');
     musicBtn?.classList.add('is-shown');
-    backdrop3d?.triggerPulse(1.1);
-    backdrop3d?.setPalette(stagePalettes[1]);
+    threeEngine.openDoors();
     if (!isEditorMode) toggleMusic(true);
 
     setTimeout(() => {
       introEl.classList.add('is-opened');
       if (skipBtn) skipBtn.style.display = 'none';
-    }, 650);
+    }, 450);
   }
 
   sealBtn?.addEventListener('click', openMashrabiyaDoors);
-  root.querySelector('#nikahDoors')?.addEventListener('click', openMashrabiyaDoors);
 
   if (isEditorMode) {
     musicBtn?.classList.add('is-shown');
   }
 
-  // Multi-page transitions
+  // Multi-page transitions synced with 3D Three.js camera
   const pages = Array.from(root.querySelectorAll('[data-nk-page]'));
   let currentPage = 0;
   let transitioning = false;
@@ -792,15 +706,11 @@ export function renderNikahTemplate(container, data = {}, isMakerReview = false)
     transitioning = true;
     currentPage = target;
 
-    backdrop3d?.setChapter(target, {
-      x: target % 2 === 0 ? 0.35 : -0.35,
-      y: 0.3 + target * 0.1,
-      z: 11.8 - target * 0.45,
-      lookY: 0.1
-    });
-    backdrop3d?.setPalette(stagePalettes[target] || stagePalettes[0]);
-    backdrop3d?.triggerPulse(1.05);
+    const isDarkPage = target === 0 || target === 5;
+    root.classList.toggle('is-page-dark', isDarkPage);
+    threeEngine.setStage(target);
 
+    gsap.killTweensOf([prevEl, nextEl]);
     gsap.to(prevEl, {
       opacity: 0,
       y: allowReplay ? 18 : -22,
@@ -858,6 +768,7 @@ export function renderNikahTemplate(container, data = {}, isMakerReview = false)
       doorOpened = false;
       introEl.classList.remove('is-opening', 'is-opened');
       if (skipBtn) skipBtn.style.display = '';
+      threeEngine.resetDoors();
     }
     goToPage(0, true);
   });
@@ -925,7 +836,6 @@ export function renderNikahTemplate(container, data = {}, isMakerReview = false)
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      // Gold shimmer flecks
       const count = Math.round((w * h) / 110);
       for (let i = 0; i < count; i++) {
         const r = Math.random();
@@ -936,20 +846,20 @@ export function renderNikahTemplate(container, data = {}, isMakerReview = false)
         ctx.fillRect(Math.random() * w, Math.random() * h, sz, sz);
       }
 
-      // Cross stars
-      ctx.fillStyle = 'rgba(255, 250, 232, 0.92)';
-      for (let i = 0; i < 20; i++) {
-        const sx = Math.random() * w;
-        const sy = Math.random() * h;
-        const arm = 2 + Math.random() * 4;
-        ctx.fillRect(sx - arm, sy - 0.6, arm * 2, 1.2);
-        ctx.fillRect(sx - 0.6, sy - arm, 1.2, arm * 2);
-      }
+      // Clear prompt etched onto gold foil
+      ctx.fillStyle = 'rgba(14, 48, 36, 0.82)';
+      ctx.font = 'bold 20px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SCRATCH HERE', w / 2, h / 2 - 4);
+      ctx.font = 'italic 16px Georgia, serif';
+      ctx.fillText('to reveal the date', w / 2, h / 2 + 22);
+
       ctx.restore();
     };
     drawFoil();
 
     const triggerBurst = () => {
+      threeEngine.triggerBurst();
       if (!scratchBurst) return;
       const colors = ['#e5c67b', '#c89b3c', '#1f5a46', '#f9eccb', '#8c3b4a'];
       for (let i = 0; i < 16; i++) {
@@ -1214,10 +1124,9 @@ export function renderNikahTemplate(container, data = {}, isMakerReview = false)
   root.querySelector('#nkRsvpAgain')?.addEventListener('click', resetRsvp);
   root.querySelector('#nkRsvpAgainDecline')?.addEventListener('click', resetRsvp);
 
-  // Send a Dua Lantern Release
+  // Send a 3D Dua Lantern Release
   const btnSendDua = root.querySelector('#nkBtnSendDua');
   const footNote = root.querySelector('#nkFootNote');
-  const footFlight = root.querySelector('#nkFootFlight');
   let duaIdx = 0;
   let duaTimer = null;
 
@@ -1232,38 +1141,7 @@ export function renderNikahTemplate(container, data = {}, isMakerReview = false)
         footNote.classList.remove('is-hidden');
       }, 220);
     }
-
-    if (footFlight && btnSendDua) {
-      const rect = btnSendDua.getBoundingClientRect();
-      const startX = rect.left + rect.width / 2;
-      const startY = rect.top;
-
-      const lantern = document.createElement('div');
-      lantern.style.cssText = `
-        position: fixed;
-        left: ${startX - 18}px;
-        top: ${startY - 12}px;
-        width: 36px;
-        height: 60px;
-        pointer-events: none;
-        transition: transform 3.8s cubic-bezier(0.28, 0.12, 0.4, 1), opacity 3.8s ease;
-      `;
-      lantern.innerHTML = `
-        <svg viewBox="0 0 40 66" fill="none" aria-hidden="true">
-          <path d="M20 4 L34 22 L29 52 L20 60 L11 52 L6 22 Z" fill="#e5c67b" fill-opacity="0.88" stroke="#fff6cf" stroke-width="1.5"/>
-          <circle cx="20" cy="34" r="7" fill="#fffbe6"/>
-        </svg>
-      `;
-      footFlight.appendChild(lantern);
-
-      requestAnimationFrame(() => {
-        const dx = (Math.random() - 0.5) * window.innerWidth * 0.45;
-        const dy = -window.innerHeight - 100;
-        lantern.style.transform = `translate(${dx}px, ${dy}px) scale(0.55) rotate(${(Math.random() - 0.5) * 18}deg)`;
-        lantern.style.opacity = '0';
-      });
-      setTimeout(() => lantern.remove(), 3900);
-    }
+    threeEngine.launchDuaLantern(3);
   });
 
   // Cleanup
@@ -1271,12 +1149,14 @@ export function renderNikahTemplate(container, data = {}, isMakerReview = false)
     clearInterval(cdInterval);
     clearInterval(galleryTimer);
     clearTimeout(duaTimer);
+    sizeObs?.disconnect();
+    window.removeEventListener('resize', updateSizing);
+    scrollTarget.removeEventListener('scroll', onScroll3d);
     container._nkScratchCleanup?.();
-    backdrop3d?.destroy();
+    threeEngine.destroy();
     if (musicAudio) {
       musicAudio.pause();
       musicAudio.src = '';
     }
-    window.removeEventListener('resize', updateVh);
   };
 }

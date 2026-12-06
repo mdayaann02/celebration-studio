@@ -2,7 +2,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Great+Vibes&family=Marcellus&display=swap');
 
 /* ============================================================================
-   Royal Nikah Invitation — Mughal Emerald, Ivory Parchment & Burnished Gold
+   Royal Nikah Invitation — 3D Mughal Courtyard, Emerald & Burnished Gold
    ============================================================================ */
 
 .nikah-site {
@@ -11,17 +11,16 @@
   --emerald-800: #154233;
   --emerald-700: #1f5a46;
   --emerald-500: #3d7a63;
-  --gold-700: #8f6c2a;
+  --gold-700: #7a581d;
   --gold-500: #c89b3c;
   --gold-300: #e5c67b;
   --gold-100: #f9eccb;
   --ivory: #fbf6eb;
   --paper: #f6ede0;
-  --ink: #2b2118;
-  --ink-soft: #6c5b48;
+  --ink: #241b13;
+  --ink-soft: #594938;
   --attar: #8c3b4a;
   --sapphire: #172b42;
-  --line: rgba(200, 155, 60, 0.55);
 
   --arabic: "Amiri", "Noto Naskh Arabic", "Times New Roman", serif;
   --script: "Great Vibes", "Segoe Script", cursive;
@@ -30,24 +29,24 @@
 
   --vh: 1vh;
   --u: calc(var(--vh) * 0.5625);
-  --thanks-h: max(calc(var(--vh) * 100), 600px);
 
   position: relative;
-  min-height: 100vh;
+  width: 100%;
+  min-height: 100%;
   color: var(--ink);
   font-family: var(--serif);
   -webkit-font-smoothing: antialiased;
   background-color: var(--paper);
-  /* Crisp subtle Islamic 8-point Girih star tile watermark */
   background-image:
     radial-gradient(80% 55% at 15% 15%, rgba(200, 155, 60, 0.16) 0%, transparent 65%),
-    radial-gradient(75% 55% at 88% 22%, rgba(21, 66, 51, 0.10) 0%, transparent 65%),
+    radial-gradient(75% 55% at 88% 22%, rgba(21, 66, 51, 0.12) 0%, transparent 65%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23c89b3c' stroke-opacity='0.14' stroke-width='0.9'%3E%3Cpolygon points='48,6 60,36 90,48 60,60 48,90 36,60 6,48 36,36'/%3E%3Cpolygon points='18,18 48,30 78,18 66,48 78,78 48,66 18,78 30,48'/%3E%3Ccircle cx='48' cy='48' r='12'/%3E%3C/g%3E%3C/svg%3E");
   background-size: auto, auto, 96px 96px;
 }
 
-@supports (height: 1svh) {
-  .nikah-site { --vh: 1svh; }
+.nikah-site.is-page-dark {
+  background-color: #061812;
+  background-image: none;
 }
 
 .nikah-site *,
@@ -58,7 +57,6 @@
 
 .nikah-site button {
   font: inherit;
-  color: inherit;
 }
 
 .nikah-3d-host {
@@ -66,7 +64,26 @@
   inset: 0;
   pointer-events: none;
   z-index: 2;
-  opacity: 0.92;
+  opacity: 0.96;
+}
+
+.preview-frame-container .nikah-3d-host {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: calc(var(--vh) * 100);
+  margin-bottom: calc(var(--vh) * -100);
+  z-index: 2;
+}
+
+.preview-frame-container .nk-music-btn {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+}
+
+.preview-frame-container .nk-lightbox {
+  position: absolute;
 }
 
 .nikah-site > main,
@@ -88,6 +105,10 @@
   min-height: 100dvh;
 }
 
+.preview-frame-container .nikah-site .nk-page {
+  min-height: 100%;
+}
+
 .nikah-site .nk-page.is-active-page {
   display: block !important;
 }
@@ -95,9 +116,13 @@
 .nk-page-actions {
   display: flex;
   justify-content: center;
-  padding: 24px 18px 46px;
+  padding: 24px 18px 54px;
   position: relative;
   z-index: 5;
+}
+
+body.gz-preview-open .nk-page-actions {
+  padding-bottom: 96px;
 }
 
 .nk-next-btn {
@@ -110,7 +135,7 @@
   border-radius: 9999px;
   border: 1.5px solid var(--gold-300);
   background: linear-gradient(135deg, var(--emerald-900) 0%, var(--emerald-950) 100%);
-  color: var(--gold-100);
+  color: var(--gold-100) !important;
   font-family: var(--caps);
   font-size: 12.5px;
   letter-spacing: 0.14em;
@@ -123,331 +148,108 @@
 .nk-next-btn:hover {
   transform: translateY(-2px);
   filter: brightness(1.09);
-  box-shadow: 0 18px 32px -10px rgba(8, 30, 23, 0.65);
 }
 
 .nk-next-btn--light {
-  background: rgba(251, 246, 235, 0.94);
-  color: var(--emerald-900);
+  background: rgba(251, 246, 235, 0.96);
+  color: var(--emerald-900) !important;
   border-color: var(--gold-500);
 }
 
 /* ============================================================================
-   2. Page 0 — Carved Mughal Mashrabiya Doors & Moonlit Courtyard
+   2. Page 0 — 3D Mashrabiya Doors & Moonlit Courtyard
    ============================================================================ */
 
 .nk-intro {
   position: relative;
-  height: 100vh;
   height: calc(var(--vh) * 100);
+  min-height: 540px;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 35%, #123c2e 0%, #081e17 72%, #04110d 100%);
+  background: radial-gradient(circle at 50% 40%, rgba(12, 46, 35, 0.45) 0%, rgba(5, 20, 15, 0.78) 100%);
   isolation: isolate;
 }
 
-.nk-intro__backdrop {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(60% 50% at 50% 40%, rgba(200, 155, 60, 0.16) 0%, transparent 70%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23e5c67b' stroke-opacity='0.11' stroke-width='0.9'%3E%3Cpolygon points='60,8 74,46 112,60 74,74 60,112 46,74 8,60 46,46'/%3E%3Ccircle cx='60' cy='60' r='16'/%3E%3C/g%3E%3C/svg%3E");
-  opacity: 0.9;
-}
-
 .nk-stage {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: calc(var(--u) * 100);
-  max-width: 100%;
+  position: relative;
+  width: min(100%, calc(var(--u) * 100));
   height: 100%;
-  transform: translateX(-50%);
-  overflow: hidden;
-  box-shadow: 0 0 90px rgba(0, 0, 0, 0.65);
-}
-
-@media (max-aspect-ratio: 9/16) {
-  .nk-stage {
-    width: 100%;
-  }
-  .nikah-site {
-    --u: 1vw;
-  }
-}
-
-/* Moonlit Mughal Courtyard behind doors */
-.nk-courtyard {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(62% 45% at 50% 24%, rgba(249, 236, 203, 0.22) 0%, rgba(200, 155, 60, 0.08) 42%, transparent 72%),
-    linear-gradient(180deg, #071923 0%, #0d2b25 46%, #13392c 76%, #091d16 100%);
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  transition: transform 14s cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-
-.nk-intro.is-opened .nk-courtyard {
-  transform: scale(1.05);
-}
-
-.nk-courtyard__stars {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.nk-courtyard__stars i {
-  position: absolute;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: var(--gold-100);
-  box-shadow: 0 0 8px rgba(249, 236, 203, 0.85);
-  animation: nk-twinkle 3.2s ease-in-out infinite;
-}
-
-.nk-courtyard__arch-frame {
-  position: absolute;
-  inset: 4% 5%;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.nk-courtyard__crescent {
-  position: absolute;
-  top: 11%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: calc(var(--u) * 18);
-  height: calc(var(--u) * 18);
-  opacity: 0;
-  transition: opacity 1.1s ease 0.45s, transform 1.2s ease 0.45s;
-  z-index: 2;
-}
-
-.nk-intro.is-opened .nk-courtyard__crescent {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
-
-.nk-courtyard__lanterns {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 32%;
-  pointer-events: none;
-  z-index: 2;
-  opacity: 0;
-  transition: opacity 1s ease 0.55s;
-}
-
-.nk-intro.is-opened .nk-courtyard__lanterns {
-  opacity: 1;
-}
-
-.nk-courtyard__lantern {
-  position: absolute;
-  top: -4px;
-  width: calc(var(--u) * 10);
-  transform-origin: top center;
-  animation: nk-sway 4.8s ease-in-out infinite;
-}
-
-.nk-courtyard__lantern--l { left: 10%; animation-delay: 0s; }
-.nk-courtyard__lantern--r { right: 10%; animation-delay: -2.2s; }
-
-.nk-courtyard__fountain {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 26%;
-  pointer-events: none;
-  z-index: 1;
-  background: linear-gradient(180deg, transparent 0%, rgba(7, 25, 35, 0.55) 45%, rgba(5, 16, 12, 0.92) 100%);
-}
-
-/* Hero Names Inside Courtyard */
-.nk-hero {
-  position: relative;
-  z-index: 4;
+  padding: 28px 18px 92px;
   text-align: center;
-  padding: 0 calc(var(--u) * 8);
-  margin-top: calc(var(--u) * 4);
 }
 
-.nk-hero__bismillah {
-  margin: 0 0 calc(var(--u) * 2.2);
-  font-family: var(--arabic);
-  font-size: calc(var(--u) * 5.2);
-  color: var(--gold-300);
-  text-shadow: 0 2px 16px rgba(200, 155, 60, 0.45);
-  opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 0.8s ease 0.5s, transform 0.8s ease 0.5s;
-}
-
-.nk-hero__lead {
-  margin: 0 0 calc(var(--u) * 2);
-  font-family: var(--caps);
-  font-size: calc(var(--u) * 2.5);
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: rgba(249, 236, 203, 0.86);
-  opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 0.8s ease 0.7s, transform 0.8s ease 0.7s;
-}
-
-.nk-hero__names {
-  margin: 0;
+/* Closed-door luminous cartouche (always visible before tapping!) */
+.nk-door-crest {
+  position: relative;
+  z-index: 7;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(var(--u) * 0.5);
-  font-family: var(--script);
-  font-weight: 400;
-  font-size: calc(var(--u) * 14.2);
-  line-height: 1.02;
-  color: var(--ivory);
-  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.55), 0 0 22px rgba(229, 198, 123, 0.35);
+  gap: 10px;
+  padding: 18px 24px 22px;
+  max-width: min(360px, 90vw);
+  border-radius: 26px;
+  background: radial-gradient(circle at 50% 35%, rgba(9, 33, 25, 0.88) 0%, rgba(6, 22, 17, 0.94) 100%);
+  border: 1.5px solid rgba(229, 198, 123, 0.65);
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55), inset 0 0 24px rgba(200, 155, 60, 0.14);
+  backdrop-filter: blur(8px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
 }
 
-.nk-hero__name {
+.nk-intro.is-opening .nk-door-crest,
+.nk-intro.is-opened .nk-door-crest {
   opacity: 0;
-  transform: translateY(14px) scale(0.97);
-  transition: opacity 0.9s ease var(--d, 0.9s), transform 0.9s ease var(--d, 0.9s);
+  transform: scale(0.92) translateY(-12px);
+  pointer-events: none;
+  position: absolute;
 }
 
-.nk-hero__amp {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: calc(var(--u) * 6.5);
-  color: var(--gold-300);
-  opacity: 0;
-  transition: opacity 0.8s ease 1.15s;
+.nk-door-crest__bismillah {
+  margin: 0;
+  font-family: var(--arabic);
+  font-size: clamp(20px, 5vw, 27px);
+  color: var(--gold-300) !important;
+  line-height: 1.4;
 }
 
-.nk-hero__divider {
-  width: calc(var(--u) * 46);
-  height: calc(var(--u) * 5.2);
-  margin: calc(var(--u) * 2.2) auto calc(var(--u) * 1.6);
-  color: var(--gold-300);
-  opacity: 0;
-  transition: opacity 0.8s ease 1.45s;
-}
-
-.nk-hero__tag {
+.nk-door-crest__kicker {
   margin: 0;
   font-family: var(--caps);
-  font-size: calc(var(--u) * 2.6);
+  font-size: 11px;
   letter-spacing: 0.22em;
-  color: var(--gold-100);
-  opacity: 0;
-  transition: opacity 0.8s ease 1.65s;
+  text-transform: uppercase;
+  color: var(--gold-100) !important;
 }
 
-.nk-intro.is-opened .nk-hero__bismillah,
-.nk-intro.is-opened .nk-hero__lead,
-.nk-intro.is-opened .nk-hero__name,
-.nk-intro.is-opened .nk-hero__amp,
-.nk-intro.is-opened .nk-hero__divider,
-.nk-intro.is-opened .nk-hero__tag {
-  opacity: 1;
-  transform: none;
+.nk-door-crest__names {
+  margin: 0;
+  font-family: var(--script);
+  font-size: clamp(32px, 8vw, 44px);
+  line-height: 1.1;
+  color: var(--ivory) !important;
 }
 
-/* 3D Perspective Carved Mashrabiya Double Doors */
-.nk-doors {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  perspective: 1600px;
-  display: flex;
-  pointer-events: auto;
-  transition: pointer-events 0s linear 1.3s;
-}
-
-.nk-intro.is-opened .nk-doors {
-  pointer-events: none;
-}
-
-.nk-door {
-  position: relative;
-  width: 50%;
-  height: 100%;
-  background:
-    linear-gradient(180deg, #0d3124 0%, #144434 45%, #0c2b20 100%);
-  border: 2px solid rgba(200, 155, 60, 0.55);
-  box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.55);
-  overflow: hidden;
-  transition: transform 1.45s cubic-bezier(0.22, 0.82, 0.25, 1), opacity 0.5s ease 1.05s;
-  will-change: transform;
-}
-
-.nk-door--left {
-  transform-origin: left center;
-  border-right: 1.5px solid rgba(229, 198, 123, 0.72);
-}
-
-.nk-door--right {
-  transform-origin: right center;
-  border-left: 1.5px solid rgba(229, 198, 123, 0.72);
-}
-
-.nk-intro.is-opening .nk-door--left,
-.nk-intro.is-opened .nk-door--left {
-  transform: rotateY(-106deg);
-  opacity: 0;
-}
-
-.nk-intro.is-opening .nk-door--right,
-.nk-intro.is-opened .nk-door--right {
-  transform: rotateY(106deg);
-  opacity: 0;
-}
-
-.nk-door__lattice {
-  position: absolute;
-  inset: 3.5% 6%;
-  width: 88%;
-  height: 93%;
-  pointer-events: none;
-}
-
-/* Royal Crescent & 8-Point Star Seal Button */
+/* Seal Button */
 .nk-seal-btn {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 8;
-  width: calc(var(--u) * 34);
-  height: calc(var(--u) * 34);
+  position: relative;
+  margin-top: 6px;
+  width: clamp(112px, 24vw, 136px);
+  height: clamp(112px, 24vw, 136px);
   border: 0;
   background: transparent;
   cursor: pointer;
   padding: 0;
   display: grid;
   place-items: center;
-  transition: transform 0.35s ease, opacity 0.45s ease;
+  transition: transform 0.3s ease;
 }
 
 .nk-seal-btn:hover {
-  transform: translate(-50%, -50%) scale(1.05);
-}
-
-.nk-intro.is-opening .nk-seal-btn,
-.nk-intro.is-opened .nk-seal-btn {
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(1.25);
-  pointer-events: none;
+  transform: scale(1.06);
 }
 
 .nk-seal__ring {
@@ -457,7 +259,7 @@
   background: radial-gradient(circle at 38% 32%, #f4da93 0%, #c89b3c 55%, #7c5b1b 100%);
   box-shadow:
     0 12px 35px rgba(0, 0, 0, 0.65),
-    0 0 28px rgba(229, 198, 123, 0.42),
+    0 0 28px rgba(229, 198, 123, 0.45),
     inset 0 2px 6px rgba(255, 252, 238, 0.65);
   display: grid;
   place-items: center;
@@ -474,22 +276,99 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: calc(var(--u) * 0.8);
-  padding: calc(var(--u) * 2);
+  gap: 4px;
+  padding: 8px;
 }
 
 .nk-seal__star {
-  width: calc(var(--u) * 10);
-  height: calc(var(--u) * 10);
+  width: 34px;
+  height: 34px;
   color: var(--gold-300);
 }
 
 .nk-seal__cta {
   font-family: var(--caps);
-  font-size: calc(var(--u) * 2.5);
-  letter-spacing: 0.2em;
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--gold-100);
+  color: var(--gold-100) !important;
+}
+
+/* Opened Hero inside 3D Courtyard */
+.nk-hero {
+  position: relative;
+  z-index: 6;
+  max-width: min(460px, 92vw);
+  padding: 22px 24px;
+  border-radius: 28px;
+  background: radial-gradient(circle at 50% 45%, rgba(7, 29, 22, 0.68) 0%, rgba(7, 29, 22, 0.35) 75%, transparent 100%);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(14px) scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.65s ease 0.25s, transform 0.65s ease 0.25s;
+}
+
+.nk-intro.is-opened .nk-hero {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.nk-hero__bismillah {
+  margin: 0 0 10px;
+  font-family: var(--arabic);
+  font-size: clamp(22px, 5.2vw, 30px);
+  color: var(--gold-300) !important;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.75);
+}
+
+.nk-hero__lead {
+  margin: 0 0 8px;
+  font-family: var(--caps);
+  font-size: clamp(10.5px, 2.4vw, 12.5px);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold-100) !important;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+}
+
+.nk-hero__names {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--script);
+  font-weight: 400;
+  font-size: clamp(46px, 11vw, 68px);
+  line-height: 1.04;
+  color: var(--ivory) !important;
+  text-shadow: 0 4px 26px rgba(0, 0, 0, 0.8), 0 0 24px rgba(229, 198, 123, 0.35);
+}
+
+.nk-hero__amp {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(24px, 5vw, 32px);
+  color: var(--gold-300) !important;
+}
+
+.nk-hero__divider {
+  width: min(220px, 70%);
+  height: 22px;
+  margin: 12px auto 10px;
+  color: var(--gold-300);
+  display: block;
+}
+
+.nk-hero__tag {
+  margin: 0;
+  font-family: var(--caps);
+  font-size: clamp(11px, 2.5vw, 13px);
+  letter-spacing: 0.22em;
+  color: var(--gold-100) !important;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
 }
 
 /* Skip & Open Cue */
@@ -500,9 +379,9 @@
   z-index: 9;
   padding: 7px 14px;
   border-radius: 9999px;
-  border: 1px solid rgba(229, 198, 123, 0.45);
-  background: rgba(8, 30, 23, 0.72);
-  color: var(--gold-100);
+  border: 1px solid rgba(229, 198, 123, 0.55);
+  background: rgba(8, 30, 23, 0.85);
+  color: var(--gold-100) !important;
   font-family: var(--caps);
   font-size: 11px;
   letter-spacing: 0.14em;
@@ -513,15 +392,15 @@
 
 .nk-scroll-cue {
   position: absolute;
-  bottom: max(22px, env(safe-area-inset-bottom));
+  bottom: max(24px, env(safe-area-inset-bottom));
   left: 50%;
-  transform: translateX(-50%) translateY(16px);
+  transform: translateX(-50%) translateY(14px);
   z-index: 9;
   padding: 12px 26px;
   border-radius: 9999px;
   border: 1.5px solid var(--gold-300);
-  background: linear-gradient(135deg, rgba(14, 48, 36, 0.92), rgba(8, 30, 23, 0.95));
-  color: var(--gold-100);
+  background: linear-gradient(135deg, rgba(14, 48, 36, 0.94), rgba(8, 30, 23, 0.97));
+  color: var(--gold-100) !important;
   font-family: var(--caps);
   font-size: 12px;
   letter-spacing: 0.18em;
@@ -532,8 +411,13 @@
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-  transition: opacity 0.6s ease 1.4s, transform 0.6s ease 1.4s;
+  white-space: nowrap;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+  transition: opacity 0.5s ease 0.45s, transform 0.5s ease 0.45s;
+}
+
+body.gz-preview-open .nk-scroll-cue {
+  bottom: 86px;
 }
 
 .nk-intro.is-opened .nk-scroll-cue {
@@ -552,15 +436,14 @@
   height: 42px;
   border-radius: 50%;
   border: 1.5px solid var(--gold-500);
-  background: rgba(251, 246, 235, 0.9);
-  color: var(--emerald-900);
+  background: rgba(251, 246, 235, 0.94);
+  color: var(--emerald-900) !important;
   display: grid;
   place-items: center;
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
-  box-shadow: 0 6px 18px rgba(8, 30, 23, 0.22);
-  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(8, 30, 23, 0.25);
   transition: opacity 0.4s ease, transform 0.2s ease;
 }
 
@@ -588,41 +471,13 @@
   opacity: 1;
 }
 
-/* Gold Motes */
-.nk-motes {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 3;
-}
-
-.nk-motes i {
-  position: absolute;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff8dc 0%, #e5c67b 65%, transparent 100%);
-  opacity: 0;
-  animation: nk-mote-rise 7.5s linear infinite;
-}
-
-.nk-motes i:nth-child(1) { left: 12%; bottom: 10%; animation-delay: 0s; }
-.nk-motes i:nth-child(2) { left: 26%; bottom: 18%; animation-delay: 1.1s; width: 5px; height: 5px; }
-.nk-motes i:nth-child(3) { left: 42%; bottom: 8%; animation-delay: 2.3s; }
-.nk-motes i:nth-child(4) { left: 58%; bottom: 14%; animation-delay: 0.7s; width: 3px; height: 3px; }
-.nk-motes i:nth-child(5) { left: 74%; bottom: 12%; animation-delay: 1.9s; }
-.nk-motes i:nth-child(6) { left: 88%; bottom: 20%; animation-delay: 3.1s; width: 5px; height: 5px; }
-.nk-motes i:nth-child(7) { left: 19%; bottom: 25%; animation-delay: 3.9s; }
-.nk-motes i:nth-child(8) { left: 66%; bottom: 22%; animation-delay: 2.7s; }
-
 /* ============================================================================
    3. Page 1 — Sacred Bismillah Mehrab Arch & Scratch-to-Reveal Date
    ============================================================================ */
 
 .nk-invitation {
   position: relative;
-  padding: clamp(28px, 6vw, 68px) clamp(14px, 4vw, 32px) clamp(24px, 4vw, 40px);
+  padding: clamp(22px, 5vw, 58px) clamp(14px, 4vw, 32px) clamp(24px, 4vw, 40px);
   display: flex;
   justify-content: center;
   overflow: hidden;
@@ -631,33 +486,34 @@
 .nk-invitation__stage {
   position: relative;
   width: min(560px, 100%);
-  padding-top: 44px;
+  padding-top: 76px;
 }
 
-/* Hanging Fanoos Brass Lanterns */
+/* Hanging Fanoos Brass Lanterns (positioned safely above arch without overlapping text) */
 .nk-fanoos {
   position: absolute;
-  top: -12px;
+  top: -8px;
   pointer-events: none;
   z-index: 4;
   transform-origin: top center;
   animation: nk-sway 5.4s ease-in-out infinite;
 }
 
-.nk-fanoos--1 { left: 4%; width: clamp(46px, 11vw, 72px); animation-delay: 0s; }
-.nk-fanoos--2 { left: 50%; margin-left: -26px; width: 52px; top: -18px; animation-delay: -1.8s; }
-.nk-fanoos--3 { right: 4%; width: clamp(46px, 11vw, 72px); animation-delay: -3.2s; }
+.nk-fanoos--1 { left: 3%; width: clamp(42px, 10vw, 62px); animation-delay: 0s; }
+.nk-fanoos--2 { left: 50%; margin-left: -20px; width: 40px; top: -18px; animation-delay: -1.8s; }
+.nk-fanoos--3 { right: 3%; width: clamp(42px, 10vw, 62px); animation-delay: -3.2s; }
 
 /* Mughal Cusped Mehrab Arch Card */
 .nk-arch {
   position: relative;
   background:
-    radial-gradient(120% 70% at 50% 0%, rgba(229, 198, 123, 0.14) 0%, transparent 60%),
+    radial-gradient(120% 70% at 50% 0%, rgba(229, 198, 123, 0.16) 0%, transparent 60%),
     linear-gradient(180deg, #fffcf6 0%, #fbf4e6 55%, #f5ead6 100%);
   border: 2px solid var(--gold-500);
   border-radius: 260px 260px 22px 22px;
-  padding: clamp(64px, 13vw, 96px) clamp(22px, 6vw, 52px) clamp(38px, 7vw, 56px);
+  padding: clamp(66px, 14vw, 94px) clamp(22px, 6vw, 52px) clamp(38px, 7vw, 56px);
   text-align: center;
+  color: var(--ink);
   box-shadow:
     0 24px 60px -20px rgba(8, 30, 23, 0.28),
     inset 0 0 0 7px rgba(251, 246, 235, 0.92),
@@ -674,7 +530,7 @@
 }
 
 .nk-arch__crown {
-  width: clamp(110px, 28vw, 160px);
+  width: clamp(110px, 28vw, 150px);
   height: auto;
   margin: 0 auto 10px;
   display: block;
@@ -687,16 +543,16 @@
   font-size: clamp(22px, 5vw, 31px);
   font-weight: 700;
   line-height: 1.5;
-  color: var(--emerald-900);
+  color: var(--emerald-900) !important;
 }
 
 .nk-ayah {
   margin: 0 auto 8px;
   max-width: 410px;
   font-family: var(--arabic);
-  font-size: clamp(15px, 3.4vw, 19px);
+  font-size: clamp(15.5px, 3.5vw, 19.5px);
   line-height: 1.75;
-  color: var(--gold-700);
+  color: var(--gold-700) !important;
 }
 
 .nk-blessing-en {
@@ -704,8 +560,8 @@
   max-width: 390px;
   font-family: var(--serif);
   font-style: italic;
-  font-size: clamp(14px, 3vw, 16px);
-  color: var(--ink-soft);
+  font-size: clamp(14.5px, 3.1vw, 16.5px);
+  color: var(--ink-soft) !important;
 }
 
 .nk-kicker {
@@ -713,10 +569,10 @@
   max-width: 380px;
   font-family: var(--caps);
   font-size: clamp(10.5px, 2.3vw, 12px);
-  letter-spacing: 0.16em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
   line-height: 1.7;
-  color: var(--emerald-800);
+  color: var(--emerald-800) !important;
 }
 
 .nk-arch__divider {
@@ -724,6 +580,7 @@
   height: 24px;
   margin: 10px auto;
   color: var(--gold-500);
+  display: block;
 }
 
 .nk-couple {
@@ -745,14 +602,14 @@
   font-family: var(--script);
   font-weight: 400;
   font-size: clamp(42px, 9.5vw, 62px);
-  line-height: 1.05;
-  color: var(--emerald-900);
+  line-height: 1.08;
+  color: var(--emerald-900) !important;
 }
 
 .nk-person__parents {
   font-family: var(--serif);
-  font-size: clamp(13px, 2.8vw, 15px);
-  color: var(--ink-soft);
+  font-size: clamp(13.5px, 2.9vw, 15.5px);
+  color: var(--ink-soft) !important;
   letter-spacing: 0.02em;
 }
 
@@ -760,7 +617,7 @@
   font-family: var(--serif);
   font-style: italic;
   font-size: clamp(22px, 4.5vw, 28px);
-  color: var(--gold-700);
+  color: var(--gold-700) !important;
 }
 
 .nk-details {
@@ -774,7 +631,7 @@
   font-size: clamp(13px, 3vw, 15.5px);
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--ink);
+  color: var(--ink) !important;
   font-weight: 600;
 }
 
@@ -782,20 +639,21 @@
   margin: 0 0 5px;
   font-family: var(--script);
   font-size: clamp(28px, 6vw, 36px);
-  color: var(--attar);
+  color: var(--attar) !important;
 }
 
 .nk-details__venue {
   margin: 0;
   font-family: var(--serif);
   font-size: clamp(15px, 3.2vw, 17px);
-  color: var(--ink-soft);
+  color: var(--ink-soft) !important;
 }
 
 /* Scratch-to-Reveal Islamic Rub el Hizb Star Medallion */
 .nk-save-date {
   padding: clamp(24px, 5vw, 48px) 18px 18px;
   text-align: center;
+  color: var(--ink);
 }
 
 .nk-sec-kicker {
@@ -804,7 +662,7 @@
   font-size: 11.5px;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--gold-700);
+  color: var(--gold-700) !important;
 }
 
 .nk-sec-title {
@@ -812,8 +670,8 @@
   font-family: var(--script);
   font-weight: 400;
   font-size: clamp(38px, 8.5vw, 54px);
-  line-height: 1.05;
-  color: var(--emerald-900);
+  line-height: 1.08;
+  color: var(--emerald-900) !important;
 }
 
 .nk-sec-vine {
@@ -841,8 +699,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  color: var(--emerald-900);
-  filter: drop-shadow(0 16px 32px rgba(8, 30, 23, 0.25));
+  filter: drop-shadow(0 16px 32px rgba(8, 30, 23, 0.28));
 }
 
 .nk-medallion__face {
@@ -857,7 +714,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  color: var(--gold-100);
+  color: var(--gold-100) !important;
   z-index: 1;
   padding: 18px;
 }
@@ -867,7 +724,7 @@
   font-size: 11px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--gold-300);
+  color: var(--gold-300) !important;
 }
 
 .nk-medallion__num {
@@ -876,19 +733,20 @@
   font-size: clamp(46px, 11vw, 62px);
   line-height: 0.95;
   margin: 4px 0 2px;
+  color: var(--gold-100) !important;
 }
 
 .nk-medallion__month {
   font-family: var(--script);
   font-size: clamp(26px, 6vw, 34px);
-  color: var(--gold-100);
+  color: var(--gold-100) !important;
 }
 
 .nk-medallion__year {
   font-family: var(--caps);
   font-size: 12px;
   letter-spacing: 0.24em;
-  color: var(--gold-300);
+  color: var(--gold-300) !important;
   margin-top: 2px;
 }
 
@@ -948,7 +806,7 @@
   margin: 0 0 18px;
   font-size: 16px;
   font-style: italic;
-  color: var(--ink-soft);
+  color: var(--ink-soft) !important;
 }
 
 .nk-save-btn {
@@ -958,8 +816,8 @@
   padding: 11px 24px;
   border-radius: 9999px;
   border: 1.5px solid var(--gold-500);
-  background: rgba(255, 252, 245, 0.92);
-  color: var(--emerald-900);
+  background: rgba(255, 252, 245, 0.94);
+  color: var(--emerald-900) !important;
   text-decoration: none;
   font-family: var(--caps);
   font-size: 12px;
@@ -1006,6 +864,7 @@
   border: 2px solid var(--gold-500);
   border-radius: 180px 180px 20px 20px;
   padding: 36px clamp(20px, 5vw, 38px) 28px;
+  color: var(--ink);
   box-shadow:
     0 20px 44px -18px rgba(8, 30, 23, 0.22),
     inset 0 0 0 6px rgba(251, 246, 235, 0.9),
@@ -1042,8 +901,8 @@
   font-family: var(--script);
   font-weight: 400;
   font-size: clamp(34px, 7.5vw, 44px);
-  line-height: 1.05;
-  color: var(--emerald-900);
+  line-height: 1.08;
+  color: var(--emerald-900) !important;
 }
 
 .nk-fn-card__subtitle {
@@ -1052,7 +911,7 @@
   font-size: 11.5px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--gold-700);
+  color: var(--gold-700) !important;
 }
 
 .nk-fn-card__divider {
@@ -1068,7 +927,7 @@
   flex-direction: column;
   gap: 8px;
   font-size: 16.5px;
-  color: var(--ink);
+  color: var(--ink) !important;
 }
 
 .nk-fn-card__line {
@@ -1078,6 +937,7 @@
   justify-content: center;
   gap: 7px;
   flex-wrap: wrap;
+  color: var(--ink) !important;
 }
 
 .nk-fn-icon {
@@ -1094,7 +954,7 @@
 .nk-fn-card__address {
   margin: 2px 0 6px;
   font-size: 14.5px;
-  color: var(--ink-soft);
+  color: var(--ink-soft) !important;
 }
 
 .nk-fn-card__dress {
@@ -1102,10 +962,10 @@
   display: inline-block;
   padding: 5px 14px;
   border-radius: 9999px;
-  background: rgba(15, 51, 39, 0.06);
-  border: 1px solid rgba(200, 155, 60, 0.35);
+  background: rgba(15, 51, 39, 0.08);
+  border: 1px solid rgba(200, 155, 60, 0.4);
   font-size: 13.5px;
-  color: var(--emerald-900);
+  color: var(--emerald-900) !important;
 }
 
 .nk-fn-btn {
@@ -1117,7 +977,7 @@
   border-radius: 9999px;
   border: 1.25px solid var(--gold-500);
   background: #fffcf6;
-  color: var(--emerald-900);
+  color: var(--emerald-900) !important;
   text-decoration: none;
   font-family: var(--caps);
   font-size: 11px;
@@ -1165,7 +1025,7 @@
 .nk-plaque__window {
   padding: 14px 6px;
   border-radius: 50px 50px 10px 10px;
-  background: linear-gradient(180deg, rgba(251, 246, 235, 0.98) 0%, rgba(243, 231, 208, 0.95) 100%);
+  background: linear-gradient(180deg, rgba(251, 246, 235, 0.98) 0%, rgba(243, 231, 208, 0.96) 100%);
   border: 1.5px solid var(--gold-300);
   display: flex;
   flex-direction: column;
@@ -1177,7 +1037,7 @@
   font-weight: 700;
   font-size: clamp(28px, 6.5vw, 40px);
   line-height: 1;
-  color: var(--emerald-900);
+  color: var(--emerald-900) !important;
 }
 
 .nk-plaque__label {
@@ -1186,14 +1046,14 @@
   font-size: 9.5px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gold-700);
+  color: var(--gold-700) !important;
 }
 
 .nk-countdown__note {
   margin: 8px 0 0;
   font-style: italic;
   font-size: 17px;
-  color: var(--ink-soft);
+  color: var(--ink-soft) !important;
 }
 
 /* Arched Portraits Gallery */
@@ -1249,7 +1109,7 @@
   border-radius: 50%;
   border: 1.5px solid var(--gold-500);
   background: rgba(251, 246, 235, 0.94);
-  color: var(--emerald-900);
+  color: var(--emerald-900) !important;
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -1271,7 +1131,7 @@
   margin: 14px 0 10px;
   font-style: italic;
   font-size: 18px;
-  color: var(--emerald-900);
+  color: var(--emerald-900) !important;
 }
 
 .nk-album__thumbs {
@@ -1313,7 +1173,7 @@
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: rgba(6, 22, 17, 0.92);
+  background: rgba(6, 22, 17, 0.94);
   display: none;
   align-items: center;
   justify-content: center;
@@ -1333,7 +1193,7 @@
 
 .nk-lightbox__caption {
   text-align: center;
-  color: var(--gold-100);
+  color: var(--gold-100) !important;
   font-size: 17px;
   font-style: italic;
   margin: 12px 0 0;
@@ -1347,7 +1207,7 @@
   border-radius: 50%;
   border: 1px solid var(--gold-300);
   background: rgba(14, 48, 36, 0.85);
-  color: var(--gold-100);
+  color: var(--gold-100) !important;
   cursor: pointer;
   display: grid;
   place-items: center;
@@ -1374,6 +1234,7 @@
   border-radius: 26px;
   background: linear-gradient(180deg, #fffdf8 0%, #f8efe0 100%);
   border: 2px solid var(--gold-500);
+  color: var(--ink);
   box-shadow:
     0 22px 46px -18px rgba(8, 30, 23, 0.24),
     inset 0 0 0 6px rgba(251, 246, 235, 0.92),
@@ -1386,7 +1247,7 @@
   text-align: center;
   font-style: italic;
   font-size: 17px;
-  color: var(--ink-soft);
+  color: var(--ink-soft) !important;
 }
 
 .nk-rsvp__field {
@@ -1402,24 +1263,29 @@
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--emerald-900);
+  color: var(--emerald-900) !important;
 }
 
 .nk-rsvp__input {
   width: 100%;
   padding: 11px 14px;
   border-radius: 12px;
-  border: 1.25px solid rgba(200, 155, 60, 0.55);
-  background: rgba(255, 255, 255, 0.88);
+  border: 1.25px solid rgba(200, 155, 60, 0.6);
+  background: #ffffff !important;
   font-family: var(--serif);
   font-size: 16px;
-  color: var(--ink);
+  color: var(--ink) !important;
   outline: none;
+}
+
+.nk-rsvp__input::placeholder {
+  color: #8a7865 !important;
+  opacity: 1;
 }
 
 .nk-rsvp__input:focus {
   border-color: var(--emerald-800);
-  box-shadow: 0 0 0 3px rgba(21, 66, 51, 0.12);
+  box-shadow: 0 0 0 3px rgba(21, 66, 51, 0.14);
 }
 
 .nk-rsvp__choices {
@@ -1432,7 +1298,8 @@
   padding: 11px 12px;
   border-radius: 12px;
   border: 1.25px solid rgba(200, 155, 60, 0.55);
-  background: rgba(255, 255, 255, 0.78);
+  background: #ffffff;
+  color: var(--ink) !important;
   font-family: var(--serif);
   font-size: 15px;
   cursor: pointer;
@@ -1441,7 +1308,7 @@
 
 .nk-rsvp__choice[aria-pressed="true"] {
   background: var(--emerald-900);
-  color: var(--gold-100);
+  color: var(--gold-100) !important;
   border-color: var(--gold-500);
   font-weight: 600;
 }
@@ -1458,7 +1325,7 @@
   border-radius: 50%;
   border: 1.25px solid var(--gold-500);
   background: #fff;
-  color: var(--emerald-900);
+  color: var(--emerald-900) !important;
   font-size: 18px;
   cursor: pointer;
 }
@@ -1475,7 +1342,7 @@
   border-radius: 9999px;
   border: 1.5px solid var(--gold-300);
   background: linear-gradient(135deg, var(--emerald-900) 0%, var(--emerald-950) 100%);
-  color: var(--gold-100);
+  color: var(--gold-100) !important;
   font-family: var(--caps);
   font-size: 12.5px;
   letter-spacing: 0.16em;
@@ -1493,13 +1360,13 @@
   font-family: var(--script);
   font-size: 36px;
   font-weight: 400;
-  color: var(--emerald-900);
+  color: var(--emerald-900) !important;
 }
 
 .nk-rsvp__done-note {
   margin: 0 0 18px;
   font-size: 16px;
-  color: var(--ink-soft);
+  color: var(--ink-soft) !important;
 }
 
 .nk-rsvp__again {
@@ -1507,7 +1374,7 @@
   border-radius: 9999px;
   border: 1px solid var(--gold-500);
   background: #fff;
-  color: var(--emerald-900);
+  color: var(--emerald-900) !important;
   font-family: var(--caps);
   font-size: 11px;
   letter-spacing: 0.12em;
@@ -1521,11 +1388,9 @@
 
 .nk-thanks {
   position: relative;
-  min-height: 76vh;
+  min-height: 70vh;
   padding: clamp(46px, 8vw, 84px) 18px 46px;
-  background:
-    radial-gradient(60% 45% at 50% 18%, rgba(229, 198, 123, 0.22) 0%, transparent 65%),
-    linear-gradient(180deg, #071a1e 0%, #0d2c25 56%, #091f18 100%);
+  background: radial-gradient(65% 50% at 50% 35%, rgba(9, 33, 25, 0.55) 0%, rgba(5, 19, 14, 0.85) 100%);
   color: var(--ivory);
   text-align: center;
   overflow: hidden;
@@ -1535,19 +1400,15 @@
   justify-content: center;
 }
 
-.nk-thanks__sky-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 1;
-}
-
 .nk-thanks__words {
   position: relative;
   z-index: 3;
   max-width: 520px;
+  padding: 24px 20px;
+  border-radius: 26px;
+  background: rgba(7, 26, 20, 0.55);
+  border: 1px solid rgba(229, 198, 123, 0.28);
+  backdrop-filter: blur(6px);
 }
 
 .nk-thanks__kicker {
@@ -1556,7 +1417,7 @@
   font-size: 11.5px;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--gold-300);
+  color: var(--gold-300) !important;
 }
 
 .nk-thanks__title {
@@ -1565,14 +1426,14 @@
   font-weight: 400;
   font-size: clamp(46px, 11vw, 66px);
   line-height: 1.05;
-  color: var(--ivory);
+  color: var(--ivory) !important;
 }
 
 .nk-thanks__arabic {
   margin: 0 0 14px;
   font-family: var(--arabic);
   font-size: clamp(20px, 4.5vw, 26px);
-  color: var(--gold-300);
+  color: var(--gold-300) !important;
 }
 
 .nk-thanks__message {
@@ -1580,7 +1441,7 @@
   max-width: 440px;
   font-size: clamp(17px, 3.6vw, 20px);
   line-height: 1.55;
-  color: rgba(251, 246, 235, 0.9);
+  color: rgba(251, 246, 235, 0.94) !important;
 }
 
 .nk-thanks__sign {
@@ -1593,13 +1454,13 @@
 .nk-thanks__names {
   font-family: var(--script);
   font-size: clamp(34px, 7.5vw, 44px);
-  color: var(--gold-100);
+  color: var(--gold-100) !important;
 }
 
 .nk-thanks__families {
   font-style: italic;
   font-size: 16px;
-  color: rgba(249, 236, 203, 0.8);
+  color: rgba(249, 236, 203, 0.85) !important;
 }
 
 .nk-thanks__tag {
@@ -1607,51 +1468,22 @@
   font-family: var(--caps);
   font-size: 12px;
   letter-spacing: 0.22em;
-  color: var(--gold-300);
+  color: var(--gold-300) !important;
 }
-
-/* Falling Jasmine & Rose Petals */
-.nk-petals {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 2;
-}
-
-.nk-petals i {
-  position: absolute;
-  top: -12%;
-  width: 10px;
-  height: 14px;
-  border-radius: 70% 30% 60% 40%;
-  background: radial-gradient(circle at 35% 35%, #fffcf5 0%, #f5d8c8 70%, #d99b9b 100%);
-  opacity: 0.72;
-  animation: nk-petal-fall 9s linear infinite;
-}
-
-.nk-petals i:nth-child(2n) {
-  background: radial-gradient(circle at 35% 35%, #fff5f6 0%, #dca4ab 75%, #a85b67 100%);
-}
-
-.nk-petals i:nth-child(1) { left: 8%; animation-delay: 0s; animation-duration: 8.5s; }
-.nk-petals i:nth-child(2) { left: 19%; animation-delay: 1.4s; animation-duration: 10s; }
-.nk-petals i:nth-child(3) { left: 32%; animation-delay: 2.8s; animation-duration: 9.2s; }
-.nk-petals i:nth-child(4) { left: 46%; animation-delay: 0.6s; animation-duration: 11s; }
-.nk-petals i:nth-child(5) { left: 59%; animation-delay: 3.4s; animation-duration: 8.8s; }
-.nk-petals i:nth-child(6) { left: 72%; animation-delay: 1.9s; animation-duration: 10.4s; }
-.nk-petals i:nth-child(7) { left: 84%; animation-delay: 4.1s; animation-duration: 9.5s; }
-.nk-petals i:nth-child(8) { left: 93%; animation-delay: 2.2s; animation-duration: 11.2s; }
 
 /* Dua Footer */
 .nk-foot {
   position: relative;
   padding: 36px 18px 46px;
-  background: linear-gradient(180deg, #091f18 0%, #05130e 100%);
-  border-top: 1px solid rgba(200, 155, 60, 0.3);
+  background: linear-gradient(180deg, rgba(9, 31, 24, 0.92) 0%, #05130e 100%);
+  border-top: 1px solid rgba(200, 155, 60, 0.35);
   color: var(--ivory);
   text-align: center;
   overflow: hidden;
+}
+
+body.gz-preview-open .nk-foot {
+  padding-bottom: 96px;
 }
 
 .nk-foot__kicker {
@@ -1660,7 +1492,7 @@
   font-size: 11px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--gold-300);
+  color: var(--gold-300) !important;
 }
 
 .nk-foot__send {
@@ -1671,7 +1503,7 @@
   border-radius: 9999px;
   border: 1.5px solid var(--gold-300);
   background: linear-gradient(135deg, #1b4d3e 0%, #0e3024 100%);
-  color: var(--gold-100);
+  color: var(--gold-100) !important;
   font-family: var(--caps);
   font-size: 12.5px;
   letter-spacing: 0.14em;
@@ -1700,7 +1532,7 @@
   min-height: 26px;
   font-style: italic;
   font-size: 17px;
-  color: var(--gold-100);
+  color: var(--gold-100) !important;
   transition: opacity 0.22s ease;
 }
 
@@ -1712,14 +1544,7 @@
   font-size: 11.5px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(249, 236, 203, 0.72);
-}
-
-.nk-foot__flight {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 80;
+  color: rgba(249, 236, 203, 0.8) !important;
 }
 
 /* ============================================================================
@@ -1731,21 +1556,9 @@
   50% { transform: rotate(2.5deg); }
 }
 
-@keyframes nk-twinkle {
-  0%, 100% { opacity: 0.25; transform: scale(0.8); }
-  50% { opacity: 1; transform: scale(1.25); }
-}
-
 @keyframes nk-pulse-glow {
   0%, 100% { box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65), 0 0 22px rgba(229, 198, 123, 0.35); }
   50% { box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65), 0 0 40px rgba(229, 198, 123, 0.68); }
-}
-
-@keyframes nk-mote-rise {
-  0% { transform: translateY(0) scale(0.6); opacity: 0; }
-  15% { opacity: 0.85; }
-  85% { opacity: 0.65; }
-  100% { transform: translateY(-220px) scale(1.1); opacity: 0; }
 }
 
 @keyframes nk-scratch-nudge {
@@ -1758,19 +1571,8 @@
   100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(var(--r)); }
 }
 
-@keyframes nk-petal-fall {
-  0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
-  15% { opacity: 0.8; }
-  85% { opacity: 0.6; }
-  100% { transform: translateY(82vh) translateX(34px) rotate(260deg); opacity: 0; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .nk-fanoos,
-  .nk-courtyard__lantern,
-  .nk-courtyard__stars i,
-  .nk-motes i,
-  .nk-petals i,
   .nk-seal__ring,
   .nk-medallion__hand {
     animation: none !important;
