@@ -526,13 +526,15 @@ class PaymentService {
         });
         gwJson = await gwRes.json().catch(() => ({}));
         if (!gwRes.ok || gwJson?.success === false) {
-          throw new Error(gwJson?.message || gwJson?.error || `UPI Gateway returned HTTP ${gwRes.status}`);
+          const upstreamErr = new Error(gwJson?.message || gwJson?.error || `UPI Gateway returned HTTP ${gwRes.status}`);
+          upstreamErr.statusCode = gwRes.status >= 400 && gwRes.status < 500 ? gwRes.status : 503;
+          throw upstreamErr;
         }
       } catch (err) {
         const msg = err?.message || 'UPI Gateway order creation failed';
         this.addLog('order_error', `UPI Gateway error: ${msg}`);
         await this.persistDb();
-        throw Object.assign(new Error(msg), { statusCode: 502 });
+        throw Object.assign(new Error(msg), { statusCode: err?.statusCode || 503 });
       }
 
       const gwData = gwJson.data || gwJson;
@@ -875,7 +877,8 @@ class PaymentService {
     });
     const gwJson = await gwRes.json().catch(() => ({}));
     if (!gwRes.ok || gwJson?.success === false) {
-      throw Object.assign(new Error(gwJson?.message || gwJson?.error || 'Unable to check UPI order status'), { statusCode: 502 });
+      const code = gwRes.status >= 400 && gwRes.status < 500 ? gwRes.status : 503;
+      throw Object.assign(new Error(gwJson?.message || gwJson?.error || 'Unable to check UPI order status'), { statusCode: code });
     }
 
     const gwData = gwJson.data || gwJson;
