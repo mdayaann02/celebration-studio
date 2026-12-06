@@ -192,38 +192,6 @@
   gap: 7px;
 }
 
-/* Floating Scene Stepper Dots (Bottom Pill) */
-.oml-dock {
-  position: absolute;
-  left: 50%;
-  bottom: max(12px, env(safe-area-inset-bottom, 0px));
-  transform: translateX(-50%);
-  z-index: 94;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: rgba(24, 10, 22, 0.62);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 207, 150, 0.2);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-}
-
-.oml-dock-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: rgba(251, 239, 224, 0.28);
-  transition: width 0.25s ease, background 0.25s ease;
-}
-
-.oml-dock-dot.is-on {
-  width: 22px;
-  background: linear-gradient(90deg, #ff8f6b, #ffcf6b);
-}
-
 /* ---------- Core Scenes ---------- */
 .oml-scene {
   position: absolute;
@@ -233,7 +201,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 58px 18px 66px;
+  padding: 58px 18px 34px;
   opacity: 0;
   pointer-events: none;
   transform: translateY(14px);
@@ -960,7 +928,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 58px;
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
   z-index: 7;
   text-align: center;
   font-size: 13px;

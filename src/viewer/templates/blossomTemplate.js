@@ -368,11 +368,6 @@ export function renderBlossomTemplate(container, initialData = {}, isMakerReview
       </div>
     </div>
 
-    <!-- Bottom Scene Stepper -->
-    <div class="oml-dock" role="navigation" aria-label="Scenes">
-      ${scenesList.map((sc, i) => `<button type="button" class="oml-dock-dot js-dock-dot" data-sc="${sc}" aria-label="Scene ${i + 1}"></button>`).join('')}
-    </div>
-
     <!-- Scene 0: Gate Gift Tag -->
     <div class="oml-scene" data-scene="gate">
       <div class="oml-scene-inner">
@@ -1698,7 +1693,6 @@ export function renderBlossomTemplate(container, initialData = {}, isMakerReview
     if (idx !== -1) sceneIdx = idx;
 
     qa('.oml-scene').forEach((el) => el.classList.toggle('is-on', el.getAttribute('data-scene') === name));
-    qa('.js-dock-dot').forEach((d) => d.classList.toggle('is-on', d.getAttribute('data-sc') === name));
 
     if (name === 'tree') {
       bowCtrl.start();
@@ -2049,13 +2043,6 @@ export function renderBlossomTemplate(container, initialData = {}, isMakerReview
       if (!muted && !bgmPlaying) startBgm();
     }
     syncMixUI();
-  });
-
-  qa('.js-dock-dot').forEach((dot) => {
-    dot.addEventListener('click', () => {
-      initAudio(); sfx.tap();
-      enterScene(dot.getAttribute('data-sc'));
-    });
   });
 
   q('.js-mix-open').addEventListener('click', () => { initAudio(); syncMixUI(); q('.js-mix-modal').classList.add('is-open'); });
