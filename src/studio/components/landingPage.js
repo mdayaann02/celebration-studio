@@ -14,6 +14,7 @@ import { openCartDrawer } from '../cartDrawer.js';
 import { renderStudioIcons } from '../icons.js';
 import {
   esc,
+  resolveStorefrontRecipient,
   uniqueTemplates,
   clearPreviewArtifacts,
   renderPolaroidCard,
@@ -59,7 +60,7 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
   let activeFilter = 'all';
   let paymentConfig = null;
   const savedName = studioStore.getState()?.activeData?.recipientName;
-  let heroRecipient = (savedName && savedName !== 'Someone Special') ? savedName : 'Your Beloved';
+  let heroRecipient = resolveStorefrontRecipient(savedName);
   let tagFlipped = false;
 
   function renderFullScreenPreview(tid) {

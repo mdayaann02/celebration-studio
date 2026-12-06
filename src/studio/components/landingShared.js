@@ -18,6 +18,23 @@ export const esc = (value) => String(value ?? '')
   .replace(/"/g, '&quot;')
   .replace(/'/g, '&#39;');
 
+const STOREFRONT_IGNORED_NAMES = new Set([
+  'Someone Special',
+  'You & Your Beloved',
+  'Vihaan & Anaya',
+  'Ananya',
+  'Anaya',
+  'Vihaan'
+]);
+
+export function resolveStorefrontRecipient(savedName) {
+  const clean = typeof savedName === 'string' ? savedName.trim() : '';
+  if (!clean || STOREFRONT_IGNORED_NAMES.has(clean)) {
+    return 'Your Beloved';
+  }
+  return clean;
+}
+
 export function uniqueTemplates() {
   return Array.from(new Map(Object.values(TEMPLATES).map((t) => [t.id, t])).values());
 }

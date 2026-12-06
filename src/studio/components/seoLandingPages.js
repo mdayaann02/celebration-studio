@@ -16,6 +16,7 @@ import { renderStudioIcons } from '../icons.js';
 import { SEO_LANDING_SLUGS, SEO_ROUTES } from '../../../shared/seoRoutes.js';
 import {
   esc,
+  resolveStorefrontRecipient,
   clearPreviewArtifacts,
   renderPolaroidCard,
   mountTemplatePreview,
@@ -28,7 +29,7 @@ export function renderSeoLandingPage(root, route, { onOpenEditor, onNavigate }) 
   clearPreviewArtifacts();
 
   const savedName = studioStore.getState()?.activeData?.recipientName;
-  let recipientName = (savedName && savedName !== 'Someone Special') ? savedName : 'Your Beloved';
+  let recipientName = resolveStorefrontRecipient(savedName);
   let paymentConfig = null;
 
   const templateMap = new Map(Object.values(TEMPLATES).map((t) => [t.id, t]));
