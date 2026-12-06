@@ -14,9 +14,9 @@ import {
 
 function readInitialTheme() {
   try {
-    return localStorage.getItem(STORAGE_KEYS.editorTheme) || 'dark';
+    return localStorage.getItem(STORAGE_KEYS.editorTheme) || 'light';
   } catch {
-    return 'dark';
+    return 'light';
   }
 }
 

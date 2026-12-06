@@ -57,23 +57,23 @@ function navigateTo(path) {
 
 function renderLoadingScreen(root) {
   root.innerHTML = `
-    <div class="site-loading-screen" style="display:flex; flex-direction:column; height:100vh; align-items:center; justify-content:center; color:#fff; background:radial-gradient(circle at 50% 50%, #1c1028 0%, #0c0814 100%); font-family:system-ui, -apple-system, sans-serif; text-align:center; padding:20px;">
-      <div style="font-size:46px; margin-bottom:14px; animation: pulse 1.5s infinite;">🌸</div>
-      <div style="font-size:20px; font-weight:700; margin-bottom:6px; letter-spacing:0.5px; background:linear-gradient(135deg, #ff4d6d, #fbbf24); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">Opening Celebration...</div>
-      <div style="font-size:13px; color:#fda4af;">Preparing your romantic surprise ✨</div>
+    <div class="site-loading-screen" style="display:flex; flex-direction:column; height:100vh; align-items:center; justify-content:center; color:#1c1917; background:radial-gradient(circle at 50% 35%, #fffdf9 0%, #faf7f2 65%, #f4ede3 100%); font-family:'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; text-align:center; padding:20px;">
+      <img src="/images/brand/logo-square.png" alt="Celebration Studio" style="width:68px; height:68px; border-radius:18px; border:1.5px solid #1c1917; margin-bottom:16px; box-shadow:4px 4px 0 #1c1917;" />
+      <div style="font-family:'Fraunces', Georgia, serif; font-size:24px; font-weight:800; margin-bottom:6px; letter-spacing:-0.02em; color:#1c1917;">Opening Celebration...</div>
+      <div style="font-size:13.5px; color:#57534e;">Preparing your personal surprise ✨</div>
     </div>
   `;
 }
 
 function renderNotFoundScreen(root) {
   root.innerHTML = `
-    <div class="site-loading-screen" style="display:flex; flex-direction:column; height:100vh; align-items:center; justify-content:center; color:#fff; background:radial-gradient(circle at 50% 50%, #1c1028 0%, #0c0814 100%); font-family:system-ui, -apple-system, sans-serif; text-align:center; padding:24px;">
+    <div class="site-loading-screen" style="display:flex; flex-direction:column; height:100vh; align-items:center; justify-content:center; color:#1c1917; background:radial-gradient(circle at 50% 35%, #fffdf9 0%, #faf7f2 65%, #f4ede3 100%); font-family:'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; text-align:center; padding:24px;">
       <div style="font-size:52px; margin-bottom:16px;">💌</div>
-      <h2 style="font-size:24px; font-weight:800; margin-bottom:8px; color:#fff;">Celebration Not Found</h2>
-      <p style="font-size:14px; color:#fda4af; max-width:340px; line-height:1.6; margin-bottom:24px;">
+      <h2 style="font-family:'Fraunces', Georgia, serif; font-size:28px; font-weight:800; margin-bottom:8px; color:#1c1917;">Celebration Not Found</h2>
+      <p style="font-size:14px; color:#57534e; max-width:340px; line-height:1.6; margin-bottom:24px;">
         We couldn't load this celebration link. It may have expired or the link may be incomplete.
       </p>
-      <a href="/" style="display:inline-block; padding:12px 24px; border-radius:12px; background:linear-gradient(135deg, #ff4d6d, #fbbf24); color:#fff; font-weight:700; text-decoration:none;">
+      <a href="/" style="display:inline-block; padding:12px 24px; border-radius:999px; border:1.5px solid #1c1917; background:#e4f38a; color:#1c1917; font-weight:800; text-decoration:none; box-shadow:3px 3px 0 #1c1917;">
         Open Celebration Studio ✨
       </a>
     </div>

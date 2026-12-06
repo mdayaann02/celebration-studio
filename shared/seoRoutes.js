@@ -333,10 +333,10 @@ export function buildSsrFallbackHtml(route) {
     : '';
 
   return `
-    <main style="max-width:960px;margin:0 auto;padding:32px 20px;color:#f6f1e6;background:#0e0e0c;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;">
+    <main style="max-width:960px;margin:0 auto;padding:32px 20px;color:#1c1917;background:#faf7f2;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;">
       <header>
-        <p><a href="/" style="color:#d9ff4a;font-weight:700;text-decoration:none;">Celebration Studio</a></p>
-        <nav aria-label="Primary pages">${links.slice(0, 5).map((l) => `<a href="${l.href}" style="color:#f6f1e6;margin-right:16px;">${escapeHtml(l.label)}</a>`).join('')}</nav>
+        <p><a href="/" style="color:#2b6748;font-weight:700;text-decoration:none;">Celebration Studio</a></p>
+        <nav aria-label="Primary pages">${links.slice(0, 5).map((l) => `<a href="${l.href}" style="color:#1c1917;margin-right:16px;">${escapeHtml(l.label)}</a>`).join('')}</nav>
       </header>
       <section>
         <h1>${escapeHtml(route.h1)}</h1>
@@ -344,8 +344,8 @@ export function buildSsrFallbackHtml(route) {
         ${highlightsHtml}
       </section>
       ${faqsHtml}
-      <footer style="margin-top:32px;border-top:1px solid rgba(255,255,255,0.12);padding-top:16px;">
-        <nav aria-label="Footer links">${links.map((l) => `<a href="${l.href}" style="color:#d9ff4a;margin-right:14px;">${escapeHtml(l.label)}</a>`).join('')}</nav>
+      <footer style="margin-top:32px;border-top:1px solid rgba(28,25,23,0.12);padding-top:16px;">
+        <nav aria-label="Footer links">${links.map((l) => `<a href="${l.href}" style="color:#2b6748;margin-right:14px;">${escapeHtml(l.label)}</a>`).join('')}</nav>
       </footer>
     </main>
   `.trim();

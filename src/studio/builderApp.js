@@ -71,8 +71,8 @@ export function renderStudioApp(root, { onNavigate } = {}) {
           <div class="navbar-glass-inner neu-raised-card">
             <div class="navbar-left-group">
               <a href="/" class="studio-brand-link" id="btnBrandHome" title="Back to all themes">
-                <div class="studio-brand-gem neu-convex-gem" style="padding:2px; background:#080807; overflow:hidden;">
-                  <img src="/images/brand/logo-square.png" alt="Celebration Studio" style="width:100%; height:100%; object-fit:cover; transform:scale(1.3);" />
+                <div class="studio-brand-gem neu-convex-gem" style="padding:2px; background:#faf7f2; border:1px solid rgba(28,25,23,0.14); overflow:hidden;">
+                  <img src="/images/brand/logo-square.png" alt="Celebration Studio" style="width:100%; height:100%; object-fit:cover; transform:scale(1.08);" />
                 </div>
                 <div class="studio-brand-meta">
                   <div class="brand-title-row">

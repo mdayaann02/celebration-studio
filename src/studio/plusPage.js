@@ -143,33 +143,33 @@ export async function renderPlusPage(root, { onNavigate = (p) => { window.locati
         <section class="cs-plus-calc">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <div>
-              <h3 style="margin:0; font-family:'Fraunces',Georgia,serif; font-size:21px;">How much will you save?</h3>
-              <p style="margin:4px 0 0; font-size:13px; color:rgba(246,241,230,0.68);">Slide how many birthdays, anniversaries &amp; invites you send per year.</p>
+              <h3 style="margin:0; font-family:'Fraunces',Georgia,serif; font-size:21px; color:#1c1917;">How much will you save?</h3>
+              <p style="margin:4px 0 0; font-size:13px; color:#57534e;">Slide how many birthdays, anniversaries &amp; invites you send per year.</p>
             </div>
-            <div style="font-size:18px; font-weight:800; color:#d9ff4a;"><span id="calcGiftsNum">${giftCount}</span> gifts / year</div>
+            <div style="font-size:18px; font-weight:800; color:#2b6748;"><span id="calcGiftsNum">${giftCount}</span> gifts / year</div>
           </div>
-          <input type="range" id="calcGiftsRange" min="2" max="20" value="${giftCount}" style="width:100%; margin:14px 0 6px; accent-color:#d9ff4a; cursor:pointer;" />
+          <input type="range" id="calcGiftsRange" min="2" max="20" value="${giftCount}" style="width:100%; margin:14px 0 6px; accent-color:#1c1917; cursor:pointer;" />
           <div class="cs-plus-calc-grid" id="calcResults"></div>
         </section>
 
         <!-- How it works -->
         <section>
-          <h3 style="margin:0 0 6px; font-family:'Fraunces',Georgia,serif; font-size:24px;">How Plus works</h3>
+          <h3 style="margin:0 0 6px; font-family:'Fraunces',Georgia,serif; font-size:24px; color:#1c1917;">How Plus works</h3>
           <div class="cs-plus-steps">
             <div class="cs-plus-step">
               <div class="cs-plus-step-num">1</div>
-              <h4 style="margin:0 0 6px; font-size:15.5px;">Pick a plan</h4>
-              <p style="margin:0; font-size:13px; color:rgba(246,241,230,0.72); line-height:1.5;">Buy Plus here or simply tick it inside checkout when publishing any celebration link. On a gift, your 50% discount starts immediately.</p>
+              <h4 style="margin:0 0 6px; font-size:15.5px; color:#1c1917;">Pick a plan</h4>
+              <p style="margin:0; font-size:13px; color:#57534e; line-height:1.5;">Buy Plus here or simply tick it inside checkout when publishing any celebration link. On a gift, your 50% discount starts immediately.</p>
             </div>
             <div class="cs-plus-step">
               <div class="cs-plus-step-num">2</div>
-              <h4 style="margin:0 0 6px; font-size:15.5px;">Linked to Email &amp; WhatsApp</h4>
-              <p style="margin:0; font-size:13px; color:rgba(246,241,230,0.72); line-height:1.5;">Plus lives on your account, Email, or WhatsApp number. Enter either at checkout and your Plus price appears automatically.</p>
+              <h4 style="margin:0 0 6px; font-size:15.5px; color:#1c1917;">Linked to Email &amp; WhatsApp</h4>
+              <p style="margin:0; font-size:13px; color:#57534e; line-height:1.5;">Plus lives on your account, Email, or WhatsApp number. Enter either at checkout and your Plus price appears automatically.</p>
             </div>
             <div class="cs-plus-step">
               <div class="cs-plus-step-num">3</div>
-              <h4 style="margin:0 0 6px; font-size:15.5px;">No auto-renew surprises</h4>
-              <p style="margin:0; font-size:13px; color:rgba(246,241,230,0.72); line-height:1.5;">One payment lasts a full 12 months. Your published celebration links keep working forever, even after Plus expires.</p>
+              <h4 style="margin:0 0 6px; font-size:15.5px; color:#1c1917;">No auto-renew surprises</h4>
+              <p style="margin:0; font-size:13px; color:#57534e; line-height:1.5;">One payment lasts a full 12 months. Your published celebration links keep working forever, even after Plus expires.</p>
             </div>
           </div>
         </section>
@@ -198,9 +198,9 @@ export async function renderPlusPage(root, { onNavigate = (p) => { window.locati
     return `
       <div class="cs-plus-active-card">
         <div>
-          <div style="font-size:11.5px; font-weight:800; letter-spacing:0.08em; color:#d9ff4a; text-transform:uppercase;">✦ ACTIVE MEMBERSHIP PASS</div>
-          <div style="font-family:'Fraunces',Georgia,serif; font-size:20px; font-weight:800; margin:2px 0;">${esc(st.planName)}</div>
-          <div style="font-size:13px; color:rgba(246,241,230,0.82);">
+          <div style="font-size:11.5px; font-weight:800; letter-spacing:0.08em; color:#2b6748; text-transform:uppercase;">✦ ACTIVE MEMBERSHIP PASS</div>
+          <div style="font-family:'Fraunces',Georgia,serif; font-size:20px; font-weight:800; color:#1c1917; margin:2px 0;">${esc(st.planName)}</div>
+          <div style="font-size:13px; color:#57534e;">
             ${st.freePerMonth > 0 ? `<strong>${st.freeRemainingThisMonth}/${st.freePerMonth}</strong> free gifts this month · ` : ''}
             <strong>${st.halfOffRemaining}/${st.totalHalfOff}</strong> half-off credits left · ${st.daysLeft} days remaining
           </div>
@@ -220,19 +220,19 @@ export async function renderPlusPage(root, { onNavigate = (p) => { window.locati
     root.querySelector('#calcGiftsNum').textContent = String(giftCount);
     root.querySelector('#calcResults').innerHTML = `
       <div class="cs-plus-calc-box">
-        <div style="font-size:11px; opacity:0.65; font-weight:700;">WITHOUT PLUS</div>
-        <div style="font-size:24px; font-weight:800; margin:4px 0;">₹${regularCost}</div>
-        <div style="font-size:12px; opacity:0.7;">${giftCount} × ₹${avgGiftPrice} avg gift</div>
+        <div style="font-size:11px; color:#78716c; font-weight:700;">WITHOUT PLUS</div>
+        <div style="font-size:24px; font-weight:800; color:#1c1917; margin:4px 0;">₹${regularCost}</div>
+        <div style="font-size:12px; color:#57534e;">${giftCount} × ₹${avgGiftPrice} avg gift</div>
       </div>
-      <div class="cs-plus-calc-box" style="border-color:rgba(217,255,74,0.35);">
-        <div style="font-size:11px; color:#d9ff4a; font-weight:800;">STUDIO PLUS (₹99)</div>
-        <div style="font-size:24px; font-weight:800; margin:4px 0;">₹${plusCost}</div>
-        <div style="font-size:12px; color:#4ade80; font-weight:700;">You save ₹${Math.max(0, regularCost - plusCost)}</div>
+      <div class="cs-plus-calc-box" style="border-color:#2b6748; background:#f2f8ec;">
+        <div style="font-size:11px; color:#2b6748; font-weight:800;">STUDIO PLUS (₹99)</div>
+        <div style="font-size:24px; font-weight:800; color:#1c1917; margin:4px 0;">₹${plusCost}</div>
+        <div style="font-size:12px; color:#15803d; font-weight:700;">You save ₹${Math.max(0, regularCost - plusCost)}</div>
       </div>
-      <div class="cs-plus-calc-box" style="border-color:rgba(255,196,107,0.4);">
-        <div style="font-size:11px; color:#ffd37d; font-weight:800;">PLUS UNLIMITED (₹999)</div>
-        <div style="font-size:24px; font-weight:800; margin:4px 0;">₹${unlimCost}</div>
-        <div style="font-size:12px; color:#ffd37d; font-weight:700;">${regularCost > 999 ? `You save ₹${regularCost - 999}` : 'Up to 36 free gifts/yr'}</div>
+      <div class="cs-plus-calc-box" style="border-color:#9f2d4f; background:#fdf2f6;">
+        <div style="font-size:11px; color:#9f2d4f; font-weight:800;">PLUS UNLIMITED (₹999)</div>
+        <div style="font-size:24px; font-weight:800; color:#1c1917; margin:4px 0;">₹${unlimCost}</div>
+        <div style="font-size:12px; color:#9f2d4f; font-weight:700;">${regularCost > 999 ? `You save ₹${regularCost - 999}` : 'Up to 36 free gifts/yr'}</div>
       </div>
     `;
   }
@@ -272,7 +272,7 @@ export async function renderPlusPage(root, { onNavigate = (p) => { window.locati
           <strong style="font-family:'Fraunces',Georgia,serif; font-size:20px;">Find Your Plus Pass</strong>
           <button type="button" class="cs-pay-close" id="btnClosePlusLookup">✕</button>
         </div>
-        <p style="font-size:13px; color:rgba(246,241,230,0.72); margin:0 0 14px;">Enter the email or WhatsApp number you used to activate Plus.</p>
+        <p style="font-size:13px; color:#57534e; margin:0 0 14px;">Enter the email or WhatsApp number you used to activate Plus.</p>
         <div class="cs-pay-field">
           <label for="inpPlusLookup">Email or 10-digit WhatsApp Number</label>
           <input type="text" id="inpPlusLookup" class="cs-pay-input" placeholder="e.g. rahul@example.com or 9876543210" value="${esc(getAuthState().user?.email || '')}" />
@@ -318,7 +318,7 @@ export async function renderPlusPage(root, { onNavigate = (p) => { window.locati
           <button type="button" class="cs-pay-close" id="btnClosePlusSheet">✕</button>
         </div>
         <h2 style="margin:0 0 4px; font-family:'Fraunces',Georgia,serif; font-size:23px; font-weight:800;">${esc(plan.name)}</h2>
-        <p style="margin:0 0 14px; font-size:13px; color:rgba(246,241,230,0.72);">12 months · ₹${plan.priceInr} one-time payment · no auto-renew</p>
+        <p style="margin:0 0 14px; font-size:13px; color:#57534e;">12 months · ₹${plan.priceInr} one-time payment · no auto-renew</p>
         <div class="cs-pay-field">
           <label for="plusBuyerName">Your Name</label>
           <input type="text" id="plusBuyerName" class="cs-pay-input" placeholder="e.g. Ayaan" value="${esc(authUser?.name || '')}" />
@@ -331,16 +331,16 @@ export async function renderPlusPage(root, { onNavigate = (p) => { window.locati
           <label for="plusBuyerPhone">WhatsApp Number (used to sign in for Plus)</label>
           <input type="tel" id="plusBuyerPhone" class="cs-pay-input" placeholder="10-digit mobile number" />
         </div>
-        <label style="display:flex; align-items:flex-start; gap:8px; font-size:12.5px; color:rgba(246,241,230,0.8); margin:8px 0 14px; cursor:pointer;">
-          <input type="checkbox" id="plusAgree" checked style="margin-top:2px;" />
+        <label style="display:flex; align-items:flex-start; gap:8px; font-size:12.5px; color:#57534e; margin:8px 0 14px; cursor:pointer;">
+          <input type="checkbox" id="plusAgree" checked style="margin-top:2px; accent-color:#1c1917;" />
           <span>I agree to the Plus personal fair-use rules (12-month pass, no auto-renew, 7-day unused refund guarantee).</span>
         </label>
         <div class="cs-pay-status" id="plusPayStatus"></div>
-        <div id="plusUpiPanel" style="display:none; margin:10px 0; padding:12px; border-radius:12px; border:1px solid rgba(217,255,74,0.35); background:rgba(217,255,74,0.06); text-align:center;">
-          <div style="font-size:12.5px; margin-bottom:8px;">Complete UPI payment in the opened window, then confirm below:</div>
+        <div id="plusUpiPanel" style="display:none; margin:10px 0; padding:12px; border-radius:12px; border:1px solid #2b6748; background:#e9f4e4; text-align:center;">
+          <div style="font-size:12.5px; color:#1c1917; margin-bottom:8px;">Complete UPI payment in the opened window, then confirm below:</div>
           <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
             <a id="lnkPlusUpiPage" href="#" target="_blank" rel="noopener" class="cs-btn-lime-pop" style="text-decoration:none; padding:8px 14px; font-size:12px;">Open UPI Page ↗</a>
-            <button type="button" id="btnPlusUpiCheck" style="padding:8px 14px; font-size:12px; border-radius:999px; border:1px solid rgba(255,255,255,0.28); background:transparent; color:#fff; cursor:pointer;">I've Paid — Activate Plus</button>
+            <button type="button" id="btnPlusUpiCheck" style="padding:8px 14px; font-size:12px; border-radius:999px; border:1px solid #1c1917; background:#ffffff; color:#1c1917; cursor:pointer;">I've Paid — Activate Plus</button>
           </div>
         </div>
         <button type="button" class="cs-btn-lime-pop cs-pay-submit" id="btnPayPlusNow">Pay ₹${plan.priceInr} for 12 months →</button>

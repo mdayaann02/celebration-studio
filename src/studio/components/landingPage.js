@@ -98,7 +98,7 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
           </nav>
 
           <div class="cs-nav-cta-group" style="display:flex; align-items:center; gap:8px;">
-            <a href="/plus" data-spa-nav="/plus" class="cs-nav-cart-btn" aria-label="Celebration Studio Plus" style="text-decoration:none; border-color:rgba(255,196,107,0.4); color:#ffd37d;">
+            <a href="/plus" data-spa-nav="/plus" class="cs-nav-cart-btn" aria-label="Celebration Studio Plus" style="text-decoration:none; background:#fdeef3; border-color:rgba(159,45,79,0.28); color:#9f2d4f;">
               <span>✦ Plus</span>
             </a>
             <button type="button" class="cs-nav-cart-btn" id="btnNavAuth" aria-label="Account or Sign In">

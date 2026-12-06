@@ -1,9 +1,9 @@
-/* Celebration Studio Plus — Nocturne & Champagne/Lime Membership Pass Styles */
+/* Celebration Studio Plus — Minimal Aesthetic Light Oat-Paper & Matcha-Blush Membership Styles */
 
 .cs-plus-page {
   min-height: 100vh;
-  background: radial-gradient(120% 70% at 50% 0%, #241914 0%, #100e0d 45%, #0a0909 100%);
-  color: #f6f1e6;
+  background: radial-gradient(120% 70% at 50% 0%, #fffdf9 0%, #faf7f2 55%, #f4ede3 100%);
+  color: #1c1917;
   font-family: "Outfit", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   padding-bottom: 64px;
 }
@@ -29,13 +29,14 @@
   gap: 8px;
   padding: 9px 16px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #f6f1e6;
+  background: #ffffff;
+  border: 1px solid rgba(28, 25, 23, 0.14);
+  color: #1c1917;
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
+  box-shadow: 0 2px 6px rgba(28, 25, 23, 0.04);
 }
 
 .cs-plus-lookup-btn {
@@ -44,9 +45,9 @@
   gap: 6px;
   padding: 9px 16px;
   border-radius: 999px;
-  background: rgba(217, 255, 74, 0.1);
-  border: 1px solid rgba(217, 255, 74, 0.35);
-  color: #d9ff4a;
+  background: #e9f4e4;
+  border: 1px solid rgba(43, 103, 72, 0.3);
+  color: #2b6748;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
@@ -64,9 +65,9 @@
   gap: 8px;
   padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(255, 196, 107, 0.12);
-  border: 1px solid rgba(255, 196, 107, 0.35);
-  color: #ffd37d;
+  background: #fdeef3;
+  border: 1px solid rgba(184, 59, 94, 0.25);
+  color: #9f2d4f;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -80,12 +81,12 @@
   font-weight: 800;
   line-height: 1.08;
   margin: 0 0 14px;
-  color: #fffaf0;
+  color: #1c1917;
 }
 
 .cs-plus-lead {
   font-size: clamp(15px, 2.2vw, 18px);
-  color: rgba(246, 241, 230, 0.78);
+  color: #57534e;
   line-height: 1.6;
   margin: 0;
 }
@@ -95,13 +96,14 @@
   margin: 0 auto 28px;
   padding: 18px 20px;
   border-radius: 20px;
-  background: linear-gradient(135deg, rgba(217, 255, 74, 0.14), rgba(22, 163, 74, 0.14));
-  border: 1.5px solid rgba(217, 255, 74, 0.45);
+  background: linear-gradient(135deg, #eef7db, #e3f4e6);
+  border: 1.5px solid #1c1917;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
+  box-shadow: 4px 4px 0 rgba(28, 25, 23, 0.1);
 }
 
 .cs-plus-plans-grid {
@@ -121,17 +123,18 @@
   position: relative;
   border-radius: 24px;
   padding: 26px 22px 24px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  background: #ffffff;
+  border: 1.5px solid rgba(28, 25, 23, 0.14);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 12px 32px rgba(28, 25, 23, 0.06);
 }
 
 .cs-plus-card.is-featured {
-  background: linear-gradient(160deg, rgba(255, 196, 107, 0.1) 0%, rgba(42, 24, 34, 0.6) 100%);
-  border-color: rgba(255, 196, 107, 0.5);
+  background: linear-gradient(160deg, #fffdf8 0%, #f9eef2 100%);
+  border-color: #1c1917;
+  box-shadow: 6px 6px 0 rgba(28, 25, 23, 0.12), 0 18px 40px rgba(28, 25, 23, 0.08);
 }
 
 .cs-plus-card-tag {
@@ -144,25 +147,26 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   margin-bottom: 12px;
-  background: rgba(217, 255, 74, 0.16);
-  color: #d9ff4a;
+  background: #e9f4e4;
+  color: #2b6748;
 }
 
 .cs-plus-card.is-featured .cs-plus-card-tag {
-  background: linear-gradient(135deg, #ffcf6b, #ff8a3d);
-  color: #21100a;
+  background: #1c1917;
+  color: #faf7f2;
 }
 
 .cs-plus-card-name {
   font-family: "Fraunces", Georgia, serif;
   font-size: 25px;
   font-weight: 800;
+  color: #1c1917;
   margin: 0 0 6px;
 }
 
 .cs-plus-card-sub {
   font-size: 14px;
-  color: rgba(246, 241, 230, 0.72);
+  color: #57534e;
   margin: 0 0 18px;
 }
 
@@ -174,20 +178,20 @@
   font-size: 40px;
   font-weight: 800;
   line-height: 1;
-  color: #fffaf0;
+  color: #1c1917;
 }
 
 .cs-plus-price-term {
   font-size: 14px;
   font-weight: 600;
-  color: rgba(246, 241, 230, 0.65);
+  color: #78716c;
 }
 
 .cs-plus-price-note {
   font-size: 12.5px;
-  color: #ffd37d;
+  color: #9f2d4f;
   margin-top: 6px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .cs-plus-perks {
@@ -205,7 +209,7 @@
   gap: 10px;
   font-size: 14px;
   line-height: 1.45;
-  color: rgba(246, 241, 230, 0.9);
+  color: #292524;
 }
 
 .cs-plus-perks i,
@@ -214,8 +218,8 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: rgba(34, 197, 94, 0.2);
-  color: #4ade80;
+  background: #dcfce7;
+  color: #15803d;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -228,36 +232,44 @@
   width: 100%;
   min-height: 50px;
   border-radius: 999px;
-  border: 0;
-  background: #d9ff4a;
-  color: #10100d;
+  border: 1.5px solid #1c1917;
+  background: #e4f38a;
+  color: #1c1917;
   font-size: 15.5px;
   font-weight: 800;
   cursor: pointer;
-  transition: transform 0.15s ease;
+  box-shadow: 3px 3px 0 #1c1917;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.cs-plus-cta:active { transform: scale(0.98); }
+.cs-plus-cta:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #1c1917;
+}
+
+.cs-plus-cta:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #1c1917; }
 
 .cs-plus-card.is-featured .cs-plus-cta {
-  background: linear-gradient(135deg, #ffd37d 0%, #ff8a3d 100%);
-  color: #21100a;
+  background: #1c1917;
+  color: #faf7f2;
+  box-shadow: 3px 3px 0 #df6b8f;
 }
 
 .cs-plus-cta-hint {
   text-align: center;
   font-size: 12px;
-  color: rgba(246, 241, 230, 0.56);
-  margin-top: 8px;
+  color: #78716c;
+  margin-top: 10px;
 }
 
 /* Interactive Savings Calculator */
 .cs-plus-calc {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #ffffff;
+  border: 1px solid rgba(28, 25, 23, 0.12);
   border-radius: 22px;
   padding: 24px 22px;
   margin-bottom: 36px;
+  box-shadow: 0 8px 24px rgba(28, 25, 23, 0.04);
 }
 
 .cs-plus-calc-grid {
@@ -276,8 +288,8 @@
 .cs-plus-calc-box {
   padding: 14px;
   border-radius: 16px;
-  background: rgba(0, 0, 0, 0.28);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #faf7f2;
+  border: 1px solid rgba(28, 25, 23, 0.1);
 }
 
 /* How It Works 3 Steps */
@@ -297,16 +309,17 @@
 .cs-plus-step {
   padding: 18px;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: #ffffff;
+  border: 1px solid rgba(28, 25, 23, 0.1);
 }
 
 .cs-plus-step-num {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: rgba(217, 255, 74, 0.16);
-  color: #d9ff4a;
+  background: #e4f38a;
+  border: 1.5px solid #1c1917;
+  color: #1c1917;
   font-weight: 800;
   font-size: 13px;
   display: inline-flex;
@@ -325,8 +338,8 @@
 
 .cs-plus-faq {
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: #ffffff;
+  border: 1px solid rgba(28, 25, 23, 0.1);
   overflow: hidden;
 }
 
@@ -335,7 +348,7 @@
   padding: 16px 18px;
   background: transparent;
   border: 0;
-  color: #f6f1e6;
+  color: #1c1917;
   font-size: 14.5px;
   font-weight: 700;
   text-align: left;
@@ -349,7 +362,7 @@
 .cs-plus-faq-a {
   padding: 0 18px 16px;
   font-size: 13.5px;
-  color: rgba(246, 241, 230, 0.74);
+  color: #57534e;
   line-height: 1.55;
   display: none;
 }
@@ -366,8 +379,8 @@
 .cs-nav-new-pill {
   padding: 2px 6px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #ffcf6b, #ff8a3d);
-  color: #1c0f08;
+  background: #1c1917;
+  color: #e4f38a;
   font-size: 9.5px;
   font-weight: 900;
   letter-spacing: 0.05em;
@@ -378,8 +391,8 @@
   margin: 10px 0 12px;
   padding: 12px 13px;
   border-radius: 14px;
-  border: 1.5px solid rgba(255, 196, 107, 0.36);
-  background: linear-gradient(135deg, rgba(255, 196, 107, 0.1), rgba(255, 138, 61, 0.08));
+  border: 1.5px solid rgba(184, 59, 94, 0.25);
+  background: linear-gradient(135deg, #fff9f2 0%, #fdeef3 100%);
   cursor: pointer;
   display: flex;
   align-items: flex-start;
@@ -388,17 +401,17 @@
 }
 
 .cs-plus-checkout-upsell.is-checked {
-  border-color: #d9ff4a;
-  background: linear-gradient(135deg, rgba(217, 255, 74, 0.12), rgba(255, 196, 107, 0.1));
+  border-color: #1c1917;
+  background: linear-gradient(135deg, #eef7db, #fdeef3);
 }
 
 .cs-plus-active-banner {
   margin: 8px 0 12px;
   padding: 10px 13px;
   border-radius: 12px;
-  border: 1px solid rgba(74, 222, 128, 0.4);
-  background: rgba(34, 197, 94, 0.12);
-  color: #dcfce7;
+  border: 1px solid rgba(21, 128, 61, 0.3);
+  background: #e9f7ed;
+  color: #166534;
   font-size: 12.5px;
   line-height: 1.45;
 }

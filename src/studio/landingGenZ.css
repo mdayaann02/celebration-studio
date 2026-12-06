@@ -1,18 +1,19 @@
-/* src/studio/landingGenZ.css — Celebration Studio Nocturne + Acid-Lime Brand Design System */
+/* src/studio/landingGenZ.css — Celebration Studio Minimal Oat-Paper & Matcha-Blush Editorial System */
 
 :root {
-  --cs-bg: #0e0e0c;
-  --cs-surface: #151512;
-  --cs-surface-2: #1c1c17;
-  --cs-lime: #d9ff4a;
-  --cs-cream: #f6f1e6;
-  --cs-white: #ffffff;
-  --cs-muted: rgba(246, 241, 230, 0.72);
-  --cs-dim: rgba(246, 241, 230, 0.52);
-  --cs-line: rgba(255, 255, 255, 0.1);
-  --cs-pink: #ff2e93;
-  --cs-cyan: #22d3ee;
-  --cs-violet: #a855f7;
+  --cs-bg: #faf7f2;
+  --cs-surface: #ffffff;
+  --cs-surface-2: #f3ede3;
+  --cs-lime: #e4f38a;
+  --cs-accent-ink: #2b6748;
+  --cs-cream: #1c1917;
+  --cs-white: #1c1917;
+  --cs-muted: #57534e;
+  --cs-dim: #78716c;
+  --cs-line: rgba(28, 25, 23, 0.1);
+  --cs-pink: #df6b8f;
+  --cs-cyan: #72c4d4;
+  --cs-violet: #9d85d6;
   --cs-font-serif: 'Fraunces', Georgia, serif;
   --cs-font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
@@ -26,7 +27,7 @@ html {
   min-height: 100vh;
   padding-top: 66px;
   background: var(--cs-bg);
-  color: var(--cs-white);
+  color: #1c1917;
   font-family: var(--cs-font-sans);
   overflow-x: clip;
   scroll-behavior: smooth;
@@ -42,7 +43,7 @@ html {
 .cs-landing a:focus-visible,
 .cs-landing button:focus-visible,
 .cs-landing summary:focus-visible {
-  outline: 2.5px solid var(--cs-lime);
+  outline: 2.5px solid #1c1917;
   outline-offset: 3px;
 }
 
@@ -52,9 +53,9 @@ html {
   pointer-events: none;
   z-index: 0;
   background:
-    radial-gradient(ellipse 65% 45% at 15% 12%, rgba(217, 255, 74, 0.08), transparent 65%),
-    radial-gradient(ellipse 60% 45% at 88% 18%, rgba(255, 46, 147, 0.08), transparent 65%),
-    radial-gradient(ellipse 50% 45% at 50% 75%, rgba(34, 211, 238, 0.05), transparent 70%);
+    radial-gradient(ellipse 65% 45% at 15% 12%, rgba(228, 243, 138, 0.28), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 88% 18%, rgba(249, 216, 226, 0.34), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 50% 75%, rgba(224, 219, 250, 0.24), transparent 70%);
 }
 
 .cs-landing main,
@@ -71,8 +72,8 @@ html {
   left: 0;
   right: 0;
   z-index: 60;
-  border-bottom: 1px solid var(--cs-line);
-  background: rgba(14, 14, 12, 0.9);
+  border-bottom: 1px solid rgba(28, 25, 23, 0.08);
+  background: rgba(250, 247, 242, 0.9);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 }
@@ -90,8 +91,8 @@ html {
 .cs-brand {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  color: var(--cs-white);
+  gap: 11px;
+  color: #1c1917;
   text-decoration: none;
   flex-shrink: 0;
 }
@@ -100,19 +101,20 @@ html {
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: #080807;
+  border: 1px solid rgba(28, 25, 23, 0.14);
+  background: #faf7f2;
   display: grid;
   place-items: center;
   overflow: hidden;
   padding: 2px;
+  box-shadow: 0 2px 8px rgba(28, 25, 23, 0.06);
 }
 
 .cs-brand-icon {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.35);
+  transform: scale(1.08);
 }
 
 .cs-brand-title {
@@ -121,6 +123,7 @@ html {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
+  color: #1c1917;
 }
 
 .cs-nav-links {
@@ -130,16 +133,16 @@ html {
 }
 
 .cs-nav-links a {
-  color: var(--cs-muted);
+  color: #57534e;
   text-decoration: none;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.06em;
   transition: color 0.16s ease;
 }
 
 .cs-nav-links a:hover {
-  color: var(--cs-lime);
+  color: #1c1917;
 }
 
 /* ---------- Buttons ---------- */
@@ -150,34 +153,36 @@ html {
   gap: 8px;
   min-height: 46px;
   padding: 12px 24px;
-  border: 2px solid #0e0e0c;
+  border: 1.5px solid #1c1917;
   border-radius: 999px;
   background: var(--cs-lime);
-  color: #0e0e0c;
+  color: #1c1917;
   font-family: var(--cs-font-sans);
   font-size: 14px;
   font-weight: 800;
   letter-spacing: -0.01em;
   cursor: pointer;
   text-decoration: none;
-  box-shadow: 3px 3px 0 var(--cs-pink);
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
+  box-shadow: 3px 3px 0 #1c1917;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, background-color 0.16s ease;
 }
 
 .cs-btn-lime-pop:hover {
   transform: translate(-1px, -2px);
-  box-shadow: 5px 5px 0 var(--cs-pink);
+  box-shadow: 4px 4px 0 #1c1917;
+  background: #d8eb72;
 }
 
 .cs-btn-lime-pop:active {
   transform: translate(1px, 1px);
-  box-shadow: 2px 2px 0 var(--cs-pink);
+  box-shadow: 1.5px 1.5px 0 #1c1917;
 }
 
 .cs-btn-lime-pop.cs-btn-sm {
   min-height: 38px;
   padding: 8px 18px;
   font-size: 12.5px;
+  box-shadow: 2px 2px 0 #1c1917;
 }
 
 .cs-btn-lime-pop.cs-btn-lg {
@@ -199,10 +204,10 @@ html {
   gap: 8px;
   min-height: 46px;
   padding: 12px 22px;
-  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  border: 1.5px solid rgba(28, 25, 23, 0.18);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--cs-cream);
+  background: #ffffff;
+  color: #1c1917;
   font-family: var(--cs-font-sans);
   font-size: 14px;
   font-weight: 700;
@@ -212,8 +217,8 @@ html {
 }
 
 .cs-btn-dark-outline:hover {
-  border-color: var(--cs-lime);
-  background: rgba(217, 255, 74, 0.08);
+  border-color: #1c1917;
+  background: #f3ede3;
 }
 
 /* ---------- Eyebrow Pill ---------- */
@@ -222,10 +227,10 @@ html {
   align-items: center;
   gap: 7px;
   padding: 6px 14px;
-  border: 1px solid rgba(217, 255, 74, 0.48);
+  border: 1px solid rgba(43, 103, 72, 0.25);
   border-radius: 999px;
-  background: rgba(217, 255, 74, 0.07);
-  color: var(--cs-lime);
+  background: #e9f4e4;
+  color: #2b6748;
   font-size: 10.5px;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -1035,7 +1040,7 @@ html {
   padding: 20px 38px 20px 0;
   font-size: 15.5px;
   font-weight: 700;
-  color: var(--cs-white);
+  color: #1c1917;
   cursor: pointer;
   list-style: none;
 }
@@ -1050,7 +1055,7 @@ html {
   right: 4px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--cs-lime);
+  color: #2b6748;
   font-size: 22px;
   font-weight: 500;
 }
@@ -1061,7 +1066,7 @@ html {
 
 .cs-faq-list details p {
   margin: 0 0 20px;
-  color: var(--cs-muted);
+  color: #57534e;
   font-size: 14px;
   line-height: 1.65;
 }
@@ -1076,10 +1081,10 @@ html {
 .cs-final-box {
   padding: clamp(44px, 7vw, 80px) clamp(20px, 5vw, 56px);
   border-radius: 30px;
-  border: 1px solid var(--cs-line);
-  background: linear-gradient(150deg, #171713 0%, #10100d 100%);
+  border: 1.5px solid rgba(28, 25, 23, 0.14);
+  background: linear-gradient(150deg, #ffffff 0%, #f5efe6 100%);
   text-align: center;
-  box-shadow: 8px 8px 0 var(--cs-cyan);
+  box-shadow: 8px 8px 0 #1c1917;
 }
 
 .cs-final-logo {
@@ -1097,18 +1102,19 @@ html {
   font-size: clamp(2.2rem, 5.5vw, 4rem);
   font-weight: 800;
   line-height: 1.02;
+  color: #1c1917;
 }
 
 .cs-final-sub {
   margin: 0 0 28px;
-  color: var(--cs-muted);
+  color: #57534e;
   font-size: 15px;
 }
 
 /* ---------- Footer ---------- */
 .cs-footer {
-  border-top: 1px solid var(--cs-line);
-  background: #090908;
+  border-top: 1px solid rgba(28, 25, 23, 0.1);
+  background: #f3ede3;
 }
 
 .cs-footer-inner {
@@ -1131,7 +1137,7 @@ html {
 
 .cs-footer-brand p {
   margin: 0;
-  color: var(--cs-dim);
+  color: #78716c;
   font-size: 12.5px;
 }
 
@@ -1145,12 +1151,12 @@ html {
 }
 
 .cs-footer-meta a {
-  color: var(--cs-cream);
+  color: #1c1917;
   text-decoration: none;
 }
 
 .cs-footer-meta a:hover {
-  color: var(--cs-lime);
+  color: #2b6748;
 }
 
 .cs-razorpay-trust {
@@ -1159,8 +1165,9 @@ html {
   gap: 6px;
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(217, 255, 74, 0.25);
-  color: var(--cs-lime);
+  border: 1px solid rgba(43, 103, 72, 0.25);
+  background: #e9f4e4;
+  color: #2b6748;
   font-size: 11.5px;
 }
 
@@ -1176,14 +1183,15 @@ html {
   gap: 5px;
   padding: 6px 11px;
   border-radius: 999px;
-  border: 1px solid var(--cs-line);
-  color: var(--cs-dim) !important;
+  border: 1px solid rgba(28, 25, 23, 0.14);
+  background: #ffffff;
+  color: #57534e !important;
   font-size: 11.5px;
 }
 
 .cs-dev-portal-link:hover {
-  border-color: var(--cs-lime);
-  color: var(--cs-lime) !important;
+  border-color: #1c1917;
+  color: #1c1917 !important;
 }
 
 /* ---------- Full-screen preview ---------- */
@@ -1193,7 +1201,7 @@ body.gz-preview-open {
 
 .gz-preview-shell {
   min-height: 100dvh;
-  background: #0e0e0c;
+  background: #faf7f2;
 }
 
 .gz-preview-mount {
@@ -1212,12 +1220,12 @@ body.gz-preview-open {
   gap: 10px;
   max-width: calc(100vw - 24px);
   padding: 7px;
-  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  border: 1.5px solid #1c1917;
   border-radius: 999px;
-  background: rgba(14, 14, 12, 0.92);
+  background: rgba(250, 247, 242, 0.94);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 12px 34px rgba(28, 25, 23, 0.2);
 }
 
 .gz-preview-back,
@@ -1238,20 +1246,21 @@ body.gz-preview-open {
 
 .gz-preview-back {
   background: transparent;
-  color: #fff;
+  color: #1c1917;
 }
 
 .gz-preview-back:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(28, 25, 23, 0.08);
 }
 
 .gz-preview-customize {
   background: var(--cs-lime);
-  color: #0e0e0c;
+  border: 1.5px solid #1c1917;
+  color: #1c1917;
 }
 
 .gz-preview-customize:hover {
-  background: #e6ff7d;
+  background: #d8eb72;
 }
 
 .gz-preview-back svg,
@@ -1261,13 +1270,13 @@ body.gz-preview-open {
 }
 
 .gz-preview-hint {
-  color: rgba(255, 255, 255, 0.6);
+  color: #57534e;
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
 }
 
-/* ---------- Razorpay Checkout Modal ---------- */
+/* ---------- Razorpay & UPI Checkout Modal ---------- */
 .cs-pay-overlay {
   position: fixed;
   inset: 0;
@@ -1276,20 +1285,22 @@ body.gz-preview-open {
   align-items: center;
   justify-content: center;
   padding: 18px;
-  background: rgba(8, 8, 7, 0.82);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(28, 25, 23, 0.48);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .cs-pay-card {
   width: 100%;
   max-width: 480px;
+  max-height: 92dvh;
+  overflow-y: auto;
   border-radius: 26px;
-  border: 1.5px solid rgba(255, 255, 255, 0.14);
-  background: #141411;
-  color: var(--cs-white);
+  border: 1.5px solid #1c1917;
+  background: #faf7f2;
+  color: #1c1917;
   padding: 24px;
-  box-shadow: 8px 8px 0 var(--cs-lime), 0 28px 60px rgba(0, 0, 0, 0.65);
+  box-shadow: 6px 6px 0 #1c1917, 0 28px 60px rgba(28, 25, 23, 0.22);
   font-family: var(--cs-font-sans);
 }
 
@@ -1308,7 +1319,7 @@ body.gz-preview-open {
 }
 
 .cs-pay-brand img {
-  height: 28px;
+  height: 30px;
   width: auto;
 }
 
@@ -1316,9 +1327,9 @@ body.gz-preview-open {
   width: 36px;
   height: 36px;
   border-radius: 999px;
-  border: 1px solid var(--cs-line);
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--cs-cream);
+  border: 1px solid rgba(28, 25, 23, 0.16);
+  background: #ffffff;
+  color: #1c1917;
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -1327,8 +1338,8 @@ body.gz-preview-open {
 .cs-pay-summary {
   padding: 16px;
   border-radius: 18px;
-  border: 1px solid var(--cs-line);
-  background: #0e0e0c;
+  border: 1px solid rgba(28, 25, 23, 0.1);
+  background: #ffffff;
   margin-bottom: 16px;
 }
 
@@ -1338,17 +1349,17 @@ body.gz-preview-open {
   align-items: center;
   gap: 10px;
   font-size: 13.5px;
-  color: var(--cs-muted);
+  color: #57534e;
   margin-bottom: 8px;
 }
 
 .cs-pay-summary-row:last-child {
   margin-bottom: 0;
   padding-top: 10px;
-  border-top: 1px dashed var(--cs-line);
+  border-top: 1px dashed rgba(28, 25, 23, 0.14);
   font-size: 18px;
   font-weight: 800;
-  color: var(--cs-lime);
+  color: #1c1917;
 }
 
 .cs-pay-field {
@@ -1361,7 +1372,7 @@ body.gz-preview-open {
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--cs-dim);
+  color: #78716c;
   margin-bottom: 6px;
 }
 
@@ -1369,16 +1380,16 @@ body.gz-preview-open {
   width: 100%;
   padding: 11px 14px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: #0b0b09;
-  color: var(--cs-white);
+  border: 1px solid rgba(28, 25, 23, 0.18);
+  background: #ffffff;
+  color: #1c1917;
   font: inherit;
   font-size: 13.5px;
 }
 
 .cs-pay-input:focus {
   outline: none;
-  border-color: var(--cs-lime);
+  border-color: #1c1917;
 }
 
 .cs-coupon-row {
@@ -1389,9 +1400,9 @@ body.gz-preview-open {
 .cs-coupon-btn {
   padding: 0 16px;
   border-radius: 12px;
-  border: 1px solid var(--cs-lime);
-  background: rgba(217, 255, 74, 0.12);
-  color: var(--cs-lime);
+  border: 1.5px solid #1c1917;
+  background: #1c1917;
+  color: #faf7f2;
   font: inherit;
   font-size: 12.5px;
   font-weight: 800;
@@ -1403,11 +1414,12 @@ body.gz-preview-open {
   margin: 10px 0 14px;
   font-size: 12.5px;
   min-height: 18px;
-  color: var(--cs-lime);
+  color: #2b6748;
+  font-weight: 600;
 }
 
 .cs-pay-status.is-error {
-  color: #fb7185;
+  color: #be123c;
 }
 
 .cs-pay-submit {
@@ -1422,7 +1434,28 @@ body.gz-preview-open {
   justify-content: center;
   gap: 6px;
   font-size: 11.5px;
-  color: var(--cs-dim);
+  color: #78716c;
+}
+
+/* ---------- Developer Dashboard (Dark Ops Console Scoped Tokens) ---------- */
+.cs-dev-shell,
+.cs-dev-login-wrap {
+  --cs-bg: #0e0e0c;
+  --cs-surface: #151512;
+  --cs-surface-2: #1c1c17;
+  --cs-lime: #d9ff4a;
+  --cs-cream: #f6f1e6;
+  --cs-white: #ffffff;
+  --cs-muted: rgba(246, 241, 230, 0.72);
+  --cs-dim: rgba(246, 241, 230, 0.52);
+  --cs-line: rgba(255, 255, 255, 0.1);
+}
+
+.cs-dev-shell .cs-pay-brand img,
+.cs-dev-login-card img[src*="logo-wordmark"] {
+  background: #faf7f2;
+  padding: 6px 12px;
+  border-radius: 12px;
 }
 
 /* ---------- Developer Dashboard ---------- */
@@ -1763,25 +1796,26 @@ body.gz-preview-open {
   min-height: 38px;
   padding: 6px 13px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--cs-cream);
+  border: 1px solid rgba(28, 25, 23, 0.14);
+  background: #ffffff;
+  color: #1c1917;
   font: inherit;
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
+  box-shadow: 0 1px 4px rgba(28, 25, 23, 0.04);
   transition: border-color 0.16s ease, background-color 0.16s ease;
 }
 
 .cs-nav-cart-btn:hover {
-  border-color: var(--cs-lime);
-  background: rgba(217, 255, 74, 0.08);
+  border-color: #1c1917;
+  background: #f3ede3;
 }
 
 .cs-nav-cart-btn svg {
   width: 15px;
   height: 15px;
-  color: var(--cs-lime);
+  color: #2b6748;
 }
 
 .cs-cart-badge {
@@ -1791,8 +1825,8 @@ body.gz-preview-open {
   height: 20px;
   padding: 0 5px;
   border-radius: 999px;
-  background: var(--cs-lime);
-  color: #0e0e0c;
+  background: #1c1917;
+  color: #faf7f2;
   font-size: 11px;
   font-weight: 900;
 }
@@ -1815,7 +1849,7 @@ body.gz-preview-open {
 }
 
 .cs-compare-card.is-new {
-  border-color: rgba(217, 255, 74, 0.5);
+  border-color: #1c1917;
   box-shadow: 6px 6px 0 var(--cs-lime);
 }
 
@@ -1823,8 +1857,8 @@ body.gz-preview-open {
   display: inline-block;
   padding: 4px 11px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--cs-muted);
+  background: #f3ede3;
+  color: #57534e;
   font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
@@ -1834,7 +1868,8 @@ body.gz-preview-open {
 
 .cs-compare-tag.is-lime {
   background: var(--cs-lime);
-  color: #0e0e0c;
+  border: 1px solid #1c1917;
+  color: #1c1917;
 }
 
 .cs-compare-card h3 {
@@ -1863,14 +1898,14 @@ body.gz-preview-open {
 .cs-compare-card.is-old li svg {
   width: 15px;
   height: 15px;
-  color: #fb7185;
+  color: #be123c;
   flex-shrink: 0;
 }
 
 .cs-compare-card.is-new li svg {
   width: 15px;
   height: 15px;
-  color: var(--cs-lime);
+  color: #2b6748;
   flex-shrink: 0;
 }
 
@@ -1897,7 +1932,7 @@ body.gz-preview-open {
 
 .cs-occasion-tile:hover {
   transform: translateY(-3px);
-  border-color: var(--cs-lime);
+  border-color: #1c1917;
 }
 
 .cs-occ-top {
@@ -1914,9 +1949,9 @@ body.gz-preview-open {
   border-radius: 12px;
   display: inline-grid;
   place-items: center;
-  background: rgba(217, 255, 74, 0.12);
-  border: 1px solid rgba(217, 255, 74, 0.34);
-  color: var(--cs-lime);
+  background: #e9f4e4;
+  border: 1px solid rgba(43, 103, 72, 0.25);
+  color: #2b6748;
 }
 
 .cs-occ-icon svg {
@@ -1927,8 +1962,8 @@ body.gz-preview-open {
 .cs-occ-tag {
   padding: 3px 8px;
   border-radius: 999px;
-  background: rgba(217, 255, 74, 0.14);
-  color: var(--cs-lime);
+  background: #fdeef3;
+  color: #9f2d4f;
   font-size: 10px;
   font-weight: 800;
 }
@@ -2084,7 +2119,7 @@ body.gz-preview-open {
   z-index: 100020;
   display: flex;
   justify-content: flex-end;
-  background: rgba(6, 6, 5, 0.76);
+  background: rgba(28, 25, 23, 0.45);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
@@ -2093,18 +2128,19 @@ body.gz-preview-open {
   width: 100%;
   max-width: 440px;
   height: 100%;
-  background: #141411;
-  border-left: 1.5px solid rgba(255, 255, 255, 0.14);
-  color: var(--cs-white);
+  background: #faf7f2;
+  border-left: 1.5px solid #1c1917;
+  color: #1c1917;
   display: flex;
   flex-direction: column;
   font-family: var(--cs-font-sans);
-  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.65);
+  box-shadow: -12px 0 40px rgba(28, 25, 23, 0.18);
 }
 
 .cs-drawer-head {
   padding: 18px 20px;
-  border-bottom: 1px solid var(--cs-line);
+  border-bottom: 1px solid rgba(28, 25, 23, 0.1);
+  background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2115,8 +2151,8 @@ body.gz-preview-open {
   width: 38px;
   height: 38px;
   border-radius: 12px;
-  background: rgba(217, 255, 74, 0.14);
-  color: var(--cs-lime);
+  background: #e9f4e4;
+  color: #2b6748;
   display: grid;
   place-items: center;
 }
@@ -2136,15 +2172,15 @@ body.gz-preview-open {
   gap: 12px;
   padding: 14px;
   border-radius: 16px;
-  border: 1px solid var(--cs-line);
-  background: #0e0e0c;
+  border: 1px solid rgba(28, 25, 23, 0.1);
+  background: #ffffff;
 }
 
 .cs-cart-item-icon {
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
+  background: #f3ede3;
   display: grid;
   place-items: center;
   font-size: 20px;
@@ -2159,12 +2195,13 @@ body.gz-preview-open {
 .cs-cart-item-title {
   font-weight: 800;
   font-size: 14px;
+  color: #1c1917;
   margin-bottom: 2px;
 }
 
 .cs-cart-item-meta {
   font-size: 12px;
-  color: var(--cs-muted);
+  color: #57534e;
   margin-bottom: 4px;
 }
 
@@ -2176,12 +2213,12 @@ body.gz-preview-open {
 }
 
 .cs-cart-item-price strong {
-  color: var(--cs-lime);
+  color: #1c1917;
   font-size: 14.5px;
 }
 
 .cs-cart-item-price s {
-  color: var(--cs-dim);
+  color: #78716c;
   font-size: 12px;
 }
 
@@ -2190,8 +2227,8 @@ body.gz-preview-open {
   font-weight: 800;
   padding: 2px 6px;
   border-radius: 999px;
-  background: rgba(255, 46, 147, 0.16);
-  color: #ff6ab0;
+  background: #fdeef3;
+  color: #9f2d4f;
 }
 
 .cs-cart-item-acts {
@@ -2202,8 +2239,8 @@ body.gz-preview-open {
 
 .cs-drawer-foot {
   padding: 16px 20px 22px;
-  border-top: 1px solid var(--cs-line);
-  background: #10100e;
+  border-top: 1px solid rgba(28, 25, 23, 0.1);
+  background: #f3ede3;
 }
 
 /* ---------- Studio Editor Price & Cart Controls ---------- */
@@ -2213,35 +2250,35 @@ body.gz-preview-open {
   gap: 6px;
   padding: 5px 11px;
   border-radius: 999px;
-  border: 1px solid rgba(217, 255, 74, 0.45);
-  background: rgba(217, 255, 74, 0.12);
-  color: #d9ff4a;
+  border: 1px solid rgba(43, 103, 72, 0.35);
+  background: #e9f4e4;
+  color: #2b6748;
   font-size: 12px;
   font-weight: 800;
   white-space: nowrap;
 }
 
 .cs-editor-price-pill s {
-  opacity: 0.55;
+  opacity: 0.6;
   font-size: 11px;
   font-weight: 600;
 }
 
 .cs-editor-price-pill.is-free {
-  border-color: rgba(74, 222, 128, 0.45);
-  background: rgba(74, 222, 128, 0.12);
-  color: #4ade80;
+  border-color: rgba(21, 128, 61, 0.35);
+  background: #dcfce7;
+  color: #15803d;
 }
 
 .btn-nav-add-cart {
-  border: 1.5px solid #d9ff4a !important;
-  background: rgba(217, 255, 74, 0.12) !important;
-  color: #d9ff4a !important;
+  border: 1.5px solid #1c1917 !important;
+  background: var(--cs-lime) !important;
+  color: #1c1917 !important;
 }
 
 .btn-nav-add-cart:hover {
-  background: #d9ff4a !important;
-  color: #0e0e0c !important;
+  background: #d8eb72 !important;
+  color: #1c1917 !important;
 }
 
 /* ---------- Responsive ---------- */
@@ -2397,8 +2434,8 @@ body.gz-preview-open {
 
 /* ---------- Top Launch Offer Strip & Promo Conversion ---------- */
 .cs-promo-strip {
-  background: linear-gradient(90deg, rgba(217, 255, 74, 0.14) 0%, rgba(255, 46, 147, 0.12) 100%);
-  border-bottom: 1px solid rgba(217, 255, 74, 0.28);
+  background: linear-gradient(90deg, rgba(228, 243, 138, 0.42) 0%, rgba(249, 216, 226, 0.42) 100%);
+  border-bottom: 1px solid rgba(28, 25, 23, 0.08);
   padding: 10px clamp(14px, 4vw, 40px);
 }
 
@@ -2419,8 +2456,8 @@ body.gz-preview-open {
   gap: 5px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: var(--cs-lime);
-  color: #0e0e0c;
+  background: #1c1917;
+  color: var(--cs-lime);
   font-size: 11px;
   font-weight: 900;
   letter-spacing: 0.06em;
@@ -2432,12 +2469,12 @@ body.gz-preview-open {
 }
 
 .cs-promo-copy {
-  color: var(--cs-cream);
+  color: #1c1917;
   font-weight: 600;
 }
 
 .cs-promo-copy strong {
-  color: var(--cs-lime);
+  color: #2b6748;
 }
 
 .cs-promo-code-btn {
@@ -2446,9 +2483,9 @@ body.gz-preview-open {
   gap: 7px;
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1.5px dashed rgba(217, 255, 74, 0.72);
-  background: rgba(14, 14, 12, 0.72);
-  color: var(--cs-lime);
+  border: 1.5px dashed #1c1917;
+  background: #ffffff;
+  color: #1c1917;
   font: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -2459,8 +2496,8 @@ body.gz-preview-open {
 
 .cs-promo-code-btn:hover,
 .cs-promo-code-btn.is-copied {
-  background: var(--cs-lime);
-  color: #0e0e0c;
+  background: #1c1917;
+  color: var(--cs-lime);
   border-style: solid;
 }
 
@@ -2472,16 +2509,16 @@ body.gz-preview-open {
 .cs-tpl-with-code {
   font-size: 11px;
   font-weight: 800;
-  color: #4ade80;
-  background: rgba(74, 222, 128, 0.12);
-  border: 1px solid rgba(74, 222, 128, 0.3);
+  color: #15803d;
+  background: #dcfce7;
+  border: 1px solid rgba(21, 128, 61, 0.3);
   border-radius: 999px;
   padding: 2px 8px;
 }
 
 .cs-tpl-off.is-free-tag {
-  background: rgba(74, 222, 128, 0.16);
-  color: #4ade80;
+  background: #dcfce7;
+  color: #15803d;
 }
 
 /* ---------- What Unlocks Value Grid ---------- */
@@ -2494,8 +2531,8 @@ body.gz-preview-open {
 .cs-unlock-card {
   padding: 22px 18px;
   border-radius: 20px;
-  border: 1px solid var(--cs-line);
-  background: var(--cs-surface);
+  border: 1px solid rgba(28, 25, 23, 0.1);
+  background: #ffffff;
 }
 
 .cs-unlock-icon {
@@ -2504,9 +2541,9 @@ body.gz-preview-open {
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: rgba(217, 255, 74, 0.12);
-  border: 1px solid rgba(217, 255, 74, 0.35);
-  color: var(--cs-lime);
+  background: #e9f4e4;
+  border: 1px solid rgba(43, 103, 72, 0.25);
+  color: #2b6748;
   margin-bottom: 14px;
 }
 
@@ -2514,11 +2551,12 @@ body.gz-preview-open {
   margin: 0 0 8px;
   font-size: 16.5px;
   font-weight: 800;
+  color: #1c1917;
 }
 
 .cs-unlock-card p {
   margin: 0;
-  color: var(--cs-muted);
+  color: #57534e;
   font-size: 13px;
   line-height: 1.55;
 }
@@ -2536,27 +2574,27 @@ body.gz-preview-open {
   gap: 12px;
   padding: 22px;
   border-radius: 20px;
-  border: 1px solid var(--cs-line);
-  background: var(--cs-surface);
+  border: 1px solid rgba(28, 25, 23, 0.1);
+  background: #ffffff;
 }
 
 .cs-review-stars {
   display: flex;
   gap: 4px;
-  color: #fbbf24;
+  color: #d97706;
 }
 
 .cs-review-stars svg {
   width: 15px;
   height: 15px;
-  fill: #fbbf24;
+  fill: #f59e0b;
 }
 
 .cs-review-quote {
   margin: 0;
   font-size: 14.5px;
   line-height: 1.6;
-  color: var(--cs-cream);
+  color: #1c1917;
 }
 
 .cs-review-foot {
@@ -2567,15 +2605,15 @@ body.gz-preview-open {
   justify-content: space-between;
   gap: 8px;
   padding-top: 10px;
-  border-top: 1px solid var(--cs-line);
+  border-top: 1px solid rgba(28, 25, 23, 0.08);
   font-size: 12px;
-  color: var(--cs-dim);
+  color: #78716c;
 }
 
 .cs-review-try {
-  border: 1px solid rgba(217, 255, 74, 0.45);
-  background: rgba(217, 255, 74, 0.1);
-  color: var(--cs-lime);
+  border: 1px solid #1c1917;
+  background: var(--cs-lime);
+  color: #1c1917;
   border-radius: 999px;
   padding: 6px 12px;
   font: inherit;
@@ -2585,18 +2623,18 @@ body.gz-preview-open {
 }
 
 .cs-review-try:hover {
-  background: var(--cs-lime);
-  color: #0e0e0c;
+  background: #1c1917;
+  color: #faf7f2;
 }
 
 /* ---------- Cart Upsell & Promo Quick Chips ---------- */
 .cs-bundle-progress {
   padding: 12px 14px;
   border-radius: 14px;
-  background: rgba(217, 255, 74, 0.08);
-  border: 1px dashed rgba(217, 255, 74, 0.45);
+  background: #eef7db;
+  border: 1px dashed #2b6748;
   font-size: 12.5px;
-  color: var(--cs-cream);
+  color: #1c1917;
 }
 
 .cs-upsell-strip {
@@ -2613,8 +2651,8 @@ body.gz-preview-open {
   gap: 10px;
   padding: 10px 12px;
   border-radius: 14px;
-  border: 1px solid var(--cs-line);
-  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(28, 25, 23, 0.1);
+  background: #ffffff;
 }
 
 .cs-promo-chip-btn {
@@ -2624,9 +2662,9 @@ body.gz-preview-open {
   margin-top: 6px;
   padding: 6px 11px;
   border-radius: 999px;
-  border: 1px dashed rgba(217, 255, 74, 0.6);
-  background: rgba(217, 255, 74, 0.1);
-  color: var(--cs-lime);
+  border: 1px dashed #2b6748;
+  background: #e9f4e4;
+  color: #2b6748;
   font: inherit;
   font-size: 11.5px;
   font-weight: 800;
@@ -2665,8 +2703,8 @@ body.gz-preview-open {
     justify-content: space-between;
     gap: 10px;
     padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
-    background: rgba(14, 14, 12, 0.94);
-    border-top: 1px solid rgba(217, 255, 74, 0.3);
+    background: rgba(250, 247, 242, 0.94);
+    border-top: 1px solid rgba(28, 25, 23, 0.1);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
   }
@@ -2680,9 +2718,9 @@ body.gz-preview-open {
     gap: 6px;
     padding: 8px 12px;
     border-radius: 999px;
-    border: 1.5px dashed rgba(217, 255, 74, 0.65);
-    background: rgba(217, 255, 74, 0.1);
-    color: var(--cs-lime);
+    border: 1.5px dashed rgba(184, 59, 94, 0.45);
+    background: #fdeef3;
+    color: #9f2d4f;
     font: inherit;
     font-size: 12px;
     font-weight: 800;

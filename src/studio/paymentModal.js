@@ -104,10 +104,10 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
         </button>
       </div>
 
-      <h2 id="csPayTitle" style="margin:0 0 6px; font-family:'Fraunces',Georgia,serif; font-size:24px; font-weight:800;">
+      <h2 id="csPayTitle" style="margin:0 0 6px; font-family:'Fraunces',Georgia,serif; font-size:24px; font-weight:800; color:#1c1917;">
         Unlock &amp; Publish Link
       </h2>
-      <p style="margin:0 0 16px; font-size:13px; color:rgba(246,241,230,0.72); line-height:1.5;">
+      <p style="margin:0 0 16px; font-size:13px; color:#57534e; line-height:1.5;">
         Get your permanent WhatsApp-ready link for <strong>${esc(recipientName)}</strong> (${esc(tmpl.name)}).
       </p>
 
@@ -116,11 +116,11 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
           <span>${esc(tmpl.icon || '✦')} ${esc(tmpl.name)}</span>
           <span id="payBaseAmt">₹${basePrice}</span>
         </div>
-        <div class="cs-pay-summary-row" id="payPlusFeeRow" style="display:none; color:#ffd37d;">
+        <div class="cs-pay-summary-row" id="payPlusFeeRow" style="display:none; color:#9f2d4f; font-weight:700;">
           <span>✨ Celebration Plus (12 months)</span>
           <span id="payPlusFeeAmt">+₹99</span>
         </div>
-        <div class="cs-pay-summary-row" id="payDiscountRow" style="display:none; color:#4ade80;">
+        <div class="cs-pay-summary-row" id="payDiscountRow" style="display:none; color:#15803d; font-weight:700;">
           <span id="payCouponLabel">Promo Discount</span>
           <span id="payDiscountAmt">-₹0</span>
         </div>
@@ -132,12 +132,12 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
 
       <div id="csPlusActiveWrap"></div>
       <label class="cs-plus-checkout-upsell" id="csPlusUpsellLabel">
-        <input type="checkbox" id="chkAddStudioPlus" style="margin-top:3px; accent-color:#d9ff4a;" />
+        <input type="checkbox" id="chkAddStudioPlus" style="margin-top:3px; accent-color:#1c1917;" />
         <div style="flex:1; min-width:0;">
-          <div style="font-size:13px; font-weight:800; color:#fffaf0;">
-            Add Celebration Plus <span style="color:#ffd37d;">· ₹99 / 12 months</span>
+          <div style="font-size:13px; font-weight:800; color:#1c1917;">
+            Add Celebration Plus <span style="color:#9f2d4f;">· ₹99 / 12 months</span>
           </div>
-          <div style="font-size:11.5px; color:rgba(246,241,230,0.75); line-height:1.4; margin-top:2px;">
+          <div style="font-size:11.5px; color:#57534e; line-height:1.4; margin-top:2px;">
             Save <strong>₹${instantPlusDisc} (50% off)</strong> on this gift right away + up to 11 more gifts all year. One payment, no auto-renew.
           </div>
         </div>
@@ -168,7 +168,7 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
         </div>
       </div>
 
-      <div style="display:flex; flex-wrap:wrap; gap:6px 12px; margin:2px 0 10px; font-size:11.5px; color:rgba(246,241,230,0.78);">
+      <div style="display:flex; flex-wrap:wrap; gap:6px 12px; margin:2px 0 10px; font-size:11.5px; color:#57534e;">
         <span>✓ Ad-free permanent link</span>
         <span>✓ Countdown &amp; secret PIN</span>
         <span>✓ Unlimited edits</span>
@@ -182,12 +182,12 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
             : '🔒 UPI, Cards, Netbanking &amp; Wallets supported.'}
       </div>
 
-      <div id="upiGatewayPanel" style="display:none; margin:10px 0; padding:12px; border-radius:12px; border:1px solid rgba(217,255,74,0.35); background:rgba(217,255,74,0.06); text-align:center;">
-        <div style="font-size:12.5px; color:#f6f1e6; margin-bottom:10px;">Complete your UPI payment in the opened tab, or tap below:</div>
+      <div id="upiGatewayPanel" style="display:none; margin:10px 0; padding:12px; border-radius:12px; border:1px solid #2b6748; background:#e9f4e4; text-align:center;">
+        <div style="font-size:12.5px; color:#1c1917; margin-bottom:10px;">Complete your UPI payment in the opened tab, or tap below:</div>
         <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
           <a id="lnkUpiPayPage" href="#" target="_blank" rel="noopener" class="cs-btn-lime-pop" style="text-decoration:none; padding:9px 14px; font-size:12px;">Open UPI Payment Page ↗</a>
-          <a id="lnkUpiIntent" href="#" style="display:none; text-decoration:none; padding:9px 14px; font-size:12px; border-radius:999px; border:1px solid rgba(255,255,255,0.28); color:#fff;">Pay via UPI App</a>
-          <button type="button" id="btnUpiCheckNow" style="padding:9px 14px; font-size:12px; border-radius:999px; border:1px solid rgba(255,255,255,0.28); background:transparent; color:#fff; cursor:pointer;">I've Paid — Check</button>
+          <a id="lnkUpiIntent" href="#" style="display:none; text-decoration:none; padding:9px 14px; font-size:12px; border-radius:999px; border:1px solid #1c1917; color:#1c1917;">Pay via UPI App</a>
+          <button type="button" id="btnUpiCheckNow" style="padding:9px 14px; font-size:12px; border-radius:999px; border:1px solid #1c1917; background:#ffffff; color:#1c1917; cursor:pointer;">I've Paid — Check</button>
         </div>
       </div>
 
@@ -197,7 +197,7 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
       </button>
 
       <div class="cs-pay-foot">
-        <i data-lucide="shield-check" style="width:14px; height:14px; color:#d9ff4a;"></i>
+        <i data-lucide="shield-check" style="width:14px; height:14px; color:#2b6748;"></i>
         <span>${initialCfg?.effectiveMode === 'upi_gateway' ? 'Direct Merchant UPI · HMAC Verified' : '256-bit HMAC Verified · Powered by Razorpay'}</span>
       </div>
     </div>

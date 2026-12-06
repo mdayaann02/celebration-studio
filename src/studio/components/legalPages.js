@@ -55,8 +55,8 @@ const LEGAL_SECTIONS = {
       <p>Need help with an order, custom domain link, or refund request? Reach the <strong>Celebration Studio</strong> support desk directly:</p>
       <ul>
         <li><strong>Business Name:</strong> Celebration Studio</li>
-        <li><strong>Support Email:</strong> <a href="mailto:mdayaann02@gmail.com" style="color:#d9ff4a;">mdayaann02@gmail.com</a></li>
-        <li><strong>Website:</strong> <a href="https://celebration-studio.pages.dev" style="color:#d9ff4a;">https://celebration-studio.pages.dev</a></li>
+        <li><strong>Support Email:</strong> <a href="mailto:mdayaann02@gmail.com" style="color:#2b6748; font-weight:600;">mdayaann02@gmail.com</a></li>
+        <li><strong>Website:</strong> <a href="https://celebration-studio.pages.dev" style="color:#2b6748; font-weight:600;">https://celebration-studio.pages.dev</a></li>
         <li><strong>Operating Hours:</strong> Mon–Sun, 10:00 AM – 8:00 PM IST</li>
       </ul>
     `
@@ -66,22 +66,22 @@ const LEGAL_SECTIONS = {
 export function renderLegalPage(root, kind = 'terms', onBack = () => { window.location.href = '/'; }) {
   const sec = LEGAL_SECTIONS[kind] || LEGAL_SECTIONS.terms;
   root.innerHTML = `
-    <div style="min-height:100vh; background:#0d0d0b; color:#f6f1e6; font-family:'Plus Jakarta Sans',system-ui,sans-serif; padding:32px 20px 64px;">
+    <div style="min-height:100vh; background:#faf7f2; color:#1c1917; font-family:'Plus Jakarta Sans',system-ui,sans-serif; padding:32px 20px 64px;">
       <div style="max-width:740px; margin:0 auto;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:28px; flex-wrap:wrap;">
-          <a href="/" id="legalBackBtn" style="display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border-radius:999px; background:rgba(255,255,255,0.08); color:#f6f1e6; text-decoration:none; font-weight:700; font-size:13.5px; border:1px solid rgba(255,255,255,0.14);">← Back to Celebration Studio</a>
+          <a href="/" id="legalBackBtn" style="display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border-radius:999px; background:#ffffff; color:#1c1917; text-decoration:none; font-weight:700; font-size:13.5px; border:1px solid rgba(28,25,23,0.14); box-shadow:0 2px 8px rgba(28,25,23,0.04);">← Back to Celebration Studio</a>
           <nav style="display:flex; gap:14px; flex-wrap:wrap; font-size:13px;">
-            <a href="/terms" style="color:${kind === 'terms' ? '#d9ff4a' : 'rgba(246,241,230,0.72)'}; text-decoration:none; font-weight:600;">Terms</a>
-            <a href="/privacy" style="color:${kind === 'privacy' ? '#d9ff4a' : 'rgba(246,241,230,0.72)'}; text-decoration:none; font-weight:600;">Privacy</a>
-            <a href="/refunds" style="color:${kind === 'refunds' ? '#d9ff4a' : 'rgba(246,241,230,0.72)'}; text-decoration:none; font-weight:600;">Refunds</a>
-            <a href="/contact" style="color:${kind === 'contact' ? '#d9ff4a' : 'rgba(246,241,230,0.72)'}; text-decoration:none; font-weight:600;">Contact</a>
+            <a href="/terms" style="color:${kind === 'terms' ? '#1c1917' : '#78716c'}; text-decoration:${kind === 'terms' ? 'underline' : 'none'}; font-weight:${kind === 'terms' ? '800' : '600'};">Terms</a>
+            <a href="/privacy" style="color:${kind === 'privacy' ? '#1c1917' : '#78716c'}; text-decoration:${kind === 'privacy' ? 'underline' : 'none'}; font-weight:${kind === 'privacy' ? '800' : '600'};">Privacy</a>
+            <a href="/refunds" style="color:${kind === 'refunds' ? '#1c1917' : '#78716c'}; text-decoration:${kind === 'refunds' ? 'underline' : 'none'}; font-weight:${kind === 'refunds' ? '800' : '600'};">Refunds</a>
+            <a href="/contact" style="color:${kind === 'contact' ? '#1c1917' : '#78716c'}; text-decoration:${kind === 'contact' ? 'underline' : 'none'}; font-weight:${kind === 'contact' ? '800' : '600'};">Contact</a>
           </nav>
         </div>
 
-        <article style="background:#161613; border:1px solid rgba(255,255,255,0.12); border-radius:24px; padding:28px 26px; line-height:1.7; font-size:15px; color:rgba(246,241,230,0.88);">
-          <div style="font-size:12px; color:#d9ff4a; text-transform:uppercase; letter-spacing:0.08em; font-weight:800; margin-bottom:6px;">Celebration Studio · Legal</div>
-          <h1 style="margin:0 0 6px; font-family:'Fraunces',Georgia,serif; font-size:32px; color:#ffffff;">${sec.title}</h1>
-          <p style="margin:0 0 22px; font-size:12.5px; color:rgba(246,241,230,0.55);">Last updated: ${sec.updated}</p>
+        <article style="background:#ffffff; border:1px solid rgba(28,25,23,0.12); border-radius:24px; padding:28px 26px; line-height:1.7; font-size:15px; color:#292524; box-shadow:0 12px 32px rgba(28,25,23,0.05);">
+          <div style="font-size:12px; color:#2b6748; text-transform:uppercase; letter-spacing:0.08em; font-weight:800; margin-bottom:6px;">Celebration Studio · Legal</div>
+          <h1 style="margin:0 0 6px; font-family:'Fraunces',Georgia,serif; font-size:32px; color:#1c1917;">${sec.title}</h1>
+          <p style="margin:0 0 22px; font-size:12.5px; color:#78716c;">Last updated: ${sec.updated}</p>
           ${sec.html}
         </article>
       </div>

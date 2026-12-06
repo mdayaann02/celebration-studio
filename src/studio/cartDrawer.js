@@ -95,8 +95,8 @@ export async function openCartDrawer(options = {}) {
             <div style="display:flex; align-items:center; gap:10px;">
               <img src="/images/brand/logo-square.png" alt="Celebration Studio" style="width:30px; height:30px; border-radius:8px;" />
               <div>
-                <h2 style="margin:0; font-family:'Fraunces',Georgia,serif; font-size:20px;">Unlocked &amp; Live!</h2>
-                <span style="font-size:11.5px; color:#d9ff4a; font-weight:700;">Ready to share on WhatsApp</span>
+                <h2 style="margin:0; font-family:'Fraunces',Georgia,serif; font-size:20px; color:#1c1917;">Unlocked &amp; Live!</h2>
+                <span style="font-size:11.5px; color:#2b6748; font-weight:700;">Ready to share on WhatsApp</span>
               </div>
             </div>
             <button type="button" class="cs-pay-close" id="btnCloseCartDrawer" aria-label="Close"><i data-lucide="x"></i></button>
@@ -174,8 +174,8 @@ export async function openCartDrawer(options = {}) {
           ${items.length === 0 ? `
             <div style="text-align:center; padding:44px 18px;">
               <div style="font-size:38px; margin-bottom:10px;">🎁</div>
-              <h3 style="margin:0 0 8px; font-size:18px;">Your celebration cart is empty</h3>
-              <p style="margin:0 0 20px; font-size:13px; color:rgba(246,241,230,0.65); line-height:1.5;">
+              <h3 style="margin:0 0 8px; font-size:18px; color:#1c1917;">Your celebration cart is empty</h3>
+              <p style="margin:0 0 20px; font-size:13px; color:#57534e; line-height:1.5;">
                 Customize a theme in the editor or click <strong>Add to Cart</strong> on any celebration card.
               </p>
               <button type="button" class="cs-btn-lime-pop cs-btn-sm" id="btnCartBrowse">Browse Themes</button>
@@ -184,18 +184,18 @@ export async function openCartDrawer(options = {}) {
             const p = getTemplatePricingDisplay(item.templateId, paymentConfig);
             return `
               <div class="cs-cart-item" data-cid="${esc(item.cartItemId)}">
-                <div class="cs-cart-item-icon" style="overflow:hidden; padding:0; border:1px solid rgba(255,255,255,0.14);">
+                <div class="cs-cart-item-icon" style="overflow:hidden; padding:0; border:1px solid rgba(28,25,23,0.12);">
                   <img src="/images/previews/${esc(item.templateId)}.webp" alt="${esc(item.templateName)}" style="width:100%; height:100%; object-fit:cover; display:block;" />
                 </div>
                 <div class="cs-cart-item-info">
                   <div class="cs-cart-item-title">${esc(item.templateName)}</div>
                   <div class="cs-cart-item-meta">
                     For: <strong>${esc(item.recipientName)}</strong>
-                    ${item.customized ? ' · <span style="color:#d9ff4a;">Customized</span>' : ''}
+                    ${item.customized ? ' · <span style="color:#2b6748; font-weight:700;">Customized</span>' : ''}
                   </div>
                   <div class="cs-cart-item-price">
                     ${p.isFree
-                      ? '<span style="color:#d9ff4a; font-weight:800;">FREE</span>'
+                      ? '<span style="color:#15803d; font-weight:800;">FREE</span>'
                       : `<strong>₹${p.salePrice}</strong> <s>₹${p.mrp}</s> <span class="cs-cart-off">${p.offPercent}% OFF</span>`}
                   </div>
                 </div>
@@ -221,11 +221,11 @@ export async function openCartDrawer(options = {}) {
                       <div style="display:flex; align-items:center; gap:10px; min-width:0;">
                         <img src="/images/previews/${esc(tmpl.id)}.webp" alt="" style="width:36px; height:36px; border-radius:8px; object-fit:cover; flex-shrink:0;" />
                         <div style="min-width:0;">
-                          <div style="font-size:12.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(tmpl.name)}</div>
-                          <div style="font-size:11px; color:rgba(246,241,230,0.68);">${upPrice.isFree ? 'Free' : `₹${upPrice.salePrice} (₹${upPrice.mrp} MRP)`}</div>
+                          <div style="font-size:12.5px; font-weight:800; color:#1c1917; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(tmpl.name)}</div>
+                          <div style="font-size:11px; color:#57534e;">${upPrice.isFree ? 'Free' : `₹${upPrice.salePrice} (₹${upPrice.mrp} MRP)`}</div>
                         </div>
                       </div>
-                      <button type="button" class="cs-dev-mini-btn" data-upsell-tid="${esc(tmpl.id)}" style="background:#d9ff4a; color:#0e0e0c; border-color:#d9ff4a; font-weight:900; white-space:nowrap;">
+                      <button type="button" class="cs-dev-mini-btn" data-upsell-tid="${esc(tmpl.id)}" style="background:#e4f38a; color:#1c1917; border-color:#1c1917; font-weight:900; white-space:nowrap;">
                         + Add
                       </button>
                     </div>
@@ -259,13 +259,13 @@ export async function openCartDrawer(options = {}) {
                 <span>₹${baseTotal}</span>
               </div>
               ${bundleDisc > 0 ? `
-                <div class="cs-pay-summary-row" style="color:#4ade80;">
+                <div class="cs-pay-summary-row" style="color:#15803d; font-weight:700;">
                   <span>Bundle Discount (${bundlePct}% OFF)</span>
                   <span>-₹${bundleDisc}</span>
                 </div>
               ` : ''}
               ${couponDisc > 0 ? `
-                <div class="cs-pay-summary-row" style="color:#4ade80;">
+                <div class="cs-pay-summary-row" style="color:#15803d; font-weight:700;">
                   <span>Coupon (${esc(quote?.appliedCoupon?.code || '')})</span>
                   <span>-₹${couponDisc}</span>
                 </div>
@@ -426,7 +426,7 @@ export async function openCartDrawer(options = {}) {
           description: `${items.length} Celebration Website${items.length > 1 ? 's' : ''}`,
           image: `${window.location.origin}/images/brand/logo-square.png`,
           order_id: orderRes.order.id,
-          theme: { color: '#d9ff4a' },
+          theme: { color: '#1c1917' },
           handler: async (resp) => {
             try {
               const verified = await verifyPaymentOrder({
