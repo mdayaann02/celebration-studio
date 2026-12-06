@@ -37,6 +37,11 @@ adminRouter.get('/api/admin/dashboard', requireAdminAuth, (_req, res) => {
   });
 });
 
+adminRouter.get('/api/admin/analytics/probe', requireAdminAuth, asyncHandler(async (_req, res) => {
+  const probe = await paymentService.probeGatewaysHealth();
+  return res.json({ success: true, ...probe });
+}));
+
 adminRouter.put('/api/admin/config', requireAdminAuth, asyncHandler(async (req, res) => {
   const state = await paymentService.updateConfig(req.body || {});
   return res.json({ success: true, ...state });

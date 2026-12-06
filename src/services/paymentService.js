@@ -319,6 +319,8 @@ export async function adminLogin(passcode) {
 
 export const fetchAdminDashboard = () => adminFetch('/api/admin/dashboard');
 
+export const probeAdminGateways = () => adminFetch('/api/admin/analytics/probe');
+
 export const updateAdminConfig = (patch) =>
   adminFetch('/api/admin/config', { method: 'PUT', body: JSON.stringify(patch) });
 

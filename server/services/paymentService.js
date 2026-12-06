@@ -13,6 +13,20 @@ import { SERVER_ENV } from '../../config/serverEnv.js';
 import { resolveTemplateId } from '../../shared/templateAliases.js';
 import { siteRepository } from './siteRepository.js';
 import { userAuthService } from './userAuthService.js';
+import { getFunnelCounts } from '../routes/healthRoutes.js';
+
+const GATEWAY_DEFINITIONS = [
+  { id: 'upi_gateway', label: 'UPI Gateway (Self-Hosted)' },
+  { id: 'razorpay', label: 'Razorpay Official' },
+  { id: 'sandbox', label: 'Sandbox Simulator' }
+];
+
+function normalizeGatewayFamily(mode) {
+  const m = String(mode || '').toLowerCase();
+  if (m.startsWith('upi_gateway')) return 'upi_gateway';
+  if (m.startsWith('razorpay')) return 'razorpay';
+  return 'sandbox';
+}
 
 const sha256Hex = (val) => crypto.createHash('sha256').update(String(val ?? '')).digest('hex');
 
@@ -1116,7 +1130,7 @@ class PaymentService {
     const grossPaise = capturedOrders.reduce((acc, o) => acc + Number(o.amountPaise || 0), 0);
     const refundedPaise = orders.reduce((acc, o) => acc + Number(o.refundedPaise || 0), 0);
     const livePaise = capturedOrders
-      .filter((o) => o.mode === 'razorpay_live')
+      .filter((o) => o.mode === 'razorpay_live' || o.mode === 'upi_gateway')
       .reduce((acc, o) => acc + Number(o.amountPaise || 0), 0);
 
     const { keyId, keySecret, webhookSecret } = this.getActiveRazorpayCredentials();
@@ -1135,6 +1149,7 @@ class PaymentService {
         totalSites: siteRepository.getCount(),
         effectiveMode: this.getEffectiveMode()
       },
+      analytics: this.computeGatewayAnalytics(),
       config: {
         paywallEnabled: Boolean(this.config.paywallEnabled),
         mode: this.config.mode,
@@ -1290,10 +1305,368 @@ class PaymentService {
     return this.config.coupons;
   }
 
+  computeGatewayAnalytics() {
+    this.init();
+    const orders = this.db.orders || [];
+    const logs = this.db.logs || [];
+    const effectiveMode = this.getEffectiveMode();
+    const rzpCreds = this.getActiveRazorpayCredentials();
+    const upiCreds = this.getActiveUpiGatewayCredentials();
+
+    const configuredMap = {
+      upi_gateway: Boolean(upiCreds.baseUrl && upiCreds.apiKey && upiCreds.apiSecret),
+      razorpay: Boolean(rzpCreds.keyId && rzpCreds.keySecret),
+      sandbox: true
+    };
+
+    const gatewayMap = new Map();
+    for (const def of GATEWAY_DEFINITIONS) {
+      gatewayMap.set(def.id, {
+        id: def.id,
+        label: def.label,
+        configured: configuredMap[def.id],
+        isActive: effectiveMode === def.id,
+        totalOrders: 0,
+        capturedOrders: 0,
+        pendingOrders: 0,
+        failedOrders: 0,
+        refundedOrders: 0,
+        revokedOrders: 0,
+        liveOrders: 0,
+        sandboxOrders: 0,
+        grossPaise: 0,
+        refundedPaise: 0,
+        discountInr: 0,
+        lastOrderAt: null,
+        lastCapturedAt: null
+      });
+    }
+
+    const statusBreakdown = {
+      captured: 0,
+      created: 0,
+      authorized: 0,
+      failed: 0,
+      refunded: 0,
+      partial_refund: 0,
+      revoked: 0
+    };
+
+    const templateMap = new Map();
+    const dailyMap = new Map();
+    const today = new Date();
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(today.getTime() - i * 86400000);
+      const iso = d.toISOString().slice(0, 10);
+      dailyMap.set(iso, {
+        date: iso,
+        label: d.toLocaleDateString('en-IN', { month: 'short', day: '2-digit' }),
+        totalOrders: 0,
+        capturedOrders: 0,
+        revenueInr: 0,
+        byGateway: {
+          upi_gateway: { orders: 0, captured: 0, revenueInr: 0 },
+          razorpay: { orders: 0, captured: 0, revenueInr: 0 },
+          sandbox: { orders: 0, captured: 0, revenueInr: 0 }
+        }
+      });
+    }
+
+    let totalCapturedCount = 0;
+    let totalGrossPaise = 0;
+    let couponOrdersCount = 0;
+    let totalDiscountInr = 0;
+    let bundleOrdersCount = 0;
+
+    for (const order of orders) {
+      const family = normalizeGatewayFamily(order.mode);
+      const bucket = gatewayMap.get(family);
+      const st = String(order.status || 'created');
+      const isCaptured = st === 'captured' || st === 'partial_refund';
+      const isPending = st === 'created' || st === 'authorized';
+      const isRefunded = st === 'refunded' || st === 'partial_refund';
+      const amountPaise = Number(order.amountPaise || 0);
+      const refundedPaise = Number(order.refundedPaise || 0);
+      const amountInr = Math.round(amountPaise / 100);
+
+      if (Object.prototype.hasOwnProperty.call(statusBreakdown, st)) {
+        statusBreakdown[st] += 1;
+      }
+
+      bucket.totalOrders += 1;
+      if (order.mode === 'upi_gateway' || order.mode === 'razorpay_live') {
+        bucket.liveOrders += 1;
+      } else {
+        bucket.sandboxOrders += 1;
+      }
+
+      if (isCaptured) {
+        bucket.capturedOrders += 1;
+        bucket.grossPaise += amountPaise;
+        bucket.discountInr += Number(order.discountInr || 0);
+        totalCapturedCount += 1;
+        totalGrossPaise += amountPaise;
+        if (order.couponCode) {
+          couponOrdersCount += 1;
+          totalDiscountInr += Number(order.discountInr || 0);
+        }
+        if (Number(order.itemsCount || 1) >= 2) {
+          bundleOrdersCount += 1;
+        }
+        if (order.paidAt && (!bucket.lastCapturedAt || order.paidAt > bucket.lastCapturedAt)) {
+          bucket.lastCapturedAt = order.paidAt;
+        }
+      }
+      if (isPending) bucket.pendingOrders += 1;
+      if (st === 'failed') bucket.failedOrders += 1;
+      if (isRefunded) bucket.refundedOrders += 1;
+      if (st === 'revoked') bucket.revokedOrders += 1;
+      bucket.refundedPaise += refundedPaise;
+
+      if (order.createdAt && (!bucket.lastOrderAt || order.createdAt > bucket.lastOrderAt)) {
+        bucket.lastOrderAt = order.createdAt;
+      }
+
+      const dayKey = String(order.createdAt || '').slice(0, 10);
+      const dayRow = dailyMap.get(dayKey);
+      if (dayRow) {
+        dayRow.totalOrders += 1;
+        dayRow.byGateway[family].orders += 1;
+        if (isCaptured) {
+          dayRow.capturedOrders += 1;
+          dayRow.revenueInr += amountInr;
+          dayRow.byGateway[family].captured += 1;
+          dayRow.byGateway[family].revenueInr += amountInr;
+        }
+      }
+
+      const tmplId = String(order.templateId || 'unknown');
+      const tmpl = templateMap.get(tmplId) || { templateId: tmplId, orders: 0, captured: 0, revenuePaise: 0 };
+      tmpl.orders += 1;
+      if (isCaptured) {
+        tmpl.captured += 1;
+        tmpl.revenuePaise += amountPaise;
+      }
+      templateMap.set(tmplId, tmpl);
+    }
+
+    const totalGrossInr = Math.round(totalGrossPaise / 100);
+    const gateways = Array.from(gatewayMap.values()).map((g) => {
+      const grossRevenueInr = Math.round(g.grossPaise / 100);
+      const refundedInr = Math.round(g.refundedPaise / 100);
+      return {
+        id: g.id,
+        label: g.label,
+        configured: g.configured,
+        isActive: g.isActive,
+        totalOrders: g.totalOrders,
+        capturedOrders: g.capturedOrders,
+        pendingOrders: g.pendingOrders,
+        failedOrders: g.failedOrders,
+        refundedOrders: g.refundedOrders,
+        revokedOrders: g.revokedOrders,
+        liveOrders: g.liveOrders,
+        sandboxOrders: g.sandboxOrders,
+        conversionRate: g.totalOrders > 0 ? Math.round((g.capturedOrders / g.totalOrders) * 1000) / 10 : 0,
+        avgOrderValueInr: g.capturedOrders > 0 ? Math.round(grossRevenueInr / g.capturedOrders) : 0,
+        grossRevenueInr,
+        refundedInr,
+        netRevenueInr: Math.max(0, Math.round((g.grossPaise - g.refundedPaise) / 100)),
+        discountGivenInr: g.discountInr,
+        revenueSharePercent: totalGrossInr > 0 ? Math.round((grossRevenueInr / totalGrossInr) * 1000) / 10 : 0,
+        lastOrderAt: g.lastOrderAt,
+        lastCapturedAt: g.lastCapturedAt
+      };
+    });
+
+    const topTemplates = Array.from(templateMap.values())
+      .map((t) => {
+        const revenueInr = Math.round(t.revenuePaise / 100);
+        return {
+          templateId: t.templateId,
+          orders: t.orders,
+          captured: t.captured,
+          revenueInr,
+          sharePercent: totalGrossInr > 0 ? Math.round((revenueInr / totalGrossInr) * 1000) / 10 : 0
+        };
+      })
+      .sort((a, b) => b.revenueInr - a.revenueInr || b.orders - a.orders)
+      .slice(0, 8);
+
+    const cutoff24h = Date.now() - 24 * 60 * 60 * 1000;
+    const errorTypes = new Set(['order_error', 'verify_failed', 'payment_failed', 'webhook_rejected']);
+    let webhookReceived = 0;
+    let webhookRejected = 0;
+    let orderErrors = 0;
+    let verifyFailed = 0;
+    let paymentFailed = 0;
+    let last24hErrors = 0;
+    const recentErrors = [];
+
+    for (const log of logs) {
+      if (log.type === 'webhook_received' || log.type === 'webhook_processed') webhookReceived += 1;
+      if (log.type === 'webhook_rejected') webhookRejected += 1;
+      if (log.type === 'order_error') orderErrors += 1;
+      if (log.type === 'verify_failed') verifyFailed += 1;
+      if (log.type === 'payment_failed') paymentFailed += 1;
+      if (errorTypes.has(log.type)) {
+        const ts = Date.parse(log.at || '');
+        if (Number.isFinite(ts) && ts >= cutoff24h) last24hErrors += 1;
+        if (recentErrors.length < 8) {
+          recentErrors.push({ at: log.at, type: log.type, message: log.message });
+        }
+      }
+    }
+
+    return {
+      gateways,
+      dailySeries: Array.from(dailyMap.values()),
+      statusBreakdown,
+      topTemplates,
+      reliability: {
+        webhookReceived,
+        webhookRejected,
+        orderErrors,
+        verifyFailed,
+        paymentFailed,
+        last24hErrors,
+        recentErrors
+      },
+      funnel: getFunnelCounts(),
+      summary: {
+        overallConversionRate: orders.length > 0 ? Math.round((totalCapturedCount / orders.length) * 1000) / 10 : 0,
+        avgOrderValueInr: totalCapturedCount > 0 ? Math.round(totalGrossInr / totalCapturedCount) : 0,
+        couponOrdersCount,
+        totalDiscountInr,
+        bundleOrdersCount
+      }
+    };
+  }
+
+  async probeGatewaysHealth() {
+    this.init();
+    const effectiveMode = this.getEffectiveMode();
+    const upiCreds = this.getActiveUpiGatewayCredentials();
+    const rzpCreds = this.getActiveRazorpayCredentials();
+    const results = {};
+
+    const probeUpi = async () => {
+      if (!upiCreds.baseUrl || !upiCreds.apiKey || !upiCreds.apiSecret) {
+        return { id: 'upi_gateway', configured: false, active: effectiveMode === 'upi_gateway', status: 'unconfigured', latencyMs: null, message: 'API credentials not configured' };
+      }
+      const started = Date.now();
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
+      try {
+        const res = await fetch(`${upiCreds.baseUrl}/orders/__healthcheck__`, {
+          headers: {
+            Accept: 'application/json',
+            'X-Api-Key': upiCreds.apiKey,
+            'X-Api-Secret': upiCreds.apiSecret
+          },
+          signal: ctrl.signal
+        });
+        const latencyMs = Date.now() - started;
+        const json = await res.json().catch(() => ({}));
+        if (res.status === 401 || res.status === 403) {
+          return { id: 'upi_gateway', configured: true, active: effectiveMode === 'upi_gateway', status: 'auth_error', httpStatus: res.status, latencyMs, message: json?.message || 'Invalid API key/secret' };
+        }
+        const ok = res.ok || res.status === 404;
+        const recentAccountHint = (this.db.logs || []).slice(0, 15).find((l) => l.type === 'order_error' && String(l.message).includes('Live payment account'));
+        return {
+          id: 'upi_gateway',
+          configured: true,
+          active: effectiveMode === 'upi_gateway',
+          status: ok ? 'healthy' : 'degraded',
+          httpStatus: res.status,
+          latencyMs,
+          keyMode: upiCreds.apiKey.startsWith('test_') ? 'sandbox' : 'live',
+          message: ok
+            ? (recentAccountHint ? 'API auth OK · Warning: Add active Live payment account in gateway dashboard' : 'API auth OK & reachable')
+            : (json?.message || `HTTP ${res.status}`)
+        };
+      } catch (err) {
+        return {
+          id: 'upi_gateway',
+          configured: true,
+          active: effectiveMode === 'upi_gateway',
+          status: 'unreachable',
+          latencyMs: Date.now() - started,
+          message: err?.name === 'AbortError' ? 'Timed out (>5s)' : (err?.message || 'Connection failed')
+        };
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    const probeRazorpay = async () => {
+      if (!rzpCreds.keyId || !rzpCreds.keySecret) {
+        return { id: 'razorpay', configured: false, active: effectiveMode === 'razorpay', status: 'unconfigured', latencyMs: null, message: 'Razorpay credentials not set' };
+      }
+      const started = Date.now();
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
+      try {
+        const auth = Buffer.from(`${rzpCreds.keyId}:${rzpCreds.keySecret}`).toString('base64');
+        const res = await fetch('https://api.razorpay.com/v1/orders?count=1', {
+          headers: { Authorization: `Basic ${auth}` },
+          signal: ctrl.signal
+        });
+        const latencyMs = Date.now() - started;
+        if (res.status === 401 || res.status === 403) {
+          return { id: 'razorpay', configured: true, active: effectiveMode === 'razorpay', status: 'auth_error', httpStatus: res.status, latencyMs, message: 'Invalid Razorpay key or secret' };
+        }
+        return {
+          id: 'razorpay',
+          configured: true,
+          active: effectiveMode === 'razorpay',
+          status: res.ok ? 'healthy' : 'degraded',
+          httpStatus: res.status,
+          latencyMs,
+          keyMode: rzpCreds.keyId.startsWith('rzp_live_') ? 'live' : 'test',
+          message: res.ok ? 'Razorpay API reachable & auth OK' : `HTTP ${res.status}`
+        };
+      } catch (err) {
+        return {
+          id: 'razorpay',
+          configured: true,
+          active: effectiveMode === 'razorpay',
+          status: 'unreachable',
+          latencyMs: Date.now() - started,
+          message: err?.name === 'AbortError' ? 'Timed out (>5s)' : (err?.message || 'Connection failed')
+        };
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    const [upiRes, rzpRes] = await Promise.all([probeUpi(), probeRazorpay()]);
+    results.upi_gateway = upiRes;
+    results.razorpay = rzpRes;
+    results.sandbox = {
+      id: 'sandbox',
+      configured: true,
+      active: effectiveMode === 'sandbox',
+      status: 'healthy',
+      latencyMs: 0,
+      keyMode: 'sandbox',
+      message: 'In-memory demo checkout active'
+    };
+
+    return {
+      checkedAt: new Date().toISOString(),
+      gateways: results
+    };
+  }
+
   async syncPaymentWithRazorpay(orderId) {
     this.init();
     const order = this.db.orders.find((o) => o.orderId === orderId);
     if (!order) throw new Error('Order not found');
+    if (String(order.mode || '').startsWith('upi_gateway')) {
+      const checked = await this.checkUpiGatewayOrderStatus(orderId);
+      return checked.order;
+    }
     const rzp = this.getRazorpayClient();
     if (!rzp) throw new Error('Razorpay credentials are not configured');
 

@@ -1625,6 +1625,136 @@ body.gz-preview-open {
   color: #fb7185;
 }
 
+/* ---------- Developer Gateway Analytics ---------- */
+.cs-dev-gw-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.cs-dev-gw-card {
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid var(--cs-line);
+  background: #0e0e0c;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cs-dev-gw-card.is-active-gw {
+  border-color: rgba(217, 255, 74, 0.45);
+  box-shadow: inset 0 0 0 1px rgba(217, 255, 74, 0.14);
+}
+
+.cs-dev-gw-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cs-dev-gw-stat {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.cs-dev-gw-stat-k {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--cs-dim);
+}
+
+.cs-dev-gw-stat-v {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--cs-white);
+  margin-top: 3px;
+}
+
+.cs-dev-bar-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.cs-dev-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.cs-dev-chart-box {
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid var(--cs-line);
+  background: #0e0e0c;
+  margin-bottom: 18px;
+}
+
+.cs-dev-chart-cols {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(18px, 1fr));
+  gap: 8px;
+  align-items: end;
+  height: 176px;
+  padding-top: 22px;
+  overflow-x: auto;
+}
+
+.cs-dev-chart-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 24px;
+}
+
+.cs-dev-chart-val {
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(246, 241, 230, 0.65);
+  white-space: nowrap;
+}
+
+.cs-dev-chart-stack {
+  width: 100%;
+  max-width: 28px;
+  border-radius: 8px 8px 3px 3px;
+  background: rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-direction: column-reverse;
+  overflow: hidden;
+  min-height: 4px;
+}
+
+.cs-dev-chart-day {
+  font-size: 10px;
+  color: var(--cs-dim);
+  white-space: nowrap;
+}
+
+.cs-dev-subcard {
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid var(--cs-line);
+  background: #0e0e0c;
+}
+
+@media (max-width: 960px) {
+  .cs-dev-gw-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ---------- SubhSandesh-inspired Storefront & Cart Components ---------- */
 .cs-nav-cart-btn {
   display: inline-flex;

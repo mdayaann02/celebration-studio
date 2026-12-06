@@ -15,6 +15,10 @@ const funnelCounts = {
   payment_success: 0
 };
 
+export function getFunnelCounts() {
+  return { ...funnelCounts };
+}
+
 healthRouter.post('/api/analytics/event', (req, res) => {
   const { event } = req.body || {};
   if (typeof event === 'string' && Object.prototype.hasOwnProperty.call(funnelCounts, event)) {

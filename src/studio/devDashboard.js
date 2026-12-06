@@ -11,6 +11,7 @@ import {
   setAdminSessionToken,
   adminLogin,
   fetchAdminDashboard,
+  probeAdminGateways,
   updateAdminConfig,
   upsertAdminCoupon,
   deleteAdminCoupon,
@@ -22,6 +23,335 @@ import {
   deleteAdminSite
 } from '../services/paymentService.js';
 import { renderStudioIcons } from './icons.js';
+
+const GATEWAY_ACCENT = {
+  upi_gateway: '#d9ff4a',
+  razorpay: '#38bdf8',
+  sandbox: '#fbbf24'
+};
+
+function modeDisplayLabel(mode) {
+  if (mode === 'upi_gateway') return 'UPI Gateway (Self-Hosted)';
+  if (mode === 'razorpay') return 'Razorpay Official';
+  return 'Sandbox Demo';
+}
+
+function nextGatewayMode(mode) {
+  if (mode === 'upi_gateway') return 'razorpay';
+  if (mode === 'razorpay') return 'sandbox';
+  return 'upi_gateway';
+}
+
+function probeStatusBadge(probe) {
+  if (!probe) return '<span class="cs-badge is-amber">Not Probed</span>';
+  if (probe.status === 'healthy') {
+    const ms = Number.isFinite(probe.latencyMs) ? ` · ${probe.latencyMs}ms` : '';
+    return `<span class="cs-badge is-green">Healthy${ms}</span>`;
+  }
+  if (probe.status === 'unconfigured') return '<span class="cs-badge is-amber">Unconfigured</span>';
+  if (probe.status === 'auth_error' || probe.status === 'unreachable') {
+    return `<span class="cs-badge is-red">${esc(probe.status.replace('_', ' '))}</span>`;
+  }
+  return `<span class="cs-badge is-amber">${esc(probe.status)}</span>`;
+}
+
+function renderGatewayAnalyticsPanel(analytics, config, probeResult, probeLoading, chartMetric) {
+  const safeAnalytics = analytics || {};
+  const gateways = safeAnalytics.gateways || [];
+  const dailySeries = safeAnalytics.dailySeries || [];
+  const statusBreakdown = safeAnalytics.statusBreakdown || {};
+  const topTemplates = safeAnalytics.topTemplates || [];
+  const reliability = safeAnalytics.reliability || {};
+  const funnel = safeAnalytics.funnel || {};
+  const summary = safeAnalytics.summary || {};
+  const templateNames = new Map(uniqueTemplates().map((t) => [t.id, t]));
+
+  const maxChartVal = Math.max(
+    1,
+    ...dailySeries.map((d) => (chartMetric === 'orders' ? Number(d.totalOrders || 0) : Number(d.revenueInr || 0)))
+  );
+
+  const totalOutcomeCount = Math.max(
+    1,
+    Object.values(statusBreakdown).reduce((acc, n) => acc + Number(n || 0), 0)
+  );
+  const outcomeRows = [
+    { key: 'captured', label: 'Captured / Paid', color: '#4ade80', val: Number(statusBreakdown.captured || 0) },
+    { key: 'created', label: 'Pending / Created', color: '#fbbf24', val: Number(statusBreakdown.created || 0) + Number(statusBreakdown.authorized || 0) },
+    { key: 'failed', label: 'Failed / Expired', color: '#fb7185', val: Number(statusBreakdown.failed || 0) },
+    { key: 'refunded', label: 'Refunded / Partial', color: '#a78bfa', val: Number(statusBreakdown.refunded || 0) + Number(statusBreakdown.partial_refund || 0) },
+    { key: 'revoked', label: 'Revoked', color: '#94a3b8', val: Number(statusBreakdown.revoked || 0) }
+  ];
+
+  const previewCnt = Number(funnel.template_preview || 0);
+  const checkoutCnt = Number(funnel.checkout_open || 0);
+  const successCnt = Number(funnel.payment_success || 0);
+  const checkoutRate = previewCnt > 0 ? `${Math.round((checkoutCnt / previewCnt) * 100)}%` : '—';
+  const payRate = checkoutCnt > 0 ? `${Math.round((successCnt / checkoutCnt) * 100)}%` : '—';
+
+  return `
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px;">
+      <div>
+        <h3 style="margin:0; font-size:17px;">Payment Gateways Analytics</h3>
+        <div style="font-size:12px; color:rgba(246,241,230,0.62); margin-top:3px;">
+          Multi-gateway conversion, revenue share, 14-day trend, and live upstream probe diagnostics.
+          ${probeResult?.checkedAt ? `<span style="color:#d9ff4a;"> · Probed ${new Date(probeResult.checkedAt).toLocaleTimeString()}</span>` : ''}
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <button type="button" class="cs-btn-lime-pop cs-btn-sm" id="btnProbeGateways" ${probeLoading ? 'disabled' : ''}>
+          <i data-lucide="activity"></i>
+          <span>${probeLoading ? 'Probing Gateways...' : (probeResult ? 'Re-check Live Health' : 'Run Live Probe')}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Per-Gateway Comparison Cards -->
+    <div class="cs-dev-gw-grid">
+      ${gateways.map((gw) => {
+        const accent = GATEWAY_ACCENT[gw.id] || '#d9ff4a';
+        const probe = probeResult?.gateways?.[gw.id] || null;
+        return `
+          <div class="cs-dev-gw-card ${gw.isActive ? 'is-active-gw' : ''}">
+            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="width:10px; height:10px; border-radius:999px; background:${accent}; display:inline-block; flex-shrink:0;"></span>
+                <div>
+                  <div style="font-weight:800; font-size:14.5px; color:#fff;">${esc(gw.label)}</div>
+                  <div style="font-size:11px; color:rgba(246,241,230,0.52);">
+                    Live: ${gw.liveOrders} · Test/Sbx: ${gw.sandboxOrders}
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
+                ${gw.isActive ? '<span class="cs-badge is-lime">Active</span>' : '<span class="cs-badge" style="background:rgba(255,255,255,0.08); color:rgba(246,241,230,0.65);">Standby</span>'}
+                ${probeStatusBadge(probe)}
+              </div>
+            </div>
+
+            <div class="cs-dev-gw-metrics">
+              <div class="cs-dev-gw-stat">
+                <div class="cs-dev-gw-stat-k">Net Revenue</div>
+                <div class="cs-dev-gw-stat-v" style="color:${accent};">₹${gw.netRevenueInr}</div>
+              </div>
+              <div class="cs-dev-gw-stat">
+                <div class="cs-dev-gw-stat-k">Revenue Share</div>
+                <div class="cs-dev-gw-stat-v">${gw.revenueSharePercent}%</div>
+              </div>
+              <div class="cs-dev-gw-stat">
+                <div class="cs-dev-gw-stat-k">Captured / Orders</div>
+                <div class="cs-dev-gw-stat-v">${gw.capturedOrders} <span style="font-size:12px; color:rgba(246,241,230,0.5);">/ ${gw.totalOrders}</span></div>
+              </div>
+              <div class="cs-dev-gw-stat">
+                <div class="cs-dev-gw-stat-k">Avg Order Value</div>
+                <div class="cs-dev-gw-stat-v">₹${gw.avgOrderValueInr}</div>
+              </div>
+            </div>
+
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:5px; color:rgba(246,241,230,0.72);">
+                <span>Success Rate</span>
+                <strong>${gw.conversionRate}% · Failed ${gw.failedOrders} · Refunded ₹${gw.refundedInr}</strong>
+              </div>
+              <div class="cs-dev-bar-track">
+                <div class="cs-dev-bar-fill" style="width:${Math.min(100, gw.conversionRate)}%; background:${accent};"></div>
+              </div>
+            </div>
+
+            <div style="font-size:11.5px; color:${probe?.status === 'auth_error' || probe?.status === 'unreachable' ? '#fb7185' : 'rgba(246,241,230,0.58)'}; line-height:1.45;">
+              ${probe
+                ? `${esc(probe.message)}${probe.keyMode ? ` (${esc(probe.keyMode)} mode)` : ''}`
+                : (gw.lastCapturedAt
+                    ? `Last captured: ${new Date(gw.lastCapturedAt).toLocaleString()}`
+                    : (gw.configured ? 'Configured · Click Run Live Probe to verify upstream API latency' : 'Not configured in Gateway Settings'))}
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+
+    <!-- 14-Day Stacked Gateway Trend Chart -->
+    <div class="cs-dev-chart-box">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:6px;">
+        <div>
+          <div style="font-weight:800; font-size:14.5px;">14-Day Gateway Trend</div>
+          <div style="font-size:11.5px; color:rgba(246,241,230,0.55); margin-top:2px;">
+            <span style="display:inline-flex; align-items:center; gap:5px; margin-right:12px;"><span style="width:9px; height:9px; border-radius:2px; background:#d9ff4a; display:inline-block;"></span>UPI Gateway</span>
+            <span style="display:inline-flex; align-items:center; gap:5px; margin-right:12px;"><span style="width:9px; height:9px; border-radius:2px; background:#38bdf8; display:inline-block;"></span>Razorpay</span>
+            <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:9px; height:9px; border-radius:2px; background:#fbbf24; display:inline-block;"></span>Sandbox</span>
+          </div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="cs-dev-mini-btn" data-chart-metric="revenue" style="${chartMetric === 'revenue' ? 'background:#d9ff4a; color:#0e0e0c; border-color:#d9ff4a;' : ''}">Revenue (₹)</button>
+          <button type="button" class="cs-dev-mini-btn" data-chart-metric="orders" style="${chartMetric === 'orders' ? 'background:#d9ff4a; color:#0e0e0c; border-color:#d9ff4a;' : ''}">Orders</button>
+        </div>
+      </div>
+
+      <div class="cs-dev-chart-cols">
+        ${dailySeries.map((day) => {
+          const totalVal = chartMetric === 'orders' ? Number(day.totalOrders || 0) : Number(day.revenueInr || 0);
+          const upiVal = chartMetric === 'orders' ? Number(day.byGateway?.upi_gateway?.orders || 0) : Number(day.byGateway?.upi_gateway?.revenueInr || 0);
+          const rzpVal = chartMetric === 'orders' ? Number(day.byGateway?.razorpay?.orders || 0) : Number(day.byGateway?.razorpay?.revenueInr || 0);
+          const sbxVal = chartMetric === 'orders' ? Number(day.byGateway?.sandbox?.orders || 0) : Number(day.byGateway?.sandbox?.revenueInr || 0);
+          const barPx = totalVal > 0 ? Math.max(8, Math.round((totalVal / maxChartVal) * 112)) : 4;
+          const upiPct = totalVal > 0 ? (upiVal / totalVal) * 100 : 0;
+          const rzpPct = totalVal > 0 ? (rzpVal / totalVal) * 100 : 0;
+          const sbxPct = totalVal > 0 ? (sbxVal / totalVal) * 100 : 0;
+          const prefix = chartMetric === 'orders' ? '' : '₹';
+          const tooltip = `${day.label}: ${prefix}${totalVal} total (${day.capturedOrders} captured) — UPI: ${prefix}${upiVal}, Razorpay: ${prefix}${rzpVal}, Sandbox: ${prefix}${sbxVal}`;
+
+          return `
+            <div class="cs-dev-chart-col" title="${esc(tooltip)}">
+              <div class="cs-dev-chart-val">${totalVal > 0 ? `${prefix}${totalVal}` : ''}</div>
+              <div class="cs-dev-chart-stack" style="height:${barPx}px;">
+                ${upiVal > 0 ? `<div style="height:${upiPct}%; background:#d9ff4a;"></div>` : ''}
+                ${rzpVal > 0 ? `<div style="height:${rzpPct}%; background:#38bdf8;"></div>` : ''}
+                ${sbxVal > 0 ? `<div style="height:${sbxPct}%; background:#fbbf24;"></div>` : ''}
+              </div>
+              <div class="cs-dev-chart-day">${esc(day.label)}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+
+    <!-- Funnel, Outcome & Reliability Grid -->
+    <div class="cs-dev-grid-2" style="margin-bottom:18px;">
+      <div class="cs-dev-subcard">
+        <div style="font-weight:800; font-size:14.5px; margin-bottom:12px;">Order Outcomes &amp; Server Funnel</div>
+        <div class="cs-dev-grid-3" style="margin-bottom:16px;">
+          <div class="cs-dev-gw-stat">
+            <div class="cs-dev-gw-stat-k">Previews (Live)</div>
+            <div class="cs-dev-gw-stat-v">${previewCnt}</div>
+          </div>
+          <div class="cs-dev-gw-stat">
+            <div class="cs-dev-gw-stat-k">Checkout Open</div>
+            <div class="cs-dev-gw-stat-v">${checkoutCnt} <span style="font-size:11px; color:#d9ff4a;">${checkoutRate}</span></div>
+          </div>
+          <div class="cs-dev-gw-stat">
+            <div class="cs-dev-gw-stat-k">Paid Events</div>
+            <div class="cs-dev-gw-stat-v">${successCnt} <span style="font-size:11px; color:#4ade80;">${payRate}</span></div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          ${outcomeRows.map((row) => {
+            const pct = Math.round((row.val / totalOutcomeCount) * 100);
+            return `
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+                  <span style="color:rgba(246,241,230,0.82);">${esc(row.label)}</span>
+                  <strong>${row.val} (${pct}%)</strong>
+                </div>
+                <div class="cs-dev-bar-track">
+                  <div class="cs-dev-bar-fill" style="width:${pct}%; background:${row.color};"></div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="cs-dev-subcard">
+        <div style="font-weight:800; font-size:14.5px; margin-bottom:12px;">Promos, Bundles &amp; Gateway Reliability</div>
+        <div class="cs-dev-grid-3" style="margin-bottom:14px;">
+          <div class="cs-dev-gw-stat">
+            <div class="cs-dev-gw-stat-k">Coupon Orders</div>
+            <div class="cs-dev-gw-stat-v">${summary.couponOrdersCount || 0}</div>
+          </div>
+          <div class="cs-dev-gw-stat">
+            <div class="cs-dev-gw-stat-k">Discounts Given</div>
+            <div class="cs-dev-gw-stat-v">₹${summary.totalDiscountInr || 0}</div>
+          </div>
+          <div class="cs-dev-gw-stat">
+            <div class="cs-dev-gw-stat-k">2+ Cart Bundles</div>
+            <div class="cs-dev-gw-stat-v">${summary.bundleOrdersCount || 0}</div>
+          </div>
+          <div class="cs-dev-gw-stat">
+            <div class="cs-dev-gw-stat-k">Webhooks OK</div>
+            <div class="cs-dev-gw-stat-v" style="color:#4ade80;">${reliability.webhookReceived || 0}</div>
+          </div>
+          <div class="cs-dev-gw-stat">
+            <div class="cs-dev-gw-stat-k">Webhook Rejected</div>
+            <div class="cs-dev-gw-stat-v" style="color:${reliability.webhookRejected ? '#fb7185' : '#fff'};">${reliability.webhookRejected || 0}</div>
+          </div>
+          <div class="cs-dev-gw-stat">
+            <div class="cs-dev-gw-stat-k">24h Errors</div>
+            <div class="cs-dev-gw-stat-v" style="color:${reliability.last24hErrors ? '#fbbf24' : '#4ade80'};">${reliability.last24hErrors || 0}</div>
+          </div>
+        </div>
+
+        <div style="font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:rgba(246,241,230,0.52); margin-bottom:8px;">
+          Recent Gateway Errors
+        </div>
+        ${(reliability.recentErrors || []).length === 0 ? `
+          <div style="padding:14px; border-radius:12px; background:rgba(34,197,94,0.08); border:1px solid rgba(34,197,94,0.22); color:#4ade80; font-size:12.5px;">
+            Zero gateway or webhook errors recorded.
+          </div>
+        ` : `
+          <div style="display:flex; flex-direction:column; gap:6px; max-height:168px; overflow-y:auto;">
+            ${reliability.recentErrors.map((err) => `
+              <div style="padding:8px 10px; border-radius:10px; background:rgba(244,63,94,0.08); border:1px solid rgba(244,63,94,0.22); font-size:11.5px;">
+                <div style="display:flex; justify-content:space-between; gap:8px; color:#fb7185; font-weight:700;">
+                  <span>${esc(err.type)}</span>
+                  <span style="color:rgba(246,241,230,0.5); font-weight:500;">${new Date(err.at).toLocaleString()}</span>
+                </div>
+                <div style="color:rgba(246,241,230,0.82); margin-top:2px;">${esc(err.message)}</div>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      </div>
+    </div>
+
+    <!-- Top Templates Table -->
+    <div class="cs-dev-subcard">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="font-weight:800; font-size:14.5px;">Top Templates by Revenue</div>
+        <span style="font-size:11.5px; color:rgba(246,241,230,0.55);">Active mode: ${esc(modeDisplayLabel(config.mode))}</span>
+      </div>
+      <div class="cs-dev-table-wrap">
+        <table class="cs-dev-table">
+          <thead>
+            <tr>
+              <th>Template</th>
+              <th>Orders</th>
+              <th>Captured</th>
+              <th>Revenue</th>
+              <th>Share</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${topTemplates.length === 0 ? `
+              <tr><td colspan="5" style="text-align:center; color:rgba(246,241,230,0.55); padding:22px;">No captured template orders recorded yet.</td></tr>
+            ` : topTemplates.map((row) => {
+              const meta = templateNames.get(row.templateId);
+              return `
+                <tr>
+                  <td>
+                    <strong>${esc(meta?.icon || '✦')} ${esc(meta?.name || row.templateId)}</strong>
+                    <div style="font-family:monospace; font-size:11px; color:rgba(246,241,230,0.5);">${esc(row.templateId)}</div>
+                  </td>
+                  <td>${row.orders}</td>
+                  <td>${row.captured}</td>
+                  <td><strong style="color:#d9ff4a;">₹${row.revenueInr}</strong></td>
+                  <td style="min-width:140px;">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                      <div class="cs-dev-bar-track" style="flex:1;">
+                        <div class="cs-dev-bar-fill" style="width:${Math.min(100, row.sharePercent)}%; background:#d9ff4a;"></div>
+                      </div>
+                      <span style="font-size:11.5px; width:40px; text-align:right;">${row.sharePercent}%</span>
+                    </div>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
 
 const esc = (v) => String(v ?? '')
   .replace(/&/g, '&amp;')
@@ -52,6 +382,9 @@ export function renderDevDashboard(root) {
   let activeTab = 'orders';
   let orderSearch = '';
   let orderFilter = 'all';
+  let chartMetric = 'revenue';
+  let probeResult = null;
+  let probeLoading = false;
   let state = null;
   let toastText = '';
   let toastIsError = false;
@@ -98,9 +431,23 @@ export function renderDevDashboard(root) {
     }
   }
 
+  async function runGatewayProbe() {
+    if (probeLoading) return;
+    probeLoading = true;
+    if (activeTab === 'analytics') paintDashboard();
+    try {
+      probeResult = await probeAdminGateways();
+    } catch (err) {
+      showToast(err.message || 'Gateway health probe failed', true);
+    } finally {
+      probeLoading = false;
+      paintDashboard();
+    }
+  }
+
   function paintDashboard() {
     if (!state) return;
-    const { stats, config, coupons, orders, sites, logs } = state;
+    const { stats, analytics, config, coupons, orders, sites, logs } = state;
     const templates = uniqueTemplates();
 
     const filteredOrders = (orders || []).filter((o) => {
@@ -156,7 +503,7 @@ export function renderDevDashboard(root) {
               </button>
               <button type="button" class="cs-btn-dark-outline" style="min-height:38px; padding:8px 16px; font-size:12.5px;" id="btnToggleMode">
                 <i data-lucide="credit-card"></i>
-                <span>Mode: ${config.mode === 'razorpay' ? 'Razorpay Official' : 'Sandbox Demo'}</span>
+                <span>Mode: ${esc(modeDisplayLabel(config.mode))}</span>
               </button>
             </div>
           </div>
@@ -180,6 +527,10 @@ export function renderDevDashboard(root) {
               <div class="cs-dev-kpi-value">₹${stats.refundedInr}</div>
             </div>
             <div class="cs-dev-kpi">
+              <div class="cs-dev-kpi-label">Conversion / AOV</div>
+              <div class="cs-dev-kpi-value">${analytics?.summary?.overallConversionRate ?? 0}% <span style="font-size:13px; color:rgba(246,241,230,0.5);">· ₹${analytics?.summary?.avgOrderValueInr ?? 0}</span></div>
+            </div>
+            <div class="cs-dev-kpi">
               <div class="cs-dev-kpi-label">Published Sites</div>
               <div class="cs-dev-kpi-value">${stats.totalSites}</div>
             </div>
@@ -190,8 +541,11 @@ export function renderDevDashboard(root) {
             <button type="button" class="cs-dev-tab ${activeTab === 'orders' ? 'is-active' : ''}" data-dev-tab="orders">
               <i data-lucide="receipt" style="width:15px; height:15px;"></i> Payments (${orders.length})
             </button>
+            <button type="button" class="cs-dev-tab ${activeTab === 'analytics' ? 'is-active' : ''}" data-dev-tab="analytics">
+              <i data-lucide="bar-chart-3" style="width:15px; height:15px;"></i> Gateway Analytics
+            </button>
             <button type="button" class="cs-dev-tab ${activeTab === 'config' ? 'is-active' : ''}" data-dev-tab="config">
-              <i data-lucide="settings" style="width:15px; height:15px;"></i> Razorpay &amp; Pricing
+              <i data-lucide="settings" style="width:15px; height:15px;"></i> Gateways &amp; Pricing
             </button>
             <button type="button" class="cs-dev-tab ${activeTab === 'coupons' ? 'is-active' : ''}" data-dev-tab="coupons">
               <i data-lucide="ticket" style="width:15px; height:15px;"></i> Coupons (${coupons.length})
@@ -260,7 +614,7 @@ export function renderDevDashboard(root) {
                   <td><span class="cs-badge ${statusBadgeClass(o.status)}">${esc(o.status)}</span></td>
                   <td>
                     <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                      ${o.mode?.startsWith('razorpay') ? `<button type="button" class="cs-dev-mini-btn" data-pay-act="sync" data-oid="${esc(o.orderId)}">Sync</button>` : ''}
+                      ${o.mode?.startsWith('razorpay') || (o.mode?.startsWith('upi_gateway') && o.status !== 'captured') ? `<button type="button" class="cs-dev-mini-btn" data-pay-act="sync" data-oid="${esc(o.orderId)}">Sync</button>` : ''}
                       ${o.status === 'authorized' || (o.mode === 'sandbox' && o.status === 'created') ? `<button type="button" class="cs-dev-mini-btn" data-pay-act="capture" data-oid="${esc(o.orderId)}">Capture</button>` : ''}
                       ${(o.status === 'captured' || o.status === 'partial_refund') && o.amountPaise > o.refundedPaise ? `<button type="button" class="cs-dev-mini-btn is-danger" data-pay-act="refund" data-oid="${esc(o.orderId)}" data-max="${Math.round((o.amountPaise - o.refundedPaise) / 100)}">Refund</button>` : ''}
                       ${o.status !== 'captured' ? `<button type="button" class="cs-dev-mini-btn" data-pay-act="mark_paid" data-oid="${esc(o.orderId)}">Mark Paid</button>` : ''}
@@ -318,6 +672,16 @@ export function renderDevDashboard(root) {
           } catch (err) {
             showToast(err.message, true);
           }
+        });
+      });
+    } else if (activeTab === 'analytics') {
+      panel.innerHTML = renderGatewayAnalyticsPanel(analytics, config, probeResult, probeLoading, chartMetric);
+
+      panel.querySelector('#btnProbeGateways')?.addEventListener('click', runGatewayProbe);
+      panel.querySelectorAll('[data-chart-metric]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          chartMetric = btn.getAttribute('data-chart-metric') || 'revenue';
+          paintDashboard();
         });
       });
     } else if (activeTab === 'config') {
@@ -491,7 +855,7 @@ export function renderDevDashboard(root) {
             },
             newAdminPasscode: panel.querySelector('#cfgNewPasscode').value.trim() || undefined
           });
-          showToast('Saved Razorpay & pricing configuration!');
+          showToast('Saved gateway & pricing configuration!');
           paintDashboard();
         } catch (err) {
           showToast(err.message, true);
@@ -744,10 +1108,10 @@ export function renderDevDashboard(root) {
     });
 
     root.querySelector('#btnToggleMode')?.addEventListener('click', async () => {
-      const nextMode = state.config.mode === 'razorpay' ? 'sandbox' : 'razorpay';
+      const nextMode = nextGatewayMode(state.config.mode);
       try {
         state = await updateAdminConfig({ mode: nextMode });
-        showToast(`Switched gateway mode to ${nextMode.toUpperCase()}.`);
+        showToast(`Switched gateway mode to ${modeDisplayLabel(nextMode)}.`);
         paintDashboard();
       } catch (err) { showToast(err.message, true); }
     });
@@ -756,6 +1120,9 @@ export function renderDevDashboard(root) {
       btn.addEventListener('click', () => {
         activeTab = btn.getAttribute('data-dev-tab');
         paintDashboard();
+        if (activeTab === 'analytics' && !probeResult && !probeLoading) {
+          runGatewayProbe();
+        }
       });
     });
   }
@@ -772,7 +1139,7 @@ function renderLoginScreen(root, initialError = '') {
           Developer Console
         </h1>
         <p style="margin:0 0 20px; font-size:13px; color:rgba(246,241,230,0.68); line-height:1.5;">
-          Private payment gateway &amp; Razorpay controls. Enter your developer passcode to continue.
+          Private multi-gateway &amp; pricing controls. Enter your developer passcode to continue.
         </p>
 
         <div class="cs-pay-field">
