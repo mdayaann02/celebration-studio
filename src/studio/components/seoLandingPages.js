@@ -64,7 +64,7 @@ export function renderSeoLandingPage(root, route, { onOpenEditor, onNavigate }) 
             <span class="cs-brand-icon-wrap">
               <img src="/images/brand/logo-square.png" alt="Celebration Studio" class="cs-brand-icon" />
             </span>
-            <span class="cs-brand-title">CELEBRATION STUDIO</span>
+            <span class="cs-brand-title">Celebration<span class="hide-mobile"> Studio</span></span>
           </a>
 
           <nav class="cs-nav-links" aria-label="Primary pages">

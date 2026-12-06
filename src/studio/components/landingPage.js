@@ -87,7 +87,7 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
             <span class="cs-brand-icon-wrap">
               <img src="/images/brand/logo-square.png" alt="Celebration Studio" class="cs-brand-icon" />
             </span>
-            <span class="cs-brand-title">CELEBRATION STUDIO</span>
+            <span class="cs-brand-title">Celebration<span class="hide-mobile"> Studio</span></span>
           </a>
 
           <nav class="cs-nav-links" aria-label="Primary sections">
@@ -98,7 +98,7 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
           </nav>
 
           <div class="cs-nav-cta-group" style="display:flex; align-items:center; gap:8px;">
-            <a href="/plus" data-spa-nav="/plus" class="cs-nav-cart-btn" aria-label="Celebration Studio Plus" style="text-decoration:none; background:#fdeef3; border-color:rgba(159,45,79,0.28); color:#9f2d4f;">
+            <a href="/plus" data-spa-nav="/plus" class="cs-nav-cart-btn cs-nav-plus-pill" aria-label="Celebration Studio Plus">
               <span>✦ Plus</span>
             </a>
             <button type="button" class="cs-nav-cart-btn" id="btnNavAuth" aria-label="Account or Sign In">
@@ -125,6 +125,10 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
               <span>${f.label}</span>
             </button>
           `).join('')}
+          <a href="/plus" data-spa-nav="/plus" class="om-occ-chip om-occ-chip-plus" aria-label="Celebration Studio Plus">
+            <i data-lucide="sparkles"></i>
+            <span>Plus Pass</span>
+          </a>
         </div>
       </header>
 
@@ -201,7 +205,7 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
                     <div class="om-phone-name" id="omPhoneName">${esc(heroRecipient)}</div>
                     <div class="om-phone-sub">Built with music &amp; memories.</div>
                     <button type="button" class="om-phone-unwrap" id="btnHeroUnwrap">Unwrap it ✨</button>
-                    <div class="om-phone-audio">🔊 Sound on for the full magic</div>
+                    <div class="om-phone-audio">🔊 Best with sound on</div>
                   </div>
                 </div>
               </div>

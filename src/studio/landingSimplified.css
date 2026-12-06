@@ -66,6 +66,31 @@
   transform: translateY(-1px);
 }
 
+.cs-nav-plus-pill {
+  text-decoration: none;
+  background: #fdeef3 !important;
+  border-color: rgba(159, 45, 79, 0.25) !important;
+  color: #9f2d4f !important;
+}
+
+.om-occ-chip-plus {
+  display: none;
+  text-decoration: none;
+  background: #fdeef3;
+  border-color: rgba(159, 45, 79, 0.24);
+  color: #9f2d4f;
+}
+
+.om-occ-chip-plus svg {
+  color: #b83b5e;
+}
+
+@media (max-width: 560px) {
+  .om-occ-chip-plus {
+    display: inline-flex;
+  }
+}
+
 .om-occ-chip.is-active {
   background: #1c1917;
   border-color: #1c1917;
@@ -210,8 +235,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 24px;
+  gap: 20px;
   position: relative;
+  padding: 28px 22px;
+  border-radius: 28px;
+  background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.92), rgba(243, 237, 227, 0.58));
+  border: 1px solid rgba(28, 25, 23, 0.08);
+  box-shadow: 0 18px 46px rgba(28, 25, 23, 0.06);
 }
 
 .om-tag-hang {
@@ -222,27 +252,27 @@
 }
 
 .om-tag-pin {
-  width: 11px;
-  height: 11px;
+  width: 9px;
+  height: 9px;
   border-radius: 999px;
   background: #1c1917;
-  box-shadow: 0 2px 8px rgba(28, 25, 23, 0.24);
+  box-shadow: 0 2px 6px rgba(28, 25, 23, 0.2);
 }
 
 .om-tag-cord {
   width: 2px;
-  height: 38px;
+  height: 24px;
   background: repeating-linear-gradient(
     to bottom,
-    rgba(91, 83, 75, 0.55) 0 4px,
+    rgba(91, 83, 75, 0.45) 0 4px,
     transparent 4px 7px
   );
 }
 
 .om-gift-tag {
   position: relative;
-  width: 196px;
-  height: 162px;
+  width: 184px;
+  height: 152px;
   border: 0;
   padding: 0;
   background: transparent;
@@ -260,34 +290,34 @@
   inset: 0;
   backface-visibility: hidden;
   border-radius: 16px;
-  padding: 18px 14px 14px;
+  padding: 16px 14px 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   background: #ffffff;
   color: #1c1917;
-  border: 1.5px solid #1c1917;
-  box-shadow: 5px 5px 0 rgba(28, 25, 23, 0.1), 0 18px 34px rgba(28, 25, 23, 0.12);
+  border: 1px solid rgba(28, 25, 23, 0.16);
+  box-shadow: 0 12px 28px rgba(28, 25, 23, 0.09);
 }
 
 .om-tag-back {
   transform: rotateY(180deg);
   background: #f5efe4;
   color: #1c1917;
-  border: 1.5px solid #1c1917;
+  border: 1px solid rgba(28, 25, 23, 0.2);
 }
 
 .om-tag-hole {
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
   border-radius: 999px;
-  border: 1.5px solid #1c1917;
+  border: 1.5px solid rgba(28, 25, 23, 0.45);
   background: #faf7f2;
 }
 
 .om-tag-kicker {
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 800;
   letter-spacing: 0.14em;
   color: #78716c;
@@ -295,7 +325,7 @@
 
 .om-tag-script {
   font-family: 'Caveat', 'Fraunces', cursive;
-  font-size: 26px;
+  font-size: 25px;
   font-weight: 700;
   color: #b83b5e;
   line-height: 1.08;
@@ -306,7 +336,7 @@
 }
 
 .om-tag-back-msg {
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.45;
   text-align: center;
   color: #44403c;
@@ -319,29 +349,29 @@
 }
 
 .om-tag-hint {
-  margin-top: 12px;
+  margin-top: 10px;
   font-family: 'Caveat', cursive;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
-  color: #5b534b;
+  color: #78716c;
 }
 
 .om-phone-frame {
-  width: 224px;
-  padding: 10px;
-  border-radius: 30px;
+  width: 218px;
+  padding: 9px;
+  border-radius: 28px;
   background: #ffffff;
-  border: 1.5px solid #1c1917;
-  box-shadow: 6px 6px 0 rgba(28, 25, 23, 0.12), 0 24px 48px rgba(28, 25, 23, 0.12);
-  transform: rotate(3.2deg);
+  border: 1.5px solid rgba(28, 25, 23, 0.22);
+  box-shadow: 0 22px 46px rgba(28, 25, 23, 0.11), 0 4px 12px rgba(28, 25, 23, 0.05);
+  transform: rotate(1.5deg);
 }
 
 .om-phone-screen {
-  border-radius: 22px;
-  min-height: 345px;
-  padding: 20px 14px;
-  background: radial-gradient(circle at 50% 22%, #fff5ec 0%, #f6efe7 62%, #f4e6eb 100%);
-  border: 1px solid rgba(28, 25, 23, 0.08);
+  border-radius: 20px;
+  min-height: 320px;
+  padding: 18px 13px;
+  background: radial-gradient(circle at 50% 22%, #fff6ee 0%, #f7f0e8 62%, #f5e8ed 100%);
+  border: 1px solid rgba(28, 25, 23, 0.07);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -352,20 +382,20 @@
 
 .om-phone-card {
   width: 100%;
-  padding: 20px 12px;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(28, 25, 23, 0.1);
-  box-shadow: 0 8px 20px rgba(28, 25, 23, 0.05);
+  padding: 18px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(28, 25, 23, 0.09);
+  box-shadow: 0 6px 18px rgba(28, 25, 23, 0.04);
 }
 
 .om-phone-gift {
-  font-size: 28px;
-  margin-bottom: 10px;
+  font-size: 26px;
+  margin-bottom: 8px;
 }
 
 .om-phone-kicker {
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.14em;
   color: #78716c;
@@ -374,43 +404,46 @@
 
 .om-phone-name {
   font-family: var(--cs-font-serif);
-  font-size: 22px;
+  font-size: clamp(18px, 3.6vw, 21px);
   font-weight: 700;
   color: #1c1917;
-  margin-bottom: 4px;
+  line-height: 1.15;
+  margin-bottom: 5px;
   word-break: break-word;
 }
 
 .om-phone-sub {
   font-size: 11px;
+  line-height: 1.35;
   color: #57534e;
   margin-bottom: 14px;
 }
 
 .om-phone-unwrap {
   width: 100%;
-  min-height: 38px;
+  min-height: 36px;
   border-radius: 999px;
   border: 1.5px solid #1c1917;
   background: var(--cs-lime);
   color: #1c1917;
   font: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 800;
   cursor: pointer;
   margin-bottom: 8px;
-  box-shadow: 2px 2px 0 #1c1917;
+  box-shadow: 0 4px 10px rgba(28, 25, 23, 0.08);
   transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
 
 .om-phone-unwrap:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 3px 3px 0 #1c1917;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(28, 25, 23, 0.12);
 }
 
 .om-phone-audio {
   font-size: 10px;
   color: #78716c;
+  white-space: nowrap;
 }
 
 /* ---------- Sections & Polaroid Occasion Grid ---------- */
@@ -688,8 +721,8 @@
   padding: 46px 24px;
   text-align: center;
   background: radial-gradient(circle at 50% 0%, rgba(228, 243, 138, 0.45), rgba(255, 255, 255, 0.96) 65%);
-  border: 1.5px solid rgba(28, 25, 23, 0.14);
-  box-shadow: 6px 6px 0 rgba(28, 25, 23, 0.08);
+  border: 1px solid rgba(28, 25, 23, 0.12);
+  box-shadow: 0 18px 44px rgba(28, 25, 23, 0.07);
 }
 
 .om-final-title {
@@ -719,32 +752,61 @@
     padding-top: 108px;
   }
   .om-hero {
-    padding: 22px 16px 34px;
+    padding: 20px 16px 28px;
   }
   .om-hero-grid {
     grid-template-columns: 1fr;
-    gap: 28px;
+    gap: 26px;
+  }
+  .om-hero-copy {
+    text-align: center;
+  }
+  .om-name-input {
+    text-align: center;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .om-hero-sub {
+    margin-left: auto;
+    margin-right: auto;
+    font-size: 14.5px;
+  }
+  .om-price-row {
+    justify-content: center;
+  }
+  .om-hero-cta-row {
+    display: flex;
+    justify-content: center;
+  }
+  .om-hero-cta-row .cs-btn-lime-pop {
+    width: 100%;
+    max-width: 340px;
   }
   .om-hero-stage {
-    order: -1;
-    gap: 12px;
+    gap: 14px;
+    padding: 20px 14px;
+    border-radius: 22px;
   }
   .om-gift-tag {
-    width: 158px;
-    height: 138px;
+    width: 144px;
+    height: 130px;
   }
   .om-tag-script {
-    font-size: 21px;
+    font-size: 20px;
   }
   .om-phone-frame {
-    width: 178px;
+    width: 174px;
     padding: 7px;
-    border-radius: 24px;
+    border-radius: 22px;
+    transform: none;
   }
   .om-phone-screen {
-    min-height: 274px;
-    padding: 12px 10px;
-    border-radius: 18px;
+    min-height: 262px;
+    padding: 12px 9px;
+    border-radius: 16px;
+  }
+  .om-phone-card {
+    padding: 14px 10px;
   }
   .om-steps-grid {
     grid-template-columns: 1fr;
