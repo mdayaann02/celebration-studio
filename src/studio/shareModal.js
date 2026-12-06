@@ -79,7 +79,7 @@ export function openShareModal(templateId, data) {
         <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
           <button type="button" class="btn-link-tab active neu-tab-btn" id="tabVercelLink">
             <i data-lucide="zap" style="width:13px; height:13px;"></i>
-            <span>Vercel HTTPS (Recommended)</span>
+            <span>Cloudflare HTTPS (Recommended)</span>
           </button>
           <button type="button" class="btn-link-tab neu-tab-btn" id="tabCloudLink">
             <i data-lucide="globe" style="width:13px; height:13px;"></i>

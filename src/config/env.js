@@ -18,9 +18,13 @@ const defaultPublicSiteUrl = currentOrigin && !isDirectHost
   ? currentOrigin
   : 'https://celebration-studio.pages.dev';
 
+const resolvedPublicSiteUrl = (currentOrigin.startsWith('https://') && !isDirectHost)
+  ? currentOrigin
+  : (metaEnv.VITE_PUBLIC_SITE_URL || defaultPublicSiteUrl);
+
 export const CLIENT_ENV = Object.freeze({
   apiBaseUrl: stripTrailingSlash(metaEnv.VITE_API_BASE_URL || ''),
-  publicSiteUrl: stripTrailingSlash(metaEnv.VITE_PUBLIC_SITE_URL || defaultPublicSiteUrl),
+  publicSiteUrl: stripTrailingSlash(resolvedPublicSiteUrl),
   cloudDirectUrl: stripTrailingSlash(metaEnv.VITE_CLOUD_DIRECT_URL || 'http://155.248.255.29'),
   wsFallbackUrl: metaEnv.VITE_WS_FALLBACK_URL || 'wss://155.248.255.29.sslip.io/ws',
   httpSyncFallbackUrl: metaEnv.VITE_HTTP_SYNC_FALLBACK_URL || 'https://155.248.255.29.sslip.io/api/museum/sync',
