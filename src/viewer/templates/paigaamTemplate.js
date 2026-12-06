@@ -12,6 +12,13 @@ import './paigaam.css';
 import { createPaigaamSound } from './paigaamSound.js';
 import { createPaigaamThreeLayer } from './paigaamThreeBg.js';
 
+const escHtml = (v) => String(v ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
+
 function createTyper(els, opts = {}) {
   const items = Array.from(els).map(el => ({
     el,
@@ -254,7 +261,7 @@ export function renderPaigaamTemplate(container, data = {}, isMakerReview = fals
                 <div class="bp-frame">
                   <div class="bp-frame__hole">
                     ${cameoImage ? `
-                      <img src="${cameoImage}" alt="${recipientName}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;" />
+                      <img src="${escHtml(cameoImage)}" alt="${escHtml(recipientName)}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;" />
                     ` : `
                       <span class="bp-frame__empty">
                         <svg viewBox="0 0 200 200" aria-hidden="true">
@@ -439,7 +446,7 @@ export function renderPaigaamTemplate(container, data = {}, isMakerReview = fals
                 <path class="f-envfront" d="M0 276 L200 134 L400 276Z"/>
                 <rect x="6" y="6" width="388" height="264" rx="8" fill="none" stroke="#C9A24A" stroke-width=".8" stroke-dasharray="1 3.5" opacity=".7"/>
               </svg>
-              <p class="bp-env__to"><span class="bp-env__tolabel">for</span> ${recipientName}</p>
+              <p class="bp-env__to"><span class="bp-env__tolabel">for</span> ${escHtml(recipientName)}</p>
               <div class="bp-env__stamp">
                 <svg class="bp-stamp" viewBox="-6 -6 76 92" aria-hidden="true">
                   <rect width="64" height="80" class="f-paper"/>
@@ -700,7 +707,7 @@ export function renderPaigaamTemplate(container, data = {}, isMakerReview = fals
               <button type="button" class="bp-pill bp-pill--ghost bp-replay"><span aria-hidden="true">↺</span> Replay surprise</button>
               <a class="bp-pill bp-pill--wa" href="${waUrl}" target="_blank" rel="noopener"><span aria-hidden="true">💌</span> Send a thank-you</a>
             </div>
-            <footer class="bp-brand"><span>Made with love for <b>${recipientName}</b> ♡</span></footer>
+            <footer class="bp-brand"><span>Made with love for <b>${escHtml(recipientName)}</b> ♡</span></footer>
           </div>
         </section>
       </main>

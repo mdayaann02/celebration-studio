@@ -35,9 +35,27 @@ export function classifyMedia(mimetype = '', originalName = '') {
   return { isAudio, isVideo, kind, targetDir, urlPrefix, defaultExt };
 }
 
+export const SAFE_MEDIA_EXTENSIONS = new Set([
+  '.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif',
+  '.mp3', '.wav', '.m4a', '.aac', '.ogg', '.flac',
+  '.mp4', '.webm', '.mov'
+]);
+
+export function isAllowedMediaFile(mimetype = '', originalName = '') {
+  const mime = String(mimetype || '').toLowerCase().trim();
+  const ext = path.extname(String(originalName || '').trim()).toLowerCase();
+  if (/svg|html|xml|javascript|ecmascript|php|script/i.test(mime)) return false;
+  if (ext && !SAFE_MEDIA_EXTENSIONS.has(ext)) return false;
+  if (mime && !mime.startsWith('image/') && !mime.startsWith('audio/') && !mime.startsWith('video/') && mime !== 'application/octet-stream') {
+    return false;
+  }
+  return Boolean(ext || mime);
+}
+
 export function buildUniqueFilename(originalName, fallbackExt = '.jpg') {
-  const ext = path.extname(originalName || '').toLowerCase() || fallbackExt;
-  const cleanBase = path.basename(originalName || 'media', ext).replace(/[^a-zA-Z0-9_-]/g, '_') || 'media';
+  const rawExt = path.extname(originalName || '').toLowerCase();
+  const ext = SAFE_MEDIA_EXTENSIONS.has(rawExt) ? rawExt : fallbackExt;
+  const cleanBase = path.basename(originalName || 'media', rawExt).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48) || 'media';
   return `${Date.now()}_${cleanBase}${ext}`;
 }
 
@@ -58,6 +76,15 @@ export const uploadSingleMiddleware = multer({
       cb(null, buildUniqueFilename(file.originalname, defaultExt));
     }
   }),
+  fileFilter: (_req, file, cb) => {
+    if (!isAllowedMediaFile(file.mimetype, file.originalname)) {
+      const err = new Error('Unsupported or unsafe media file type. Upload JPG, PNG, WebP, GIF, MP3, WAV, M4A, MP4, or WebM.');
+      err.status = 400;
+      cb(err);
+      return;
+    }
+    cb(null, true);
+  },
   limits: { fileSize: SERVER_ENV.limits.maxUploadBytes }
 });
 
@@ -77,6 +104,12 @@ export async function processUploadChunk({ buffer, body, ownerUserId }) {
   const totalChunks = Number.parseInt(body.totalChunks, 10);
   const originalName = String(body.filename || 'media.mp4');
   const mimetype = String(body.mimetype || 'video/mp4');
+
+  if (!isAllowedMediaFile(mimetype, originalName)) {
+    const err = new Error('Unsupported or unsafe media file type.');
+    err.status = 400;
+    throw err;
+  }
 
   if (
     !uploadId ||

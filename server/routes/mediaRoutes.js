@@ -189,8 +189,10 @@ mediaRouter.get('/api/media/file/:ownerId/:filename', (req, res) => {
   }
 
   res.setHeader('Cache-Control', 'private, no-store, max-age=0');
+  res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'");
+  res.setHeader('X-Content-Type-Options', 'nosniff');
   const meta = mediaVaultService.findFile(ownerId, filename);
-  if (meta?.mimetype) {
+  if (meta?.mimetype && !/svg|html|xml|script/i.test(meta.mimetype)) {
     res.type(meta.mimetype);
   }
   return res.sendFile(diskPath);

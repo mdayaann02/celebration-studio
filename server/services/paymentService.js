@@ -397,7 +397,9 @@ class PaymentService {
       const parsed = this.verifyPlusToken(plusToken);
       if (parsed) {
         const hit = list.find((m) => m.membershipId === parsed.membershipId);
-        if (hit) return hit;
+        if (hit && (!hit.userId || !opts.userId || hit.userId === opts.userId)) {
+          return hit;
+        }
       }
     }
 
@@ -411,16 +413,16 @@ class PaymentService {
     }
     if (em) {
       const hit = list.find((m) => m.email && normalizeEmail(m.email) === em);
-      if (hit) return hit;
+      if (hit && (!hit.userId || !uid || hit.userId === uid)) return hit;
     }
     if (ph && ph.length === 10) {
       const hit = list.find((m) => m.phone && normalizePhone(m.phone) === ph);
-      if (hit) return hit;
+      if (hit && (!hit.userId || !uid || hit.userId === uid)) return hit;
     }
     return null;
   }
 
-  formatMembershipStatus(m) {
+  formatMembershipStatus(m, { includePrivateDetails = true } = {}) {
     if (!m) return { active: false };
     const plan = PLUS_PLANS[m.planId] || PLUS_PLANS.plus;
     const month = currentMonthKey();
@@ -429,22 +431,28 @@ class PaymentService {
     const usedHalfOff = Number(m.discountedGiftsUsed || 0);
     const halfOffRemaining = Math.max(0, (plan.totalDiscountedGifts || 12) - usedHalfOff);
     const daysLeft = Math.max(0, Math.ceil((new Date(m.expiresAt).getTime() - Date.now()) / 86400000));
-    return {
+    const base = {
       active: true,
-      membershipId: m.membershipId,
+      membershipId: includePrivateDetails ? m.membershipId : undefined,
       planId: m.planId,
       planName: plan.name,
       shortName: plan.shortName,
-      name: m.name || '',
-      email: m.email || '',
-      phone: m.phone || '',
       purchasedAt: m.purchasedAt,
       expiresAt: m.expiresAt,
       daysLeft,
       freePerMonth: plan.freeGiftsPerMonth || 0,
       freeRemainingThisMonth,
       halfOffRemaining,
-      totalHalfOff: plan.totalDiscountedGifts || 12,
+      totalHalfOff: plan.totalDiscountedGifts || 12
+    };
+    if (!includePrivateDetails) {
+      return base;
+    }
+    return {
+      ...base,
+      name: m.name || '',
+      email: m.email || '',
+      phone: m.phone || '',
       plusToken: this.signPlusToken(m)
     };
   }
@@ -662,7 +670,7 @@ class PaymentService {
 
   calculateCartPrice(rawItems = [], couponCode = '') {
     this.init();
-    const list = Array.isArray(rawItems) ? rawItems : [];
+    const list = Array.isArray(rawItems) ? rawItems.slice(0, 25) : [];
     const pricedItems = list.map((entry) => {
       const itemInfo = this.getItemPricing(entry.templateId || entry);
       return {
@@ -714,7 +722,7 @@ class PaymentService {
     return `${data}.${sig}`;
   }
 
-  verifyUnlockToken(token, requiredTemplateId = null) {
+  verifyUnlockToken(token, requiredTemplateId = null, requesterUserId = null) {
     this.init();
     if (!token || typeof token !== 'string' || !token.includes('.')) return null;
     const [data, sig] = token.split('.');
@@ -725,9 +733,24 @@ class PaymentService {
     if (!timingSafeHexEqual(sig, expectedSig)) return null;
     try {
       const parsed = JSON.parse(Buffer.from(data, 'base64url').toString('utf8'));
-      const order = this.db.orders.find((o) => o.orderId === parsed.orderId);
-      if (order && (order.status === 'revoked' || order.status === 'refunded')) {
+      if (requesterUserId && parsed.ownerUserId && parsed.ownerUserId !== requesterUserId) {
         return null;
+      }
+      const order = this.db.orders.find((o) => o.orderId === parsed.orderId);
+      if (order) {
+        if (order.status === 'revoked' || order.status === 'refunded' || order.status !== 'captured') {
+          return null;
+        }
+        if (requesterUserId && order.ownerUserId && order.ownerUserId !== requesterUserId) {
+          return null;
+        }
+        const usedSlugs = Array.isArray(order.publishedSlugs)
+          ? order.publishedSlugs
+          : (order.slug ? [order.slug] : []);
+        const maxSlots = Math.max(1, Number(order.itemsCount || 1));
+        if (usedSlugs.length >= maxSlots) {
+          return null;
+        }
       }
       if (requiredTemplateId) {
         const canonicalReq = resolveTemplateId(requiredTemplateId, requiredTemplateId);
@@ -747,10 +770,6 @@ class PaymentService {
   async createOrder({
     templateId,
     items = null,
-    amount = undefined,
-    currency = undefined,
-    receipt: customReceipt = undefined,
-    notes: customNotes = undefined,
     recipientName = 'Someone Special',
     customerName = '',
     customerEmail = '',
@@ -761,12 +780,12 @@ class PaymentService {
     ownerUserId = ''
   }) {
     this.init();
-    const isDirectAmount = amount !== undefined && !templateId && (!Array.isArray(items) || items.length === 0);
-    if (isDirectAmount) {
-      const amtPaise = Number(amount);
-      if (!Number.isFinite(amtPaise) || amtPaise < 100) {
-        throw Object.assign(new Error('Minimum amount is 100 paise (₹1).'), { statusCode: 400 });
-      }
+    const isCartOrder = Array.isArray(items) && items.length > 0;
+    if (!templateId && !isCartOrder) {
+      throw Object.assign(new Error('Valid templateId or cart items are required.'), { statusCode: 400 });
+    }
+    if (isCartOrder && items.length > 25) {
+      throw Object.assign(new Error('Too many cart items (maximum 25 per order).'), { statusCode: 400 });
     }
 
     const plusCtx = {
@@ -777,20 +796,9 @@ class PaymentService {
       includePlusPlan
     };
 
-    const isCartOrder = Array.isArray(items) && items.length > 0;
-    const pricing = isDirectAmount
-      ? {
-          templateId: 'custom_order',
-          baseAmountInr: Math.round(Number(amount) / 100),
-          discountInr: 0,
-          finalAmountInr: Math.round(Number(amount) / 100),
-          finalAmountPaise: Math.round(Number(amount)),
-          appliedCoupon: null,
-          isFree: false
-        }
-      : (isCartOrder
-          ? this.calculateCartPrice(items, couponCode)
-          : this.calculatePrice(templateId, couponCode, plusCtx));
+    const pricing = isCartOrder
+      ? this.calculateCartPrice(items, couponCode)
+      : this.calculatePrice(templateId, couponCode, plusCtx);
     const plusOrderFields = {
       ownerUserId,
       purchaseType: pricing.purchaseType || 'gift',
@@ -806,8 +814,8 @@ class PaymentService {
     const summaryRecipient = isCartOrder
       ? (items.length > 1 ? `${items[0].recipientName || 'Special'} +${items.length - 1} more` : (items[0].recipientName || recipientName))
       : recipientName;
-    const receipt = customReceipt || `cs_${Date.now().toString(36)}_${crypto.randomBytes(3).toString('hex')}`;
-    const orderCurrency = (currency || this.config.currency || 'INR').toUpperCase();
+    const receipt = `cs_${Date.now().toString(36)}_${crypto.randomBytes(3).toString('hex')}`;
+    const orderCurrency = (this.config.currency || 'INR').toUpperCase();
     const now = new Date().toISOString();
 
     if (pricing.isFree) {
@@ -823,6 +831,7 @@ class PaymentService {
       const unlockToken = this.signUnlockToken({
         orderId,
         paymentId,
+        ownerUserId,
         templateId: primaryTemplateId,
         templateIds: coveredTemplates,
         mode: 'free',
@@ -986,7 +995,7 @@ class PaymentService {
           amount: pricing.finalAmountPaise,
           currency: orderCurrency,
           receipt,
-          notes: customNotes || {
+          notes: {
             templateId: primaryTemplateId,
             itemsCount: String(isCartOrder ? items.length : 1),
             recipientName: String(summaryRecipient).slice(0, 80),
@@ -1121,6 +1130,7 @@ class PaymentService {
       const unlockToken = this.signUnlockToken({
         orderId: order.orderId,
         paymentId: order.paymentId,
+        ownerUserId: order.ownerUserId || '',
         templateId: order.templateId,
         templateIds: coveredTemplates,
         mode: order.mode,
@@ -1171,20 +1181,25 @@ class PaymentService {
         throw Object.assign(new Error('Payment signature verification failed'), { statusCode: 400 });
       }
 
-      // Optionally double-check payment state via Razorpay API
-      try {
-        const rzp = this.getRazorpayClient();
-        if (rzp) {
-          const rzpPayment = await rzp.payments.fetch(razorpay_payment_id);
-          order.method = rzpPayment.method || null;
-          order.email = rzpPayment.email || order.customerEmail;
-          order.contact = rzpPayment.contact || order.customerPhone;
-          if (rzpPayment.status === 'authorized') {
-            await rzp.payments.capture(razorpay_payment_id, order.amountPaise, order.currency);
-          }
+      // Verify exact payment entity with Razorpay API when client credentials exist
+      const rzp = this.getRazorpayClient();
+      if (rzp) {
+        const rzpPayment = await rzp.payments.fetch(razorpay_payment_id);
+        if (rzpPayment.order_id && rzpPayment.order_id !== razorpay_order_id) {
+          throw Object.assign(new Error('Razorpay payment does not match order'), { statusCode: 400 });
         }
-      } catch (err) {
-        console.warn('[PaymentService] Post-verify Razorpay fetch note:', err.message);
+        if (Number(rzpPayment.amount || 0) < Number(order.amountPaise || 0)) {
+          throw Object.assign(new Error('Paid amount is less than order total'), { statusCode: 400 });
+        }
+        if (rzpPayment.status === 'failed') {
+          throw Object.assign(new Error('Razorpay payment reported as failed'), { statusCode: 400 });
+        }
+        order.method = rzpPayment.method || null;
+        order.email = rzpPayment.email || order.customerEmail;
+        order.contact = rzpPayment.contact || order.customerPhone;
+        if (rzpPayment.status === 'authorized') {
+          await rzp.payments.capture(razorpay_payment_id, order.amountPaise, order.currency);
+        }
       }
 
       order.paymentId = razorpay_payment_id;
@@ -1206,6 +1221,7 @@ class PaymentService {
     const unlockToken = this.signUnlockToken({
       orderId: order.orderId,
       paymentId: order.paymentId,
+      ownerUserId: order.ownerUserId || '',
       templateId: order.templateId,
       templateIds: coveredTemplates,
       mode: order.mode,
@@ -1248,6 +1264,7 @@ class PaymentService {
       const unlockToken = this.signUnlockToken({
         orderId: order.orderId,
         paymentId: order.paymentId || order.gatewayOrderId,
+        ownerUserId: order.ownerUserId || '',
         templateId: order.templateId,
         templateIds: coveredTemplates,
         mode: order.mode,
@@ -1305,6 +1322,7 @@ class PaymentService {
       const unlockToken = this.signUnlockToken({
         orderId: order.orderId,
         paymentId: order.paymentId,
+        ownerUserId: order.ownerUserId || '',
         templateId: order.templateId,
         templateIds: coveredTemplates,
         mode: order.mode,
@@ -1475,6 +1493,10 @@ class PaymentService {
     const order = this.db.orders.find((o) => o.orderId === orderId);
     if (order) {
       order.slug = slug;
+      order.publishedSlugs = Array.isArray(order.publishedSlugs) ? order.publishedSlugs : [];
+      if (!order.publishedSlugs.includes(slug)) {
+        order.publishedSlugs.push(slug);
+      }
       await this.persistDb();
     }
   }

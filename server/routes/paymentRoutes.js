@@ -15,10 +15,11 @@ function resolvePlusContext(req, body = {}) {
   const user = userAuthService.extractUserFromRequest(req);
   return {
     userId: user?.id || '',
-    email: body.customerEmail || body.email || user?.email || '',
-    phone: body.customerPhone || body.phone || '',
+    email: user?.email || body.customerEmail || body.email || '',
+    phone: user ? (body.customerPhone || body.phone || '') : '',
     plusToken: body.plusToken || req.get('x-plus-token') || '',
-    includePlusPlan: body.includePlusPlan || ''
+    includePlusPlan: body.includePlusPlan || '',
+    isAuthenticated: Boolean(user)
   };
 }
 
@@ -31,13 +32,31 @@ paymentRouter.get('/api/plus/plans', (_req, res) => {
 });
 
 paymentRouter.post('/api/plus/status', paymentLimiter, (req, res) => {
-  const ctx = resolvePlusContext(req, req.body || {});
+  const user = userAuthService.extractUserFromRequest(req);
+  const body = req.body || {};
+  const ctx = user
+    ? resolvePlusContext(req, body)
+    : {
+        userId: '',
+        email: body.customerEmail || body.email || '',
+        phone: body.customerPhone || body.phone || '',
+        plusToken: body.plusToken || req.get('x-plus-token') || ''
+      };
   const membership = paymentService.getActiveMembership(ctx);
+  const canExposeFull = Boolean(
+    membership && (
+      (user && (!membership.userId || membership.userId === user.id || normalizeEmail(user.email) === normalizeEmail(membership.email)))
+    )
+  );
   return res.json({
     success: true,
-    ...paymentService.formatMembershipStatus(membership)
+    ...paymentService.formatMembershipStatus(membership, { includePrivateDetails: canExposeFull })
   });
 });
+
+function normalizeEmail(v) {
+  return String(v || '').trim().toLowerCase();
+}
 
 paymentRouter.post('/api/plus/create-order', paymentLimiter, asyncHandler(async (req, res) => {
   const user = userAuthService.extractUserFromRequest(req);
@@ -89,10 +108,6 @@ paymentRouter.post(['/api/payments/create-order', '/api/create-order'], paymentL
   const {
     templateId,
     items,
-    amount,
-    currency,
-    receipt,
-    notes,
     recipientName,
     customerName,
     customerEmail,
@@ -101,19 +116,15 @@ paymentRouter.post(['/api/payments/create-order', '/api/create-order'], paymentL
     includePlusPlan,
     plusToken
   } = req.body || {};
-  if (!templateId && amount === undefined && (!Array.isArray(items) || items.length === 0)) {
-    return res.status(400).json({ success: false, error: 'templateId, items, or amount (in paise) is required' });
+  if (!templateId && (!Array.isArray(items) || items.length === 0)) {
+    return res.status(400).json({ success: false, error: 'templateId or cart items are required' });
   }
   const result = await paymentService.createOrder({
     templateId,
     items,
-    amount,
-    currency,
-    receipt,
-    notes,
     recipientName,
     customerName: customerName || user.name || '',
-    customerEmail: customerEmail || user.email || '',
+    customerEmail: user.email || customerEmail || '',
     customerPhone,
     couponCode,
     includePlusPlan,
@@ -124,9 +135,14 @@ paymentRouter.post(['/api/payments/create-order', '/api/create-order'], paymentL
 }));
 
 paymentRouter.post(['/api/payments/verify', '/api/verify-payment'], paymentLimiter, asyncHandler(async (req, res) => {
+  const user = userAuthService.extractUserFromRequest(req);
   const { razorpay_order_id, razorpay_payment_id, razorpay_signature, sandbox } = req.body || {};
   if (!razorpay_order_id) {
     return res.status(400).json({ success: false, error: 'razorpay_order_id is required' });
+  }
+  const existingOrder = (paymentService.db?.orders || []).find((o) => o.orderId === razorpay_order_id);
+  if (existingOrder?.ownerUserId && (!user || existingOrder.ownerUserId !== user.id)) {
+    return res.status(403).json({ success: false, error: 'Forbidden: order belongs to another account' });
   }
   const result = await paymentService.verifyPayment({
     razorpay_order_id,
@@ -138,12 +154,30 @@ paymentRouter.post(['/api/payments/verify', '/api/verify-payment'], paymentLimit
 }));
 
 paymentRouter.get('/api/payments/upi-status/:orderId', paymentLimiter, asyncHandler(async (req, res) => {
+  const user = userAuthService.extractUserFromRequest(req);
+  if (!user) {
+    return res.status(401).json({ success: false, error: 'Sign in required' });
+  }
+  const existingOrder = (paymentService.db?.orders || []).find(
+    (o) => o.orderId === req.params.orderId || o.gatewayOrderId === req.params.orderId
+  );
+  if (existingOrder?.ownerUserId && existingOrder.ownerUserId !== user.id) {
+    return res.status(403).json({ success: false, error: 'Forbidden: order belongs to another account' });
+  }
   const result = await paymentService.checkUpiGatewayOrderStatus(req.params.orderId);
   return res.json({ success: true, ...result });
 }));
 
 paymentRouter.post('/api/payments/failed', paymentLimiter, asyncHandler(async (req, res) => {
+  const user = userAuthService.extractUserFromRequest(req);
+  if (!user) {
+    return res.status(401).json({ success: false, error: 'Sign in required' });
+  }
   const { orderId, paymentId, code, description, reason } = req.body || {};
+  const existingOrder = orderId ? (paymentService.db?.orders || []).find((o) => o.orderId === orderId) : null;
+  if (existingOrder && existingOrder.ownerUserId && existingOrder.ownerUserId !== user.id) {
+    return res.status(403).json({ success: false, error: 'Forbidden: order belongs to another account' });
+  }
   const result = await paymentService.recordPaymentFailure({ orderId, paymentId, code, description, reason });
   return res.json({ success: true, ...result });
 }));

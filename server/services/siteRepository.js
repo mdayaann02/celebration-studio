@@ -8,6 +8,28 @@ import fs from 'fs';
 import fsp from 'fs/promises';
 import { SERVER_ENV } from '../../config/serverEnv.js';
 
+export function sanitizeSitePayload(value) {
+  if (typeof value === 'string') {
+    return value
+      .replace(/<\s*\/?\s*(script|iframe|object|embed|svg|style|meta|link|base)\b[^>]*>/gi, '')
+      .replace(/\b(on[a-z]{2,18})\s*=/gi, 'data-$1=')
+      .replace(/javascript\s*:/gi, '')
+      .replace(/vbscript\s*:/gi, '');
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => sanitizeSitePayload(item));
+  }
+  if (value && typeof value === 'object') {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+      out[k] = sanitizeSitePayload(v);
+    }
+    return out;
+  }
+  return value;
+}
+
 class SiteRepository {
   constructor() {
     this.sitesMap = new Map();
@@ -93,7 +115,7 @@ class SiteRepository {
     const record = {
       slug,
       templateId,
-      data,
+      data: sanitizeSitePayload(data),
       createdAt: new Date().toISOString()
     };
 
@@ -125,7 +147,7 @@ class SiteRepository {
     this.init();
     this.defaultSite = {
       templateId,
-      data,
+      data: sanitizeSitePayload(data),
       updatedAt: new Date().toISOString()
     };
     await this.enqueueAtomicWrite(

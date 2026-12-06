@@ -8,6 +8,7 @@ import fs from 'fs';
 import fsp from 'fs/promises';
 import { SERVER_ENV } from '../../config/serverEnv.js';
 import { stripPrivateMediaQueryTokens } from './mediaVaultService.js';
+import { sanitizeSitePayload } from './siteRepository.js';
 
 class UserDraftsService {
   constructor() {
@@ -60,7 +61,7 @@ class UserDraftsService {
     if (!this.draftsByUser[userId]) {
       this.draftsByUser[userId] = {};
     }
-    const sanitizedData = stripPrivateMediaQueryTokens(data);
+    const sanitizedData = sanitizeSitePayload(stripPrivateMediaQueryTokens(data));
     this.draftsByUser[userId][templateId] = {
       templateId,
       data: sanitizedData,

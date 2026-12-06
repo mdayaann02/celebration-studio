@@ -34,10 +34,39 @@ userDraftsService.init();
 startTempUploadCleanup();
 
 const app = express();
+app.disable('x-powered-by');
 app.set('trust proxy', 1);
 
 app.use(securityHeaders);
-app.use(cors({ origin: SERVER_ENV.corsOrigin }));
+
+const ALLOWED_CORS_ORIGINS = new Set([
+  'https://celebration-studio.pages.dev',
+  'https://celebration-studio-02.vercel.app',
+  'https://155.248.255.29.sslip.io',
+  'http://155.248.255.29',
+  'http://155.248.255.29:3000',
+  'http://localhost:3000',
+  'http://localhost:5173',
+  'http://127.0.0.1:3000',
+  'http://127.0.0.1:5173'
+]);
+
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+    if (SERVER_ENV.corsOrigin && SERVER_ENV.corsOrigin !== '*') {
+      const allowed = SERVER_ENV.corsOrigin.split(',').map((s) => s.trim());
+      return callback(null, allowed.includes(origin));
+    }
+    if (
+      ALLOWED_CORS_ORIGINS.has(origin) ||
+      /^https:\/\/[a-z0-9-]+\.celebration-studio\.pages\.dev$/i.test(origin)
+    ) {
+      return callback(null, true);
+    }
+    return callback(null, false);
+  }
+}));
 app.use(express.json({
   limit: SERVER_ENV.limits.maxJsonLimit,
   verify: (req, _res, buf) => {
@@ -48,10 +77,19 @@ app.use(express.json({
 }));
 app.use(express.urlencoded({ extended: true }));
 
-// Static uploaded assets with sensible cache headers
-app.use('/uploads', express.static(SERVER_ENV.paths.uploadsDir, {
+// Static legacy assets with active-script extension blocking
+app.use('/uploads', (req, res, next) => {
+  if (/\.(svg|html?|xhtml|js|mjs|php|xml|sh)$/i.test(req.path || '')) {
+    return res.status(403).json({ success: false, error: 'Blocked file type' });
+  }
+  return next();
+}, express.static(SERVER_ENV.paths.uploadsDir, {
   maxAge: '7d',
-  etag: true
+  etag: true,
+  setHeaders: (res) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'");
+  }
 }));
 
 // Modular API routers

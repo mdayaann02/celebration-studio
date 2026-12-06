@@ -42,12 +42,12 @@ siteRouter.post('/api/sites', writeLimiter, asyncHandler(async (req, res) => {
   };
 
   if (config.paywallEnabled && !pricing.isFree) {
-    const verifiedToken = paymentService.verifyUnlockToken(unlockToken, canonicalId);
+    const verifiedToken = paymentService.verifyUnlockToken(unlockToken, canonicalId, authUser.id);
     if (!verifiedToken) {
       return res.status(402).json({
         success: false,
         paymentRequired: true,
-        error: 'Payment verification required before publishing this celebration link.'
+        error: 'Valid unused payment verification is required before publishing this celebration link.'
       });
     }
     paymentMeta = {
@@ -117,9 +117,9 @@ siteRouter.get('/api/sites/:slug', (req, res) => {
 });
 
 siteRouter.post('/api/default-site', writeLimiter, asyncHandler(async (req, res) => {
-  const authUser = userAuthService.extractUserFromRequest(req);
-  if (!authUser) {
-    return res.status(401).json({ success: false, authRequired: true, error: 'Sign in required' });
+  const adminToken = req.get('x-admin-token') || (req.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
+  if (!paymentService.verifyAdminToken(adminToken)) {
+    return res.status(403).json({ success: false, error: 'Developer authorization required to update global default site.' });
   }
   const { templateId, data } = req.body || {};
   if (!templateId || !data || typeof data !== 'object') {

@@ -75,13 +75,30 @@ export async function fetchYoutubeMetadata(rawUrl) {
   }
 
   const cleanUrl = rawUrl.trim();
+  if (cleanUrl.length > 500) {
+    return { success: false, status: 400, error: 'YouTube URL is too long' };
+  }
+
   let playlistId = null;
   let videoId = null;
 
-  const listMatch = cleanUrl.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+  const isBarePlaylistId = /^(PL|RD|FL|UU|LL)[a-zA-Z0-9_-]{8,80}$/.test(cleanUrl);
+  if (!isBarePlaylistId) {
+    try {
+      const parsed = new URL(cleanUrl);
+      const host = parsed.hostname.toLowerCase();
+      if (!['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be'].includes(host)) {
+        return { success: false, status: 400, error: 'Only youtube.com and youtu.be URLs are allowed' };
+      }
+    } catch {
+      return { success: false, status: 400, error: 'Invalid YouTube URL' };
+    }
+  }
+
+  const listMatch = cleanUrl.match(/[?&]list=([a-zA-Z0-9_-]{8,80})/);
   if (listMatch) {
     playlistId = listMatch[1];
-  } else if (/^(PL|RD|FL|UU|LL)[a-zA-Z0-9_-]+$/.test(cleanUrl)) {
+  } else if (isBarePlaylistId) {
     playlistId = cleanUrl;
   }
 

@@ -11,6 +11,26 @@ import { CLIENT_ENV, buildApiUrl } from '../config/env.js';
 import { getAuthHeaders, stripTransientMediaTokens } from './authService.js';
 import { reportError } from './errorService.js';
 
+function sanitizeDecodedData(value) {
+  if (typeof value === 'string') {
+    return value
+      .replace(/<\s*\/?\s*(script|iframe|object|embed|svg|style|meta|link|base)\b[^>]*>/gi, '')
+      .replace(/\b(on[a-z]{2,18})\s*=/gi, 'data-$1=')
+      .replace(/javascript\s*:/gi, '')
+      .replace(/vbscript\s*:/gi, '');
+  }
+  if (Array.isArray(value)) return value.map((v) => sanitizeDecodedData(v));
+  if (value && typeof value === 'object') {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+      out[k] = sanitizeDecodedData(v);
+    }
+    return out;
+  }
+  return value;
+}
+
 /**
  * Publishes a celebration configuration to the backend server to obtain a short slug URL.
  * @param {string} templateId
@@ -204,7 +224,7 @@ export function decodeSiteFromUrl() {
     }
 
     const template = TEMPLATES[templateId] || TEMPLATES[FALLBACK_TEMPLATE_ID];
-    const incomingData = parsed.d || parsed.data || parsed;
+    const incomingData = sanitizeDecodedData(parsed.d || parsed.data || parsed);
     const mergedData = { ...template.defaultData, ...incomingData };
 
     return {

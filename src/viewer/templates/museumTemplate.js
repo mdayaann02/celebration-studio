@@ -17,6 +17,13 @@ import { soundFx } from '../audioSynth.js';
 import { create3DAvatar } from './museumAvatar.js';
 import { MuseumMultiplayer } from './museumMultiplayer.js';
 import { getMediaFromIndexedDB } from '../../models/siteStorage.js';
+
+const escHtml = (v) => String(v ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
 import {
   detectDeviceTier,
   getOptimalPixelRatio,
@@ -417,14 +424,14 @@ export function renderMuseumTemplate(container, data, isMakerReview = false) {
           <span class="visitor-eyebrow">THE 3D VIRTUAL GALLERY</span>
           <h2 class="visitor-modal-title">Enter Our Museum</h2>
           <p class="visitor-modal-sub">
-            Dedicated to <strong>${recipientName}</strong>. Choose your avatar to step inside the 3D gallery together in third-person view.
+            Dedicated to <strong>${escHtml(recipientName)}</strong>. Choose your avatar to step inside the 3D gallery together in third-person view.
           </p>
 
           <div class="visitor-form-group">
             <label class="visitor-field-label" for="visitorNameInput">Your Name</label>
             <div class="visitor-input-wrap">
               <span class="visitor-input-icon">👤</span>
-              <input type="text" id="visitorNameInput" class="visitor-name-input" placeholder="Enter your name..." value="${recipientName}" maxlength="20" />
+              <input type="text" id="visitorNameInput" class="visitor-name-input" placeholder="Enter your name..." value="${escHtml(recipientName)}" maxlength="20" />
             </div>
           </div>
 

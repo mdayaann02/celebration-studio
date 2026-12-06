@@ -2,6 +2,22 @@
 
 import confetti from 'canvas-confetti';
 
+const escHtml = (v) => String(v ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
+
+const safeBgUrl = (raw) => {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (s.startsWith('/') || /^https?:\/\//i.test(s) || /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(s)) {
+    return s.replace(/["'()<>\\\r\n]/g, '');
+  }
+  return '';
+};
+
 export function checkCountdownLock(data) {
   if (!data.enableCountdownLock || !data.eventDate) {
     return { isLocked: false };
@@ -46,7 +62,7 @@ export function renderCountdownGate(container, data, onUnlock) {
       <!-- Creator-Added Photo Slideshow with Ken Burns Effect -->
       <div class="gate-bg-slideshow" id="gateBgSlideshow">
         ${bgPhotos.map((img, i) => `
-          <div class="gate-bg-slide ${i === 0 ? 'active' : ''}" style="background-image: url('${img}');"></div>
+          <div class="gate-bg-slide ${i === 0 ? 'active' : ''}" style="background-image: url('${safeBgUrl(img)}');"></div>
         `).join('')}
         <!-- Dreamy frosted dark glass scrim vignette -->
         <div class="gate-bg-scrim"></div>
@@ -59,7 +75,7 @@ export function renderCountdownGate(container, data, onUnlock) {
       <div class="gate-card">
         <div class="gate-lock-icon">🔒</div>
         <div class="gate-badge">SURPRISE COUNTDOWN LOCKED</div>
-        <h1 class="gate-title">For ${data.recipientName || 'Someone Very Special'} ❤️</h1>
+        <h1 class="gate-title">For ${escHtml(data.recipientName || 'Someone Very Special')} ❤️</h1>
         <p class="gate-desc">
           A deeply heartfelt celebration website has been made just for you.<br />
           It will unlock automatically on:

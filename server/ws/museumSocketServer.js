@@ -12,7 +12,7 @@ import { museumRealtimeService } from '../services/museumRealtimeService.js';
  * @returns {WebSocketServer}
  */
 export function attachMuseumWebSocket(server) {
-  const wss = new WebSocketServer({ server, path: '/ws' });
+  const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 64 * 1024 });
 
   const heartbeatInterval = setInterval(() => {
     wss.clients.forEach((ws) => {

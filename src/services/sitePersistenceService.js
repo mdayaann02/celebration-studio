@@ -247,19 +247,6 @@ export function saveActiveCelebration(templateId, data) {
     cloudSyncTimer = setTimeout(() => {
       saveUserDraftToCloud(canonicalId, cleanData).catch(() => {});
     }, 650);
-
-    try {
-      fetch(buildApiUrl('/api/default-site'), {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...getAuthHeaders()
-        },
-        body: JSON.stringify({ templateId: canonicalId, data: cleanData })
-      }).catch(() => {});
-    } catch {
-      // offline-safe fire-and-forget sync
-    }
   }
 
   return true;

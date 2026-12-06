@@ -18,8 +18,16 @@ class MuseumRealtimeService {
   }
 
   joinSocket(room, userId, ws) {
-    const roomId = room || 'default';
-    ws.userId = userId;
+    const roomId = String(room || 'default').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) || 'default';
+    const cleanUserId = String(userId || 'guest').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) || 'guest';
+    if (!this.rooms.has(roomId) && this.rooms.size >= 500) {
+      return roomId;
+    }
+    const existingSet = this.rooms.get(roomId);
+    if (existingSet && existingSet.size >= 40) {
+      return roomId;
+    }
+    ws.userId = cleanUserId;
     ws.userRoom = roomId;
     if (!this.rooms.has(roomId)) this.rooms.set(roomId, new Set());
     this.rooms.get(roomId).add(ws);
@@ -87,16 +95,26 @@ class MuseumRealtimeService {
   }
 
   syncHttpPeer({ room = 'default', userId, state, action, actions, lastActionId = 0 }) {
-    if (!this.state.has(room)) this.state.set(room, new Map());
-    const rMap = this.state.get(room);
+    const cleanRoom = String(room || 'default').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) || 'default';
+    const cleanUser = String(userId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+    if (!cleanUser) {
+      return { peers: [], actions: [], lastActionId: 0 };
+    }
+    if (!this.state.has(cleanRoom)) {
+      if (this.state.size >= 500) return { peers: [], actions: [], lastActionId: 0 };
+      this.state.set(cleanRoom, new Map());
+    }
+    const rMap = this.state.get(cleanRoom);
 
-    if (state) {
-      rMap.set(userId, { ...state, userId, lastSeen: Date.now() });
+    if (state && typeof state === 'object' && !rMap.has(cleanUser) && rMap.size < 40) {
+      rMap.set(cleanUser, { ...state, userId: cleanUser, lastSeen: Date.now() });
+    } else if (state && typeof state === 'object' && rMap.has(cleanUser)) {
+      rMap.set(cleanUser, { ...state, userId: cleanUser, lastSeen: Date.now() });
     }
 
-    const incomingActions = actions || (action ? [action] : []);
+    const incomingActions = Array.isArray(actions) ? actions.slice(0, 20) : (action ? [action] : []);
     for (const act of incomingActions) {
-      this.pushRoomAction(room, userId, act);
+      this.pushRoomAction(cleanRoom, cleanUser, act);
     }
 
     const now = Date.now();
@@ -108,12 +126,12 @@ class MuseumRealtimeService {
 
     const peers = [];
     for (const [uid, udata] of rMap.entries()) {
-      if (uid !== userId) peers.push(udata);
+      if (uid !== cleanUser) peers.push(udata);
     }
 
-    const roomActionList = this.actions.get(room) || [];
+    const roomActionList = this.actions.get(cleanRoom) || [];
     const pendingActions = roomActionList
-      .filter((a) => a.id > lastActionId && a.senderId !== userId)
+      .filter((a) => a.id > lastActionId && a.senderId !== cleanUser)
       .map((a) => ({ ...a.data, _actionId: a.id }));
 
     const maxId = roomActionList.length > 0
