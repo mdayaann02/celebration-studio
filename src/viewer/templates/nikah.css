@@ -2,7 +2,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Great+Vibes&family=Marcellus&display=swap');
 
 /* ============================================================================
-   Royal Nikah Invitation — 3D Mughal Courtyard, Emerald & Burnished Gold
+   Royal Nikah Invitation — Clean Mughal Emerald, Ivory & Burnished Gold
    ============================================================================ */
 
 .nikah-site {
@@ -10,7 +10,6 @@
   --emerald-900: #0e3024;
   --emerald-800: #154233;
   --emerald-700: #1f5a46;
-  --emerald-500: #3d7a63;
   --gold-700: #7a581d;
   --gold-500: #c89b3c;
   --gold-300: #e5c67b;
@@ -20,7 +19,6 @@
   --ink: #241b13;
   --ink-soft: #594938;
   --attar: #8c3b4a;
-  --sapphire: #172b42;
 
   --arabic: "Amiri", "Noto Naskh Arabic", "Times New Roman", serif;
   --script: "Great Vibes", "Segoe Script", cursive;
@@ -38,15 +36,10 @@
   -webkit-font-smoothing: antialiased;
   background-color: var(--paper);
   background-image:
-    radial-gradient(80% 55% at 15% 15%, rgba(200, 155, 60, 0.16) 0%, transparent 65%),
-    radial-gradient(75% 55% at 88% 22%, rgba(21, 66, 51, 0.12) 0%, transparent 65%),
+    radial-gradient(80% 55% at 15% 15%, rgba(200, 155, 60, 0.14) 0%, transparent 65%),
+    radial-gradient(75% 55% at 88% 22%, rgba(21, 66, 51, 0.08) 0%, transparent 65%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23c89b3c' stroke-opacity='0.14' stroke-width='0.9'%3E%3Cpolygon points='48,6 60,36 90,48 60,60 48,90 36,60 6,48 36,36'/%3E%3Cpolygon points='18,18 48,30 78,18 66,48 78,78 48,66 18,78 30,48'/%3E%3Ccircle cx='48' cy='48' r='12'/%3E%3C/g%3E%3C/svg%3E");
   background-size: auto, auto, 96px 96px;
-}
-
-.nikah-site.is-page-dark {
-  background-color: #061812;
-  background-image: none;
 }
 
 .nikah-site *,
@@ -59,41 +52,10 @@
   font: inherit;
 }
 
-.nikah-3d-host {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 2;
-  opacity: 0.96;
-}
-
-.preview-frame-container .nikah-3d-host {
-  position: sticky;
-  top: 0;
-  width: 100%;
-  height: calc(var(--vh) * 100);
-  margin-bottom: calc(var(--vh) * -100);
-  z-index: 2;
-}
-
-.preview-frame-container .nk-music-btn {
-  position: absolute;
-  top: 14px;
-  left: 16px;
-}
-
-.preview-frame-container .nk-lightbox {
-  position: absolute;
-}
-
 .nikah-site > main,
 .nikah-site > .nk-intro {
   position: relative;
-  z-index: 3;
-}
-
-.nikah-site > .nk-intro {
-  z-index: 4;
+  z-index: 2;
 }
 
 /* ============================================================================
@@ -141,13 +103,13 @@ body.gz-preview-open .nk-page-actions {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 14px 28px -10px rgba(8, 30, 23, 0.55), inset 0 1px 0 rgba(249, 236, 203, 0.25);
+  box-shadow: 0 14px 28px -10px rgba(8, 30, 23, 0.45), inset 0 1px 0 rgba(249, 236, 203, 0.25);
   transition: transform 0.22s ease, filter 0.22s ease, box-shadow 0.22s ease;
 }
 
 .nk-next-btn:hover {
   transform: translateY(-2px);
-  filter: brightness(1.09);
+  filter: brightness(1.08);
 }
 
 .nk-next-btn--light {
@@ -157,7 +119,7 @@ body.gz-preview-open .nk-page-actions {
 }
 
 /* ============================================================================
-   2. Page 0 — 3D Mashrabiya Doors & Moonlit Courtyard
+   2. Page 0 — Clean Carved Mashrabiya Doors & Serene Courtyard
    ============================================================================ */
 
 .nk-intro {
@@ -165,7 +127,7 @@ body.gz-preview-open .nk-page-actions {
   height: calc(var(--vh) * 100);
   min-height: 540px;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 40%, rgba(12, 46, 35, 0.45) 0%, rgba(5, 20, 15, 0.78) 100%);
+  background: radial-gradient(circle at 50% 35%, #123c2e 0%, #081e17 75%, #04110d 100%);
   isolation: isolate;
 }
 
@@ -174,36 +136,174 @@ body.gz-preview-open .nk-page-actions {
   width: min(100%, calc(var(--u) * 100));
   height: 100%;
   margin: 0 auto;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 28px 18px 92px;
   text-align: center;
+  box-shadow: 0 0 80px rgba(0, 0, 0, 0.5);
 }
 
-/* Closed-door luminous cartouche (always visible before tapping!) */
+/* Serene Courtyard Scene Behind Doors */
+.nk-courtyard {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(62% 45% at 50% 24%, rgba(249, 236, 203, 0.2) 0%, rgba(200, 155, 60, 0.08) 45%, transparent 74%),
+    linear-gradient(180deg, #071923 0%, #0d2b25 48%, #13392c 78%, #091d16 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.nk-courtyard__arch-frame {
+  position: absolute;
+  inset: 4% 5%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.nk-courtyard__crescent {
+  position: absolute;
+  top: 9%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 68px;
+  height: 68px;
+  z-index: 2;
+  opacity: 0.92;
+  animation: nk-float-gentle 5.5s ease-in-out infinite;
+}
+
+.nk-courtyard__lanterns {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 30%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.nk-courtyard__lantern {
+  position: absolute;
+  top: -6px;
+  width: clamp(38px, 9vw, 56px);
+  transform-origin: top center;
+  animation: nk-sway 5s ease-in-out infinite;
+}
+
+.nk-courtyard__lantern--l { left: 9%; animation-delay: 0s; }
+.nk-courtyard__lantern--r { right: 9%; animation-delay: -2.4s; }
+
+/* Subtle golden Noor motes */
+.nk-motes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.nk-motes i {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8dc 0%, #e5c67b 65%, transparent 100%);
+  opacity: 0;
+  animation: nk-mote-rise 7.5s linear infinite;
+}
+
+.nk-motes i:nth-child(1) { left: 14%; bottom: 10%; animation-delay: 0s; }
+.nk-motes i:nth-child(2) { left: 28%; bottom: 18%; animation-delay: 1.2s; width: 5px; height: 5px; }
+.nk-motes i:nth-child(3) { left: 44%; bottom: 8%; animation-delay: 2.5s; }
+.nk-motes i:nth-child(4) { left: 60%; bottom: 14%; animation-delay: 0.8s; width: 3px; height: 3px; }
+.nk-motes i:nth-child(5) { left: 76%; bottom: 12%; animation-delay: 2.0s; }
+.nk-motes i:nth-child(6) { left: 86%; bottom: 20%; animation-delay: 3.3s; width: 5px; height: 5px; }
+
+/* Clean Hinged Double Doors */
+.nk-doors {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  perspective: 1400px;
+  display: flex;
+  pointer-events: auto;
+  transition: pointer-events 0s linear 1.1s;
+}
+
+.nk-intro.is-opened .nk-doors {
+  pointer-events: none;
+}
+
+.nk-door {
+  position: relative;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(180deg, #0d3124 0%, #144434 45%, #0c2b20 100%);
+  border: 2px solid rgba(200, 155, 60, 0.52);
+  box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  transition: transform 1.25s cubic-bezier(0.22, 0.82, 0.25, 1), opacity 0.45s ease 0.85s;
+  will-change: transform;
+}
+
+.nk-door--left {
+  transform-origin: left center;
+  border-right: 1.5px solid rgba(229, 198, 123, 0.72);
+}
+
+.nk-door--right {
+  transform-origin: right center;
+  border-left: 1.5px solid rgba(229, 198, 123, 0.72);
+}
+
+.nk-intro.is-opening .nk-door--left,
+.nk-intro.is-opened .nk-door--left {
+  transform: rotateY(-104deg);
+  opacity: 0;
+}
+
+.nk-intro.is-opening .nk-door--right,
+.nk-intro.is-opened .nk-door--right {
+  transform: rotateY(104deg);
+  opacity: 0;
+}
+
+.nk-door__lattice {
+  position: absolute;
+  inset: 3.5% 6%;
+  width: 88%;
+  height: 93%;
+  pointer-events: none;
+}
+
+/* Closed-door luminous cartouche */
 .nk-door-crest {
   position: relative;
-  z-index: 7;
+  z-index: 8;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  padding: 18px 24px 22px;
+  padding: 20px 24px 22px;
   max-width: min(360px, 90vw);
   border-radius: 26px;
-  background: radial-gradient(circle at 50% 35%, rgba(9, 33, 25, 0.88) 0%, rgba(6, 22, 17, 0.94) 100%);
+  background: radial-gradient(circle at 50% 35%, rgba(9, 33, 25, 0.9) 0%, rgba(6, 22, 17, 0.96) 100%);
   border: 1.5px solid rgba(229, 198, 123, 0.65);
   box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55), inset 0 0 24px rgba(200, 155, 60, 0.14);
-  backdrop-filter: blur(8px);
-  transition: opacity 0.45s ease, transform 0.45s ease;
+  transition: opacity 0.4s ease, transform 0.4s ease;
 }
 
 .nk-intro.is-opening .nk-door-crest,
 .nk-intro.is-opened .nk-door-crest {
   opacity: 0;
-  transform: scale(0.92) translateY(-12px);
+  transform: scale(0.92) translateY(-10px);
   pointer-events: none;
   position: absolute;
 }
@@ -233,12 +333,11 @@ body.gz-preview-open .nk-page-actions {
   color: var(--ivory) !important;
 }
 
-/* Seal Button */
 .nk-seal-btn {
   position: relative;
   margin-top: 6px;
-  width: clamp(112px, 24vw, 136px);
-  height: clamp(112px, 24vw, 136px);
+  width: clamp(112px, 24vw, 134px);
+  height: clamp(112px, 24vw, 134px);
   border: 0;
   background: transparent;
   cursor: pointer;
@@ -258,8 +357,8 @@ body.gz-preview-open .nk-page-actions {
   border-radius: 50%;
   background: radial-gradient(circle at 38% 32%, #f4da93 0%, #c89b3c 55%, #7c5b1b 100%);
   box-shadow:
-    0 12px 35px rgba(0, 0, 0, 0.65),
-    0 0 28px rgba(229, 198, 123, 0.45),
+    0 12px 35px rgba(0, 0, 0, 0.6),
+    0 0 26px rgba(229, 198, 123, 0.42),
     inset 0 2px 6px rgba(255, 252, 238, 0.65);
   display: grid;
   place-items: center;
@@ -294,24 +393,19 @@ body.gz-preview-open .nk-page-actions {
   color: var(--gold-100) !important;
 }
 
-/* Opened Hero inside 3D Courtyard */
+/* Opened Hero inside Courtyard */
 .nk-hero {
   position: relative;
-  z-index: 6;
+  z-index: 4;
   max-width: min(460px, 92vw);
-  padding: 22px 24px;
-  border-radius: 28px;
-  background: radial-gradient(circle at 50% 45%, rgba(7, 29, 22, 0.68) 0%, rgba(7, 29, 22, 0.35) 75%, transparent 100%);
+  padding: 20px 24px;
   text-align: center;
   opacity: 0;
-  transform: translateY(14px) scale(0.97);
   pointer-events: none;
-  transition: opacity 0.65s ease 0.25s, transform 0.65s ease 0.25s;
 }
 
 .nk-intro.is-opened .nk-hero {
   opacity: 1;
-  transform: none;
   pointer-events: auto;
 }
 
@@ -320,7 +414,7 @@ body.gz-preview-open .nk-page-actions {
   font-family: var(--arabic);
   font-size: clamp(22px, 5.2vw, 30px);
   color: var(--gold-300) !important;
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.75);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.65);
 }
 
 .nk-hero__lead {
@@ -330,7 +424,6 @@ body.gz-preview-open .nk-page-actions {
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--gold-100) !important;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
 }
 
 .nk-hero__names {
@@ -344,7 +437,7 @@ body.gz-preview-open .nk-page-actions {
   font-size: clamp(46px, 11vw, 68px);
   line-height: 1.04;
   color: var(--ivory) !important;
-  text-shadow: 0 4px 26px rgba(0, 0, 0, 0.8), 0 0 24px rgba(229, 198, 123, 0.35);
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.65);
 }
 
 .nk-hero__amp {
@@ -368,7 +461,6 @@ body.gz-preview-open .nk-page-actions {
   font-size: clamp(11px, 2.5vw, 13px);
   letter-spacing: 0.22em;
   color: var(--gold-100) !important;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
 }
 
 /* Skip & Open Cue */
@@ -387,7 +479,6 @@ body.gz-preview-open .nk-page-actions {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;
-  backdrop-filter: blur(8px);
 }
 
 .nk-scroll-cue {
@@ -412,8 +503,8 @@ body.gz-preview-open .nk-page-actions {
   opacity: 0;
   pointer-events: none;
   white-space: nowrap;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
-  transition: opacity 0.5s ease 0.45s, transform 0.5s ease 0.45s;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.45s ease 0.35s, transform 0.45s ease 0.35s;
 }
 
 body.gz-preview-open .nk-scroll-cue {
@@ -445,6 +536,10 @@ body.gz-preview-open .nk-scroll-cue {
   pointer-events: none;
   box-shadow: 0 6px 18px rgba(8, 30, 23, 0.25);
   transition: opacity 0.4s ease, transform 0.2s ease;
+}
+
+.preview-frame-container .nk-music-btn {
+  position: absolute;
 }
 
 .nk-music-btn.is-shown {
@@ -489,7 +584,6 @@ body.gz-preview-open .nk-scroll-cue {
   padding-top: 76px;
 }
 
-/* Hanging Fanoos Brass Lanterns (positioned safely above arch without overlapping text) */
 .nk-fanoos {
   position: absolute;
   top: -8px;
@@ -503,7 +597,6 @@ body.gz-preview-open .nk-scroll-cue {
 .nk-fanoos--2 { left: 50%; margin-left: -20px; width: 40px; top: -18px; animation-delay: -1.8s; }
 .nk-fanoos--3 { right: 3%; width: clamp(42px, 10vw, 62px); animation-delay: -3.2s; }
 
-/* Mughal Cusped Mehrab Arch Card */
 .nk-arch {
   position: relative;
   background:
@@ -515,7 +608,7 @@ body.gz-preview-open .nk-scroll-cue {
   text-align: center;
   color: var(--ink);
   box-shadow:
-    0 24px 60px -20px rgba(8, 30, 23, 0.28),
+    0 24px 60px -20px rgba(8, 30, 23, 0.25),
     inset 0 0 0 7px rgba(251, 246, 235, 0.92),
     inset 0 0 0 9px rgba(200, 155, 60, 0.45);
 }
@@ -758,16 +851,6 @@ body.gz-preview-open .nk-scroll-cue {
   z-index: 2;
 }
 
-.nk-medallion__edge {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 3;
-  pointer-events: none;
-  color: var(--gold-300);
-}
-
 .nk-medallion__hand {
   position: absolute;
   right: 16%;
@@ -870,6 +953,15 @@ body.gz-preview-open .nk-scroll-cue {
     inset 0 0 0 6px rgba(251, 246, 235, 0.9),
     inset 0 0 0 7.5px color-mix(in srgb, var(--accent, #c89b3c) 45%, transparent);
   text-align: center;
+  transition: transform 0.28s ease, box-shadow 0.28s ease;
+}
+
+.nk-fn-card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 26px 50px -18px rgba(8, 30, 23, 0.28),
+    inset 0 0 0 6px rgba(251, 246, 235, 0.95),
+    inset 0 0 0 7.5px color-mix(in srgb, var(--accent, #c89b3c) 58%, transparent);
 }
 
 .nk-fn-card__badge {
@@ -883,6 +975,7 @@ body.gz-preview-open .nk-scroll-cue {
   place-items: center;
   box-shadow: 0 10px 22px -10px rgba(8, 30, 23, 0.25);
   overflow: hidden;
+  animation: nk-float-gentle 4.8s ease-in-out infinite;
 }
 
 .nk-fn-card__badge img {
@@ -1056,7 +1149,6 @@ body.gz-preview-open .nk-scroll-cue {
   color: var(--ink-soft) !important;
 }
 
-/* Arched Portraits Gallery */
 .nk-gallery {
   padding: 24px 16px 10px;
   text-align: center;
@@ -1097,7 +1189,6 @@ body.gz-preview-open .nk-scroll-cue {
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.55s ease;
 }
 
 .nk-album__arrow {
@@ -1168,7 +1259,6 @@ body.gz-preview-open .nk-scroll-cue {
   display: block;
 }
 
-/* Lightbox */
 .nk-lightbox {
   position: fixed;
   inset: 0;
@@ -1179,6 +1269,10 @@ body.gz-preview-open .nk-scroll-cue {
   justify-content: center;
   padding: 20px;
   backdrop-filter: blur(8px);
+}
+
+.preview-frame-container .nk-lightbox {
+  position: absolute;
 }
 
 .nk-lightbox.is-open { display: flex; }
@@ -1383,14 +1477,16 @@ body.gz-preview-open .nk-scroll-cue {
 }
 
 /* ============================================================================
-   7. Page 5 — Moonlit Mughal Courtyard & Send a Dua Lantern
+   7. Page 5 — Serene Moonlit Garden & Rising Dua Lanterns
    ============================================================================ */
 
 .nk-thanks {
   position: relative;
-  min-height: 70vh;
+  min-height: 68vh;
   padding: clamp(46px, 8vw, 84px) 18px 46px;
-  background: radial-gradient(65% 50% at 50% 35%, rgba(9, 33, 25, 0.55) 0%, rgba(5, 19, 14, 0.85) 100%);
+  background:
+    radial-gradient(60% 45% at 50% 18%, rgba(229, 198, 123, 0.2) 0%, transparent 65%),
+    linear-gradient(180deg, #071a1e 0%, #0d2c25 56%, #091f18 100%);
   color: var(--ivory);
   text-align: center;
   overflow: hidden;
@@ -1400,15 +1496,19 @@ body.gz-preview-open .nk-scroll-cue {
   justify-content: center;
 }
 
+.nk-thanks__sky-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
 .nk-thanks__words {
   position: relative;
   z-index: 3;
   max-width: 520px;
-  padding: 24px 20px;
-  border-radius: 26px;
-  background: rgba(7, 26, 20, 0.55);
-  border: 1px solid rgba(229, 198, 123, 0.28);
-  backdrop-filter: blur(6px);
 }
 
 .nk-thanks__kicker {
@@ -1471,11 +1571,40 @@ body.gz-preview-open .nk-scroll-cue {
   color: var(--gold-300) !important;
 }
 
-/* Dua Footer */
+.nk-petals {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.nk-petals i {
+  position: absolute;
+  top: -12%;
+  width: 10px;
+  height: 14px;
+  border-radius: 70% 30% 60% 40%;
+  background: radial-gradient(circle at 35% 35%, #fffcf5 0%, #f5d8c8 70%, #d99b9b 100%);
+  opacity: 0.68;
+  animation: nk-petal-fall 9s linear infinite;
+}
+
+.nk-petals i:nth-child(2n) {
+  background: radial-gradient(circle at 35% 35%, #fff5f6 0%, #dca4ab 75%, #a85b67 100%);
+}
+
+.nk-petals i:nth-child(1) { left: 8%; animation-delay: 0s; animation-duration: 8.5s; }
+.nk-petals i:nth-child(2) { left: 22%; animation-delay: 1.4s; animation-duration: 10s; }
+.nk-petals i:nth-child(3) { left: 38%; animation-delay: 2.8s; animation-duration: 9.2s; }
+.nk-petals i:nth-child(4) { left: 54%; animation-delay: 0.6s; animation-duration: 11s; }
+.nk-petals i:nth-child(5) { left: 70%; animation-delay: 3.4s; animation-duration: 8.8s; }
+.nk-petals i:nth-child(6) { left: 86%; animation-delay: 1.9s; animation-duration: 10.4s; }
+
 .nk-foot {
   position: relative;
   padding: 36px 18px 46px;
-  background: linear-gradient(180deg, rgba(9, 31, 24, 0.92) 0%, #05130e 100%);
+  background: linear-gradient(180deg, #091f18 0%, #05130e 100%);
   border-top: 1px solid rgba(200, 155, 60, 0.35);
   color: var(--ivory);
   text-align: center;
@@ -1547,18 +1676,37 @@ body.gz-preview-open .nk-foot {
   color: rgba(249, 236, 203, 0.8) !important;
 }
 
+.nk-foot__flight {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 80;
+}
+
 /* ============================================================================
    8. Keyframes & Reduced Motion
    ============================================================================ */
 
 @keyframes nk-sway {
-  0%, 100% { transform: rotate(-2.5deg); }
-  50% { transform: rotate(2.5deg); }
+  0%, 100% { transform: rotate(-2.4deg); }
+  50% { transform: rotate(2.4deg); }
+}
+
+@keyframes nk-float-gentle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
 }
 
 @keyframes nk-pulse-glow {
-  0%, 100% { box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65), 0 0 22px rgba(229, 198, 123, 0.35); }
-  50% { box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65), 0 0 40px rgba(229, 198, 123, 0.68); }
+  0%, 100% { box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6), 0 0 22px rgba(229, 198, 123, 0.35); }
+  50% { box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6), 0 0 38px rgba(229, 198, 123, 0.65); }
+}
+
+@keyframes nk-mote-rise {
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  15% { opacity: 0.8; }
+  85% { opacity: 0.55; }
+  100% { transform: translateY(-200px) scale(1.1); opacity: 0; }
 }
 
 @keyframes nk-scratch-nudge {
@@ -1571,11 +1719,22 @@ body.gz-preview-open .nk-foot {
   100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(var(--r)); }
 }
 
+@keyframes nk-petal-fall {
+  0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+  15% { opacity: 0.72; }
+  85% { opacity: 0.55; }
+  100% { transform: translateY(78vh) translateX(30px) rotate(240deg); opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .nk-fanoos,
+  .nk-courtyard__lantern,
+  .nk-courtyard__crescent,
+  .nk-fn-card__badge,
+  .nk-motes i,
+  .nk-petals i,
   .nk-seal__ring,
   .nk-medallion__hand {
     animation: none !important;
   }
-  .nikah-3d-host { opacity: 0.45; }
 }
