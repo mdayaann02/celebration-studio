@@ -27,7 +27,7 @@ import { mountToastBanner } from './components/toastBanner.js';
  * Mounts the Celebration Studio application into `root`.
  * @param {HTMLElement} root
  */
-export function renderStudioApp(root) {
+export function renderStudioApp(root, { onNavigate } = {}) {
   setEditorModeFlag(true);
 
   const searchParams = new URLSearchParams(window.location.search);
@@ -46,7 +46,7 @@ export function renderStudioApp(root) {
   }
 
   if (!urlTid && !isExplicitEdit) {
-    renderLandingPage(root, () => renderEditorWorkspace());
+    renderLandingPage(root, () => renderEditorWorkspace(), onNavigate);
     return;
   }
 

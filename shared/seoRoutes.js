@@ -1,0 +1,336 @@
+/**
+ * @file shared/seoRoutes.js
+ * @description Centralized SEO route catalog, metadata, FAQs, and SSR fallback HTML builder
+ * shared between the Vite SPA router and Cloudflare Pages edge middleware.
+ */
+
+export const SITE_ORIGIN = 'https://celebration-studio.pages.dev';
+export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/images/showcase/hero-cards.webp`;
+
+export const SEO_LANDING_SLUGS = [
+  '/happy-birthday-website',
+  '/wishing-website',
+  '/birthday-website-for-girlfriend',
+  '/3d-birthday-website'
+];
+
+export const SEO_ROUTES = {
+  '/': {
+    path: '/',
+    kind: 'home',
+    title: 'Happy Birthday Website & Online Wishing Website Maker — Celebration Studio',
+    description:
+      'Create a personalized happy birthday website or online wishing website in 2 minutes. Add photos, custom music, 3D cake & rooms, and a heartfelt letter — share via one WhatsApp link from ₹29.',
+    keywords:
+      'happy birthday website, wishing website, birthday wishing website, online birthday wish maker, personalized birthday gift website, birthday link maker, 3d birthday website, celebration studio',
+    h1: 'Happy Birthday & Wishing Website Maker — Personalized Gift Links',
+    lead:
+      'Build a custom happy birthday website or interactive wishing website with their name, favorite photos, background music, 3D rooms, an interactive cake to cut, and your letter. Preview free and share one permanent WhatsApp link from ₹29.',
+    featuredTemplateIds: ['birthday', 'paigaam-bloom-birthday', 'birthday_paigaam', 'kitten_wish', 'real_3d_museum', 'ever_tide'],
+    highlights: [
+      { title: 'Interactive 3D Cake & Rooms', desc: 'Light candles, pop confetti, explore 3D galleries or sunset islands right inside any phone browser.' },
+      { title: 'Custom Photos, Song & Letter', desc: 'Upload Polaroid memories, attach your favorite song or voice audio, and seal a personal message.' },
+      { title: 'Midnight Countdown Lock', desc: 'Keep your birthday wishing website locked until 12:00 am on their special day, with zero app install.' }
+    ],
+    faqs: [
+      {
+        q: 'How do I make a happy birthday website on Celebration Studio?',
+        a: 'Pick any birthday or wishing template, enter their name, add photos, music, and your letter, then preview the full experience for free before unlocking your shareable WhatsApp link.'
+      },
+      {
+        q: 'Can I preview my wishing website before paying?',
+        a: 'Yes — customize all names, photos, letters, and music inside the studio and preview the entire experience free. You only pay once when publishing your permanent shareable link.'
+      },
+      {
+        q: 'What payment methods work?',
+        a: 'Secured by Razorpay: GPay, PhonePe, Paytm, BHIM UPI, Debit/Credit Cards, and Netbanking.'
+      },
+      {
+        q: 'Will they need an app or account?',
+        a: 'Never. Your recipient taps the WhatsApp link and opens the celebration right inside their mobile or desktop browser.'
+      },
+      {
+        q: 'Can I hide it until midnight?',
+        a: 'Yes. Enable the Countdown Lock in the editor to keep your celebration sealed until 12:00 am on their special date.'
+      }
+    ]
+  },
+
+  '/happy-birthday-website': {
+    path: '/happy-birthday-website',
+    kind: 'seo-landing',
+    badge: 'HAPPY BIRTHDAY WEBSITE MAKER',
+    title: 'Happy Birthday Website Maker — Send a Custom Birthday Link | Celebration Studio',
+    description:
+      'Make a personalized happy birthday website with photos, custom music, an interactive birthday cake, countdown lock & love letter. Preview free, pay once from ₹29 via UPI.',
+    keywords:
+      'happy birthday website, happy birthday website maker, birthday website link, online birthday surprise website, personalized birthday webpage, birthday wish website',
+    h1: 'Make a Happy Birthday Website They Will Never Forget',
+    lead:
+      'Turn photos, music, and a birthday wish into a private, interactive happy birthday website you can send on WhatsApp in two minutes. Free live preview before you pay.',
+    featuredTemplateIds: ['birthday', 'birthday_paigaam', 'paigaam-bloom-birthday', 'kitten_wish', 'real_3d_museum', 'our_museum'],
+    highlights: [
+      { title: '7 Birthday Visual Worlds', desc: 'Adaptive themes for best friends, partners, siblings, or family — each with confetti, balloons, and music.' },
+      { title: 'Cake, Polaroids & Secret Letter', desc: 'Interactive birthday cake ceremony, Polaroid memory deck, and a heartfelt letter they unwrap at their own pace.' },
+      { title: 'One Link, Zero App Download', desc: 'Works smoothly on Android, iPhone, and desktop browsers with optional midnight countdown lock.' }
+    ],
+    faqs: [
+      {
+        q: 'How much does a custom happy birthday website cost?',
+        a: 'You can design and preview your happy birthday website for free. Publishing a permanent shareable link starts at ₹29 (with launch coupon LAUNCH50 for 50% off).'
+      },
+      {
+        q: 'Can I add my own birthday song and photos?',
+        a: 'Yes. Every birthday template supports your uploaded photos, custom captions, personal letter, and background song or audio track.'
+      },
+      {
+        q: 'How long does the birthday website stay online?',
+        a: 'Once unlocked, your custom /s/ celebration link remains live so the birthday person can revisit and bookmark it anytime.'
+      }
+    ]
+  },
+
+  '/wishing-website': {
+    path: '/wishing-website',
+    kind: 'seo-landing',
+    badge: 'ONLINE WISHING WEBSITE',
+    title: 'Wishing Website Maker — Personalized Birthday, Love & Gift Links | Celebration Studio',
+    description:
+      'Build a custom wishing website for birthdays, anniversaries, proposals, weddings, or apologies. Choose from 14 interactive 3D and scrapbook worlds and share in one link.',
+    keywords:
+      'wishing website, birthday wishing website, online wishing website maker, personalized wishing link, surprise wishing page, digital wishing card',
+    h1: 'Create an Interactive Wishing Website in Two Minutes',
+    lead:
+      'Go beyond plain text messages and generic e-cards. Build an emotional wishing website with 3D rooms, twilight sky lanterns, custom soundtrack, and Polaroid memories for any occasion.',
+    featuredTemplateIds: ['birthday', 'long_romance', 'ever_tide', 'kitten_wish', 'our_museum', 'wedding_invite'],
+    highlights: [
+      { title: 'Birthdays, Anniversaries & Apologies', desc: '14 handcrafted wishing templates tailored for birthdays, romance, weddings, and heartfelt apologies.' },
+      { title: 'Instant WhatsApp Preview Card', desc: 'Your shared link shows their name and preview image cleanly inside WhatsApp and Instagram DMs.' },
+      { title: 'Built-In Countdown & Passcode', desc: 'Schedule a midnight reveal or lock your wishing website with a special date passcode.' }
+    ],
+    faqs: [
+      {
+        q: 'What occasions can I make a wishing website for?',
+        a: 'Celebration Studio includes dedicated templates for happy birthday wishes, romantic love letters, anniversaries, 3D museum memories, wedding invitations, and heartfelt apologies.'
+      },
+      {
+        q: 'Do I need coding skills to build a wishing website?',
+        a: 'No coding needed. Choose a template, type their name, upload photos, edit your wishes, and preview everything live on your phone.'
+      },
+      {
+        q: 'How do I share the wishing website?',
+        a: 'After unlocking, you get a clean permanent URL ready to copy and paste into WhatsApp, Instagram, SMS, or email.'
+      }
+    ]
+  },
+
+  '/birthday-website-for-girlfriend': {
+    path: '/birthday-website-for-girlfriend',
+    kind: 'seo-landing',
+    badge: 'ROMANTIC BIRTHDAY GIFT',
+    title: 'Birthday Website for Girlfriend or Boyfriend — Romantic 3D Gift | Celebration Studio',
+    description:
+      'Surprise your girlfriend or boyfriend with a romantic happy birthday website featuring 3D roses, Polaroid memories, custom love song, sky lanterns & a secret letter.',
+    keywords:
+      'birthday website for girlfriend, birthday website for boyfriend, romantic birthday wish website, birthday surprise website for partner, love birthday link',
+    h1: 'A Romantic Birthday Website for Someone You Love',
+    lead:
+      'Craft an unforgettable birthday website for your girlfriend or boyfriend — complete with 3D rose petals, twilight sky lanterns, your shared Polaroids, a soundtrack, and a sacred vow.',
+    featuredTemplateIds: ['paigaam-bloom-birthday', 'birthday_paigaam', 'long_romance', 'ever_tide', 'kitten_wish', 'birthday'],
+    highlights: [
+      { title: '12-Act 3D Romance Birthday', desc: 'Cinematic scenes from blossom opener to sky lanterns, memory book, and ember letter.' },
+      { title: 'Ever Tide Sunset Island', desc: 'A live 3D beach world with your names carved in sand and a sky plane flying your custom banner.' },
+      { title: 'Private Passcode Option', desc: 'Seal your romantic birthday website with a date or PIN only the two of you know.' }
+    ],
+    faqs: [
+      {
+        q: 'Which template is best for a girlfriend or boyfriend birthday?',
+        a: 'Paigaam Bloom 3D Birthday, Birthday Paigaam, Long Romance Masterpiece, and Ever Tide Island are our most popular romantic birthday experiences.'
+      },
+      {
+        q: 'Can I include our couple photos and our song?',
+        a: 'Yes — upload your favorite couple photos with captions and select or upload the song that means the most to you both.'
+      }
+    ]
+  },
+
+  '/3d-birthday-website': {
+    path: '/3d-birthday-website',
+    kind: 'seo-landing',
+    badge: 'INTERACTIVE 3D WORLDS',
+    title: '3D Birthday & Wishing Websites — Interactive Virtual Worlds | Celebration Studio',
+    description:
+      'Send a 3D birthday website or virtual sunset island with avatars, custom framed photos, sky lanterns, and music. Runs directly in mobile and desktop browsers.',
+    keywords:
+      '3d birthday website, 3d wishing website, interactive 3d birthday card, virtual birthday museum website, 3d surprise website',
+    h1: '3D Birthday & Wishing Worlds Inside Any Browser',
+    lead:
+      'Step inside a walkable 3D memory museum, a sunset island with a banner plane, or a 3D plush kitten wishing card — powered by WebGL right inside their phone browser.',
+    featuredTemplateIds: ['our_museum', 'real_3d_museum', 'ever_tide', 'paigaam-bloom-birthday', 'kitten_wish', 'kintsugi_apology'],
+    highlights: [
+      { title: 'Walkable 3D Photo Museum', desc: 'Your uploaded memories framed inside a glowing 3D gallery with ambient music and avatars.' },
+      { title: 'Multiplayer Sunset Island', desc: 'Meet together on Ever Tide Island with live emotes, chat bubbles, and a towed sky banner.' },
+      { title: 'Instant Browser Playback', desc: 'No app install or VR headset required — works on standard Android, iOS, and laptop browsers.' }
+    ],
+    faqs: [
+      {
+        q: 'Do 3D birthday websites work on mobile phones?',
+        a: 'Yes. All 3D worlds are optimized for mobile Safari and Chrome with touch controls and lightweight asset loading.'
+      },
+      {
+        q: 'Can I preview a 3D world before customizing?',
+        a: 'Every 3D template has a full-screen interactive demo on the storefront so you can walk through it first.'
+      }
+    ]
+  },
+
+  '/terms': {
+    path: '/terms',
+    kind: 'legal',
+    title: 'Terms & Conditions — Celebration Studio',
+    description: 'Terms and Conditions for purchasing and sharing personalized digital celebration websites on Celebration Studio.',
+    h1: 'Terms & Conditions — Celebration Studio',
+    lead: 'Terms governing instant digital celebration micro-websites, acceptable content, and pricing on Celebration Studio.'
+  },
+  '/privacy': {
+    path: '/privacy',
+    kind: 'legal',
+    title: 'Privacy Policy — Celebration Studio',
+    description: 'Privacy Policy detailing minimal data collection, Razorpay payment security, and content deletion requests on Celebration Studio.',
+    h1: 'Privacy Policy — Celebration Studio',
+    lead: 'How Celebration Studio handles uploaded photos, messages, and Razorpay checkout details.'
+  },
+  '/refunds': {
+    path: '/refunds',
+    kind: 'legal',
+    title: 'Cancellation & Refund Policy — Celebration Studio',
+    description: 'Cancellation and 48-hour refund eligibility policy for digital celebration links on Celebration Studio.',
+    h1: 'Cancellation & Refund Policy — Celebration Studio',
+    lead: 'Refund eligibility for duplicate charges or technical delivery failures on Celebration Studio.'
+  },
+  '/contact': {
+    path: '/contact',
+    kind: 'legal',
+    title: 'Contact Us — Celebration Studio',
+    description: 'Contact Celebration Studio support for order assistance, celebration links, or refund inquiries.',
+    h1: 'Contact Us — Celebration Studio',
+    lead: 'Reach Celebration Studio support for order help, custom links, or refund requests.'
+  }
+};
+
+export function normalizeRoutePath(pathname) {
+  if (!pathname || pathname === '/') return '/';
+  const cleaned = pathname.replace(/\/+$/, '');
+  return cleaned || '/';
+}
+
+export function getSeoRoute(pathname) {
+  return SEO_ROUTES[normalizeRoutePath(pathname)] || null;
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export function buildJsonLd(route) {
+  const canonical = `${SITE_ORIGIN}${route.path}`;
+  const graphs = [
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_ORIGIN}/#website`,
+      url: `${SITE_ORIGIN}/`,
+      name: 'Celebration Studio',
+      description: SEO_ROUTES['/'].description
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${canonical}#webpage`,
+      url: canonical,
+      name: route.title,
+      description: route.description,
+      isPartOf: { '@id': `${SITE_ORIGIN}/#website` }
+    }
+  ];
+
+  if (route.kind === 'home' || route.kind === 'seo-landing') {
+    graphs.push({
+      '@type': 'SoftwareApplication',
+      name: 'Celebration Studio',
+      applicationCategory: 'LifestyleApplication',
+      operatingSystem: 'Web',
+      url: canonical,
+      description: route.description,
+      offers: {
+        '@type': 'AggregateOffer',
+        priceCurrency: 'INR',
+        lowPrice: '29',
+        highPrice: '199',
+        offerCount: '14'
+      }
+    });
+  }
+
+  if (Array.isArray(route.faqs) && route.faqs.length > 0) {
+    graphs.push({
+      '@type': 'FAQPage',
+      mainEntity: route.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: f.a
+        }
+      }))
+    });
+  }
+
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': graphs
+  });
+}
+
+export function buildSsrFallbackHtml(route) {
+  const links = [
+    { href: '/', label: 'Celebration Studio Home' },
+    { href: '/happy-birthday-website', label: 'Happy Birthday Website Maker' },
+    { href: '/wishing-website', label: 'Online Wishing Website' },
+    { href: '/birthday-website-for-girlfriend', label: 'Birthday Website for Girlfriend' },
+    { href: '/3d-birthday-website', label: '3D Birthday Websites' },
+    { href: '/terms', label: 'Terms' },
+    { href: '/privacy', label: 'Privacy' },
+    { href: '/refunds', label: 'Refund Policy' },
+    { href: '/contact', label: 'Contact' }
+  ];
+
+  const highlightsHtml = Array.isArray(route.highlights)
+    ? `<ul>${route.highlights.map((h) => `<li><strong>${escapeHtml(h.title)}:</strong> ${escapeHtml(h.desc)}</li>`).join('')}</ul>`
+    : '';
+
+  const faqsHtml = Array.isArray(route.faqs)
+    ? `<section><h2>Frequently Asked Questions</h2>${route.faqs.map((f) => `<article><h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p></article>`).join('')}</section>`
+    : '';
+
+  return `
+    <main style="max-width:960px;margin:0 auto;padding:32px 20px;color:#f6f1e6;background:#0e0e0c;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;">
+      <header>
+        <p><a href="/" style="color:#d9ff4a;font-weight:700;text-decoration:none;">Celebration Studio</a></p>
+        <nav aria-label="Primary pages">${links.slice(0, 5).map((l) => `<a href="${l.href}" style="color:#f6f1e6;margin-right:16px;">${escapeHtml(l.label)}</a>`).join('')}</nav>
+      </header>
+      <section>
+        <h1>${escapeHtml(route.h1)}</h1>
+        <p>${escapeHtml(route.lead)}</p>
+        ${highlightsHtml}
+      </section>
+      ${faqsHtml}
+      <footer style="margin-top:32px;border-top:1px solid rgba(255,255,255,0.12);padding-top:16px;">
+        <nav aria-label="Footer links">${links.map((l) => `<a href="${l.href}" style="color:#d9ff4a;margin-right:14px;">${escapeHtml(l.label)}</a>`).join('')}</nav>
+      </footer>
+    </main>
+  `.trim();
+}

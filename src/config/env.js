@@ -22,9 +22,16 @@ const resolvedPublicSiteUrl = (currentOrigin.startsWith('https://') && !isDirect
   ? currentOrigin
   : (metaEnv.VITE_PUBLIC_SITE_URL || defaultPublicSiteUrl);
 
+const resolvedGaMeasurementId =
+  metaEnv.VITE_GA_MEASUREMENT_ID ||
+  (typeof document !== 'undefined'
+    ? document.querySelector('meta[name="ga-measurement-id"]')?.getAttribute('content') || ''
+    : '');
+
 export const CLIENT_ENV = Object.freeze({
   apiBaseUrl: stripTrailingSlash(metaEnv.VITE_API_BASE_URL || ''),
   publicSiteUrl: stripTrailingSlash(resolvedPublicSiteUrl),
+  gaMeasurementId: String(resolvedGaMeasurementId || '').trim(),
   cloudDirectUrl: stripTrailingSlash(metaEnv.VITE_CLOUD_DIRECT_URL || 'http://155.248.255.29'),
   wsFallbackUrl: metaEnv.VITE_WS_FALLBACK_URL || 'wss://155.248.255.29.sslip.io/ws',
   httpSyncFallbackUrl: metaEnv.VITE_HTTP_SYNC_FALLBACK_URL || 'https://155.248.255.29.sslip.io/api/museum/sync',

@@ -24,9 +24,35 @@ import { setEditorModeFlag } from './state/studioStore.js';
 import { renderStudioApp } from './studio/builderApp.js';
 import { renderDevDashboard } from './studio/devDashboard.js';
 import { renderLegalPage } from './studio/components/legalPages.js';
+import { renderSeoLandingPage } from './studio/components/seoLandingPages.js';
 import { renderViewerApp } from './viewer/viewerApp.js';
+import { initGoogleAnalytics, trackPageView } from './services/analyticsService.js';
+import { SITE_ORIGIN, getSeoRoute, normalizeRoutePath } from '../shared/seoRoutes.js';
 
 installGlobalErrorHandlers();
+initGoogleAnalytics();
+
+function applyClientSeoHead(route) {
+  if (!route || typeof document === 'undefined') return;
+  document.title = route.title;
+  const canonicalUrl = `${SITE_ORIGIN}${route.path}`;
+  document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonicalUrl);
+  document.querySelector('meta[name="description"]')?.setAttribute('content', route.description);
+  document.querySelector('meta[property="og:url"]')?.setAttribute('content', canonicalUrl);
+  document.querySelector('meta[property="og:title"]')?.setAttribute('content', route.title);
+  document.querySelector('meta[property="og:description"]')?.setAttribute('content', route.description);
+}
+
+function navigateTo(path) {
+  const normalized = normalizeRoutePath(path);
+  if (window.location.pathname !== normalized) {
+    window.history.pushState({}, '', normalized);
+  }
+  window.scrollTo({ top: 0, behavior: 'auto' });
+  initApp();
+  const route = getSeoRoute(normalized);
+  trackPageView(normalized, route?.title || document.title);
+}
 
 function renderLoadingScreen(root) {
   root.innerHTML = `
@@ -139,16 +165,31 @@ async function initApp() {
       : (['terms', 'privacy', 'refunds', 'contact'].includes(hash) ? hash : null);
     if (legalTarget) {
       setEditorModeFlag(false);
-      renderLegalPage(root, legalTarget, () => {
-        window.history.pushState({}, '', '/');
-        initApp();
+      applyClientSeoHead(getSeoRoute(`/${legalTarget}`));
+      renderLegalPage(root, legalTarget, () => navigateTo('/'));
+      return;
+    }
+
+    // 3.7 Dedicated SEO landing pages (/happy-birthday-website, /wishing-website, etc.)
+    const seoRoute = getSeoRoute(pathname);
+    if (seoRoute && seoRoute.kind === 'seo-landing') {
+      setEditorModeFlag(true);
+      applyClientSeoHead(seoRoute);
+      renderSeoLandingPage(root, seoRoute, {
+        onOpenEditor: (tid) => {
+          const url = tid ? `/?template=${encodeURIComponent(tid)}&edit=true` : '/?edit=true';
+          window.history.pushState({}, '', url);
+          renderStudioApp(root, { onNavigate: navigateTo });
+        },
+        onNavigate: navigateTo
       });
       return;
     }
 
-    // 4. Default route: Celebration Studio Editor
+    // 4. Default route: Celebration Studio Editor / Home
     setEditorModeFlag(true);
-    renderStudioApp(root);
+    applyClientSeoHead(getSeoRoute('/'));
+    renderStudioApp(root, { onNavigate: navigateTo });
   } catch (err) {
     reportError(err, 'main.initApp');
     renderNotFoundScreen(root);
@@ -158,6 +199,11 @@ async function initApp() {
     }
   }
 }
+
+window.addEventListener('popstate', () => {
+  initApp();
+  trackPageView(window.location.pathname, document.title);
+});
 
 window.addEventListener('hashchange', () => {
   const h = window.location.hash.replace(/^#/, '');

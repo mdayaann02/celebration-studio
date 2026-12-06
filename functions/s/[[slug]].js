@@ -62,6 +62,12 @@ export async function onRequestGet(context) {
         el.setInnerContent(`${title} — Celebration Studio`);
       }
     })
+    .on('meta[name="robots"]', {
+      element(el) { el.setAttribute('content', 'noindex, nofollow'); }
+    })
+    .on('link[rel="canonical"]', {
+      element(el) { el.setAttribute('href', `${url.origin}/s/${encodeURIComponent(slug)}`); }
+    })
     .on('meta[name="description"]', {
       element(el) { el.setAttribute('content', description); }
     })
