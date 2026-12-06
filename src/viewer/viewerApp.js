@@ -138,7 +138,10 @@ const TEMPLATE_LOADERS = {
     const mod = await import('./templates/blossomTemplate.js');
     return {
       render: mod.renderBlossomTemplate,
-      showBanner: true
+      containerStyle: 'width:100%; height:100vh; height:100dvh; overflow:hidden;',
+      bannerStyle: 'position:fixed; bottom:0; left:0; width:100%; z-index:999999;',
+      showBanner: true,
+      skipPlayfulSuite: true
     };
   },
   blossom: async () => {

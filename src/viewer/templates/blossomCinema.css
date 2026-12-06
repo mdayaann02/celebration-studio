@@ -3,6 +3,32 @@
    Scoped cleanly inside .oml-root so both fullscreen & Studio phone frame work.
    ========================================================================== */
 
+/* Ensure full-viewport sizing in standalone viewer and proper containment inside editor preview frame */
+#app:has(> #templateRoot > .oml-root),
+#templateRoot:has(> .oml-root) {
+  width: 100% !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  overflow: hidden !important;
+  position: relative !important;
+}
+
+.preview-frame-container:has(.oml-root) {
+  overflow: hidden !important;
+}
+
+.preview-frame-container #templateRoot:has(> .oml-root) {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+}
+
 .oml-root {
   --bd-coral: #FF6F52;
   --bd-coral-deep: #E85436;
