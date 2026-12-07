@@ -101,8 +101,8 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
       <div class="wrap nav__bar">
         <a class="skip-link" href="#top">Skip to content</a>
         <a class="nav__logo" href="#top">
-          <span class="mark" data-mark="ring" aria-hidden="true"></span>
-          Celebration Studio
+          <img class="cs-logo-mark-img" src="/images/brand/logo-square.png" alt="Celebration Studio logo" width="28" height="28" />
+          <span>Celebration Studio</span>
         </a>
 
         <nav class="nav__links" aria-label="Main">
@@ -484,8 +484,10 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
             </div>
 
             <div class="card card--plan span-4 start-5">
-              <h3>Single Gift Link</h3>
-              <p class="t-small">For one birthday, anniversary, wedding or apology card.</p>
+              <div class="cs-plan-head">
+                <h3>Single Gift Link</h3>
+              </div>
+              <p class="t-small cs-plan-desc">For one birthday, anniversary, wedding or apology card.</p>
               <p class="t-stat">From ₹29</p>
               <a class="btn btn--secondary" href="#themes" id="btnPricingSingle">Pick a theme</a>
               <ul class="checks t-small">
@@ -501,7 +503,7 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
                 <h3>Celebration Plus</h3>
                 <span class="badge">Unlimited</span>
               </div>
-              <p class="t-small">For creators gifting multiple friends across every occasion.</p>
+              <p class="t-small cs-plan-desc">For creators gifting multiple friends across every occasion.</p>
               <p class="t-stat">All ${templateCount} themes</p>
               <a class="btn btn--primary" href="/plus" data-spa-nav="/plus" id="btnPricingPlus">Explore Plus pass${ARROW_SVG}</a>
               <ul class="checks t-small">
@@ -574,7 +576,10 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
         <div class="closing__links">
           <div class="grid">
             <div class="span-4 stack-4">
-              <a class="nav__logo" href="#top"><span class="mark" data-mark="ring" aria-hidden="true"></span>Celebration Studio</a>
+              <a class="nav__logo" href="#top">
+                <img class="cs-logo-mark-img cs-logo-mark-img--footer" src="/images/brand/logo-square.png" alt="Celebration Studio logo" width="28" height="28" />
+                <span>Celebration Studio</span>
+              </a>
               <p class="footer__lede">Personalized 3D worlds, birthday cakes and love letters in one link.</p>
             </div>
             <div class="span-2 footer__col">
