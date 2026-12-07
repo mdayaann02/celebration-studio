@@ -32,9 +32,9 @@
 
 /* Liquid Glass sticky header from ui-ux-pro-max + Brand DNA editorial headings */
 :root[data-cs-mode="storefront"] header.nav {
-  background: rgba(244, 239, 230, 0.84);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(244, 239, 230, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   border-bottom: 1px solid rgba(28, 25, 23, 0.08);
 }
 
@@ -106,8 +106,20 @@
 }
 
 /* Dealt Hero: hero--collage (gradient-mesh + cursor-spotlight on sand lit ground) */
-.hero--collage .hero__grid {
-  align-items: center;
+@media (min-width: 1024px) {
+  .hero--collage .hero__grid {
+    align-items: center;
+  }
+}
+
+@media (max-width: 1023px) {
+  .hero--collage .hero__grid {
+    align-items: stretch;
+  }
+  .hero--collage .hero__art {
+    width: 100%;
+    min-height: 260px;
+  }
 }
 
 .hero--collage .hero__art {
@@ -280,7 +292,8 @@ main > section:is(#themes.bg-field, #pricing.bg-dots) {
     margin-top: var(--s-4);
   }
   .hero--collage .hero__art {
-    min-height: 190px;
+    width: 100%;
+    min-height: 260px;
     margin-top: var(--s-4);
   }
 }
