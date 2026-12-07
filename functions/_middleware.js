@@ -97,7 +97,7 @@ export async function onRequestGet(context) {
 
   const canonicalUrl = `${SITE_ORIGIN}${route.path}`;
   const jsonLd = buildJsonLd(route);
-  const locked = isLaunchLocked() && route.kind !== 'legal';
+  const locked = isLaunchLocked() && route.kind === 'home';
   const acceptHeader = (context.request.headers.get('accept') || '').toLowerCase();
   if (acceptHeader.includes('text/markdown') && !acceptHeader.includes('text/html')) {
     return new Response(buildMarkdownDocument(route, locked), {

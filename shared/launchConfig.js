@@ -73,12 +73,20 @@ export function buildLaunchSsrHtml() {
         </section>
       </main>
       <footer style="max-width:780px;margin:0 auto;padding:16px 20px 32px;border-top:1px solid rgba(28,25,23,0.12);font-size:13.5px;">
+        <nav aria-label="Explore 2027 templates and guides" style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px;">
+          <a href="/happy-birthday-website" style="color:#9b2242;">Happy Birthday Website</a>
+          <a href="/wishing-website" style="color:#9b2242;">Wishing Website</a>
+          <a href="/birthday-website-for-girlfriend" style="color:#9b2242;">Birthday Website for Girlfriend</a>
+          <a href="/3d-birthday-website" style="color:#9b2242;">3D Birthday Website</a>
+          <a href="/plus" style="color:#9b2242;">Studio Plus</a>
+        </nav>
         <nav aria-label="Site links" style="display:flex;flex-wrap:wrap;gap:14px;">
           <a href="/about" style="color:#9b2242;">About</a>
           <a href="/terms" style="color:#9b2242;">Terms</a>
           <a href="/privacy" style="color:#9b2242;">Privacy</a>
           <a href="/refunds" style="color:#9b2242;">Refund Policy</a>
           <a href="/contact" style="color:#9b2242;">Contact</a>
+          <a href="/sitemap.xml" style="color:#57524c;">Sitemap</a>
           <a href="/llms.txt" style="color:#57524c;">llms.txt</a>
           <a href="https://github.com/mdayaann02/celebration-studio" style="color:#57524c;">GitHub</a>
         </nav>

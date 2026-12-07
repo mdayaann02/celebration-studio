@@ -475,6 +475,7 @@ export function buildSsrFallbackHtml(route) {
     <main style="max-width:960px;margin:0 auto;padding:24px 20px;color:#1c1917;background:#f4efe6;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;">
       ${breadcrumbHtml}
       <section>
+        <p style="margin:0 0 10px;font-family:monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#9b2242;">Launching 2nd January 2027 · 50% OFF Launch Day Lowest Price</p>
         <h1>${escapeHtml(route.h1)}</h1>
         <p>${escapeHtml(route.lead)}</p>
         ${highlightsHtml}
@@ -490,7 +491,7 @@ export function buildSsrFallbackHtml(route) {
 export function renderSsrHtmlDocument(templateHtml, route) {
   const canonicalUrl = `${SITE_ORIGIN}${route.path}`;
   const jsonLd = buildJsonLd(route);
-  const locked = isLaunchLocked() && route.kind !== 'legal';
+  const locked = isLaunchLocked() && route.kind === 'home';
   const ssrBody = locked ? buildLaunchSsrHtml() : buildSsrFallbackHtml(route);
   const pageTitle = locked ? LAUNCH_PAGE_TITLE : route.title;
 
