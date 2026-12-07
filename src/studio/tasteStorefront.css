@@ -25,11 +25,11 @@
   flex: none;
 }
 
-.nav__actions .cs-nav-btn-link {
-  border: 0;
-  background: transparent;
-  font-family: inherit;
-  cursor: pointer;
+.nav__actions .cs-nav-pill {
+  height: 40px;
+  padding-inline: 16px;
+  font-size: 14px;
+  gap: 8px;
 }
 
 .cs-cart-count {
@@ -40,10 +40,10 @@
   height: 20px;
   padding: 0 6px;
   border-radius: 999px;
-  background: var(--surface);
+  background: var(--bg);
   color: var(--ink);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -81,22 +81,30 @@
 
 .hero-notice {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--s-2);
   font-size: var(--t-small);
   color: var(--muted);
 }
 
-.hero-notice button {
-  border: 0;
-  background: transparent;
-  padding: 0;
-  font: inherit;
+.hero-notice .cs-promo-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: var(--r-btn);
+  border: 1px solid rgba(36, 86, 214, 0.28);
+  background: rgba(36, 86, 214, 0.08);
+  font: 500 13px/1 var(--font-text);
   color: var(--action);
-  font-weight: 500;
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.hero-notice .cs-promo-pill:hover {
+  background: rgba(36, 86, 214, 0.14);
+  border-color: var(--action);
 }
 
 /* Cut room for collage main window (system UI window, rightmost status stays clear) */
@@ -356,43 +364,61 @@ main > section:is(#themes.bg-field, #pricing.bg-dots) {
 
 #themes .cs-gift-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--s-3);
-  padding-top: var(--s-2);
+  gap: 8px;
+  padding-top: var(--s-3);
   border-top: 1px solid var(--line);
 }
 
-#themes .cs-gift-actions-left {
+#themes .cs-card-btn {
   display: inline-flex;
   align-items: center;
-  gap: var(--s-3);
-}
-
-#themes .cs-gift-link-btn {
-  border: 0;
-  background: transparent;
-  padding: 6px 0;
-  font: 500 var(--t-small)/1.2 var(--font-text);
-  color: var(--action);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
+  justify-content: center;
   gap: 5px;
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: var(--r-btn);
+  font: 500 13.5px/1 var(--font-text);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease;
 }
 
-#themes .cs-gift-cart-btn {
+#themes .cs-card-btn--primary {
+  border: 1px solid var(--action);
+  background: var(--action);
+  color: #ffffff;
+}
+
+#themes .cs-card-btn--primary:hover {
+  background: #1c44b0;
+  border-color: #1c44b0;
+}
+
+#themes .cs-card-btn--soft {
+  border: 1px solid var(--line);
+  background: var(--surface-2, #ebe9e4);
+  color: var(--ink);
+}
+
+#themes .cs-card-btn--soft:hover {
+  border-color: var(--line-strong);
+  background: #e1ded7;
+}
+
+#themes .cs-card-btn--outline {
+  margin-left: auto;
   border: 1px solid var(--line-strong);
   background: transparent;
   color: var(--ink);
-  height: 36px;
-  padding: 0 14px;
-  border-radius: var(--r-btn);
-  font: 500 var(--t-small)/1 var(--font-text);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+}
+
+#themes .cs-card-btn--outline:hover,
+#themes .cs-card-btn--outline.is-in-bag {
+  border-color: var(--action);
+  color: var(--action);
+  background: rgba(36, 86, 214, 0.08);
 }
 
 #themes .cs-catalog-more {

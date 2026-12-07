@@ -72,16 +72,14 @@ export function renderPolaroidCard(tmpl, index, recipientName, paymentConfig) {
         </div>
         <p class="cs-gift-desc">${esc(cleanDesc)}${cleanDesc.length >= 74 ? '…' : ''}</p>
         <div class="cs-gift-actions">
-          <div class="cs-gift-actions-left">
-            <button type="button" class="cs-gift-link-btn link" data-act="preview" data-tid="${esc(tmpl.id)}">
-              Watch demo
-            </button>
-            <button type="button" class="cs-gift-link-btn link" data-act="customize" data-tid="${esc(tmpl.id)}">
-              <span>Edit link</span>
-              <svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true" width="12" height="12"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>
-            </button>
-          </div>
-          <button type="button" class="cs-gift-cart-btn" data-act="add-cart" data-tid="${esc(tmpl.id)}">
+          <button type="button" class="cs-card-btn cs-card-btn--soft" data-act="preview" data-tid="${esc(tmpl.id)}">
+            Watch demo
+          </button>
+          <button type="button" class="cs-card-btn cs-card-btn--primary" data-act="customize" data-tid="${esc(tmpl.id)}">
+            <span>Edit link</span>
+            <svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true" width="12" height="12"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>
+          </button>
+          <button type="button" class="cs-card-btn cs-card-btn--outline ${inCart ? 'is-in-bag' : ''}" data-act="add-cart" data-tid="${esc(tmpl.id)}">
             <span>${inCart ? 'In bag' : 'Add to bag'}</span>
           </button>
         </div>

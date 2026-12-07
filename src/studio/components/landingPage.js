@@ -138,10 +138,10 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
         </nav>
 
         <div class="nav__actions">
-          <button type="button" class="nav__link cs-nav-btn-link" id="btnNavAuth">
+          <button type="button" class="btn btn--secondary cs-nav-pill" id="btnNavAuth">
             <span id="navAuthLabel">${esc(formatAuthNavLabel(getAuthState().user))}</span>
           </button>
-          <button type="button" class="nav__link cs-nav-btn-link" id="btnNavCart" aria-label="Open shopping bag">
+          <button type="button" class="btn btn--secondary cs-nav-pill" id="btnNavCart" aria-label="Open shopping bag">
             Bag <span class="cs-cart-count" id="navCartCount">${cartStore.getCount()}</span>
           </button>
           <a class="btn btn--primary" href="#themes" id="btnLandingStart">Start a gift</a>
@@ -161,7 +161,7 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
             <div class="hero__text span-5">
               <p class="hero-notice">
                 <span>${templateCount} interactive themes from ₹29.</span>
-                <button type="button" id="btnCopyLaunchCode">Apply 50% code LAUNCH50</button>
+                <button type="button" class="cs-promo-pill" id="btnCopyLaunchCode">Apply 50% code LAUNCH50</button>
               </p>
               <h1 id="hero-h">Custom gift websites built in minutes</h1>
               <p class="hero__lead">
@@ -263,7 +263,7 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
             <div class="span-6 start-7 stack-4">
               <p class="t-lead">Edit recipient names, reorder photo polaroids, upload private MP3s or attach Spotify playlists inside the browser before checkout.</p>
               <div>
-                <a class="link" href="/studio" data-spa-nav="/studio" id="btnBuilderOpen">Open editor for ${esc(heroRecipient)}${ARROW_SVG}</a>
+                <a class="btn btn--secondary" href="/studio" data-spa-nav="/studio" id="btnBuilderOpen">Open editor for ${esc(heroRecipient)}${ARROW_SVG}</a>
               </div>
             </div>
           </div>
@@ -479,7 +479,7 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
                 <img class="frame__img" src="/images/showcase/celebration-gift.webp" alt="Gift link reveal preview" width="400" height="172" loading="lazy" />
               </div>
               <div>
-                <a class="link" href="/plus" data-spa-nav="/plus">Compare Studio Plus tiers${ARROW_SVG}</a>
+                <a class="btn btn--secondary" href="/plus" data-spa-nav="/plus">Compare Studio Plus tiers${ARROW_SVG}</a>
               </div>
             </div>
 
@@ -526,7 +526,7 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
                 <img class="frame__img" src="/images/showcase/party-toast.webp" alt="Friends celebrating a shared birthday gift link together" width="520" height="220" loading="lazy" />
               </div>
               <div>
-                <a class="link" href="/contact" data-spa-nav="/contact">Contact support${ARROW_SVG}</a>
+                <a class="btn btn--secondary" href="/contact" data-spa-nav="/contact">Contact support${ARROW_SVG}</a>
               </div>
             </div>
 
