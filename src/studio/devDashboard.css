@@ -1,0 +1,336 @@
+/* ==========================================================================
+   Celebration Studio — Developer Ops Console UI Upgrade (devDashboard.css)
+   Sleek Obsidian-Slate surface, tabular metrics, dark-themed inputs,
+   responsive grids, and clean focus states for /dev-dashboard & /admin.
+   ========================================================================== */
+
+.cs-dev-shell,
+.cs-dev-login-wrap {
+  --cs-bg: #0c0d10;
+  --cs-surface: #14161b;
+  --cs-surface-2: #1a1d24;
+  --cs-lime: #d9ff4a;
+  --cs-accent: #d9ff4a;
+  --cs-cream: #f4f2ec;
+  --cs-white: #f8fafc;
+  --cs-muted: rgba(244, 242, 236, 0.72);
+  --cs-dim: rgba(244, 242, 236, 0.54);
+  --cs-line: rgba(255, 255, 255, 0.09);
+  --cs-line-strong: rgba(255, 255, 255, 0.16);
+  font-family: "Host Grotesk", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--cs-white);
+  background: var(--cs-bg);
+}
+
+.cs-dev-shell {
+  min-height: 100vh;
+  background:
+    radial-gradient(80% 45% at 15% -10%, rgba(36, 86, 214, 0.14), transparent 60%),
+    radial-gradient(60% 40% at 88% 0%, rgba(217, 255, 74, 0.06), transparent 65%),
+    var(--cs-bg);
+  padding-bottom: 72px;
+}
+
+.cs-dev-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid var(--cs-line);
+  background: rgba(12, 13, 16, 0.86);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.cs-dev-topbar-inner {
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 14px clamp(16px, 3vw, 32px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cs-dev-container {
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 28px clamp(16px, 3vw, 32px);
+}
+
+/* Login Screen */
+.cs-dev-login-wrap {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(60% 48% at 22% 18%, rgba(36, 86, 214, 0.16), transparent 65%),
+    radial-gradient(50% 40% at 82% 84%, rgba(217, 255, 74, 0.09), transparent 70%),
+    var(--cs-bg);
+}
+
+.cs-dev-login-wrap .cs-dev-login-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 34px 32px;
+  border-radius: 22px;
+  border: 1px solid var(--cs-line-strong);
+  background: linear-gradient(180deg, rgba(26, 29, 36, 0.96), rgba(18, 20, 25, 0.98));
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.cs-dev-login-card img[src*="logo-wordmark"],
+.cs-dev-topbar img[src*="logo-wordmark"] {
+  background: #f6f5f2;
+  padding: 6px 12px;
+  border-radius: 10px;
+}
+
+/* Inputs & Fields scoped cleanly inside dark console */
+.cs-dev-shell .cs-pay-field,
+.cs-dev-login-wrap .cs-pay-field {
+  margin-bottom: 14px;
+}
+
+.cs-dev-shell .cs-pay-field label,
+.cs-dev-login-wrap .cs-pay-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cs-muted);
+}
+
+.cs-dev-shell .cs-pay-input,
+.cs-dev-login-wrap .cs-pay-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--cs-line-strong);
+  background: #0d0f13;
+  color: var(--cs-white);
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.4;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.cs-dev-shell .cs-pay-input::placeholder,
+.cs-dev-login-wrap .cs-pay-input::placeholder {
+  color: rgba(244, 242, 236, 0.36);
+}
+
+.cs-dev-shell .cs-pay-input:focus,
+.cs-dev-login-wrap .cs-pay-input:focus {
+  outline: none;
+  border-color: var(--cs-lime);
+  box-shadow: 0 0 0 3px rgba(217, 255, 74, 0.16);
+  background: #101218;
+}
+
+.cs-dev-shell select.cs-pay-input option {
+  background: #14161b;
+  color: #f8fafc;
+}
+
+.cs-dev-shell .cs-pay-submit,
+.cs-dev-login-wrap .cs-pay-submit {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 11px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.cs-dev-shell .cs-btn-dark-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1px solid var(--cs-line-strong);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--cs-white);
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.cs-dev-shell .cs-btn-dark-outline:hover {
+  border-color: var(--cs-lime);
+  background: rgba(217, 255, 74, 0.08);
+}
+
+/* KPI Strip */
+.cs-dev-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.cs-dev-kpi {
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid var(--cs-line);
+  background: linear-gradient(180deg, rgba(24, 27, 34, 0.9), rgba(18, 20, 25, 0.95));
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.cs-dev-kpi:hover {
+  border-color: var(--cs-line-strong);
+}
+
+.cs-dev-kpi-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cs-dim);
+  margin-bottom: 8px;
+}
+
+.cs-dev-kpi-value {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--cs-white);
+}
+
+.cs-dev-kpi-value.is-lime {
+  color: var(--cs-lime);
+}
+
+/* Navigation Tabs */
+.cs-dev-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.cs-dev-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--cs-line);
+  background: var(--cs-surface);
+  color: var(--cs-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cs-dev-tab:hover {
+  border-color: var(--cs-line-strong);
+  color: var(--cs-white);
+}
+
+.cs-dev-tab.is-active {
+  background: var(--cs-lime);
+  border-color: var(--cs-lime);
+  color: #0c0d10;
+  font-weight: 700;
+}
+
+/* Panel & Grids */
+.cs-dev-shell .cs-dev-panel {
+  padding: 24px;
+  border-radius: 20px;
+  border: 1px solid var(--cs-line);
+  background: var(--cs-surface);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+}
+
+.cs-dev-gw-card,
+.cs-dev-chart-box,
+.cs-dev-subcard {
+  background: #101217;
+  border: 1px solid var(--cs-line);
+  border-radius: 16px;
+}
+
+.cs-dev-gw-stat-v {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-dev-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 5px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--cs-line-strong);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--cs-cream);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.cs-dev-mini-btn:hover {
+  border-color: var(--cs-lime);
+  color: var(--cs-lime);
+}
+
+.cs-dev-mini-btn.is-danger:hover {
+  border-color: #fb7185;
+  color: #fb7185;
+}
+
+.cs-dev-table tbody tr {
+  transition: background-color 0.12s ease;
+}
+
+.cs-dev-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+/* Responsive Layout for Tablets & Phones */
+@media (max-width: 900px) {
+  .cs-dev-grid-2,
+  .cs-dev-grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-dev-panel {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .cs-dev-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .cs-dev-tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .cs-dev-login-card {
+    padding: 24px 20px;
+  }
+}

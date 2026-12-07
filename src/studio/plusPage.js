@@ -4,6 +4,7 @@
  */
 
 import '../style.css';
+import './landingGenZ.css';
 import './plus.css';
 import '../utils/gsapPlugins.js';
 import { getAuthState } from '../services/authService.js';

@@ -4,6 +4,10 @@
  * per-template pricing, promo coupons, orders/refunds, published sites, and webhook logs.
  */
 
+import '../style.css';
+import './studioRedesign.css';
+import './landingGenZ.css';
+import './devDashboard.css';
 import { buildApiUrl } from '../config/env.js';
 import { TEMPLATES } from '../models/templateRegistry.js';
 import { setEditorModeFlag } from '../state/studioStore.js';
@@ -1222,33 +1226,37 @@ export function renderDevDashboard(root) {
 }
 
 function renderLoginScreen(root, initialError = '') {
+  setEditorModeFlag(true);
   root.innerHTML = `
     <div class="cs-dev-login-wrap">
       <form class="cs-dev-login-card" id="devLoginForm">
-        <img src="/images/brand/logo-wordmark.png" alt="Celebration Studio" style="height:34px; width:auto; margin-bottom:18px;" />
-        <h1 style="margin:0 0 6px; font-family:'Fraunces',Georgia,serif; font-size:26px; font-weight:800;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:22px;">
+          <img src="/images/brand/logo-wordmark.png" alt="Celebration Studio" style="height:32px; width:auto;" />
+          <span class="cs-badge is-lime">Ops Console</span>
+        </div>
+        <h1 style="margin:0 0 8px; font-family:'Host Grotesk',system-ui,sans-serif; font-size:26px; font-weight:700; letter-spacing:-0.025em; color:#f8fafc;">
           Developer Console
         </h1>
-        <p style="margin:0 0 20px; font-size:13px; color:rgba(246,241,230,0.68); line-height:1.5;">
-          Private multi-gateway &amp; pricing controls. Enter your developer passcode to continue.
+        <p style="margin:0 0 22px; font-size:13.5px; color:rgba(244,242,236,0.72); line-height:1.55;">
+          Manage payment gateways, dynamic template pricing, coupons, and private vault assets.
         </p>
 
         <div class="cs-pay-field">
           <label for="inpDevPasscode">Developer Passcode</label>
-          <input type="password" id="inpDevPasscode" class="cs-pay-input" placeholder="Enter developer key" required autofocus />
+          <input type="password" id="inpDevPasscode" class="cs-pay-input" placeholder="Enter developer passcode" required autofocus />
         </div>
 
-        <div id="devLoginError" style="min-height:18px; margin-bottom:12px; font-size:12.5px; color:#fb7185;">
+        <div id="devLoginError" style="min-height:18px; margin-bottom:14px; font-size:12.5px; font-weight:600; color:#fb7185;">
           ${esc(initialError)}
         </div>
 
         <button type="submit" class="cs-btn-lime-pop cs-pay-submit">
           <i data-lucide="key"></i>
-          <span>Unlock Developer Dashboard</span>
+          <span>Sign In to Developer Console</span>
         </button>
 
-        <div style="margin-top:16px; text-align:center;">
-          <a href="/" style="color:rgba(246,241,230,0.6); font-size:12px; text-decoration:none;">← Return to Celebration Studio</a>
+        <div style="margin-top:18px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.08); text-align:center;">
+          <a href="/" style="color:rgba(244,242,236,0.72); font-size:13px; text-decoration:none; font-weight:500;">← Return to Celebration Studio</a>
         </div>
       </form>
     </div>

@@ -164,7 +164,9 @@ async function initApp() {
       searchParams.get('dev') === 'true';
 
     if (isDevConsole) {
+      setEditorModeFlag(true);
       setTasteStorefrontMode(false);
+      document.querySelector('meta[name="robots"]')?.setAttribute('content', 'noindex, nofollow');
       const { renderDevDashboard } = await import('./studio/devDashboard.js');
       renderDevDashboard(root);
       return;

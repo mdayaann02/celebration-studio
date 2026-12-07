@@ -3,6 +3,9 @@
  * @description Branded Razorpay Checkout modal & paywall gate before publishing shareable links.
  */
 
+import '../style.css';
+import './studioRedesign.css';
+import './landingGenZ.css';
 import { TEMPLATES } from '../models/templateRegistry.js';
 import { getAuthState } from '../services/authService.js';
 import { requireUserAuth } from './authModal.js';

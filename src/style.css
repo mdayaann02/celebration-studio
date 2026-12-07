@@ -26,9 +26,9 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-:root:not([data-cs-mode="storefront"]) *,
-:root:not([data-cs-mode="storefront"]) *::before,
-:root:not([data-cs-mode="storefront"]) *::after {
+:where(:root:not([data-cs-mode="storefront"])) *,
+:where(:root:not([data-cs-mode="storefront"])) *::before,
+:where(:root:not([data-cs-mode="storefront"])) *::after {
   margin: 0;
   padding: 0;
 }

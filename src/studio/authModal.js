@@ -6,6 +6,7 @@
 
 import '../style.css';
 import './studioRedesign.css';
+import './landingGenZ.css';
 import { CLIENT_ENV, buildApiUrl } from '../config/env.js';
 import {
   getAuthState,

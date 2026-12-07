@@ -6,6 +6,7 @@
 
 import '../style.css';
 import './studioRedesign.css';
+import './landingGenZ.css';
 import confetti from 'canvas-confetti';
 import { cartStore } from '../state/cartStore.js';
 import { studioStore } from '../state/studioStore.js';
