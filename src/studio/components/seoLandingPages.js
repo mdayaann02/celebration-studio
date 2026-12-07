@@ -20,6 +20,7 @@ import { SEO_LANDING_SLUGS, SEO_ROUTES } from '../../../shared/seoRoutes.js';
 import {
   esc,
   resolveStorefrontRecipient,
+  uniqueTemplates,
   clearPreviewArtifacts,
   renderPolaroidCard,
   mountTemplatePreview,
@@ -132,7 +133,7 @@ export function renderSeoLandingPage(root, route, { onOpenEditor, onNavigate }) 
                   <span>Start customizing free</span>
                   <i data-lucide="arrow-right"></i>
                 </button>
-                <a href="/" data-spa-nav="/" class="om-btn-ghost om-seo-all-btn">Browse all ${TEMPLATES.length} themes</a>
+                <a href="/" data-spa-nav="/" class="om-btn-ghost om-seo-all-btn">Browse all ${uniqueTemplates().length} themes</a>
               </div>
             </div>
           </div>

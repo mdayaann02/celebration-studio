@@ -82,7 +82,7 @@ export const sorryEditor = {
         <div id="sorryVentPhotoWrap" style="display:${includeVent ? 'block' : 'none'}; margin-top:10px; padding-top:10px; border-top:1px dashed var(--border-subtle);">
           <div class="bcard-top-row">
             <div class="bcard-thumb-wrap">
-              <img src="${escapeAttr(creatorImg)}" class="bcard-thumb" id="sorryCreatorThumb" onerror="this.src='/images/couple/couple-02.webp'" />
+              <img src="${escapeAttr(creatorImg)}" alt="Sender portrait" class="bcard-thumb" id="sorryCreatorThumb" onerror="this.src='/images/couple/couple-02.webp'" />
               <label class="btn-thumb-upload" title="Upload Your Photo for Vent Room">
                 <i data-lucide="camera"></i>
                 <input type="file" id="fileUploadSorryCreator" accept="image/*" style="display:none;" />
@@ -125,7 +125,7 @@ export const sorryEditor = {
             <div class="sub-card-editor sorry-pol-row" data-i="${i}">
               <div class="bcard-top-row">
                 <div class="bcard-thumb-wrap">
-                  <img src="${escapeAttr(p.image)}" class="bcard-thumb" id="sorryPolThumb_${i}" onerror="this.src='/images/couple/couple-01.webp'" />
+                  <img src="${escapeAttr(p.image)}" alt="Apology memory photo ${i + 1}" class="bcard-thumb" id="sorryPolThumb_${i}" onerror="this.src='/images/couple/couple-01.webp'" />
                   <label class="btn-thumb-upload" title="Upload Photo">
                     <i data-lucide="camera"></i>
                     <input type="file" class="file-upload-sorry-photo" data-i="${i}" accept="image/*" style="display:none;" />

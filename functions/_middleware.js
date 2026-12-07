@@ -13,6 +13,11 @@ import {
   buildNotFoundHtml,
   normalizeRoutePath
 } from '../shared/seoRoutes.js';
+import {
+  isLaunchLocked,
+  buildLaunchSsrHtml,
+  LAUNCH_PAGE_TITLE
+} from '../shared/launchConfig.js';
 
 const STATIC_PREFIXES = [
   '/assets/',
@@ -30,6 +35,7 @@ const STATIC_PREFIXES = [
 const STATIC_EXACT = new Set([
   '/robots.txt',
   '/sitemap.xml',
+  '/llms.txt',
   '/favicon.ico',
   '/share.jpg',
   '/404.html',
@@ -37,7 +43,7 @@ const STATIC_EXACT = new Set([
   '/google686fa5d1633649b9.html'
 ]);
 
-const NOINDEX_APP_PATHS = new Set(['/dev-dashboard', '/admin']);
+const NOINDEX_APP_PATHS = new Set(['/dev-dashboard', '/admin', '/studio']);
 
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);
@@ -86,13 +92,15 @@ export async function onRequestGet(context) {
 
   const canonicalUrl = `${SITE_ORIGIN}${route.path}`;
   const jsonLd = buildJsonLd(route);
-  const ssrHtml = buildSsrFallbackHtml(route);
+  const locked = isLaunchLocked() && route.kind !== 'legal';
+  const pageTitle = locked ? LAUNCH_PAGE_TITLE : route.title;
+  const ssrHtml = locked ? buildLaunchSsrHtml() : buildSsrFallbackHtml(route);
   const gaId = String(context.env?.VITE_GA_MEASUREMENT_ID || '').trim();
 
   let rewriter = new HTMLRewriter()
     .on('title', {
       element(el) {
-        el.setInnerContent(route.title);
+        el.setInnerContent(pageTitle);
       }
     })
     .on('meta[name="description"]', {

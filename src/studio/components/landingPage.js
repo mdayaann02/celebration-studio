@@ -606,7 +606,7 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
                 <li><a href="#pricing">Pricing</a></li>
                 <li><a href="#faq">Questions</a></li>
                 <li><a href="/refunds" data-spa-nav="/refunds">Refunds</a></li>
-                <li><a href="/dev-dashboard" data-spa-nav="/dev-dashboard">Dev Console</a></li>
+                <li><a href="/dev-dashboard" data-spa-nav="/dev-dashboard" rel="nofollow">Dev Console</a></li>
               </ul>
             </div>
             <div class="span-2 footer__col">

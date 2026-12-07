@@ -4,6 +4,8 @@
  * shared between the Vite SPA router and Cloudflare Pages edge middleware.
  */
 
+import { isLaunchLocked, buildLaunchSsrHtml, LAUNCH_PAGE_TITLE } from './launchConfig.js';
+
 export const SITE_ORIGIN = 'https://celebration-studio.pages.dev';
 export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/images/showcase/hero-cards.webp`;
 
@@ -19,9 +21,9 @@ export const SEO_ROUTES = {
     path: '/',
     kind: 'home',
     breadcrumbLabel: 'Celebration Studio',
-    title: 'Celebration Studio: interactive gift websites for birthdays and milestones',
+    title: 'Celebration Studio: Custom Birthday & Gift Websites',
     description:
-      'Build a personalized happy birthday website or online love letter with 3D rooms, custom tracks and your own photos. Preview every scene free and share one link from ₹29.',
+      'Build a personalized birthday website or 3D love letter with photos, custom music, and countdown lock. Preview free and share one link from ₹29.',
     keywords:
       'happy birthday website, wishing website, birthday wishing website, online birthday wish maker, personalized birthday gift website, birthday link maker, 3d birthday website, celebration studio',
     h1: 'Custom gift websites built in minutes',
@@ -62,9 +64,9 @@ export const SEO_ROUTES = {
     kind: 'seo-landing',
     breadcrumbLabel: 'Happy Birthday Website',
     badge: 'HAPPY BIRTHDAY WEBSITE MAKER',
-    title: 'Happy Birthday Website Maker — Send a Custom Birthday Link | Celebration Studio',
+    title: 'Make a Happy Birthday Website | Celebration Studio',
     description:
-      'Make a personalized happy birthday website with photos, custom music, an interactive birthday cake, countdown lock & love letter. Preview free, pay once from ₹29 via UPI.',
+      'Create a personalized happy birthday website with photos, custom music, 3D cake, and countdown lock. Preview free and share one link from ₹29.',
     keywords:
       'happy birthday website, happy birthday website maker, birthday website link, online birthday surprise website, personalized birthday webpage, birthday wish website',
     h1: 'Make a Happy Birthday Website They Will Never Forget',
@@ -97,9 +99,9 @@ export const SEO_ROUTES = {
     kind: 'seo-landing',
     breadcrumbLabel: 'Wishing Website',
     badge: 'ONLINE WISHING WEBSITE',
-    title: 'Wishing Website Maker — Personalized Birthday, Love & Gift Links | Celebration Studio',
+    title: 'Interactive Wishing Website Maker | Celebration Studio',
     description:
-      'Build a custom wishing website for birthdays, anniversaries, proposals, weddings, or apologies. Choose from 17 interactive 3D and scrapbook worlds and share in one link.',
+      'Build an interactive wishing website for birthdays, anniversaries, weddings, or apologies with 3D rooms, music, and Polaroid photos in one link.',
     keywords:
       'wishing website, birthday wishing website, online wishing website maker, personalized wishing link, surprise wishing page, digital wishing card',
     h1: 'Create an Interactive Wishing Website in Two Minutes',
@@ -132,9 +134,9 @@ export const SEO_ROUTES = {
     kind: 'seo-landing',
     breadcrumbLabel: 'Partner Birthday Gift',
     badge: 'ROMANTIC BIRTHDAY GIFT',
-    title: 'Birthday Website for Girlfriend or Boyfriend — Romantic 3D Gift | Celebration Studio',
+    title: 'Birthday Website for Girlfriend | Celebration Studio',
     description:
-      'Surprise your girlfriend or boyfriend with a romantic happy birthday website featuring 3D roses, Polaroid memories, custom love song, sky lanterns & a secret letter.',
+      'Surprise your girlfriend or boyfriend with a romantic 3D birthday website featuring rose petals, sky lanterns, Polaroids, music & a sealed letter.',
     keywords:
       'birthday website for girlfriend, birthday website for boyfriend, romantic birthday wish website, birthday surprise website for partner, love birthday link',
     h1: 'A Romantic Birthday Website for Someone You Love',
@@ -163,9 +165,9 @@ export const SEO_ROUTES = {
     kind: 'seo-landing',
     breadcrumbLabel: '3D Birthday Worlds',
     badge: 'INTERACTIVE 3D WORLDS',
-    title: '3D Birthday & Wishing Websites — Interactive Virtual Worlds | Celebration Studio',
+    title: '3D Birthday & Wishing Websites | Celebration Studio',
     description:
-      'Send a 3D birthday website or virtual sunset island with avatars, custom framed photos, sky lanterns, and music. Runs directly in mobile and desktop browsers.',
+      'Send an interactive 3D birthday website, walkable memory museum, or sunset island with your photos and music — plays right in any mobile browser.',
     keywords:
       '3d birthday website, 3d wishing website, interactive 3d birthday card, virtual birthday museum website, 3d surprise website',
     h1: '3D Birthday & Wishing Worlds Inside Any Browser',
@@ -193,9 +195,9 @@ export const SEO_ROUTES = {
     path: '/plus',
     kind: 'plus',
     breadcrumbLabel: 'Studio Plus',
-    title: 'Celebration Studio Plus — 50% Off Gifts All Year or 3 Free Every Month',
+    title: 'Celebration Studio Plus — 50% Off Gift Links All Year',
     description:
-      'Pay once for 12 months of Celebration Studio Plus (₹99) for 50% off every gift link up to ₹100, or Plus Unlimited (₹999) for 3 free gifts every month. No auto-renew.',
+      'Pay once for 12 months of Studio Plus (₹99) for 50% off every gift link, or Plus Unlimited (₹999) for 3 free gifts monthly. Zero auto-renew.',
     keywords: 'celebration studio plus, birthday website discount pass, unlimited digital gifts india',
     h1: 'Celebration Studio Plus — Half Price on Gifts All Year',
     lead: 'Pay once and for the next 12 months get 50% off every gift link (up to ₹100 off each) or 3 free gifts every month. Zero auto-renew.',
@@ -284,11 +286,29 @@ export function buildJsonLd(route) {
 
   const graphs = [
     {
+      '@type': 'Organization',
+      '@id': `${SITE_ORIGIN}/#organization`,
+      name: 'Celebration Studio',
+      url: `${SITE_ORIGIN}/`,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${SITE_ORIGIN}/images/brand/logo-square.png`
+      },
+      email: 'mdayaann02@gmail.com',
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'customer support',
+        email: 'mdayaann02@gmail.com',
+        availableLanguage: ['English', 'Hindi']
+      }
+    },
+    {
       '@type': 'WebSite',
       '@id': `${SITE_ORIGIN}/#website`,
       url: `${SITE_ORIGIN}/`,
       name: 'Celebration Studio',
-      description: SEO_ROUTES['/'].description
+      description: SEO_ROUTES['/'].description,
+      publisher: { '@id': `${SITE_ORIGIN}/#organization` }
     },
     {
       '@type': 'WebPage',
@@ -313,7 +333,10 @@ export function buildJsonLd(route) {
       applicationCategory: 'LifestyleApplication',
       operatingSystem: 'Web',
       url: canonical,
+      image: DEFAULT_OG_IMAGE,
+      screenshot: DEFAULT_OG_IMAGE,
       description: route.description,
+      author: { '@id': `${SITE_ORIGIN}/#organization` },
       offers: {
         '@type': 'AggregateOffer',
         priceCurrency: 'INR',
@@ -393,10 +416,12 @@ export function buildSsrFallbackHtml(route) {
 export function renderSsrHtmlDocument(templateHtml, route) {
   const canonicalUrl = `${SITE_ORIGIN}${route.path}`;
   const jsonLd = buildJsonLd(route);
-  const ssrBody = buildSsrFallbackHtml(route);
+  const locked = isLaunchLocked() && route.kind !== 'legal';
+  const ssrBody = locked ? buildLaunchSsrHtml() : buildSsrFallbackHtml(route);
+  const pageTitle = locked ? LAUNCH_PAGE_TITLE : route.title;
 
   return String(templateHtml)
-    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(route.title)}</title>`)
+    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(pageTitle)}</title>`)
     .replace(
       /<meta\s+name=["']description["']\s+content=["'][^"']*["']\s*\/?>/i,
       `<meta name="description" content="${escapeHtml(route.description)}" />`
@@ -434,8 +459,8 @@ export function renderSsrHtmlDocument(templateHtml, route) {
       `<script type="application/ld+json" id="cs-jsonld">${jsonLd}</script>`
     )
     .replace(
-      /<div\s+id=["']app["']><\/div>/i,
-      `<div id="app">${ssrBody}</div>`
+      /<div\s+id=["']app["']>(?:<!--CS_SSR_APP_START-->[\s\S]*?<!--CS_SSR_APP_END-->)?<\/div>/i,
+      `<div id="app"><!--CS_SSR_APP_START-->${ssrBody}<!--CS_SSR_APP_END--></div>`
     );
 }
 

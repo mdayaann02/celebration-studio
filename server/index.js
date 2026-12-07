@@ -124,7 +124,7 @@ if (fs.existsSync(SERVER_ENV.paths.distDir)) {
       return res.status(200).type('html').send(renderSsrHtmlDocument(baseHtml, seoRoute));
     }
 
-    if (req.path.startsWith('/s/') || normPath === '/dev-dashboard' || normPath === '/admin') {
+    if (req.path.startsWith('/s/') || normPath === '/dev-dashboard' || normPath === '/admin' || normPath === '/studio') {
       res.setHeader('X-Robots-Tag', 'noindex, nofollow');
       return res.sendFile(indexHtmlPath);
     }

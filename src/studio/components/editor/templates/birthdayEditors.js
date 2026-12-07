@@ -151,7 +151,7 @@ export const birthdayEditor = {
             <div class="bcard-top-row">
               <div class="bcard-drag-handle" title="Drag to reorder"><i data-lucide="grip-vertical"></i></div>
               <div class="bcard-thumb-wrap">
-                <img src="${escapeAttr(p.image)}" class="bcard-thumb" id="polThumb_${i}" onerror="this.src='/images/couple/couple-02.webp'" />
+                <img src="${escapeAttr(p.image)}" alt="Birthday Polaroid ${i + 1}" class="bcard-thumb" id="polThumb_${i}" onerror="this.src='/images/couple/couple-02.webp'" />
                 <label class="btn-thumb-upload" title="Upload from phone">
                   <i data-lucide="camera"></i>
                   <input type="file" class="file-upload-photo" data-i="${i}" accept="image/*" style="display:none;" />
@@ -728,7 +728,7 @@ export const handmadeBirthdayEditor = {
         <div class="form-group">
           <label class="form-label">Hero Polaroid Photo</label>
           <div style="display:flex; gap:10px; align-items:center;">
-            <img src="${escapeAttr(heroPhoto)}" id="hbHeroThumb" style="width:52px; height:52px; object-fit:cover; border-radius:10px; border:1px solid var(--border-subtle);" />
+            <img src="${escapeAttr(heroPhoto)}" alt="Birthday hero portrait" id="hbHeroThumb" style="width:52px; height:52px; object-fit:cover; border-radius:10px; border:1px solid var(--border-subtle);" />
             <label class="btn-file-upload" style="width:auto; font-size:12px;">
               📷 Upload Portrait
               <input type="file" id="hbHeroUpload" accept="image/*" style="display:none;" />

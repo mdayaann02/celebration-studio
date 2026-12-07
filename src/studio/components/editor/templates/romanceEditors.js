@@ -75,7 +75,7 @@ export const treeEditor = {
             <div class="bcard-top-row">
               <div class="bcard-drag-handle" title="Drag to reorder"><i data-lucide="grip-vertical"></i></div>
               <div class="bcard-thumb-wrap">
-                <img src="${escapeAttr(p.image)}" class="bcard-thumb" id="treePolThumb_${i}" onerror="this.src='/images/couple/couple-01.webp'" />
+                <img src="${escapeAttr(p.image)}" alt="Memory photo ${i + 1}" class="bcard-thumb" id="treePolThumb_${i}" onerror="this.src='/images/couple/couple-01.webp'" />
                 <label class="btn-thumb-upload" title="Upload from phone">
                   <i data-lucide="camera"></i>
                   <input type="file" class="file-upload-tree-polaroid" data-i="${i}" accept="image/*" style="display:none;" />
@@ -735,7 +735,7 @@ export const blossomEditor = {
               <div class="bcard-top-row">
                 <div class="bcard-drag-handle" title="Drag to reorder"><i data-lucide="grip-vertical"></i></div>
                 <div class="bcard-thumb-wrap">
-                  <img src="${escapeAttr(c.image)}" class="bcard-thumb" id="bcardThumb_${i}" onerror="this.src='/images/couple/couple-01.webp'" />
+                  <img src="${escapeAttr(c.image)}" alt="Card photo ${i + 1}" class="bcard-thumb" id="bcardThumb_${i}" onerror="this.src='/images/couple/couple-01.webp'" />
                   <label class="btn-thumb-upload" title="Upload Photo">
                     <i data-lucide="camera"></i>
                     <input type="file" class="file-upload-blossom-card" data-i="${i}" accept="image/*" style="display:none;" />

@@ -1,17 +1,79 @@
+# Celebration Studio robots.txt
+# llms.txt: https://celebration-studio.pages.dev/llms.txt
+
 User-agent: Googlebot
 Allow: /
 Disallow: /api/
 Disallow: /dev-dashboard
 Disallow: /admin
+Disallow: /studio
+Disallow: /s/
 
 User-agent: Googlebot-Image
 Allow: /
+
+User-agent: GPTBot
+Allow: /
+Disallow: /api/
+Disallow: /dev-dashboard
+Disallow: /admin
+Disallow: /studio
+Disallow: /s/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /dev-dashboard
+Disallow: /admin
+Disallow: /studio
+Disallow: /s/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /api/
+Disallow: /dev-dashboard
+Disallow: /admin
+Disallow: /studio
+Disallow: /s/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /api/
+Disallow: /dev-dashboard
+Disallow: /admin
+Disallow: /studio
+Disallow: /s/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+Disallow: /dev-dashboard
+Disallow: /admin
+Disallow: /studio
+Disallow: /s/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /api/
+Disallow: /dev-dashboard
+Disallow: /admin
+Disallow: /studio
+Disallow: /s/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /api/
+Disallow: /dev-dashboard
+Disallow: /admin
+Disallow: /studio
+Disallow: /s/
 
 User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /dev-dashboard
 Disallow: /admin
+Disallow: /studio
 Disallow: /s/
 
 Sitemap: https://celebration-studio.pages.dev/sitemap.xml

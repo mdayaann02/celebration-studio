@@ -11,11 +11,22 @@ function toAbsoluteUrl(rawUrl, origin, fallbackUrl) {
   return `${origin}/${val}`;
 }
 
+function noindexFallback(assetRes) {
+  const transformed = new HTMLRewriter()
+    .on('meta[name="robots"]', {
+      element(el) { el.setAttribute('content', 'noindex, nofollow'); }
+    })
+    .transform(assetRes);
+  const headers = new Headers(transformed.headers);
+  headers.set('X-Robots-Tag', 'noindex, nofollow');
+  return new Response(transformed.body, { status: transformed.status, headers });
+}
+
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);
   const slug = url.pathname.replace(/^\/s\//, '').split('/')[0]?.trim();
   const assetRes = await context.env.ASSETS.fetch(new Request(new URL('/', url.origin), context.request));
-  if (!slug || !assetRes.ok) return assetRes;
+  if (!slug || !assetRes.ok) return assetRes.ok ? noindexFallback(assetRes) : assetRes;
 
   const backendOrigin = (context.env?.BACKEND_ORIGIN || 'https://155.248.255.29.sslip.io').replace(/\/+$/, '');
   const fallbackImg = `${url.origin}/images/showcase/hero-cards.webp`;
@@ -32,10 +43,10 @@ export async function onRequestGet(context) {
       if (json?.success && record?.data) site = record;
     }
   } catch {
-    return assetRes;
+    return noindexFallback(assetRes);
   }
 
-  if (!site) return assetRes;
+  if (!site) return noindexFallback(assetRes);
 
   const d = site.data || {};
   const recipient = String(d.recipientName || d.partnerName || 'Someone Special').trim();
@@ -56,7 +67,7 @@ export async function onRequestGet(context) {
     (site.templateId ? `/images/previews/${site.templateId}.webp` : '');
   const ogImage = toAbsoluteUrl(firstPhoto, url.origin, fallbackImg);
 
-  return new HTMLRewriter()
+  const transformed = new HTMLRewriter()
     .on('title', {
       element(el) {
         el.setInnerContent(`${title} — Celebration Studio`);
@@ -90,4 +101,7 @@ export async function onRequestGet(context) {
       element(el) { el.setAttribute('content', ogImage); }
     })
     .transform(assetRes);
+  const headers = new Headers(transformed.headers);
+  headers.set('X-Robots-Tag', 'noindex, nofollow');
+  return new Response(transformed.body, { status: transformed.status, headers });
 }

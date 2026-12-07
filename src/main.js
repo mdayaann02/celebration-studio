@@ -19,6 +19,14 @@ import { setEditorModeFlag } from './state/studioStore.js';
 import { setTasteStorefrontMode } from './studio/tasteMode.js';
 import { initGoogleAnalytics, trackPageView } from './services/analyticsService.js';
 import { SITE_ORIGIN, getSeoRoute, normalizeRoutePath, buildJsonLd } from '../shared/seoRoutes.js';
+import { isLaunchLocked } from '../shared/launchConfig.js';
+import {
+  clearLaunchLockTimer,
+  hasOwnerLaunchBypass,
+  mountOwnerPreviewBanner,
+  removeOwnerPreviewBanner,
+  renderLaunchLockPage
+} from './studio/components/launchLockPage.js';
 
 installGlobalErrorHandlers();
 initGoogleAnalytics();
@@ -87,6 +95,9 @@ async function initApp() {
   const root = document.getElementById('app');
   if (!root) return;
 
+  clearLaunchLockTimer();
+  removeOwnerPreviewBanner();
+
   try {
     const searchParams = new URLSearchParams(window.location.search);
     const hash = window.location.hash.replace(/^#/, '');
@@ -132,29 +143,6 @@ async function initApp() {
       return;
     }
 
-    // 3. Explicit recipient viewer mode (?mode=view, ?view=true, etc.)
-    const isExplicitViewer =
-      searchParams.get('mode') === 'view' ||
-      searchParams.get('mode') === 'recipient' ||
-      searchParams.get('view') === 'true' ||
-      searchParams.get('recipient') === 'true' ||
-      hash === 'view' ||
-      hash === 'recipient' ||
-      hash.startsWith('view=') ||
-      hash.startsWith('recipient=');
-
-    if (isExplicitViewer) {
-      setEditorModeFlag(false);
-      setTasteStorefrontMode(false);
-      const rawTmpl = searchParams.get('template') || (hash.startsWith('template=') ? hash.substring(9) : null);
-      const tmplQuery = rawTmpl ? resolveTemplateId(rawTmpl, rawTmpl) : null;
-      const activeTemplateId = (tmplQuery && TEMPLATES[tmplQuery]) ? tmplQuery : getPublishedTemplateId();
-      const celebrationData = getActiveCelebrationData(activeTemplateId);
-      const { renderViewerApp } = await import('./viewer/viewerApp.js');
-      await renderViewerApp(root, activeTemplateId, celebrationData, isMakerReview);
-      return;
-    }
-
     // 3.5 Developer Payment & Control Dashboard (/dev-dashboard, /admin, #dev-dashboard, ?dev=true)
     const isDevConsole =
       pathname === '/dev-dashboard' ||
@@ -186,6 +174,58 @@ async function initApp() {
       return;
     }
 
+    // 3.62 Pre-Launch Front Lock Gate (locked until 2nd January 2027 for visitors)
+    const cleanHome = normalizeRoutePath(pathname);
+    const seoRoutePrecheck = getSeoRoute(pathname);
+    const isPlusPrecheck =
+      pathname.replace(/\/+$/, '') === '/plus' ||
+      hash === 'plus' ||
+      searchParams.get('view') === 'plus';
+    const isExplicitViewerPrecheck =
+      searchParams.get('mode') === 'view' ||
+      searchParams.get('mode') === 'recipient' ||
+      searchParams.get('view') === 'true' ||
+      searchParams.get('recipient') === 'true' ||
+      hash === 'view' ||
+      hash === 'recipient' ||
+      hash.startsWith('view=') ||
+      hash.startsWith('recipient=');
+    const isKnownPublicEntry =
+      cleanHome === '/' ||
+      cleanHome === '/index.html' ||
+      cleanHome === '/studio' ||
+      isPlusPrecheck ||
+      isExplicitViewerPrecheck ||
+      Boolean(seoRoutePrecheck);
+
+    if (isKnownPublicEntry && isLaunchLocked() && !hasOwnerLaunchBypass()) {
+      setEditorModeFlag(true);
+      setTasteStorefrontMode(false);
+      renderLaunchLockPage(root, {
+        onUnlock: () => initApp(),
+        onNavigate: navigateTo
+      });
+      return;
+    }
+
+    // 3. Explicit recipient viewer mode (?mode=view, ?view=true, etc.)
+    const isExplicitViewer = isExplicitViewerPrecheck;
+
+    if (isExplicitViewer) {
+      setEditorModeFlag(false);
+      setTasteStorefrontMode(false);
+      const rawTmpl = searchParams.get('template') || (hash.startsWith('template=') ? hash.substring(9) : null);
+      const tmplQuery = rawTmpl ? resolveTemplateId(rawTmpl, rawTmpl) : null;
+      const activeTemplateId = (tmplQuery && TEMPLATES[tmplQuery]) ? tmplQuery : getPublishedTemplateId();
+      const celebrationData = getActiveCelebrationData(activeTemplateId);
+      const { renderViewerApp } = await import('./viewer/viewerApp.js');
+      await renderViewerApp(root, activeTemplateId, celebrationData, isMakerReview);
+      if (isLaunchLocked() && hasOwnerLaunchBypass()) {
+        mountOwnerPreviewBanner(() => initApp());
+      }
+      return;
+    }
+
     // 3.65 Celebration Studio Plus membership page (/plus, #plus, ?view=plus)
     const isPlusRoute =
       pathname.replace(/\/+$/, '') === '/plus' ||
@@ -205,6 +245,9 @@ async function initApp() {
           renderStudioApp(root, { onNavigate: navigateTo });
         }
       });
+      if (isLaunchLocked() && hasOwnerLaunchBypass()) {
+        mountOwnerPreviewBanner(() => initApp());
+      }
       return;
     }
 
@@ -224,12 +267,14 @@ async function initApp() {
         },
         onNavigate: navigateTo
       });
+      if (isLaunchLocked() && hasOwnerLaunchBypass()) {
+        mountOwnerPreviewBanner(() => initApp());
+      }
       return;
     }
 
     // 4. Default route: Celebration Studio Editor / Home vs 404
-    const cleanHome = normalizeRoutePath(pathname);
-    if (cleanHome !== '/' && cleanHome !== '/index.html') {
+    if (cleanHome !== '/' && cleanHome !== '/index.html' && cleanHome !== '/studio') {
       setEditorModeFlag(false);
       setTasteStorefrontMode(false);
       await import('./style.css');
@@ -243,7 +288,7 @@ async function initApp() {
     applyClientSeoHead(getSeoRoute('/'));
     const sp = new URLSearchParams(window.location.search);
     const hsh = window.location.hash.replace(/^#/, '');
-    const needsStudioDirectly = Boolean(sp.get('edit') === 'true' || sp.get('template') || hsh.startsWith('template='));
+    const needsStudioDirectly = Boolean(cleanHome === '/studio' || sp.get('edit') === 'true' || sp.get('template') || hsh.startsWith('template='));
     if (needsStudioDirectly) {
       const { renderStudioApp } = await import('./studio/builderApp.js');
       renderStudioApp(root, { onNavigate: navigateTo });
@@ -253,6 +298,9 @@ async function initApp() {
         const { renderStudioApp } = await import('./studio/builderApp.js');
         renderStudioApp(root, { onNavigate: navigateTo });
       }, navigateTo);
+    }
+    if (isLaunchLocked() && hasOwnerLaunchBypass()) {
+      mountOwnerPreviewBanner(() => initApp());
     }
   } catch (err) {
     reportError(err, 'main.initApp');

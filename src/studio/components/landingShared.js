@@ -174,7 +174,7 @@ export function renderLandingFooter() {
     <footer class="cs-footer">
       <div class="cs-footer-inner">
         <div class="cs-footer-brand">
-          <img src="/images/brand/logo-wordmark.png" alt="Celebration Studio" class="cs-footer-logo" />
+          <img src="/images/brand/logo-wordmark.png" alt="Celebration Studio" width="160" height="32" class="cs-footer-logo" />
           <p>Create a happy birthday website or online wishing website with 3D rooms, music &amp; memories — shared in one link.</p>
           <nav class="om-seo-links" aria-label="Popular wishing pages">
             <a href="/happy-birthday-website" data-spa-nav="/happy-birthday-website">Happy Birthday Website</a>
@@ -194,7 +194,7 @@ export function renderLandingFooter() {
           <a href="/privacy" data-spa-nav="/privacy">Privacy</a>
           <a href="/refunds" data-spa-nav="/refunds">Refund Policy</a>
           <a href="/contact" data-spa-nav="/contact">Contact</a>
-          <a href="#dev-dashboard" class="cs-dev-portal-link" title="Developer Payment Console">
+          <a href="#dev-dashboard" rel="nofollow" class="cs-dev-portal-link" title="Developer Payment Console">
             <i data-lucide="terminal"></i>
             <span>Dev Console</span>
           </a>

@@ -81,7 +81,7 @@ export const museumEditor = {
         <div class="form-group" style="margin-bottom:0;">
           <label class="form-label">Centerpiece Image (Cinema Focal Screen)</label>
           <div style="display:flex; gap:10px; align-items:center;">
-            <img src="${escapeAttr(data.centerpieceImage || '/images/couple/couple-08.webp')}" id="museumCpThumb" style="width:52px; height:52px; border-radius:8px; object-fit:cover; border:1px solid #d4af37;" />
+            <img src="${escapeAttr(data.centerpieceImage || '/images/couple/couple-08.webp')}" alt="Museum centerpiece preview" id="museumCpThumb" style="width:52px; height:52px; border-radius:8px; object-fit:cover; border:1px solid #d4af37;" />
             <input type="text" class="form-input" id="edCenterpieceImage" value="${escapeAttr(data.centerpieceImage || '/images/couple/couple-08.webp')}" style="flex:1;" />
             <label class="btn-file-upload-sm" title="Upload Centerpiece Photo" style="cursor:pointer; background:rgba(212,35,92,0.15); border:1px solid #d4235c; color:#f472b6; border-radius:8px; padding:8px 12px; display:inline-flex; align-items:center; gap:4px; position:relative; flex-shrink:0;">
               <i data-lucide="camera"></i>
@@ -129,7 +129,7 @@ export const museumEditor = {
             <div class="bcard-top-row" style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
               <div class="bcard-drag-handle" title="Drag to reorder" style="cursor:grab; color:#94a3b8;"><i data-lucide="grip-vertical"></i></div>
               <div class="bcard-thumb-wrap" style="position:relative; width:52px; height:52px;">
-                <img src="${escapeAttr(p.image)}" class="bcard-thumb" id="museumThumb_${i}" onerror="this.src='/images/couple/couple-01.webp'" style="width:52px; height:52px; border-radius:8px; object-fit:cover; border:1px solid #d4af37;" />
+                <img src="${escapeAttr(p.image)}" alt="Museum frame photo ${i + 1}" class="bcard-thumb" id="museumThumb_${i}" onerror="this.src='/images/couple/couple-01.webp'" style="width:52px; height:52px; border-radius:8px; object-fit:cover; border:1px solid #d4af37;" />
                 <label class="btn-museum-cam-badge" title="Upload Photo" style="position:absolute; bottom:-4px; right:-4px; top:auto; left:auto; background:#111; color:#d4af37; border-radius:50%; width:22px; height:22px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:10px; border:1px solid #d4af37; z-index:3;">
                   <i data-lucide="camera" style="width:12px; height:12px;"></i>
                   <input type="file" class="file-upload-museum-photo" data-i="${i}" accept="image/*" style="display:none;" />
@@ -388,7 +388,7 @@ export const everTideEditor = {
         <div class="form-group" style="margin-bottom:0;">
           <label class="form-label">Couple Photo (Sky Banner &amp; Pier Screen)</label>
           <div style="display:flex; gap:10px; align-items:center;">
-            <img src="${escapeAttr(data.couplePhoto || '/images/couple/couple-01.webp')}" id="etCoupleThumb" style="width:48px; height:48px; border-radius:8px; object-fit:cover; border:1px solid #fb923c;" onerror="this.src='/images/couple/couple-01.webp'" />
+            <img src="${escapeAttr(data.couplePhoto || '/images/couple/couple-01.webp')}" alt="Couple banner photo" id="etCoupleThumb" style="width:48px; height:48px; border-radius:8px; object-fit:cover; border:1px solid #fb923c;" onerror="this.src='/images/couple/couple-01.webp'" />
             <input type="text" class="form-input" id="edEtCouplePhoto" value="${escapeAttr(data.couplePhoto || '/images/couple/couple-01.webp')}" style="flex:1;" />
             <label class="btn-file-upload-sm" title="Upload Couple Photo" style="cursor:pointer; background:rgba(251,146,60,0.16); border:1px solid #fb923c; color:#ea580c; border-radius:8px; padding:8px 12px; display:inline-flex; align-items:center; gap:4px; flex-shrink:0;">
               <i data-lucide="camera"></i>
@@ -704,7 +704,7 @@ function createWeddingLikeEditor(cfg) {
             ${gal.map((g, i) => `
               <div class="sub-card-editor wedding-gal-card" data-idx="${i}" style="margin-bottom:10px; background:rgba(255,255,255,0.7); border:1px solid rgba(205,177,126,0.4); border-radius:8px; padding:10px;">
                 <div style="display:flex; gap:10px; align-items:center; margin-bottom:6px;">
-                  <img src="${escapeAttr(g.src)}" style="width:48px; height:48px; object-fit:cover; border-radius:6px; border:1px solid #cdb17e;" id="wgalThumb_${i}" onerror="this.src='/images/couple/couple-01.webp'" />
+                  <img src="${escapeAttr(g.src)}" alt="Wedding gallery photo ${i + 1}" style="width:48px; height:48px; object-fit:cover; border-radius:6px; border:1px solid #cdb17e;" id="wgalThumb_${i}" onerror="this.src='/images/couple/couple-01.webp'" />
                   <div style="flex:1;">
                     <input type="text" class="form-input wgal-caption" value="${escapeAttr(g.caption || '')}" placeholder="Caption" style="font-size:12px; margin-bottom:4px;" />
                     <input type="text" class="form-input wgal-src" value="${escapeAttr(g.src)}" placeholder="Image URL" style="font-size:11px;" />

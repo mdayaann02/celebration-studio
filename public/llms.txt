@@ -1,0 +1,29 @@
+# Celebration Studio
+
+> Personalized interactive birthday, romance, wedding, and apology gift websites with 3D rooms, custom photos, background music, and midnight countdown locks — previewed free in the browser and shared as a single link from ₹29.
+
+Celebration Studio is a web application where creators pick from 17 interactive themes, customize recipient names, Polaroid memories, handwritten letters, and audio tracks, and publish a permanent short URL (`/s/:slug`) shareable on WhatsApp, Instagram, or SMS with zero app install required for the recipient.
+
+Note: The public storefront is currently scheduled to open on 2nd January 2027.
+
+## Core Pages
+
+- [Celebration Studio Home](https://celebration-studio.pages.dev/): Main storefront, 17 interactive themes, live preview workspace, and pricing overview.
+- [Happy Birthday Website Maker](https://celebration-studio.pages.dev/happy-birthday-website): Birthday-specific templates with interactive 3D cakes, Polaroids, and midnight countdown locks.
+- [Wishing Website Maker](https://celebration-studio.pages.dev/wishing-website): Interactive wishing pages for birthdays, anniversaries, proposals, weddings, and apologies.
+- [Birthday Website for Partner](https://celebration-studio.pages.dev/birthday-website-for-girlfriend): Romantic 3D worlds including Paigaam Bloom, Velvet Cinema, and Ever Tide sunset island.
+- [3D Birthday Worlds](https://celebration-studio.pages.dev/3d-birthday-website): WebGL Three.js rooms, walkable 3D photo museums, and multiplayer islands inside mobile browsers.
+- [Celebration Studio Plus](https://celebration-studio.pages.dev/plus): Annual passes — Studio Plus (₹99 for 12 months, 50% off up to ₹100 per gift for 12 gifts) and Plus Unlimited (₹999 for 12 months, 3 free gifts per month), one-time payment with no auto-renew.
+
+## Pricing & Payments
+
+- Single gift links: ₹29 to ₹199 one-time payment depending on theme; free full-screen preview before checkout.
+- Payment methods: Razorpay supporting Google Pay, PhonePe, Paytm, BHIM UPI, debit/credit cards, and netbanking.
+- Privacy: Uploaded media is stored in private account vaults; recipients open shared `/s/:slug` links without logging in.
+
+## Legal & Support
+
+- [Terms & Conditions](https://celebration-studio.pages.dev/terms): Usage rules and digital product terms.
+- [Privacy Policy](https://celebration-studio.pages.dev/privacy): Data handling and content deletion requests.
+- [Refund Policy](https://celebration-studio.pages.dev/refunds): 48-hour refund eligibility for duplicate charges or failed delivery; 7-day unused refund for Studio Plus.
+- [Contact Support](https://celebration-studio.pages.dev/contact): Email support at `mdayaann02@gmail.com` (answered within 24 hours, 10:00 AM–8:00 PM IST).
