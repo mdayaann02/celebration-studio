@@ -1,0 +1,18 @@
+/* Celebration Studio — Brand DNA & UI/UX Pro Max Design Tokens */
+:root {
+  --color-background: #f4efe6;
+  --color-surface: #eae3d5;
+  --color-card: #fcfbf8;
+  --color-foreground: #1c1917;
+  --color-muted: #57524c;
+  --color-primary: #9b2242;
+  --color-on-primary: #ffffff;
+  --color-primary-hover: #7e1934;
+  --color-sage-tint: #e3ead2;
+  --color-sage-ink: #244732;
+  --color-gold: #a16207;
+  --color-border: rgba(28, 25, 23, 0.11);
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-text: "Host Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}

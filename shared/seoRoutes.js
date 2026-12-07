@@ -360,7 +360,7 @@ export function buildSsrFallbackHtml(route) {
 
   const breadcrumbHtml = route.path === '/'
     ? ''
-    : `<nav aria-label="Breadcrumb" style="font-size:13px;margin:12px 0 18px;color:#5a5850;"><a href="/" style="color:#2456d6;">Home</a> <span aria-hidden="true">/</span> <span>${escapeHtml(route.breadcrumbLabel || route.title)}</span></nav>`;
+    : `<nav aria-label="Breadcrumb" style="font-size:13px;margin:12px 0 18px;color:#57524c;"><a href="/" style="color:#9b2242;">Home</a> <span aria-hidden="true">/</span> <span>${escapeHtml(route.breadcrumbLabel || route.title)}</span></nav>`;
 
   const highlightsHtml = Array.isArray(route.highlights)
     ? `<ul>${route.highlights.map((h) => `<li><strong>${escapeHtml(h.title)}:</strong> ${escapeHtml(h.desc)}</li>`).join('')}</ul>`
@@ -372,10 +372,10 @@ export function buildSsrFallbackHtml(route) {
 
   return `
     <header style="max-width:960px;margin:0 auto;padding:24px 20px 0;font-family:system-ui,-apple-system,sans-serif;">
-      <p><a href="/" style="color:#2456d6;font-weight:700;text-decoration:none;">Celebration Studio</a></p>
-      <nav aria-label="Primary pages">${links.slice(0, 6).map((l) => `<a href="${l.href}" style="color:#26251e;margin-right:16px;">${escapeHtml(l.label)}</a>`).join('')}</nav>
+      <p><a href="/" style="color:#9b2242;font-weight:700;text-decoration:none;">Celebration Studio</a></p>
+      <nav aria-label="Primary pages">${links.slice(0, 6).map((l) => `<a href="${l.href}" style="color:#1c1917;margin-right:16px;">${escapeHtml(l.label)}</a>`).join('')}</nav>
     </header>
-    <main style="max-width:960px;margin:0 auto;padding:24px 20px;color:#26251e;background:#dfdedb;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;">
+    <main style="max-width:960px;margin:0 auto;padding:24px 20px;color:#1c1917;background:#f4efe6;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;">
       ${breadcrumbHtml}
       <section>
         <h1>${escapeHtml(route.h1)}</h1>
@@ -384,8 +384,8 @@ export function buildSsrFallbackHtml(route) {
       </section>
       ${faqsHtml}
     </main>
-    <footer style="max-width:960px;margin:0 auto;padding:16px 20px 32px;border-top:1px solid rgba(38,37,30,0.12);font-family:system-ui,-apple-system,sans-serif;">
-      <nav aria-label="Footer links">${links.map((l) => `<a href="${l.href}" style="color:#2456d6;margin-right:14px;">${escapeHtml(l.label)}</a>`).join('')}</nav>
+    <footer style="max-width:960px;margin:0 auto;padding:16px 20px 32px;border-top:1px solid rgba(28,25,23,0.12);font-family:system-ui,-apple-system,sans-serif;">
+      <nav aria-label="Footer links">${links.map((l) => `<a href="${l.href}" style="color:#9b2242;margin-right:14px;">${escapeHtml(l.label)}</a>`).join('')}</nav>
     </footer>
   `.trim();
 }
@@ -451,15 +451,15 @@ export function buildNotFoundHtml(pathname = '') {
     <meta name="description" content="The requested page could not be found on Celebration Studio." />
     <link rel="icon" type="image/png" href="/images/brand/logo-square.png" />
     <style>
-      body{margin:0;background:#dfdedb;color:#26251e;font-family:"Host Grotesk",system-ui,-apple-system,sans-serif;line-height:1.6}
+      body{margin:0;background:#f4efe6;color:#1c1917;font-family:"Host Grotesk",system-ui,-apple-system,sans-serif;line-height:1.6}
       .wrap{max-width:720px;margin:0 auto;padding:72px 24px}
-      .crumb{font-size:13px;color:#5a5850;margin-bottom:20px}
-      .crumb a{color:#2456d6;text-decoration:none}
-      h1{font-size:clamp(32px,5vw,52px);line-height:1.08;letter-spacing:-0.03em;margin:0 0 14px;font-weight:500}
-      p{color:#5a5850;margin:0 0 28px;font-size:18px}
-      .btn{display:inline-flex;align-items:center;height:44px;padding:0 22px;border-radius:999px;background:#2456d6;color:#fff;text-decoration:none;font-weight:500}
-      .links{display:flex;flex-wrap:wrap;gap:14px;margin-top:36px;padding-top:20px;border-top:1px solid rgba(38,37,30,.12);font-size:14px}
-      .links a{color:#26251e}
+      .crumb{font-size:13px;color:#57524c;margin-bottom:20px}
+      .crumb a{color:#9b2242;text-decoration:none}
+      h1{font-size:clamp(32px,5vw,52px);line-height:1.08;letter-spacing:-0.02em;margin:0 0 14px;font-weight:600}
+      p{color:#57524c;margin:0 0 28px;font-size:18px}
+      .btn{display:inline-flex;align-items:center;height:44px;padding:0 22px;border-radius:999px;background:#9b2242;color:#fff;text-decoration:none;font-weight:500}
+      .links{display:flex;flex-wrap:wrap;gap:14px;margin-top:36px;padding-top:20px;border-top:1px solid rgba(28,25,23,.12);font-size:14px}
+      .links a{color:#1c1917}
     </style>
   </head>
   <body>

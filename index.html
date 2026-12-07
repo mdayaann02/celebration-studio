@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#dfdedb" />
+    <meta name="theme-color" content="#9b2242" />
     <meta name="page-type" content="software" />
     <meta name="site-kind" content="software" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -42,8 +42,8 @@
     <!-- Primary dealt typography loaded synchronously; template-only script/decorative fonts load non-blocking -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@600;700;800;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Fraunces:ital,opsz,wght@0,9..144,600..900;1,9..144,600..900&family=Great+Vibes&family=Inter:wght@400;500;600;700&family=Marcellus&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tiro+Devanagari+Hindi:ital@0;1&family=Montserrat:wght@400;500;600;700;800&family=Nunito:wght@600;800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700&family=Dancing+Script:wght@500;600;700&family=Caveat:wght@400;600;700&family=Parisienne&family=Quicksand:wght@500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Outfit:wght@400;600;700;800&family=Shantell+Sans:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@600;700;800;900&family=Fraunces:ital,opsz,wght@0,9..144,600..900;1,9..144,600..900&family=Great+Vibes&family=Inter:wght@400;500;600;700&family=Marcellus&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tiro+Devanagari+Hindi:ital@0;1&family=Montserrat:wght@400;500;600;700;800&family=Nunito:wght@600;800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700&family=Dancing+Script:wght@500;600;700&family=Caveat:wght@400;600;700&family=Parisienne&family=Quicksand:wght@500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Outfit:wght@400;600;700;800&family=Shantell+Sans:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
 
     <!-- tasteskill 2.5 design system stylesheets (disabled cleanly inside editor / gift viewer modes) -->
     <link rel="stylesheet" href="/assets/system.css" data-taste-kit />
@@ -60,19 +60,20 @@
     <link rel="stylesheet" href="/assets/layout/layout.css" data-taste-kit />
     <link rel="stylesheet" href="/assets/icons/icon.css" data-taste-kit />
 
-    <!-- Dealt palette: stone-blueprint · Host Grotesk + JetBrains Mono -->
+    <!-- Brand DNA Palette (extracted from logo-square.png) + ui-ux-pro-max editorial pairing -->
     <style data-taste-kit>
       :root {
-        --p-bg: #dfdedb; --p-surface: #d3d2ce; --p-ink: #26251e; --p-muted: #5a5850;
-        --p-accent: #2456d6; --p-accent-ink: #ffffff; --p-action: #2456d6; --p-action-ink: #ffffff;
-        --p-inv-bg: #26251e; --p-inv-surface: #313029; --p-inv-ink: #dfdedb; --p-inv-muted: #9e9d99;
-        --p-inv-accent: #dfdedb; --p-inv-accent-ink: #26251e; --p-inv-action: #dfdedb; --p-inv-action-ink: #26251e;
-        --font-display: "Host Grotesk", system-ui, sans-serif;
+        --p-bg: #f4efe6; --p-surface: #eae3d5; --p-ink: #1c1917; --p-muted: #57524c;
+        --p-accent: #9b2242; --p-accent-ink: #ffffff; --p-action: #9b2242; --p-action-ink: #ffffff;
+        --p-inv-bg: #1c1917; --p-inv-surface: #272320; --p-inv-ink: #f4efe6; --p-inv-muted: #b5aea4;
+        --p-inv-accent: #e3ead2; --p-inv-accent-ink: #1c1917; --p-inv-action: #e3ead2; --p-inv-action-ink: #1c1917;
+        --ground-bg: #e9dfd1; --ground-surface: #fcfbf8; --ground-ink: #1c1917; --ground-muted: #57524c; --ground-accent: #b85d74;
+        --font-display: "Cormorant Garamond", Georgia, serif;
         --font-text: "Host Grotesk", system-ui, sans-serif;
         --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-        --display-weight: 500;
-        --display-tracking: -0.035em;
-        --display-tracking-xl: -0.04em;
+        --display-weight: 600;
+        --display-tracking: -0.02em;
+        --display-tracking-xl: -0.028em;
       }
     </style>
 

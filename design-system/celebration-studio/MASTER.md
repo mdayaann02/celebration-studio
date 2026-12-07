@@ -1,51 +1,31 @@
-# Celebration Studio — Design System (MASTER)
+# Celebration Studio — Business DNA & UI/UX Pro Max Master System
 
-> Generated via `ui-ux-pro-max` design intelligence and tailored for Celebration Studio's Vanilla JS + Vite + Lucide CSS architecture.
+## 1. Brand DNA (Extracted from Shipped Brand Crest `logo-square.png` & `logo-wordmark.png`)
+- **Brand Essence:** Warm luxury heirloom keepsakes meet modern interactive Gen-Z digital gifting.
+- **Voice & Tone:** Intimate, minimal, tactile, calm, honest pricing without SaaS hype.
+- **Core Visual Motif:** Silk Ivory paper canvas (`#F6F2EA`), Obsidian Espresso ink (`#1C1917`), Heirloom Rose Garnet (`#9B2242` derived from logo crest rose `#D3A3A9`), and Botanical Sage (`#B4B6A3` / `#2A4D38` derived from logo crest sage dot).
+- **UI Pattern & Surface Treatment (`ui-ux-pro-max`):** *Feature-Rich Showcase + Liquid Glass Header* (`backdrop-filter: blur(16px)`), linen ivory cards (`#FCFBF8`), and WebGL shader grounds tuned to warm sand, rosewood, and sage.
 
-## 1. Aesthetic Direction
-- **Style:** Refined Editorial Studio + High-Craft Subtle Glassmorphism (inspired by Apple Invites, Linear, and Framer).
-- **Avoid:** Muddy dark inset neumorphism in Light Mode, slow `transition-all` on theme containers, mixed emoji/SVG UI chrome, and hardcoded hex colors in components.
-- **Motion:** Restrained, purposeful micro-interactions (`150ms–250ms cubic-bezier(0.22, 1, 0.36, 1)`), instant theme switching (`0ms` color-flash), and `@media (prefers-reduced-motion: reduce)` respected globally.
+## 2. Color Tokens
+| Token | Hex | Role | Contrast Notes |
+|---|---|---|---|
+| `--bg` | `#F4EFE6` | Silk Ivory page canvas | Derived directly from logo background `#F6F2EA` |
+| `--surface` | `#EAE3D5` | Toasted alabaster secondary surface | Soft tonal separation between sections |
+| `--card` | `#FCFBF8` | Crisp Linen Ivory card surface | Subtle `1px solid rgba(28, 25, 23, 0.09)` border |
+| `--ink` | `#1C1917` | Obsidian Espresso primary ink | >14:1 AAA contrast on canvas and cards |
+| `--muted` | `#57524C` | Warm walnut caption/label text | >6.3:1 AA/AAA accessible contrast |
+| `--action` | `#9B2242` | Heirloom Rose Garnet primary CTA | Derived from logo rose pigment; >6.9:1 with `#FFFFFF` |
+| `--action-hover` | `#7E1934` | Hover/pressed primary CTA | Smooth 160ms transition |
+| `--sage-tint` | `#E3EAD2` | Botanical sage badge background | Derived from logo sage dot `#B4B6A3` |
+| `--sage-ink` | `#244732` | Forest text inside sage badges | >7.5:1 on `--sage-tint` |
+| `--gold` | `#A16207` | Heirloom amber highlight | Used for secondary accents & dark console highlights |
 
-## 2. Semantic Theme Tokens (WCAG AA >= 4.5:1 in Both Modes)
+## 3. Typography Pairing (`ui-ux-pro-max`)
+- **Display & Section Headings (`--font-display`):** `Cormorant Garamond` (`500`, `600`) — sculptural luxury editorial contrast paired with crisp geometric UI controls.
+- **UI & Body Copy (`--font-text`):** `Host Grotesk` (`400`, `500`, `600`) — clean readability at 16px+ (`line-height: 1.5`).
+- **Prices, Stats & Badges (`--font-mono`):** `JetBrains Mono` (`400`, `500`) with `tabular-nums`.
 
-### Light Mode (`studio-theme-light`)
-- `--bg-canvas`: `#F7F6F3`
-- `--bg-surface`: `#FFFFFF`
-- `--bg-elevated`: `#FBFBFB`
-- `--bg-subtle`: `#EFECE6`
-- `--text-primary`: `#141417`
-- `--text-secondary`: `#4E515C`
-- `--text-muted`: `#6B6F7B`
-- `--border-subtle`: `rgba(20, 20, 23, 0.10)`
-- `--border-strong`: `rgba(20, 20, 23, 0.18)`
-- `--accent-primary`: `#D9385A`
-- `--accent-primary-hover`: `#BE2B4A`
-- `--accent-on-primary`: `#FFFFFF`
-- `--focus-ring`: `0 0 0 3px rgba(217, 56, 90, 0.25)`
-
-### Dark Mode (`studio-theme-dark`)
-- `--bg-canvas`: `#0B0C10`
-- `--bg-surface`: `#13151C`
-- `--bg-elevated`: `#1A1D26`
-- `--bg-subtle`: `#212530`
-- `--text-primary`: `#F5F6FA`
-- `--text-secondary`: `#B4B9C7`
-- `--text-muted`: `#8B91A3`
-- `--border-subtle`: `rgba(255, 255, 255, 0.10)`
-- `--border-strong`: `rgba(255, 255, 255, 0.18)`
-- `--accent-primary`: `#F43F5E`
-- `--accent-primary-hover`: `#E11D48`
-- `--accent-on-primary`: `#FFFFFF`
-- `--focus-ring`: `0 0 0 3px rgba(244, 63, 94, 0.35)`
-
-## 3. Typography & Script Support
-- **Display / Editorial:** `'Cormorant Garamond', 'Playfair Display', 'Noto Serif Devanagari', Georgia, serif`
-- **UI / Body:** `'Montserrat', 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif`
-- **Devanagari Fallback:** `Noto Sans Devanagari` and `Noto Serif Devanagari` loaded in `index.html` and applied to all `input`, `textarea`, `select`, and preview templates so Sanskrit/Hindi shlokas (`॥ श्री गणेशाय नमः ॥`) render crisply without tofu boxes.
-- **Mobile Input Sizing:** `font-size: 16px` minimum on `<input>`, `<textarea>`, `<select>` below `900px` to prevent iOS Safari auto-zoom.
-
-## 4. Iconography & Touch Targets
-- **100% Lucide SVG icons** (`src/studio/icons.js`) for all studio chrome, category filter pills, and controls.
-- **Minimum Touch Target:** `44px × 44px` on all interactive buttons, pills, tabs, and close triggers on mobile.
-- **Dynamic Viewport:** `100dvh` / `min-height: 100dvh` with `overflow-x: hidden` and `env(safe-area-inset-bottom)` padding.
+## 4. UI/UX Pro Max Standards Enforced
+- **Accessibility:** `2px solid #9B2242` `:focus-visible` outline, explicit button/link labels, single `<h1>` per page, semantic landmarks.
+- **Touch & Spacing:** `>= 40–44px` control height, `>= 8px` gap between adjacent buttons, uniform 3-column aligned card button bars, matching pricing card baselines.
+- **Motion:** Subtle lift (`-2px` on cards) + kit `prefers-reduced-motion` safety.
