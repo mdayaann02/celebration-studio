@@ -1,0 +1,73 @@
+# Celebration Studio — Complete Reference
+
+> Celebration Studio is a browser-based interactive gift website builder for birthdays, anniversaries, romantic milestones, weddings, and heartfelt apologies. Creators customize 3D rooms, Polaroid photo galleries, custom music tracks, handwritten letters, and midnight countdown locks in the browser, preview every scene free, and publish one permanent shareable link (`/s/:slug`) from ₹29.
+
+Official Website: https://celebration-studio.pages.dev/
+Scheduled Public Launch: 2nd January 2027
+Support Email: mdayaann02@gmail.com
+Source Repository: https://github.com/mdayaann02/celebration-studio
+
+---
+
+## 1. Platform Overview
+
+Celebration Studio replaces static greeting cards and plain text messages with interactive, browser-native web experiences. Recipients open the shared URL on any mobile or desktop browser (Chrome, Safari, Firefox) with zero app download or login required.
+
+Key capabilities across templates:
+- Interactive 3D WebGL worlds built with Three.js (walkable photo museums, sunset islands, animated blossom trees, 3D birthday cakes).
+- Personalization editor with recipient/sender names, custom color themes, Polaroid memory captions, and handwritten/wax-sealed letters.
+- Audio integration supporting uploaded MP3 tracks, built-in soundtracks, and Spotify/YouTube playlist links.
+- Midnight Countdown Lock: keeps a celebration sealed behind a live countdown timer and optional 4-digit passcode until 12:00 AM on the target event date.
+- Private account vault storage for uploaded photos and audio so unauthenticated visitors cannot browse private media.
+
+---
+
+## 2. All 17 Interactive Templates
+
+1. `long_romance` (Long Romance · Velvet Cinema): 9-scene romance journey with Cupid archery intro, blossoming tree, constellations, cassette player, 3D Polaroid book, ember burn-away letter, twilight sky lanterns, and promise treaty.
+2. `paigaam-bloom-birthday` (Paigaam Bloom 3D Birthday): 12-act 3D romance birthday experience with continuous scene flow.
+3. `our_museum` (3D Memory Museum): Walkable 3D photo gallery with ambient music and avatars.
+4. `real_3d_museum` (Real 3D Museum): High-detail Three.js gallery room with framed memories and soundtrack.
+5. `ever_tide` (Ever Tide Island): Procedural sunset sky, custom water shader, sand island with carved names, wedding arch, towed sky banner plane, and real-time multiplayer emotes/chat.
+6. `birthday` (Interactive Birthday World): Birthday cake candles, confetti, Polaroid memories, and celebration soundtrack.
+7. `handmade_birthday` (Handmade Birthday): Paper scrapbook birthday greeting with tactile cards and personal notes.
+8. `birthday_paigaam` (Birthday Paigaam): Hand-lettered greeting cards, photo gallery, and interactive cake.
+9. `kitten_wish` (Kitten Wish): 3D plush kitten presenter with airmail letter and yes/no wish interaction.
+10. `kitten_sorry` (Kitten Sorry): Apology variant featuring the 3D plush kitten and heartfelt message card.
+11. `tree` (Living Memory Tree): Interactive botanical tree with hanging memory cards.
+12. `blossom` (Blossom Journey): Floral romance reveal with animated petals and letter.
+13. `bloom_reveal` (Bloom Reveal): Progressive floral reveal and greeting sequence.
+14. `wedding_invite` (Wedding Invite): Event schedule, countdown timer, `.ics` calendar export, and RSVP details.
+15. `nikah_invite` (Nikah Invite): Traditional Nikah celebration card with itinerary, countdown, and gallery.
+16. `kintsugi_apology` (Kintsugi Apology): Golden-repair themed apology experience celebrating healing and reconciliation.
+17. `sorry` (Heartfelt Apology): Personalized apology micro-site with photo memories and creator portrait.
+
+---
+
+## 3. Pricing & Checkout
+
+- **Single Gift Links**: One-time payment starting from ₹29 up to ₹199 depending on the selected template. Every scene can be previewed full-screen for free before checkout.
+- **Celebration Studio Plus (`₹99` for 12 months)**: 50% off every celebration gift link (up to ₹100 off per gift, up to 12 discounted gifts in 12 months). One-time payment with no auto-renew.
+- **Celebration Studio Plus Unlimited (`₹999` for 12 months)**: 3 free celebration gift links every month across all 17 templates for 12 months. One-time payment with no auto-renew.
+- **Payment Methods**: Secured via Razorpay supporting Google Pay, PhonePe, Paytm, BHIM UPI, Debit/Credit Cards, and Netbanking.
+
+---
+
+## 4. Public Pages & Endpoints
+
+- `/` — Home & Launching 2nd January 2027 Front Page
+- `/happy-birthday-website` — Happy Birthday Website Maker
+- `/wishing-website` — Interactive Wishing Website Maker
+- `/birthday-website-for-girlfriend` — Romantic Birthday Website for Partner
+- `/3d-birthday-website` — 3D Birthday & Wishing Worlds
+- `/plus` — Celebration Studio Plus Membership Tiers
+- `/about` — About Celebration Studio
+- `/terms` — Terms & Conditions
+- `/privacy` — Privacy Policy
+- `/refunds` — Cancellation & 48-Hour Refund Policy
+- `/contact` — Customer Support (`mdayaann02@gmail.com`, Mon–Sun 10:00 AM–8:00 PM IST)
+- `/feed.xml` — RSS 2.0 Updates Feed
+- `/sitemap.xml` — XML Sitemap
+- `/robots.txt` — Search & AI Crawler Directives
+- `/.well-known/ai.txt` — AI Discovery Manifest
+- `/ai/summary.json`, `/ai/faq.json`, `/ai/service.json` — Machine-readable JSON Summaries

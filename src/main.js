@@ -160,11 +160,11 @@ async function initApp() {
       return;
     }
 
-    // 3.6 Legal / Razorpay compliance pages (/terms, /privacy, /refunds, /contact)
+    // 3.6 Legal / Compliance / About pages (/about, /terms, /privacy, /refunds, /contact)
     const legalKey = pathname.replace(/^\//, '').replace(/\/+$/, '');
-    const legalTarget = ['terms', 'privacy', 'refunds', 'contact'].includes(legalKey)
+    const legalTarget = ['about', 'terms', 'privacy', 'refunds', 'contact'].includes(legalKey)
       ? legalKey
-      : (['terms', 'privacy', 'refunds', 'contact'].includes(hash) ? hash : null);
+      : (['about', 'terms', 'privacy', 'refunds', 'contact'].includes(hash) ? hash : null);
     if (legalTarget) {
       setEditorModeFlag(false);
       setTasteStorefrontMode(false);

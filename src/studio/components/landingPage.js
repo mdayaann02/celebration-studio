@@ -612,10 +612,10 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
             <div class="span-2 footer__col">
               <h3>Legal</h3>
               <ul>
+                <li><a href="/about" data-spa-nav="/about">About</a></li>
                 <li><a href="/terms" data-spa-nav="/terms">Terms</a></li>
                 <li><a href="/privacy" data-spa-nav="/privacy">Privacy</a></li>
                 <li><a href="/contact" data-spa-nav="/contact">Contact</a></li>
-                <li><a href="#contact">Secured by Razorpay</a></li>
               </ul>
             </div>
           </div>

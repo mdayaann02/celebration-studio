@@ -26,10 +26,12 @@ import { authRouter } from './routes/authRoutes.js';
 import { attachMuseumWebSocket } from './ws/museumSocketServer.js';
 import {
   getSeoRoute,
+  buildMarkdownDocument,
   renderSsrHtmlDocument,
   buildNotFoundHtml,
   normalizeRoutePath
 } from '../shared/seoRoutes.js';
+import { isLaunchLocked } from '../shared/launchConfig.js';
 
 ensureUploadDirectories();
 siteRepository.init();
@@ -119,6 +121,13 @@ if (fs.existsSync(SERVER_ENV.paths.distDir)) {
     const seoRoute = getSeoRoute(normPath);
 
     if (seoRoute && fs.existsSync(indexHtmlPath)) {
+      const accept = String(req.get('accept') || '').toLowerCase();
+      const locked = isLaunchLocked() && seoRoute.kind !== 'legal';
+      if (accept.includes('text/markdown') && !accept.includes('text/html')) {
+        res.setHeader('X-Robots-Tag', 'index, follow');
+        res.setHeader('Vary', 'Accept');
+        return res.status(200).type('text/markdown; charset=utf-8').send(buildMarkdownDocument(seoRoute, locked));
+      }
       const baseHtml = fs.readFileSync(indexHtmlPath, 'utf8');
       res.setHeader('X-Robots-Tag', 'index, follow');
       return res.status(200).type('html').send(renderSsrHtmlDocument(baseHtml, seoRoute));

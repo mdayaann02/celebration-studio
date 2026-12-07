@@ -23,19 +23,66 @@ export function isLaunchLocked(now = Date.now()) {
 }
 
 /**
- * Lightweight SSR HTML rendered inside #app while the site is launch-locked,
- * preventing any flash of the underlying storefront before client hydration.
+ * Rich semantic SSR HTML rendered inside #app while the site is launch-locked.
+ * Prevents any flash of the storefront before client hydration while exposing
+ * structured product facts, crawlable links, freshness dates, and verified FAQs
+ * matching the page's JSON-LD schema.
  * @returns {string}
  */
 export function buildLaunchSsrHtml() {
   return `
-    <main style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 25%, #fcfbf8 0%, #f4efe6 60%, #e9dfd1 100%);color:#1c1917;font-family:'Host Grotesk',system-ui,-apple-system,sans-serif;text-align:center;">
-      <div style="max-width:600px;width:100%;padding:40px 28px;border-radius:28px;background:rgba(252,251,248,0.92);border:1px solid rgba(28,25,23,0.12);box-shadow:0 24px 60px rgba(28,25,23,0.08);">
-        <img src="/images/brand/logo-square.png" alt="Celebration Studio" width="56" height="56" style="border-radius:14px;display:block;margin:0 auto 18px;" />
-        <p style="margin:0 0 12px;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#9b2242;">Opening Soon</p>
-        <h1 style="margin:0 0 14px;font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(34px,5.5vw,52px);font-weight:600;line-height:1.08;letter-spacing:-0.02em;color:#1c1917;">Launching on 2nd January 2027</h1>
-        <p style="margin:0;font-size:16px;line-height:1.6;color:#57524c;">Celebration Studio is currently locked as we prepare our 2027 release of interactive 3D gift worlds, custom soundtracks, and digital keepsakes.</p>
-      </div>
-    </main>
+    <div style="min-height:100vh;background:radial-gradient(circle at 50% 25%, #fcfbf8 0%, #f4efe6 60%, #e9dfd1 100%);color:#1c1917;font-family:'Host Grotesk',system-ui,-apple-system,sans-serif;">
+      <header style="max-width:780px;margin:0 auto;padding:24px 20px 0;display:flex;align-items:center;justify-content:space-between;">
+        <a href="/" style="display:inline-flex;align-items:center;gap:10px;color:#1c1917;text-decoration:none;font-weight:600;">
+          <img src="/images/brand/logo-square.png" alt="Celebration Studio" width="32" height="32" style="border-radius:9px;" />
+          <span>Celebration Studio</span>
+        </a>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#57524c;">Release · 02 Jan 2027</span>
+      </header>
+      <main style="max-width:780px;margin:0 auto;padding:32px 20px 48px;line-height:1.65;">
+        <section style="padding:36px 28px;border-radius:28px;background:rgba(252,251,248,0.92);border:1px solid rgba(28,25,23,0.12);text-align:center;">
+          <p style="margin:0 0 10px;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#9b2242;">Opening Soon · Private Lock</p>
+          <h1 style="margin:0 0 14px;font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(34px,5.5vw,52px);font-weight:600;line-height:1.08;letter-spacing:-0.02em;color:#1c1917;">Launching on 2nd January 2027</h1>
+          <p style="margin:0 0 14px;font-size:16px;color:#57524c;">Celebration Studio is a web application for creating personalized interactive birthday, romance, wedding, and apology gift websites with 3D rooms, custom photos, background music, and midnight countdown locks. Public doors open on <time datetime="2027-01-02">2nd January 2027</time>.</p>
+          <p style="margin:0;font-size:13px;color:#57524c;">Last updated: <time datetime="2026-12-07">December 7, 2026</time></p>
+        </section>
+
+        <section style="margin-top:32px;">
+          <h2 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;margin:0 0 12px;">What Celebration Studio Includes at Launch</h2>
+          <p style="color:#57524c;margin:0 0 14px;">When Celebration Studio opens on 2nd January 2027, creators can choose from 17 interactive themes, customize recipient names and Polaroid memories, preview every scene free in the browser, and publish one permanent shareable URL from ₹29 to ₹199 via <a href="https://razorpay.com/docs/payments/" style="color:#9b2242;">Razorpay</a>.</p>
+          <ul style="padding-left:20px;color:#1c1917;">
+            <li><strong>17 Interactive 3D &amp; Scrapbook Worlds:</strong> Walkable WebGL Three.js museums, Ever Tide sunset island, Paigaam Bloom 3D birthday, and hand-lettered keepsakes.</li>
+            <li><strong>Private Media Vault &amp; Custom Audio:</strong> Upload Polaroid photos and attach MP3 tracks, Spotify playlists, or YouTube soundtracks.</li>
+            <li><strong>Midnight Countdown Lock &amp; PIN:</strong> Keep a birthday wishing website sealed until 12:00 AM on their special date with an optional 4-digit passcode.</li>
+            <li><strong>Instant Browser Delivery:</strong> Recipients open the shared link directly in Chrome or Safari with zero app download or account login.</li>
+          </ul>
+        </section>
+
+        <section style="margin-top:28px;">
+          <h2 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;margin:0 0 12px;">Frequently Asked Questions</h2>
+          <h3>How do I make a happy birthday website on Celebration Studio?</h3>
+          <p style="color:#57524c;">Pick any birthday or wishing template, enter their name, add photos, music, and your letter, then preview the full experience for free before publishing your shareable WhatsApp link.</p>
+          <h3>Can I preview my wishing website before paying?</h3>
+          <p style="color:#57524c;">Yes — customize all names, photos, letters, and music inside the studio and preview the entire experience free. You only pay once when publishing your permanent shareable link.</p>
+          <h3>What payment methods work?</h3>
+          <p style="color:#57524c;">Secured by Razorpay: GPay, PhonePe, Paytm, BHIM UPI, Debit/Credit Cards, and Netbanking.</p>
+          <h3>Will they need an app or account?</h3>
+          <p style="color:#57524c;">Never. Your recipient taps the WhatsApp link and opens the celebration right inside their mobile or desktop browser.</p>
+          <h3>Can I hide it until midnight?</h3>
+          <p style="color:#57524c;">Yes. Enable the Countdown Lock in the editor to keep your celebration sealed until 12:00 am on their special date.</p>
+        </section>
+      </main>
+      <footer style="max-width:780px;margin:0 auto;padding:16px 20px 32px;border-top:1px solid rgba(28,25,23,0.12);font-size:13.5px;">
+        <nav aria-label="Site links" style="display:flex;flex-wrap:wrap;gap:14px;">
+          <a href="/about" style="color:#9b2242;">About</a>
+          <a href="/terms" style="color:#9b2242;">Terms</a>
+          <a href="/privacy" style="color:#9b2242;">Privacy</a>
+          <a href="/refunds" style="color:#9b2242;">Refund Policy</a>
+          <a href="/contact" style="color:#9b2242;">Contact</a>
+          <a href="/llms.txt" style="color:#57524c;">llms.txt</a>
+          <a href="https://github.com/mdayaann02/celebration-studio" style="color:#57524c;">GitHub</a>
+        </nav>
+      </footer>
+    </div>
   `.trim();
 }

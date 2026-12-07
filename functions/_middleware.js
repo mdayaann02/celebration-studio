@@ -9,6 +9,7 @@ import {
   SITE_ORIGIN,
   getSeoRoute,
   buildJsonLd,
+  buildMarkdownDocument,
   buildSsrFallbackHtml,
   buildNotFoundHtml,
   normalizeRoutePath
@@ -29,13 +30,17 @@ const STATIC_PREFIXES = [
   '/video/',
   '/uploads/',
   '/api/',
-  '/s/'
+  '/s/',
+  '/ai/',
+  '/.well-known/'
 ];
 
 const STATIC_EXACT = new Set([
   '/robots.txt',
   '/sitemap.xml',
   '/llms.txt',
+  '/llms-full.txt',
+  '/feed.xml',
   '/favicon.ico',
   '/share.jpg',
   '/404.html',
@@ -93,6 +98,17 @@ export async function onRequestGet(context) {
   const canonicalUrl = `${SITE_ORIGIN}${route.path}`;
   const jsonLd = buildJsonLd(route);
   const locked = isLaunchLocked() && route.kind !== 'legal';
+  const acceptHeader = (context.request.headers.get('accept') || '').toLowerCase();
+  if (acceptHeader.includes('text/markdown') && !acceptHeader.includes('text/html')) {
+    return new Response(buildMarkdownDocument(route, locked), {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/markdown; charset=utf-8',
+        'X-Robots-Tag': 'index, follow',
+        'Vary': 'Accept'
+      }
+    });
+  }
   const pageTitle = locked ? LAUNCH_PAGE_TITLE : route.title;
   const ssrHtml = locked ? buildLaunchSsrHtml() : buildSsrFallbackHtml(route);
   const gaId = String(context.env?.VITE_GA_MEASUREMENT_ID || '').trim();

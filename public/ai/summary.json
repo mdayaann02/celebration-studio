@@ -1,0 +1,23 @@
+{
+  "name": "Celebration Studio",
+  "url": "https://celebration-studio.pages.dev/",
+  "description": "Celebration Studio is a web platform for building personalized interactive birthday, romance, wedding, and apology gift websites with 3D rooms, custom photos, background music, and midnight countdown locks.",
+  "launchDate": "2027-01-02T00:00:00+05:30",
+  "category": "LifestyleApplication",
+  "templateCount": 17,
+  "pricing": {
+    "currency": "INR",
+    "singleGiftMin": 29,
+    "singleGiftMax": 199,
+    "plusAnnual": 99,
+    "plusUnlimitedAnnual": 999,
+    "freePreview": true,
+    "autoRenew": false
+  },
+  "paymentMethods": ["UPI (GPay, PhonePe, Paytm, BHIM)", "Debit Card", "Credit Card", "Netbanking"],
+  "contactEmail": "mdayaann02@gmail.com",
+  "lastUpdated": "2026-12-07T05:15:00+05:30",
+  "sameAs": [
+    "https://github.com/mdayaann02/celebration-studio"
+  ]
+}

@@ -8,6 +8,19 @@ import '../landingGenZ.css';
 import '../landingSimplified.css';
 
 const LEGAL_SECTIONS = {
+  about: {
+    title: 'About Celebration Studio',
+    updated: 'December 7, 2026',
+    html: `
+      <p><strong>Celebration Studio</strong> is an interactive digital gift website builder designed for birthdays, anniversaries, romantic milestones, weddings, and heartfelt apologies.</p>
+      <h3>What We Build</h3>
+      <p>Creators pick from 17 interactive 3D WebGL rooms and scrapbook experiences, upload personal Polaroid memories, attach custom soundtracks or Spotify/YouTube links, and seal messages behind an optional midnight countdown lock.</p>
+      <h3>How Delivery Works</h3>
+      <p>Every experience previews full-screen in the browser before checkout. Publishing generates one permanent shareable URL (<code>/s/:slug</code>) that recipients open directly in Chrome or Safari with zero app install required.</p>
+      <h3>Schedule &amp; Support</h3>
+      <p>Our 2027 public release opens on <strong>2nd January 2027</strong>. For inquiries, reach <a href="mailto:mdayaann02@gmail.com" style="color:#9b2242; font-weight:600;">mdayaann02@gmail.com</a> or visit our <a href="https://github.com/mdayaann02/celebration-studio" style="color:#9b2242; font-weight:600;">GitHub repository</a>.</p>
+    `
+  },
   privacy: {
     title: 'Privacy Policy',
     updated: 'December 6, 2026',
@@ -75,6 +88,7 @@ export function renderLegalPage(root, kind = 'terms', onBack = () => { window.lo
         <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:28px; flex-wrap:wrap;">
           <a href="/" id="legalBackBtn" style="display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border-radius:999px; background:#ffffff; color:#1c1917; text-decoration:none; font-weight:700; font-size:13.5px; border:1px solid rgba(28,25,23,0.14); box-shadow:0 2px 8px rgba(28,25,23,0.04);">← Back to Celebration Studio</a>
           <nav style="display:flex; gap:14px; flex-wrap:wrap; font-size:13px;">
+            <a href="/about" style="color:${kind === 'about' ? '#1c1917' : '#78716c'}; text-decoration:${kind === 'about' ? 'underline' : 'none'}; font-weight:${kind === 'about' ? '800' : '600'};">About</a>
             <a href="/terms" style="color:${kind === 'terms' ? '#1c1917' : '#78716c'}; text-decoration:${kind === 'terms' ? 'underline' : 'none'}; font-weight:${kind === 'terms' ? '800' : '600'};">Terms</a>
             <a href="/privacy" style="color:${kind === 'privacy' ? '#1c1917' : '#78716c'}; text-decoration:${kind === 'privacy' ? 'underline' : 'none'}; font-weight:${kind === 'privacy' ? '800' : '600'};">Privacy</a>
             <a href="/refunds" style="color:${kind === 'refunds' ? '#1c1917' : '#78716c'}; text-decoration:${kind === 'refunds' ? 'underline' : 'none'}; font-weight:${kind === 'refunds' ? '800' : '600'};">Refunds</a>

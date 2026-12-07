@@ -1,0 +1,22 @@
+{
+  "name": "Celebration Studio",
+  "serviceType": "Interactive Digital Gift Website Builder",
+  "provider": {
+    "name": "Celebration Studio",
+    "url": "https://celebration-studio.pages.dev/",
+    "email": "mdayaann02@gmail.com"
+  },
+  "areaServed": "India and Worldwide (Web)",
+  "availableChannel": {
+    "url": "https://celebration-studio.pages.dev/",
+    "supportedPlatforms": ["Mobile Web (iOS Safari, Android Chrome)", "Desktop Web"]
+  },
+  "offers": {
+    "currency": "INR",
+    "lowPrice": 29,
+    "highPrice": 199,
+    "billingType": "One-time per link or 12-month non-renewing pass"
+  },
+  "deliveryMethod": "Instant permanent shareable URL (/s/:slug)",
+  "refundPolicy": "https://celebration-studio.pages.dev/refunds"
+}

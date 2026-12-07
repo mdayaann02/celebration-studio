@@ -207,6 +207,15 @@ export const SEO_ROUTES = {
     ]
   },
 
+  '/about': {
+    path: '/about',
+    kind: 'legal',
+    breadcrumbLabel: 'About',
+    title: 'About Celebration Studio — Interactive Gift Websites',
+    description: 'Learn about Celebration Studio, our 17 interactive 3D birthday and celebration templates, privacy model, and upcoming 2nd January 2027 public launch.',
+    h1: 'About Celebration Studio',
+    lead: 'Celebration Studio helps creators build personalized 3D birthday websites, love letters, wedding invites, and digital keepsakes shared via one private link.'
+  },
   '/terms': {
     path: '/terms',
     kind: 'legal',
@@ -295,6 +304,13 @@ export function buildJsonLd(route) {
         url: `${SITE_ORIGIN}/images/brand/logo-square.png`
       },
       email: 'mdayaann02@gmail.com',
+      areaServed: {
+        '@type': 'Country',
+        name: 'India'
+      },
+      sameAs: [
+        'https://github.com/mdayaann02/celebration-studio'
+      ],
       contactPoint: {
         '@type': 'ContactPoint',
         contactType: 'customer support',
@@ -316,6 +332,8 @@ export function buildJsonLd(route) {
       url: canonical,
       name: route.title,
       description: route.description,
+      datePublished: '2026-11-21T00:00:00+05:30',
+      dateModified: '2026-12-07T05:15:00+05:30',
       isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
       breadcrumb: { '@id': breadcrumbId }
     },
@@ -336,6 +354,8 @@ export function buildJsonLd(route) {
       image: DEFAULT_OG_IMAGE,
       screenshot: DEFAULT_OG_IMAGE,
       description: route.description,
+      datePublished: '2026-11-21T00:00:00+05:30',
+      dateModified: '2026-12-07T05:15:00+05:30',
       author: { '@id': `${SITE_ORIGIN}/#organization` },
       offers: {
         '@type': 'AggregateOffer',
@@ -367,6 +387,58 @@ export function buildJsonLd(route) {
   });
 }
 
+export function buildMarkdownDocument(route, locked = false) {
+  if (!route) return '# Celebration Studio\n';
+  const lines = [
+    `# ${locked && route.kind !== 'legal' ? 'Celebration Studio — Launching on 2nd January 2027' : route.h1}`,
+    '',
+    `> ${route.description}`,
+    '',
+    `Canonical URL: ${SITE_ORIGIN}${route.path}`,
+    `Last Updated: 2026-12-07`,
+    ''
+  ];
+
+  if (locked && route.kind !== 'legal') {
+    lines.push(
+      '## Release Notice',
+      '',
+      'Celebration Studio is a web platform for building personalized interactive birthday, romance, wedding, and apology gift websites with 3D rooms, custom photos, background music, and midnight countdown locks. Public launch is scheduled for 2nd January 2027.',
+      ''
+    );
+  } else if (route.lead) {
+    lines.push(route.lead, '');
+  }
+
+  if (Array.isArray(route.highlights) && route.highlights.length > 0) {
+    lines.push('## Highlights', '');
+    for (const h of route.highlights) {
+      lines.push(`- **${h.title}**: ${h.desc}`);
+    }
+    lines.push('');
+  }
+
+  if (Array.isArray(route.faqs) && route.faqs.length > 0) {
+    lines.push('## Frequently Asked Questions', '');
+    for (const f of route.faqs) {
+      lines.push(`### ${f.q}`, '', f.a, '');
+    }
+  }
+
+  lines.push(
+    '## Links',
+    '',
+    `- [About](${SITE_ORIGIN}/about)`,
+    `- [Terms](${SITE_ORIGIN}/terms)`,
+    `- [Privacy](${SITE_ORIGIN}/privacy)`,
+    `- [Refunds](${SITE_ORIGIN}/refunds)`,
+    `- [Contact](${SITE_ORIGIN}/contact)`,
+    `- [llms.txt](${SITE_ORIGIN}/llms.txt)`
+  );
+
+  return `${lines.join('\n')}\n`;
+}
+
 export function buildSsrFallbackHtml(route) {
   const links = [
     { href: '/', label: 'Celebration Studio Home' },
@@ -375,6 +447,7 @@ export function buildSsrFallbackHtml(route) {
     { href: '/birthday-website-for-girlfriend', label: 'Birthday Website for Girlfriend' },
     { href: '/3d-birthday-website', label: '3D Birthday Websites' },
     { href: '/plus', label: 'Studio Plus' },
+    { href: '/about', label: 'About' },
     { href: '/terms', label: 'Terms' },
     { href: '/privacy', label: 'Privacy' },
     { href: '/refunds', label: 'Refund Policy' },

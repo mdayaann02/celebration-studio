@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Celebration Studio — Updates &amp; Releases</title>
+    <link>https://celebration-studio.pages.dev/</link>
+    <description>Product milestones, 3D gift themes, and release updates from Celebration Studio.</description>
+    <language>en</language>
+    <lastBuildDate>Mon, 07 Dec 2026 05:15:00 +0530</lastBuildDate>
+    <atom:link href="https://celebration-studio.pages.dev/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Official Public Launch Scheduled for 2nd January 2027</title>
+      <link>https://celebration-studio.pages.dev/</link>
+      <guid isPermaLink="false">cs-launch-2027-01-02</guid>
+      <pubDate>Mon, 07 Dec 2026 05:15:00 +0530</pubDate>
+      <description>Celebration Studio opens publicly on 2nd January 2027 with 17 interactive 3D and scrapbook gift themes, custom music tracks, private photo vaults, and midnight countdown locks.</description>
+    </item>
+    <item>
+      <title>Ever Tide Island &amp; Paigaam Bloom 3D Birthday</title>
+      <link>https://celebration-studio.pages.dev/3d-birthday-website</link>
+      <guid isPermaLink="false">cs-3d-worlds-2026-12-01</guid>
+      <pubDate>Tue, 01 Dec 2026 12:00:00 +0530</pubDate>
+      <description>Added real-time WebGL 3D experiences including Ever Tide sunset island with multiplayer chat and Paigaam Bloom 12-act birthday romance.</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,26 @@
+{
+  "url": "https://celebration-studio.pages.dev/",
+  "lastUpdated": "2026-12-07T05:15:00+05:30",
+  "faqs": [
+    {
+      "question": "How do I make a happy birthday website on Celebration Studio?",
+      "answer": "Pick any birthday or wishing template, enter their name, add photos, music, and your letter, then preview the full experience for free before publishing your shareable WhatsApp link."
+    },
+    {
+      "question": "Can I preview my wishing website before paying?",
+      "answer": "Yes — customize all names, photos, letters, and music inside the studio and preview the entire experience free. You only pay once when publishing your permanent shareable link."
+    },
+    {
+      "question": "What payment methods work on Celebration Studio?",
+      "answer": "Checkout is secured by Razorpay supporting Google Pay, PhonePe, Paytm, BHIM UPI, Debit/Credit Cards, and Netbanking."
+    },
+    {
+      "question": "Will my recipient need an app or account?",
+      "answer": "Never. Your recipient taps the WhatsApp link and opens the celebration right inside their mobile or desktop browser."
+    },
+    {
+      "question": "Can I hide the celebration website until midnight?",
+      "answer": "Yes. Enable the Countdown Lock in the editor to keep your celebration sealed until 12:00 AM on their special date with an optional 4-digit passcode."
+    }
+  ]
+}

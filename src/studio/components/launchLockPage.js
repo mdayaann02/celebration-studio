@@ -127,7 +127,7 @@ export function renderLaunchLockPage(root, { onUnlock, onNavigate } = {}) {
             We are crafting something unforgettable. Celebration Studio is currently sealed while we put the final touches on our 2027 release of interactive 3D gift worlds, custom soundtracks, and digital keepsakes.
           </p>
 
-          <div class="cs-launch-countdown" role="timer" aria-live="off" aria-label="Countdown to launch on 2nd January 2027">
+          <div class="cs-launch-countdown" role="timer" aria-live="polite" aria-label="Countdown to launch on 2nd January 2027">
             <div class="cs-launch-unit">
               <span class="cs-launch-num" id="llDays">${pad2(initial.days)}</span>
               <span class="cs-launch-label">Days</span>
@@ -166,6 +166,7 @@ export function renderLaunchLockPage(root, { onUnlock, onNavigate } = {}) {
       <footer class="cs-launch-footer">
         <span>&copy; 2026 Celebration Studio</span>
         <nav class="cs-launch-footer-links" aria-label="Legal and support">
+          <a href="/about" data-ll-nav="/about">About</a>
           <a href="/terms" data-ll-nav="/terms">Terms</a>
           <a href="/privacy" data-ll-nav="/privacy">Privacy</a>
           <a href="/refunds" data-ll-nav="/refunds">Refunds</a>
@@ -257,7 +258,7 @@ function openOwnerUnlockModal({ onSuccess }) {
       <form id="csOwnerUnlockForm">
         <label class="cs-launch-input-label" for="inpOwnerPasscode">Developer Passcode</label>
         <input type="password" id="inpOwnerPasscode" class="cs-launch-input" placeholder="Enter developer passcode" required autocomplete="current-password" />
-        <div class="cs-launch-error" id="csOwnerUnlockError" role="alert"></div>
+        <div class="cs-launch-error" id="csOwnerUnlockError" role="alert" aria-live="assertive"></div>
         <button type="submit" class="cs-launch-submit" id="btnOwnerUnlockSubmit">Unlock Website Preview</button>
       </form>
     </div>

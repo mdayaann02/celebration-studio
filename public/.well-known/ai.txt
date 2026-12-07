@@ -1,0 +1,17 @@
+# Celebration Studio AI Discovery (.well-known/ai.txt)
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /dev-dashboard
+Disallow: /admin
+Disallow: /studio
+Disallow: /s/
+
+LLMs-Txt: https://celebration-studio.pages.dev/llms.txt
+LLMs-Full-Txt: https://celebration-studio.pages.dev/llms-full.txt
+AI-Summary: https://celebration-studio.pages.dev/ai/summary.json
+AI-FAQ: https://celebration-studio.pages.dev/ai/faq.json
+AI-Service: https://celebration-studio.pages.dev/ai/service.json
+Sitemap: https://celebration-studio.pages.dev/sitemap.xml
+Feed: https://celebration-studio.pages.dev/feed.xml
+Contact: mailto:mdayaann02@gmail.com
