@@ -41,6 +41,37 @@ export const SAFE_MEDIA_EXTENSIONS = new Set([
   '.mp4', '.webm', '.mov'
 ]);
 
+export function validateMediaMagicBytes(buffer, ext = '') {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 4) return false;
+  const cleanExt = String(ext || '').toLowerCase();
+  const b0 = buffer[0];
+  const b1 = buffer[1];
+  const b2 = buffer[2];
+  const b3 = buffer[3];
+
+  // Block disguised HTML/SVG/XML/script payloads regardless of extension
+  const headText = buffer.subarray(0, Math.min(256, buffer.length)).toString('utf8').trimStart().toLowerCase();
+  if (
+    headText.startsWith('<!doctype') ||
+    headText.startsWith('<html') ||
+    headText.startsWith('<svg') ||
+    headText.startsWith('<?xml') ||
+    headText.startsWith('<script')
+  ) {
+    return false;
+  }
+
+  if (cleanExt === '.jpg' || cleanExt === '.jpeg') return b0 === 0xff && b1 === 0xd8 && b2 === 0xff;
+  if (cleanExt === '.png') return b0 === 0x89 && b1 === 0x50 && b2 === 0x4e && b3 === 0x47;
+  if (cleanExt === '.gif') return b0 === 0x47 && b1 === 0x49 && b2 === 0x46 && b3 === 0x38;
+  if (cleanExt === '.webp') {
+    return buffer.length >= 12 &&
+      buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+      buffer.subarray(8, 12).toString('ascii') === 'WEBP';
+  }
+  return true;
+}
+
 export function isAllowedMediaFile(mimetype = '', originalName = '') {
   const mime = String(mimetype || '').toLowerCase().trim();
   const ext = path.extname(String(originalName || '').trim()).toLowerCase();
@@ -116,6 +147,7 @@ export async function processUploadChunk({ buffer, body, ownerUserId }) {
     Number.isNaN(chunkIndex) ||
     Number.isNaN(totalChunks) ||
     totalChunks <= 0 ||
+    totalChunks > 100 ||
     chunkIndex < 0 ||
     chunkIndex >= totalChunks
   ) {
@@ -141,10 +173,12 @@ export async function processUploadChunk({ buffer, body, ownerUserId }) {
 
   const { kind, targetDir, urlPrefix, defaultExt } = classifyMedia(mimetype, originalName);
   const uniqueFilename = buildUniqueFilename(originalName, defaultExt);
+  const finalExt = path.extname(uniqueFilename).toLowerCase();
   const finalDestDir = ownerUserId ? ensurePrivateUserDir(ownerUserId) : targetDir;
   const finalDestPath = path.join(finalDestDir, uniqueFilename);
 
   const writeStream = fs.createWriteStream(finalDestPath);
+  let totalAssembledBytes = 0;
   try {
     for (let i = 0; i < totalChunks; i += 1) {
       const partPath = path.join(chunkDir, `part_${i}`);
@@ -154,6 +188,17 @@ export async function processUploadChunk({ buffer, body, ownerUserId }) {
         throw missingErr;
       }
       const chunkData = await fsp.readFile(partPath);
+      if (i === 0 && !validateMediaMagicBytes(chunkData, finalExt)) {
+        const badErr = new Error('File content does not match a valid media format.');
+        badErr.status = 400;
+        throw badErr;
+      }
+      totalAssembledBytes += chunkData.length;
+      if (totalAssembledBytes > SERVER_ENV.limits.maxUploadBytes) {
+        const sizeErr = new Error('Assembled upload exceeds maximum allowed size.');
+        sizeErr.status = 413;
+        throw sizeErr;
+      }
       if (!writeStream.write(chunkData)) {
         await new Promise((resolve) => writeStream.once('drain', resolve));
       }
@@ -165,6 +210,7 @@ export async function processUploadChunk({ buffer, body, ownerUserId }) {
     });
   } catch (err) {
     writeStream.destroy();
+    await fsp.rm(finalDestPath, { force: true }).catch(() => {});
     throw err;
   } finally {
     fsp.rm(chunkDir, { recursive: true, force: true }).catch(() => {});

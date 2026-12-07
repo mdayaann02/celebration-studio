@@ -31,12 +31,27 @@ export function attachMuseumWebSocket(server) {
 
   wss.on('connection', (ws) => {
     ws.isAlive = true;
+    ws.msgWindowStart = Date.now();
+    ws.msgCount = 0;
     ws.on('pong', () => { ws.isAlive = true; });
 
     ws.on('message', (raw) => {
       try {
+        const now = Date.now();
+        if (now - ws.msgWindowStart > 1000) {
+          ws.msgWindowStart = now;
+          ws.msgCount = 0;
+        }
+        ws.msgCount += 1;
+        if (ws.msgCount > 60) {
+          return;
+        }
+
         const messageStr = raw.toString();
         const data = JSON.parse(messageStr);
+        if (!data || typeof data !== 'object' || Array.isArray(data)) {
+          return;
+        }
 
         if (data.type === 'join') {
           museumRealtimeService.joinSocket(data.room, data.userId, ws);

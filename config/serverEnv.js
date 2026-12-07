@@ -77,6 +77,7 @@ export const SERVER_ENV = Object.freeze({
     webhookSecret: process.env.UPI_GATEWAY_WEBHOOK_SECRET || ''
   }),
   devAdminKey: process.env.DEV_ADMIN_KEY || 'celebration-dev-2026',
+  hasExplicitDevAdminKey: Boolean(process.env.DEV_ADMIN_KEY),
   auth: Object.freeze({
     sessionSecret: process.env.USER_AUTH_SECRET || '',
     googleClientId: process.env.GOOGLE_CLIENT_ID || ''

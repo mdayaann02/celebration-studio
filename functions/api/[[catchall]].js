@@ -25,9 +25,9 @@ export async function onRequest(context) {
 
   try {
     return await fetch(new Request(targetUrl, requestInit));
-  } catch (err) {
+  } catch {
     return new Response(
-      JSON.stringify({ success: false, error: 'Upstream backend unreachable', details: err.message }),
+      JSON.stringify({ success: false, error: 'Upstream backend unreachable' }),
       { status: 502, headers: { 'Content-Type': 'application/json' } }
     );
   }

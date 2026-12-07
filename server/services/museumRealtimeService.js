@@ -6,6 +6,31 @@
 
 import { SERVER_ENV } from '../../config/serverEnv.js';
 
+function sanitizeRealtimeObj(obj, depth = 0) {
+  if (depth > 3 || obj === null || obj === undefined) return undefined;
+  if (typeof obj === 'string') return obj.slice(0, 500);
+  if (typeof obj === 'number') return Number.isFinite(obj) ? obj : 0;
+  if (typeof obj === 'boolean') return obj;
+  if (Array.isArray(obj)) {
+    return obj.slice(0, 20).map((it) => sanitizeRealtimeObj(it, depth + 1)).filter((v) => v !== undefined);
+  }
+  if (typeof obj === 'object') {
+    const out = {};
+    let keys = 0;
+    for (const [k, v] of Object.entries(obj)) {
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+      if (keys >= 25) break;
+      const cleanVal = sanitizeRealtimeObj(v, depth + 1);
+      if (cleanVal !== undefined) {
+        out[String(k).slice(0, 48)] = cleanVal;
+        keys += 1;
+      }
+    }
+    return out;
+  }
+  return undefined;
+}
+
 class MuseumRealtimeService {
   constructor() {
     this.rooms = new Map();   // roomId -> Set<WebSocket>
@@ -67,14 +92,16 @@ class MuseumRealtimeService {
   }
 
   pushRoomAction(room, senderId, actionData) {
-    const roomId = room || 'default';
+    const roomId = String(room || 'default').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) || 'default';
+    const cleanAction = sanitizeRealtimeObj(actionData);
+    if (!cleanAction || typeof cleanAction !== 'object') return;
     if (!this.actions.has(roomId)) this.actions.set(roomId, []);
     const list = this.actions.get(roomId);
 
     list.push({
       id: this.nextActionId++,
       senderId,
-      data: actionData,
+      data: cleanAction,
       timestamp: Date.now()
     });
 
@@ -85,7 +112,7 @@ class MuseumRealtimeService {
 
     const clients = this.rooms.get(roomId);
     if (clients) {
-      const payloadStr = JSON.stringify(actionData);
+      const payloadStr = JSON.stringify(cleanAction);
       for (const client of clients) {
         if (client.readyState === 1 && client.userId !== senderId) {
           try { client.send(payloadStr); } catch { /* ignore */ }
@@ -106,10 +133,11 @@ class MuseumRealtimeService {
     }
     const rMap = this.state.get(cleanRoom);
 
-    if (state && typeof state === 'object' && !rMap.has(cleanUser) && rMap.size < 40) {
-      rMap.set(cleanUser, { ...state, userId: cleanUser, lastSeen: Date.now() });
-    } else if (state && typeof state === 'object' && rMap.has(cleanUser)) {
-      rMap.set(cleanUser, { ...state, userId: cleanUser, lastSeen: Date.now() });
+    const cleanState = state && typeof state === 'object' ? sanitizeRealtimeObj(state) : null;
+    if (cleanState && !rMap.has(cleanUser) && rMap.size < 40) {
+      rMap.set(cleanUser, { ...cleanState, userId: cleanUser, lastSeen: Date.now() });
+    } else if (cleanState && rMap.has(cleanUser)) {
+      rMap.set(cleanUser, { ...cleanState, userId: cleanUser, lastSeen: Date.now() });
     }
 
     const incomingActions = Array.isArray(actions) ? actions.slice(0, 20) : (action ? [action] : []);

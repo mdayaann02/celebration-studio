@@ -45,11 +45,15 @@ export function createRateLimiter({
   cleanup.unref();
 
   return (req, res, next) => {
-    const ip = req.ip || req.headers['x-forwarded-for'] || 'unknown';
+    const ip = String(req.ip || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
     const now = Date.now();
     let entry = hits.get(ip);
 
     if (!entry || now > entry.resetAt) {
+      if (!entry && hits.size >= 10000) {
+        const oldestKey = hits.keys().next().value;
+        if (oldestKey !== undefined) hits.delete(oldestKey);
+      }
       entry = { count: 0, resetAt: now + windowMs };
       hits.set(ip, entry);
     }
@@ -79,7 +83,9 @@ export function errorHandler(err, _req, res, _next) {
   }
 
   const status = err?.status || err?.statusCode || 500;
-  const message = err?.message || 'Internal Server Error';
+  const message = status >= 500
+    ? 'Internal server error'
+    : (err?.message || 'Request failed');
   if (status >= 500) {
     console.error('[ServerError]', err);
   }

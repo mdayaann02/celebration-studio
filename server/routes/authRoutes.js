@@ -12,7 +12,7 @@ import { userDraftsService } from '../services/userDraftsService.js';
 import { asyncHandler, createRateLimiter } from '../middleware/errorHandler.js';
 
 export const authRouter = Router();
-const authLimiter = createRateLimiter();
+const authLimiter = createRateLimiter({ windowMs: 5 * 60 * 1000, maxRequests: 20 });
 
 authRouter.get('/api/auth/config', (_req, res) => {
   const googleClientId = userAuthService.getGoogleClientId();

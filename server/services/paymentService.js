@@ -397,7 +397,8 @@ class PaymentService {
       const parsed = this.verifyPlusToken(plusToken);
       if (parsed) {
         const hit = list.find((m) => m.membershipId === parsed.membershipId);
-        if (hit && (!hit.userId || !opts.userId || hit.userId === opts.userId)) {
+        const reqUid = String(userId || '').trim();
+        if (hit && (!hit.userId || !reqUid || hit.userId === reqUid)) {
           return hit;
         }
       }
@@ -736,7 +737,12 @@ class PaymentService {
       if (requesterUserId && parsed.ownerUserId && parsed.ownerUserId !== requesterUserId) {
         return null;
       }
-      const order = this.db.orders.find((o) => o.orderId === parsed.orderId);
+      const order = parsed.orderId
+        ? this.db.orders.find((o) => o.orderId === parsed.orderId)
+        : null;
+      if (parsed.orderId && !order) {
+        return null;
+      }
       if (order) {
         if (order.status === 'revoked' || order.status === 'refunded' || order.status !== 'captured') {
           return null;
@@ -1507,10 +1513,13 @@ class PaymentService {
 
   authenticateAdmin(passcode) {
     this.init();
-    const candidateHash = sha256Hex(String(passcode || ''));
-    const envHash = sha256Hex(SERVER_ENV.devAdminKey);
+    const rawPasscode = String(passcode ?? '');
+    if (!rawPasscode.trim()) return null;
+    const candidateHash = sha256Hex(rawPasscode);
     const validStored = timingSafeHexEqual(candidateHash, this.config.adminPasscodeHash);
-    const validEnv = timingSafeHexEqual(candidateHash, envHash);
+    const validEnv = SERVER_ENV.hasExplicitDevAdminKey
+      ? timingSafeHexEqual(candidateHash, sha256Hex(SERVER_ENV.devAdminKey))
+      : false;
     if (!validStored && !validEnv) {
       this.addLog('admin_auth_failed', 'Invalid developer dashboard login attempt');
       this.persistDb().catch(() => {});

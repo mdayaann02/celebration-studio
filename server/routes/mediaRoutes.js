@@ -5,12 +5,16 @@
  */
 
 import fs from 'fs';
+import fsp from 'fs/promises';
+import path from 'path';
 import { Router } from 'express';
+import { SERVER_ENV } from '../../config/serverEnv.js';
 import {
   classifyMedia,
   processUploadChunk,
   uploadChunkMiddleware,
-  uploadSingleMiddleware
+  uploadSingleMiddleware,
+  validateMediaMagicBytes
 } from '../services/uploadService.js';
 import { fetchYoutubeMetadata } from '../services/youtubeService.js';
 import { userAuthService } from '../services/userAuthService.js';
@@ -21,6 +25,7 @@ import { asyncHandler, createRateLimiter } from '../middleware/errorHandler.js';
 
 export const mediaRouter = Router();
 const uploadLimiter = createRateLimiter({ maxRequests: 240 });
+const youtubeLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 30 });
 
 function requireUploadUser(req, res, next) {
   const user = userAuthService.extractUserFromRequest(req);
@@ -35,7 +40,7 @@ function requireUploadUser(req, res, next) {
   return next();
 }
 
-mediaRouter.get('/api/fetch-playlist', asyncHandler(async (req, res) => {
+mediaRouter.get('/api/fetch-playlist', youtubeLimiter, asyncHandler(async (req, res) => {
   const result = await fetchYoutubeMetadata(req.query?.url);
   if (!result.success) {
     return res.status(result.status || 404).json({
@@ -58,6 +63,13 @@ mediaRouter.post(
   asyncHandler(async (req, res) => {
     if (!req.file) {
       return res.status(400).json({ success: false, error: 'No file uploaded' });
+    }
+
+    const headBuf = await fsp.readFile(req.file.path).then((b) => b.subarray(0, 512)).catch(() => Buffer.alloc(0));
+    const ext = path.extname(req.file.filename || '').toLowerCase();
+    if (!validateMediaMagicBytes(headBuf, ext)) {
+      await fsp.rm(req.file.path, { force: true }).catch(() => {});
+      return res.status(400).json({ success: false, error: 'Invalid or unsafe media file content.' });
     }
 
     const { kind } = classifyMedia(req.file.mimetype, req.file.originalname);
@@ -134,7 +146,7 @@ mediaRouter.delete('/api/user/media/:mediaId', requireUploadUser, asyncHandler(a
 mediaRouter.get('/api/media/file/:ownerId/:filename', (req, res) => {
   const ownerId = String(req.params.ownerId || '').replace(/[^a-zA-Z0-9_-]/g, '');
   const filename = String(req.params.filename || '');
-  if (!ownerId || !filename || filename.includes('..') || filename.includes('/')) {
+  if (!ownerId || !filename || path.basename(filename) !== filename || filename.includes('..') || filename.includes('/')) {
     return res.status(400).json({ success: false, error: 'Invalid media path' });
   }
 
@@ -183,7 +195,11 @@ mediaRouter.get('/api/media/file/:ownerId/:filename', (req, res) => {
     });
   }
 
-  const diskPath = mediaVaultService.getDiskPath(ownerId, filename);
+  const diskPath = path.resolve(mediaVaultService.getDiskPath(ownerId, filename));
+  const vaultRoot = path.resolve(SERVER_ENV.paths.privateUploadsDir);
+  if (!diskPath.startsWith(`${vaultRoot}${path.sep}`)) {
+    return res.status(400).json({ success: false, error: 'Invalid media path' });
+  }
   if (!fs.existsSync(diskPath)) {
     return res.status(404).json({ success: false, error: 'Media file not found' });
   }

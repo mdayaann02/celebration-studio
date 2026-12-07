@@ -11,7 +11,7 @@ import { mediaVaultService } from '../services/mediaVaultService.js';
 import { asyncHandler, createRateLimiter } from '../middleware/errorHandler.js';
 
 export const adminRouter = Router();
-const authLimiter = createRateLimiter();
+const adminLoginLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, maxRequests: 10 });
 
 function requireAdminAuth(req, res, next) {
   const headerToken = req.get('x-admin-token') || '';
@@ -23,7 +23,7 @@ function requireAdminAuth(req, res, next) {
   return next();
 }
 
-adminRouter.post('/api/admin/login', authLimiter, (req, res) => {
+adminRouter.post('/api/admin/login', adminLoginLimiter, (req, res) => {
   const { passcode } = req.body || {};
   const token = paymentService.authenticateAdmin(passcode);
   if (!token) {

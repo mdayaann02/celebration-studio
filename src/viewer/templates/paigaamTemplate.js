@@ -19,6 +19,15 @@ const escHtml = (v) => String(v ?? '')
   .replace(/"/g, '&quot;')
   .replace(/'/g, '&#39;');
 
+const safeMediaUrl = (raw) => {
+  const s = String(raw || '').trim();
+  if (!s) return '/images/couple/couple-01.webp';
+  if (s.startsWith('/') || /^https?:\/\//i.test(s) || /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(s)) {
+    return escHtml(s);
+  }
+  return '/images/couple/couple-01.webp';
+};
+
 function createTyper(els, opts = {}) {
   const items = Array.from(els).map(el => ({
     el,
@@ -590,14 +599,14 @@ export function renderPaigaamTemplate(container, data = {}, isMakerReview = fals
                   return `
                     <figure class="bp-pola" style="--tilt:${tilt}deg" data-i="${i}">
                       <span class="bp-tape bp-tape--${tape}" aria-hidden="true"></span>
-                      <button type="button" class="bp-pola__flip" aria-label="Flip photo: ${p.caption}" aria-pressed="false">
+                      <button type="button" class="bp-pola__flip" aria-label="Flip photo: ${escHtml(p.caption)}" aria-pressed="false">
                         <span class="bp-pola__inner">
                           <span class="bp-pola__front">
-                            <span class="bp-pola__img"><img src="${p.image}" alt="${p.caption}" loading="lazy" decoding="async" draggable="false"></span>
-                            <span class="bp-pola__cap">${p.caption}</span>
+                            <span class="bp-pola__img"><img src="${safeMediaUrl(p.image)}" alt="${escHtml(p.caption)}" loading="lazy" decoding="async" draggable="false"></span>
+                            <span class="bp-pola__cap">${escHtml(p.caption)}</span>
                           </span>
                           <span class="bp-pola__back">
-                            <span class="bp-pola__secret">${p.note || ''}</span>
+                            <span class="bp-pola__secret">${escHtml(p.note || '')}</span>
                             <span class="bp-pola__turn">tap to flip back ↺</span>
                           </span>
                         </span>

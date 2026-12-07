@@ -6,7 +6,14 @@
 
 import fs from 'fs';
 import fsp from 'fs/promises';
+import crypto from 'crypto';
 import { SERVER_ENV } from '../../config/serverEnv.js';
+
+const RESERVED_SLUGS = new Set([
+  'api', 'admin', 'dev-dashboard', 'studio', 'plus', 'about',
+  'terms', 'privacy', 'refunds', 'contact', 'uploads', 'assets',
+  's', 'ai', 'ws', 'robots', 'sitemap', 'llms', 'feed'
+]);
 
 export function sanitizeSitePayload(value) {
   if (typeof value === 'string') {
@@ -100,16 +107,29 @@ class SiteRepository {
     this.init();
 
     let slug = customSlug
-      ? String(customSlug).toLowerCase().replace(/[^a-z0-9_-]/g, '-').replace(/^-+|-+$/g, '')
+      ? String(customSlug).toLowerCase().replace(/[^a-z0-9_-]/g, '-').replace(/^-+|-+$/g, '').slice(0, 64)
       : '';
 
-    if (!slug) {
+    if (slug) {
+      if (RESERVED_SLUGS.has(slug)) {
+        const err = new Error('That custom link name is reserved. Please choose another.');
+        err.statusCode = 400;
+        throw err;
+      }
+      if (this.sitesMap.has(slug)) {
+        const err = new Error('That custom link name is already taken. Please choose another.');
+        err.statusCode = 409;
+        throw err;
+      }
+    } else {
       const baseName = String(data?.recipientName || 'special')
         .toLowerCase()
         .replace(/[^a-z0-9]/g, '')
         .slice(0, 24) || 'special';
-      const rand = Math.random().toString(36).substring(2, 7);
-      slug = `${baseName}-${rand}`;
+      do {
+        const rand = crypto.randomBytes(4).toString('hex').slice(0, 6);
+        slug = `${baseName}-${rand}`;
+      } while (this.sitesMap.has(slug));
     }
 
     const record = {

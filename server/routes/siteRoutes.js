@@ -5,6 +5,7 @@
 
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
 import { Router } from 'express';
 import { SERVER_ENV } from '../../config/serverEnv.js';
 import { resolveTemplateId } from '../../shared/templateAliases.js';
@@ -16,6 +17,7 @@ import { asyncHandler, createRateLimiter } from '../middleware/errorHandler.js';
 
 export const siteRouter = Router();
 const writeLimiter = createRateLimiter();
+const passcodeLimiter = createRateLimiter({ windowMs: 5 * 60 * 1000, maxRequests: 15 });
 
 siteRouter.post('/api/sites', writeLimiter, asyncHandler(async (req, res) => {
   const authUser = userAuthService.extractUserFromRequest(req);
@@ -113,7 +115,53 @@ siteRouter.get('/api/sites/:slug', (req, res) => {
     const sep = rawUrl.includes('?') ? '&' : '?';
     return `${rawUrl}${sep}st=${encodeURIComponent(site.slug)}&sig=${encodeURIComponent(sig)}`;
   });
-  return res.json({ success: true, site: { ...site, data: signedData } });
+
+  // Do not expose creator passcode or internal owner PII while countdown lock is active / to public viewers
+  const publicData = { ...signedData };
+  const isCountdownActive = Boolean(
+    publicData.enableCountdownLock &&
+    publicData.eventDate &&
+    Number.isFinite(new Date(publicData.eventDate).getTime()) &&
+    Date.now() < new Date(publicData.eventDate).getTime()
+  );
+  if (isCountdownActive) {
+    delete publicData.passcode;
+    publicData.passcodeServerVerified = true;
+  }
+
+  return res.json({
+    success: true,
+    site: {
+      slug: site.slug,
+      templateId: site.templateId,
+      data: publicData,
+      createdAt: site.createdAt || null,
+      updatedAt: site.updatedAt || null,
+      paymentStatus: site.paymentStatus || 'free'
+    }
+  });
+});
+
+siteRouter.post('/api/sites/:slug/verify-passcode', passcodeLimiter, (req, res) => {
+  const site = siteRepository.getSiteBySlug(req.params.slug);
+  if (!site) {
+    return res.status(404).json({ success: false, error: 'Website not found' });
+  }
+  if (site.accessRevoked) {
+    return res.status(403).json({ success: false, error: 'This celebration link has been paused.' });
+  }
+  const entered = String(req.body?.passcode || '').trim();
+  const expected = String(site.data?.passcode || '1234').trim();
+  if (!entered) {
+    return res.status(400).json({ success: false, error: 'Passcode is required' });
+  }
+  const a = Buffer.from(entered, 'utf8');
+  const b = Buffer.from(expected, 'utf8');
+  const valid = a.length > 0 && a.length === b.length && crypto.timingSafeEqual(a, b);
+  if (!valid) {
+    return res.status(401).json({ success: false, valid: false, error: 'Incorrect passcode' });
+  }
+  return res.json({ success: true, valid: true });
 });
 
 siteRouter.post('/api/default-site', writeLimiter, asyncHandler(async (req, res) => {

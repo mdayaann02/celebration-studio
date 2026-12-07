@@ -599,7 +599,7 @@ export function renderHandmadeBirthdayTemplate(container, rawData = {}, isMakerR
     const cards = DATA.photos
       .map(
         (p, i) => `
-          <button class="hb-mem" style="--i:${i};--tilt:${p.rotation}deg" data-act="zoom" data-id="${p.id}">
+          <button class="hb-mem" style="--i:${i};--tilt:${Number(p.rotation) || 0}deg" data-act="zoom" data-id="${esc(p.id)}">
             <span class="tape"></span>
             <span class="hb-chip pin ${i % 3 === 1 ? 'lav' : i % 3 === 2 ? 'peach' : ''}">${icon(PIN_ICONS[i % PIN_ICONS.length], uid)}</span>
             <span class="paper">

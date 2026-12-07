@@ -530,7 +530,7 @@ export function renderBlossomTemplate(container, initialData = {}, isMakerReview
         <div class="oml-arrival-kicker js-arr-0">It's officially</div>
         <div class="oml-arrival-big js-arr-1">${esc(data.arrivalBig)}</div>
         <div class="oml-arrival-name js-arr-2">${esc(data.arrivalName)}</div>
-        <div class="oml-arrival-age js-arr-3">${data.arrivalAge}</div>
+        <div class="oml-arrival-age js-arr-3">${esc(data.arrivalAge)}</div>
         <div class="oml-arrival-tap js-arr-4">tap anywhere to continue</div>
       </div>
     </div>
@@ -687,7 +687,7 @@ export function renderBlossomTemplate(container, initialData = {}, isMakerReview
     <!-- Scene 7: Celestial Starburst Finale & Eternal Treaty -->
     <div class="oml-scene" data-scene="finale">
       <div class="oml-scene-inner">
-        <div class="oml-finale-big">${data.finaleBig}</div>
+        <div class="oml-finale-big">${esc(data.finaleBig)}</div>
         <div class="oml-finale-name">${esc(data.recipient)}!</div>
         <svg class="oml-finale-emblem" viewBox="0 0 120 110" aria-hidden="true">
           <defs>

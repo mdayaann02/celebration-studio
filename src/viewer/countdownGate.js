@@ -283,11 +283,33 @@ export function renderCountdownGate(container, data, onUnlock) {
     }
   }
 
-  function handleVerifyPasscode() {
+  async function handleVerifyPasscode() {
     const entered = (inpPass?.value || "").trim();
-    const correctPass = String(data.passcode || "1234").trim();
+    let isValid = false;
 
-    if (entered.length > 0 && entered === correctPass) {
+    if (entered.length > 0) {
+      if (data.passcodeServerVerified && window.location.pathname.startsWith('/s/')) {
+        const slug = window.location.pathname.split('/s/')[1]?.replace(/\/$/, '');
+        if (slug) {
+          try {
+            const res = await fetch(`/api/sites/${encodeURIComponent(slug)}/verify-passcode`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ passcode: entered })
+            });
+            const json = await res.json().catch(() => ({}));
+            isValid = Boolean(res.ok && json.valid);
+          } catch {
+            isValid = false;
+          }
+        }
+      } else {
+        const correctPass = String(data.passcode || "1234").trim();
+        isValid = entered === correctPass;
+      }
+    }
+
+    if (isValid) {
       sessionStorage.setItem("maker_review_unlocked", "true");
       if (authModal) authModal.style.display = "none";
       clearInterval(timerInterval);
