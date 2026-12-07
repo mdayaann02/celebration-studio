@@ -291,6 +291,154 @@
   flex: none;
 }
 
+.cs-launch-offer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: 520px;
+  margin: 0 auto 22px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(155, 34, 66, 0.09), rgba(212, 175, 115, 0.18));
+  border: 1px solid rgba(155, 34, 66, 0.22);
+}
+
+.cs-launch-offer-badge {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ll-accent);
+}
+
+.cs-launch-offer-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ll-ink);
+}
+
+.cs-launch-waitlist {
+  max-width: 500px;
+  margin: 0 auto 22px;
+  padding: 18px 18px 16px;
+  border-radius: 22px;
+  background: #f4efe6;
+  border: 1px solid rgba(28, 25, 23, 0.11);
+  text-align: center;
+}
+
+.cs-launch-waitlist .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.cs-launch-waitlist-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.cs-launch-waitlist-title {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--ll-ink);
+}
+
+.cs-launch-waitlist-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #e3ead2;
+  border: 1px solid rgba(28, 25, 23, 0.1);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ll-ink);
+}
+
+.cs-launch-waitlist-form {
+  display: flex;
+  gap: 8px;
+}
+
+.cs-launch-waitlist-form .cs-launch-input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border-radius: 999px;
+  padding: 0 16px;
+}
+
+.cs-launch-waitlist-btn {
+  appearance: none;
+  flex: none;
+  height: 44px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 999px;
+  background: var(--ll-accent);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 140ms ease, transform 120ms ease;
+}
+
+.cs-launch-waitlist-btn:hover {
+  opacity: 0.93;
+}
+
+.cs-launch-waitlist-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.cs-launch-waitlist-feedback {
+  min-height: 18px;
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ll-muted);
+}
+
+.cs-launch-waitlist-feedback.is-success {
+  color: #166534;
+  font-weight: 600;
+}
+
+.cs-launch-waitlist-feedback.is-error {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+@media (max-width: 520px) {
+  .cs-launch-waitlist-form {
+    flex-direction: column;
+  }
+  .cs-launch-waitlist-btn {
+    width: 100%;
+  }
+}
+
 .cs-launch-features {
   display: flex;
   flex-wrap: wrap;

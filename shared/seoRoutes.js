@@ -23,9 +23,9 @@ export const SEO_ROUTES = {
     breadcrumbLabel: 'Celebration Studio',
     title: 'Celebration Studio: Custom Birthday & Gift Websites',
     description:
-      'Build a personalized birthday website or 3D love letter with photos, custom music, and countdown lock. Preview free and share one link from ₹29.',
+      'Build a personalized happy birthday or 3D gift website with photos, custom music, and countdown lock. 50% OFF every website on Launch Day (lowest price from ₹29). Join the waitlist & preview free.',
     keywords:
-      'happy birthday website, wishing website, birthday wishing website, online birthday wish maker, personalized birthday gift website, birthday link maker, 3d birthday website, celebration studio',
+      'happy birthday website, wishing website, birthday wishing website, online birthday wish maker, personalized birthday gift website, birthday link maker, 3d birthday website, digital gift link india, custom love letter website, celebration studio',
     h1: 'Custom gift websites built in minutes',
     lead:
       'Pick a 3D room, cake or letter, add your photos and track, and send one WhatsApp link from ₹29. Preview every scene free before checkout.',
@@ -309,7 +309,8 @@ export function buildJsonLd(route) {
         name: 'India'
       },
       sameAs: [
-        'https://github.com/mdayaann02/celebration-studio'
+        'https://github.com/mdayaann02/celebration-studio',
+        'https://www.instagram.com/celebration_studio_02/'
       ],
       contactPoint: {
         '@type': 'ContactPoint',

@@ -43,13 +43,13 @@ export function buildLaunchSsrHtml() {
         <section style="padding:36px 28px;border-radius:28px;background:rgba(252,251,248,0.92);border:1px solid rgba(28,25,23,0.12);text-align:center;">
           <p style="margin:0 0 10px;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#9b2242;">Opening Soon · Private Lock</p>
           <h1 style="margin:0 0 14px;font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(34px,5.5vw,52px);font-weight:600;line-height:1.08;letter-spacing:-0.02em;color:#1c1917;">Launching on 2nd January 2027</h1>
-          <p style="margin:0 0 14px;font-size:16px;color:#57524c;">Celebration Studio is a web application for creating personalized interactive birthday, romance, wedding, and apology gift websites with 3D rooms, custom photos, background music, and midnight countdown locks. Public doors open on <time datetime="2027-01-02">2nd January 2027</time>.</p>
+          <p style="margin:0 0 14px;font-size:16px;color:#57524c;">Celebration Studio is a web application for creating personalized interactive birthday, romance, wedding, and apology gift websites with 3D rooms, custom photos, background music, and midnight countdown locks. Public doors open on <time datetime="2027-01-02">2nd January 2027</time>. <strong>Launch Day Special: 50% OFF every website — lowest price from any site (starting from ₹29).</strong> Join the waitlist on the page for your launch-day alert.</p>
           <p style="margin:0;font-size:13px;color:#57524c;">Last updated: <time datetime="2026-12-07">December 7, 2026</time></p>
         </section>
 
         <section style="margin-top:32px;">
           <h2 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;margin:0 0 12px;">What Celebration Studio Includes at Launch</h2>
-          <p style="color:#57524c;margin:0 0 14px;">When Celebration Studio opens on 2nd January 2027, creators can choose from 17 interactive themes, customize recipient names and Polaroid memories, preview every scene free in the browser, and publish one permanent shareable URL from ₹29 to ₹199 via <a href="https://razorpay.com/docs/payments/" style="color:#9b2242;">Razorpay</a>.</p>
+          <p style="color:#57524c;margin:0 0 14px;">When Celebration Studio opens on 2nd January 2027, every website launches at <strong>50% OFF — the lowest price from any gift website maker</strong> (starting from ₹29 via <a href="https://razorpay.com/docs/payments/" style="color:#9b2242;">Razorpay</a>), with free browser previews across all 17 interactive themes.</p>
           <ul style="padding-left:20px;color:#1c1917;">
             <li><strong>17 Interactive 3D &amp; Scrapbook Worlds:</strong> Walkable WebGL Three.js museums, Ever Tide sunset island, Paigaam Bloom 3D birthday, and hand-lettered keepsakes.</li>
             <li><strong>Private Media Vault &amp; Custom Audio:</strong> Upload Polaroid photos and attach MP3 tracks, Spotify playlists, or YouTube soundtracks.</li>

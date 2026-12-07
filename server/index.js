@@ -14,6 +14,7 @@ import { paymentService } from './services/paymentService.js';
 import { userAuthService } from './services/userAuthService.js';
 import { mediaVaultService } from './services/mediaVaultService.js';
 import { userDraftsService } from './services/userDraftsService.js';
+import { waitlistService } from './services/waitlistService.js';
 import { ensureUploadDirectories, startTempUploadCleanup } from './services/uploadService.js';
 import { securityHeaders, errorHandler } from './middleware/errorHandler.js';
 import { healthRouter } from './routes/healthRoutes.js';
@@ -23,6 +24,7 @@ import { museumRouter } from './routes/museumRoutes.js';
 import { paymentRouter } from './routes/paymentRoutes.js';
 import { adminRouter } from './routes/adminRoutes.js';
 import { authRouter } from './routes/authRoutes.js';
+import { waitlistRouter } from './routes/waitlistRoutes.js';
 import { attachMuseumWebSocket } from './ws/museumSocketServer.js';
 import {
   getSeoRoute,
@@ -39,6 +41,7 @@ paymentService.init();
 userAuthService.init();
 mediaVaultService.init();
 userDraftsService.init();
+waitlistService.init();
 startTempUploadCleanup();
 
 const app = express();
@@ -108,6 +111,7 @@ app.use(museumRouter);
 app.use(paymentRouter);
 app.use(adminRouter);
 app.use(authRouter);
+app.use(waitlistRouter);
 
 // Serve Vite built frontend with full SSR metadata/content + true HTTP 404 handling
 if (fs.existsSync(SERVER_ENV.paths.distDir)) {

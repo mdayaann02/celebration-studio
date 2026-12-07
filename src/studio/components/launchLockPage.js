@@ -16,7 +16,14 @@ import {
 } from '../../services/paymentService.js';
 
 const RELOCKED_STORAGE_KEY = 'cs_launch_relocked';
+const WAITLIST_JOINED_KEY = 'cs_waitlist_joined';
 let activeTimerId = null;
+
+function formatWaitlistLabel(count) {
+  if (!Number.isFinite(count) || count < 0) return 'Live waitlist open';
+  if (count === 0) return 'Be the first to join';
+  return `${count.toLocaleString('en-IN')} ${count === 1 ? 'person' : 'people'} waiting`;
+}
 
 export function clearLaunchLockTimer() {
   if (activeTimerId !== null) {
@@ -154,6 +161,37 @@ export function renderLaunchLockPage(root, { onUnlock, onNavigate } = {}) {
             <span>Doors open Saturday, 2nd January 2027 at 12:00 AM IST</span>
           </div>
 
+          <div class="cs-launch-offer">
+            <span class="cs-launch-offer-badge">Launch Day Special · Limited Release</span>
+            <p class="cs-launch-offer-text">
+              <strong>50% OFF on every website on Launch Day</strong> — guaranteed lowest price from any site (starting from ₹29).
+            </p>
+          </div>
+
+          <div class="cs-launch-waitlist" aria-label="Join launch waitlist">
+            <div class="cs-launch-waitlist-head">
+              <h2 class="cs-launch-waitlist-title">Join the Waitlist</h2>
+              <span class="cs-launch-waitlist-count" id="llWaitlistCount">Live waitlist open</span>
+            </div>
+            <form class="cs-launch-waitlist-form" id="csWaitlistForm">
+              <label class="sr-only" for="inpWaitlistContact">Email or WhatsApp number</label>
+              <input
+                type="text"
+                id="inpWaitlistContact"
+                class="cs-launch-input"
+                placeholder="Email or WhatsApp number"
+                autocomplete="email"
+                required
+              />
+              <button type="submit" class="cs-launch-waitlist-btn" id="btnWaitlistSubmit">
+                Join Waitlist · 50% OFF
+              </button>
+            </form>
+            <p class="cs-launch-waitlist-feedback" id="llWaitlistFeedback" role="status" aria-live="polite">
+              Get notified at launch with your 50% OFF early-bird unlock.
+            </p>
+          </div>
+
           <div class="cs-launch-features" aria-label="Upcoming highlights">
             <span class="cs-launch-chip">3D Interactive Rooms</span>
             <span class="cs-launch-chip">Custom Music &amp; Letters</span>
@@ -237,6 +275,100 @@ export function renderLaunchLockPage(root, { onUnlock, onNavigate } = {}) {
         onUnlock?.();
       }
     });
+  });
+
+  // Load live waitlist count & wire waitlist signup
+  const countEl = root.querySelector('#llWaitlistCount');
+  const waitlistForm = root.querySelector('#csWaitlistForm');
+  const contactInput = root.querySelector('#inpWaitlistContact');
+  const waitlistBtn = root.querySelector('#btnWaitlistSubmit');
+  const feedbackEl = root.querySelector('#llWaitlistFeedback');
+
+  try {
+    if (localStorage.getItem(WAITLIST_JOINED_KEY) === '1' && feedbackEl && waitlistBtn) {
+      waitlistBtn.textContent = 'On Waitlist';
+      feedbackEl.textContent = "You're on the waitlist! Your 50% OFF launch-day reminder is saved.";
+      feedbackEl.classList.add('is-success');
+    }
+  } catch {
+    // ignore storage errors
+  }
+
+  fetch('/api/waitlist', { headers: { Accept: 'application/json' } })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (data?.success && countEl) {
+        countEl.textContent = formatWaitlistLabel(Number(data.count));
+      }
+    })
+    .catch(() => {
+      // keep default live waitlist badge
+    });
+
+  waitlistForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const contact = contactInput?.value?.trim() || '';
+    if (!contact) return;
+
+    if (feedbackEl) {
+      feedbackEl.textContent = '';
+      feedbackEl.classList.remove('is-error', 'is-success');
+    }
+    if (waitlistBtn) {
+      waitlistBtn.disabled = true;
+      waitlistBtn.textContent = 'Joining...';
+    }
+
+    try {
+      const res = await fetch('/api/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contact, note: 'launch-lock-page' })
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.error || 'Could not join waitlist. Please try again.');
+      }
+
+      if (countEl) {
+        countEl.textContent = formatWaitlistLabel(Number(data.count));
+      }
+      if (feedbackEl) {
+        feedbackEl.textContent = data.alreadyJoined
+          ? "You're already on the waitlist! We'll alert you on Launch Day with 50% OFF."
+          : "You're in! Watch for your Launch Day 50% OFF invite on 2nd Jan 2027.";
+        feedbackEl.classList.add('is-success');
+      }
+      if (waitlistBtn) {
+        waitlistBtn.textContent = 'Joined';
+        waitlistBtn.disabled = false;
+      }
+      if (contactInput) contactInput.value = '';
+      try {
+        localStorage.setItem(WAITLIST_JOINED_KEY, '1');
+      } catch {
+        // ignore storage errors
+      }
+      if (!data.alreadyJoined) {
+        try {
+          const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+          if (!reduced) {
+            confetti({ particleCount: 55, spread: 60, origin: { y: 0.7 } });
+          }
+        } catch {
+          // ignore confetti errors
+        }
+      }
+    } catch (err) {
+      if (feedbackEl) {
+        feedbackEl.textContent = err?.message || 'Enter a valid email or WhatsApp number.';
+        feedbackEl.classList.add('is-error');
+      }
+      if (waitlistBtn) {
+        waitlistBtn.disabled = false;
+        waitlistBtn.textContent = 'Join Waitlist · 50% OFF';
+      }
+    }
   });
 }
 
