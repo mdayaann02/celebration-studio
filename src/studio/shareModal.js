@@ -161,7 +161,7 @@ export function openShareModal(templateId, data) {
     const pin = String(Math.floor(1000 + Math.random() * 9000));
     data.passcode = pin;
     btnGenPin.textContent = `PIN: ${pin}`;
-    try { navigator.clipboard?.writeText(pin); } catch { /* ignore */ }
+    try { navigator.clipboard?.writeText(pin)?.catch?.(() => {}); } catch { /* ignore */ }
   });
 
   confetti({ particleCount: 75, spread: 65, origin: { y: 0.6 } });

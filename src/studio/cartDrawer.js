@@ -140,7 +140,7 @@ export async function openCartDrawer(options = {}) {
       overlay.querySelector('#btnDonePublished')?.addEventListener('click', closeDrawer);
       overlay.querySelectorAll('[data-copy-url]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          navigator.clipboard?.writeText(btn.getAttribute('data-copy-url') || '');
+          try { navigator.clipboard?.writeText(btn.getAttribute('data-copy-url') || '')?.catch?.(() => {}); } catch { /* ignore */ }
           btn.textContent = 'Copied ✓';
           setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
         });

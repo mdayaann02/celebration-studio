@@ -936,3 +936,116 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Shared Gift Cards inside SEO Landing Grids ---------- */
+.om-polaroid-grid .cs-gift-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #fcfbf8;
+  border: 1px solid rgba(28, 25, 23, 0.12);
+  box-shadow: 0 12px 28px -20px rgba(28, 25, 23, 0.25);
+}
+
+.om-polaroid-grid .cs-gift-media {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #eae3d5;
+  cursor: pointer;
+}
+
+.om-polaroid-grid .cs-gift-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.om-polaroid-grid .cs-gift-body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1 1 auto;
+}
+
+.om-polaroid-grid .cs-gift-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.om-polaroid-grid .cs-gift-head h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #1c1917;
+  line-height: 1.25;
+}
+
+.om-polaroid-grid .cs-gift-price {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #e3ead2;
+  color: #244732;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.om-polaroid-grid .cs-gift-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #57534e;
+}
+
+.om-polaroid-grid .cs-gift-actions {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid rgba(28, 25, 23, 0.08);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.om-polaroid-grid .cs-card-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(28, 25, 23, 0.16);
+  background: transparent;
+  color: #1c1917;
+  font: 600 12.5px/1 inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.om-polaroid-grid .cs-card-btn--primary {
+  background: #9b2242;
+  border-color: #9b2242;
+  color: #ffffff;
+}
+
+.om-polaroid-grid .cs-card-btn--soft {
+  background: #efeae0;
+}
+
+.om-polaroid-grid .cs-card-btn--outline.is-in-bag {
+  background: #e3ead2;
+  border-color: rgba(36, 71, 50, 0.28);
+  color: #244732;
+}

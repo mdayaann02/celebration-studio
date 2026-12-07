@@ -128,7 +128,10 @@ export function mountTemplatePreview(root, tid, recipientName, onExit, onCustomi
   const customizeBtn = root.querySelector('#btnPreviewCustomize');
   const hint = root.querySelector('.gz-preview-hint');
 
+  let previewCancelled = false;
+
   const cleanup = () => {
+    previewCancelled = true;
     document.removeEventListener('keydown', onKeyDown);
     clearPreviewArtifacts();
     if (mount?._cleanup) {
@@ -164,9 +167,10 @@ export function mountTemplatePreview(root, tid, recipientName, onExit, onCustomi
     import('../icons.js'),
     import('../../viewer/viewerApp.js')
   ]).then(([{ renderStudioIcons }, { renderViewerApp }]) => {
+    if (previewCancelled || !document.contains(mount)) return;
     renderStudioIcons(root);
-    renderViewerApp(mount, tid, previewData, false);
-  });
+    return Promise.resolve(renderViewerApp(mount, tid, previewData, false));
+  }).catch(() => {});
 }
 
 export function renderLandingFooter() {
