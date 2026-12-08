@@ -61,6 +61,14 @@ const TEMPLATE_LOADERS = {
       skipPlayfulSuite: true
     };
   },
+  nikah_envelope: async () => {
+    const mod = await import('./templates/nikahEnvelopeTemplate.js');
+    return {
+      render: mod.renderNikahEnvelopeTemplate,
+      containerStyle: 'width:100%; min-height:100vh;',
+      skipPlayfulSuite: true
+    };
+  },
   birthday_paigaam: async () => {
     const mod = await import('./templates/paigaamTemplate.js');
     return {

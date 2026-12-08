@@ -8,6 +8,8 @@ export const TEMPLATE_ALIASES = Object.freeze({
   shubh_weds: 'wedding_invite',
   nikah: 'nikah_invite',
   royal_nikah: 'nikah_invite',
+  'nikah-envelope': 'nikah_envelope',
+  navy_nikah: 'nikah_envelope',
   paigaam: 'birthday_paigaam',
   'handmade-birthday': 'handmade_birthday',
   'real-3d-museum': 'real_3d_museum'

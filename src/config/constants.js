@@ -48,6 +48,12 @@ export const PRESET_AUDIO_TRACKS = Object.freeze([
     label: 'Alfaaz (Acoustic)'
   },
   {
+    src: '/audio/royal_envelope_bgm.mp3',
+    title: 'Royal Envelope Nikah Soundtrack',
+    subtitle: 'NIKAH ENVELOPE SCORE',
+    label: 'Nikah Envelope Score'
+  },
+  {
     src: '/audio/blossom_song.mp3',
     title: 'Blossom Romance Symphony',
     subtitle: 'CINEMATIC STRINGS',

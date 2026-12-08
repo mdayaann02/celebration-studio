@@ -339,6 +339,10 @@ export function getOccasionWhatsAppMessage(templateId, data, safeUrl) {
     return `Bismillah-ir-Rahman-ir-Rahim 🌙✨\n\nYou are warmly invited with heartfelt duas to the Royal Nikah of ${recipientName}.\n\nTap below to open the carved doors, view ceremony timings, and RSVP:\n${safeUrl}`;
   }
 
+  if (tid === 'nikah_envelope') {
+    return `Bismillah-ir-Rahman-ir-Rahim ✉️🌙\n\nYou are warmly invited with heartfelt duas to the Nikah of ${recipientName}.\n\nTap the wax seal below to open your invitation, view venue directions, and save the date:\n${safeUrl}`;
+  }
+
   if (tid === 'handmade_birthday') {
     return `Happy Birthday, ${recipientName}! 🎀🎂✨\n\nSomeone put together a handmade birthday scrapbook just for you — unwrap the gift box, blow out the candles, make a wish, and break the wax seal at the end:\n${safeUrl}`;
   }

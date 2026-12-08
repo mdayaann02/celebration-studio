@@ -1025,3 +1025,317 @@ export const nikahEditor = createWeddingLikeEditor({
     mapUrl: ''
   }
 });
+
+function extractEnvelopeEvents(container, data) {
+  const cards = container.querySelectorAll('.ne-event-card');
+  if (cards.length === 0) return data.events || [];
+  return Array.from(cards).map((c) => ({
+    kicker: c.querySelector('.nev-kicker')?.value || '',
+    title: c.querySelector('.nev-title')?.value || '',
+    description: c.querySelector('.nev-desc')?.value || '',
+    location: c.querySelector('.nev-loc')?.value || ''
+  }));
+}
+
+export const nikahEnvelopeEditor = {
+  render(specificBox, data) {
+    const wifeName = data.wifeName ?? data.brideName ?? 'Wife';
+    const husbandName = data.husbandName ?? data.groomName ?? 'Husband';
+    const wifeParents = data.wifeParents ?? data.brideParents ?? "D/o Wife's Parents";
+    const husbandParents = data.husbandParents ?? data.groomParents ?? "S/o Husband's Parents";
+    const events = Array.isArray(data.events) && data.events.length > 0
+      ? data.events
+      : [
+          {
+            kicker: 'The Ceremony',
+            title: 'Nikah',
+            description: 'Join us as {{COUPLE}} begin their life together, in the presence of family and friends and with the blessings of Allah.',
+            location: data.venueShortLine || 'Adyar Gardens, Mangaluru'
+          },
+          {
+            kicker: 'Followed by',
+            title: 'Wedding Lunch',
+            description: 'Please stay and share a warm, festive lunch with us after the Nikah as we celebrate together.',
+            location: data.venueShortLine || 'Adyar Gardens, Mangaluru'
+          },
+          {
+            kicker: 'Your Presence',
+            title: 'Blessings & Duas',
+            description: 'Your presence and heartfelt duas are the most precious gift we could ask for.',
+            location: ''
+          }
+        ];
+
+    specificBox.innerHTML = `
+      <div class="section-title">✉️ Royal Envelope Nikah Settings (Husband &amp; Wife)</div>
+
+      <div style="background:rgba(23,42,85,0.08); border:1px solid rgba(23,42,85,0.22); border-radius:12px; padding:16px; margin-bottom:18px;">
+        <h4 style="color:#172a55; font-size:14px; font-weight:700; margin-bottom:10px;">💍 Husband &amp; Wife Names</h4>
+        <div class="editor-grid-2">
+          <div class="form-group">
+            <label class="form-label">Wife / Bride Name</label>
+            <input type="text" class="form-input" id="edNeWifeName" value="${escapeAttr(wifeName)}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Wife's Parents (e.g. D/o ...)</label>
+            <input type="text" class="form-input" id="edNeWifeParents" value="${escapeAttr(wifeParents)}" />
+          </div>
+        </div>
+        <div class="editor-grid-2">
+          <div class="form-group">
+            <label class="form-label">Husband / Groom Name</label>
+            <input type="text" class="form-input" id="edNeHusbandName" value="${escapeAttr(husbandName)}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Husband's Parents (e.g. S/o ...)</label>
+            <input type="text" class="form-input" id="edNeHusbandParents" value="${escapeAttr(husbandParents)}" />
+          </div>
+        </div>
+      </div>
+
+      <div style="background:rgba(201,176,120,0.12); border:1px solid rgba(201,176,120,0.38); border-radius:12px; padding:16px; margin-bottom:18px;">
+        <h4 style="color:#7a602a; font-size:14px; font-weight:700; margin-bottom:10px;">🌙 Bismillah &amp; Opening Copy</h4>
+        <div class="form-group">
+          <label class="form-label">Bismillah Arabic</label>
+          <input type="text" class="form-input" id="edNeInvocation" value="${escapeAttr(data.invocation || 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ')}" />
+        </div>
+        <div class="editor-grid-2">
+          <div class="form-group">
+            <label class="form-label">Bismillah Translation</label>
+            <input type="text" class="form-input" id="edNeBismillahTr" value="${escapeAttr(data.bismillahTranslation || 'In the name of Allah, the Most Gracious, the Most Merciful')}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Invitation Line</label>
+            <textarea rows="2" class="form-textarea" id="edNeKicker">${escapeText(data.invitationKicker || 'Joyfully invite you\nto their wedding')}</textarea>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:rgba(23,42,85,0.06); border:1px solid rgba(23,42,85,0.18); border-radius:12px; padding:16px; margin-bottom:18px;">
+        <h4 style="color:#172a55; font-size:14px; font-weight:700; margin-bottom:10px;">📅 Wedding Date, Countdown &amp; Venue</h4>
+        <div class="editor-grid-2">
+          <div class="form-group">
+            <label class="form-label">Wedding Date &amp; Time (auto-updates Countdown &amp; Calendar)</label>
+            <input type="datetime-local" class="form-input" id="edNeEventDate" value="${escapeAttr((data.eventDate || '2027-02-21T12:00').substring(0, 16))}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Save-the-Date Venue Short Line</label>
+            <input type="text" class="form-input" id="edNeVenueShort" value="${escapeAttr(data.venueShortLine || 'Adyar Gardens, Mangaluru')}" />
+          </div>
+        </div>
+        <div class="editor-grid-4" style="display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; margin-bottom:10px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" style="font-size:10px;">Day</label>
+            <input type="text" class="form-input" id="edNeSaveDay" value="${escapeAttr(data.saveDateDay || 'Sunday')}" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" style="font-size:10px;">Date Num</label>
+            <input type="text" class="form-input" id="edNeSaveNum" value="${escapeAttr(data.saveDateNum || '21')}" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" style="font-size:10px;">Month</label>
+            <input type="text" class="form-input" id="edNeSaveMonth" value="${escapeAttr(data.saveDateMonth || 'February')}" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" style="font-size:10px;">Year</label>
+            <input type="text" class="form-input" id="edNeSaveYear" value="${escapeAttr(data.saveDateYear || '2027')}" />
+          </div>
+        </div>
+        <div class="editor-grid-2">
+          <div class="form-group">
+            <label class="form-label">Venue Card Date Line</label>
+            <input type="text" class="form-input" id="edNeDateDisplay" value="${escapeAttr(data.weddingDateDisplay || 'Sunday, 21 February 2027')}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Navy Arch Heading Date</label>
+            <input type="text" class="form-input" id="edNeDayHeading" value="${escapeAttr(data.weddingDayHeading || 'Sunday, 21st February 2027')}" />
+          </div>
+        </div>
+        <div class="editor-grid-2">
+          <div class="form-group">
+            <label class="form-label">Venue Name</label>
+            <input type="text" class="form-input" id="edNeVenueName" value="${escapeAttr(data.venueName || 'Adyar Gardens')}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Venue City / State</label>
+            <input type="text" class="form-input" id="edNeVenueCity" value="${escapeAttr(data.venueCity || 'Mangaluru, Karnataka')}" />
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Google Maps Directions URL</label>
+          <input type="text" class="form-input" id="edNeMapUrl" value="${escapeAttr(data.mapUrl || 'https://www.google.com/maps/dir/?api=1&destination=Adyar+Gardens+Mangaluru+Karnataka')}" />
+        </div>
+      </div>
+
+      <div style="background:rgba(201,176,120,0.12); border:1px solid rgba(201,176,120,0.38); border-radius:12px; padding:16px; margin-bottom:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h4 style="color:#7a602a; font-size:14px; font-weight:700; margin:0;">🕌 Wedding Day Arch Sections (${events.length})</h4>
+          <button type="button" id="btnAddNeEvent" style="background:rgba(23,42,85,0.1); border:1px solid #172a55; color:#172a55; padding:4px 10px; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer;">
+            + Add Section
+          </button>
+        </div>
+        <div id="neEventsList">
+          ${events.map((ev, i) => `
+            <div class="sub-card-editor ne-event-card" data-idx="${i}" style="margin-bottom:10px; background:rgba(255,255,255,0.75); border:1px solid rgba(201,176,120,0.45); border-radius:10px; padding:12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span style="font-weight:700; font-size:12px; color:#172a55;">Block #${i + 1}: ${escapeText(ev.title || 'Ceremony')}</span>
+                <button type="button" class="btn-del-ne-event" data-idx="${i}" style="background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.3); color:#dc2626; border-radius:6px; padding:2px 8px; font-size:11px; cursor:pointer;">
+                  Delete
+                </button>
+              </div>
+              <div class="editor-grid-2">
+                <div class="form-group" style="margin-bottom:6px;">
+                  <label class="form-label" style="font-size:10px;">Kicker (e.g. The Ceremony)</label>
+                  <input type="text" class="form-input nev-kicker" value="${escapeAttr(ev.kicker || '')}" />
+                </div>
+                <div class="form-group" style="margin-bottom:6px;">
+                  <label class="form-label" style="font-size:10px;">Title (e.g. Nikah)</label>
+                  <input type="text" class="form-input nev-title" value="${escapeAttr(ev.title || '')}" />
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom:6px;">
+                <label class="form-label" style="font-size:10px;">Description (use {{COUPLE}} for Wife &amp; Husband names)</label>
+                <textarea rows="2" class="form-textarea nev-desc">${escapeText(ev.description || '')}</textarea>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" style="font-size:10px;">Location Line (optional)</label>
+                <input type="text" class="form-input nev-loc" value="${escapeAttr(ev.location || '')}" />
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div style="background:rgba(23,42,85,0.06); border:1px solid rgba(23,42,85,0.18); border-radius:12px; padding:16px; margin-bottom:18px;">
+        <h4 style="color:#172a55; font-size:14px; font-weight:700; margin-bottom:10px;">🤲 Closing Dua &amp; Background Song</h4>
+        <div class="form-group">
+          <label class="form-label">Closing Arabic Dua</label>
+          <input type="text" class="form-input" id="edNeDuaArabic" value="${escapeAttr(data.duaArabic || 'بَارَكَ ٱللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ')}" />
+        </div>
+        <div class="editor-grid-2">
+          <div class="form-group">
+            <label class="form-label">Dua Translation</label>
+            <textarea rows="2" class="form-textarea" id="edNeDuaTr">${escapeText(data.duaTranslation || 'May Allah bless you both, shower His blessings upon you, and unite you in goodness.')}</textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Closing Line Above Names</label>
+            <input type="text" class="form-input" id="edNeClosingKicker" value="${escapeAttr(data.closingKicker || 'With the blessings of Allah')}" />
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Background Song URL (defaults to exact original soundtrack)</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input type="text" class="form-input" id="edNeAudioSrc" value="${escapeAttr(data.audioSrc || '/audio/royal_envelope_bgm.mp3')}" />
+            <label class="btn-thumb-upload" title="Upload MP3" style="cursor:pointer; padding:8px 12px; background:#fff; border:1px solid #cbd5e1; border-radius:8px; font-size:11px; font-weight:700; white-space:nowrap;">
+              Upload MP3
+              <input type="file" id="edNeAudioUpload" accept="audio/*" style="display:none;" />
+            </label>
+          </div>
+        </div>
+      </div>
+    `;
+  },
+
+  bind(container, _specificBox, { data, emitChange, rerender }) {
+    container.querySelector('#btnAddNeEvent')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      const current = extractEnvelopeEvents(container, data);
+      current.push({
+        kicker: 'Celebration',
+        title: 'Walima',
+        description: 'Join {{COUPLE}} and family for dinner and blessings.',
+        location: data.venueShortLine || 'Adyar Gardens, Mangaluru'
+      });
+      data.events = current;
+      rerender();
+      emitChange();
+    });
+
+    container.querySelectorAll('.btn-del-ne-event').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const idx = Number.parseInt(btn.getAttribute('data-idx') || '-1', 10);
+        const current = extractEnvelopeEvents(container, data);
+        if (idx >= 0 && idx < current.length) {
+          current.splice(idx, 1);
+          data.events = current;
+          rerender();
+          emitChange();
+        }
+      });
+    });
+
+    const audioUploadInp = container.querySelector('#edNeAudioUpload');
+    if (audioUploadInp) {
+      bindSingleFileUpload(audioUploadInp, {
+        getTargetInput: () => container.querySelector('#edNeAudioSrc'),
+        onSuccess: () => emitChange()
+      });
+    }
+
+    const dtInp = container.querySelector('#edNeEventDate');
+    dtInp?.addEventListener('change', () => {
+      const dt = new Date(dtInp.value);
+      if (Number.isNaN(dt.getTime())) return;
+      const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const dayName = weekdays[dt.getDay()];
+      const dayNum = dt.getDate();
+      const monthName = months[dt.getMonth()];
+      const yearNum = String(dt.getFullYear());
+      const ord = (n) => (n % 100 >= 11 && n % 100 <= 13 ? 'th' : n % 10 === 1 ? 'st' : n % 10 === 2 ? 'nd' : n % 10 === 3 ? 'rd' : 'th');
+      const setVal = (sel, val) => { const el = container.querySelector(sel); if (el) el.value = val; };
+      setVal('#edNeSaveDay', dayName);
+      setVal('#edNeSaveNum', String(dayNum));
+      setVal('#edNeSaveMonth', monthName);
+      setVal('#edNeSaveYear', yearNum);
+      setVal('#edNeDateDisplay', `${dayName}, ${dayNum} ${monthName} ${yearNum}`);
+      setVal('#edNeDayHeading', `${dayName}, ${dayNum}${ord(dayNum)} ${monthName} ${yearNum}`);
+      emitChange();
+    });
+  },
+
+  extract(container, updated, _templateId, data) {
+    const map = [
+      ['#edNeWifeName', 'wifeName'],
+      ['#edNeWifeParents', 'wifeParents'],
+      ['#edNeHusbandName', 'husbandName'],
+      ['#edNeHusbandParents', 'husbandParents'],
+      ['#edNeInvocation', 'invocation'],
+      ['#edNeBismillahTr', 'bismillahTranslation'],
+      ['#edNeKicker', 'invitationKicker'],
+      ['#edNeEventDate', 'eventDate'],
+      ['#edNeVenueShort', 'venueShortLine'],
+      ['#edNeSaveDay', 'saveDateDay'],
+      ['#edNeSaveNum', 'saveDateNum'],
+      ['#edNeSaveMonth', 'saveDateMonth'],
+      ['#edNeSaveYear', 'saveDateYear'],
+      ['#edNeDateDisplay', 'weddingDateDisplay'],
+      ['#edNeDayHeading', 'weddingDayHeading'],
+      ['#edNeVenueName', 'venueName'],
+      ['#edNeVenueCity', 'venueCity'],
+      ['#edNeMapUrl', 'mapUrl'],
+      ['#edNeDuaArabic', 'duaArabic'],
+      ['#edNeDuaTr', 'duaTranslation'],
+      ['#edNeClosingKicker', 'closingKicker']
+    ];
+    map.forEach(([sel, key]) => {
+      const el = container.querySelector(sel);
+      if (el) updated[key] = el.value;
+    });
+
+    updated.brideName = updated.wifeName || 'Wife';
+    updated.brideParents = updated.wifeParents || "D/o Wife's Parents";
+    updated.groomName = updated.husbandName || 'Husband';
+    updated.groomParents = updated.husbandParents || "S/o Husband's Parents";
+    updated.recipientName = `${updated.wifeName || 'Wife'} & ${updated.husbandName || 'Husband'}`;
+
+    const audioEl = container.querySelector('#edNeAudioSrc');
+    if (audioEl && audioEl.value.trim()) {
+      updated.audioSrc = audioEl.value.trim();
+    }
+
+    const events = extractEnvelopeEvents(container, data);
+    if (events.length > 0) updated.events = events;
+  }
+};

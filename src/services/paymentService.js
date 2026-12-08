@@ -266,6 +266,7 @@ export function getTemplatePricingDisplay(templateId, paymentConfig) {
     ever_tide: 149,
     wedding_invite: 149,
     nikah_invite: 169,
+    nikah_envelope: 50,
     long_romance: 129,
     'paigaam-bloom-birthday': 129,
     kintsugi_apology: 99,

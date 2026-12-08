@@ -60,7 +60,7 @@ function getTemplateCategories(tid) {
   const cats = [];
   if (tid === 'paigaam-bloom-birthday') cats.push('birthday', 'romance');
   if (tid === 'ever_tide') cats.push('3d', 'romance');
-  if (['wedding_invite', 'wedding', 'shubh_weds', 'nikah_invite', 'nikah', 'royal_nikah'].includes(tid)) cats.push('wedding');
+  if (['wedding_invite', 'wedding', 'shubh_weds', 'nikah_invite', 'nikah', 'royal_nikah', 'nikah_envelope', 'nikah-envelope', 'navy_nikah'].includes(tid)) cats.push('wedding');
   if (['our_museum', 'real_3d_museum'].includes(tid)) cats.push('3d', 'romance');
   if (['long_romance', 'tree', 'blossom', 'bloom_reveal', 'kitten_wish'].includes(tid)) cats.push('romance');
   if (['birthday', 'handmade_birthday', 'handmade-birthday', 'birthday_paigaam', 'paigaam'].includes(tid)) cats.push('birthday');

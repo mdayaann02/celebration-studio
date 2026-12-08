@@ -30,7 +30,7 @@ export function renderVisualEditor(container, templateId, data, onChange) {
   const { signal } = abortController;
 
   const canonicalId = resolveTemplateId(templateId, templateId);
-  const isWedding = canonicalId === 'wedding_invite' || canonicalId === 'nikah_invite';
+  const isWedding = canonicalId === 'wedding_invite' || canonicalId === 'nikah_invite' || canonicalId === 'nikah_envelope';
   const templateEditor = getTemplateEditor(canonicalId);
 
   container.innerHTML = `

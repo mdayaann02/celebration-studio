@@ -934,6 +934,75 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
       ]
     }
   },
+  nikah_envelope: {
+    id: "nikah_envelope",
+    name: "Royal Envelope Nikah",
+    badge: "Wax-Seal Nikah ✉️🌙",
+    icon: "✉️",
+    description: "Deep-navy wax-sealed envelope Nikah invitation: interactive 3D flap opening, chandelier & sunlit florals, Bismillah calligraphy, live countdown, Google Maps venue card, Add to Calendar (.ICS/Google/Outlook), navy arch ceremony itinerary, and original soundtrack.",
+    defaultTheme: {
+      primary: "#172a55",
+      bgGradient: "linear-gradient(180deg, #10204a 0%, #f5e9d8 100%)",
+      accent: "#c9b078"
+    },
+    defaultData: {
+      recipientName: "Wife & Husband",
+      senderName: "With the blessings of our families",
+      wifeName: "Wife",
+      wifeParents: "D/o Wife's Parents",
+      husbandName: "Husband",
+      husbandParents: "S/o Husband's Parents",
+      brideName: "Wife",
+      brideParents: "D/o Wife's Parents",
+      groomName: "Husband",
+      groomParents: "S/o Husband's Parents",
+
+      eventDate: "2027-02-21T12:00",
+      saveDateDay: "Sunday",
+      saveDateNum: "21",
+      saveDateMonth: "February",
+      saveDateYear: "2027",
+      weddingDateDisplay: "Sunday, 21 February 2027",
+      weddingDayHeading: "Sunday, 21st February 2027",
+
+      venueName: "Adyar Gardens",
+      venueCity: "Mangaluru, Karnataka",
+      venueShortLine: "Adyar Gardens, Mangaluru",
+      mapUrl: "https://www.google.com/maps/dir/?api=1&destination=Adyar+Gardens+Mangaluru+Karnataka",
+
+      invocation: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+      bismillahTranslation: "In the name of Allah, the Most Gracious, the Most Merciful",
+      invitationKicker: "Joyfully invite you\nto their wedding",
+      duaArabic: "بَارَكَ ٱللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ",
+      duaTranslation: "May Allah bless you both, shower His blessings upon you, and unite you in goodness.",
+      closingKicker: "With the blessings of Allah",
+
+      audioTitle: "Royal Nikah Envelope Score",
+      audioSubtitle: "ORIGINAL SOUNDTRACK",
+      audioSrc: "/audio/royal_envelope_bgm.mp3",
+
+      events: [
+        {
+          kicker: "The Ceremony",
+          title: "Nikah",
+          description: "Join us as {{COUPLE}} begin their life together, in the presence of family and friends and with the blessings of Allah.",
+          location: "Adyar Gardens, Mangaluru"
+        },
+        {
+          kicker: "Followed by",
+          title: "Wedding Lunch",
+          description: "Please stay and share a warm, festive lunch with us after the Nikah as we celebrate together.",
+          location: "Adyar Gardens, Mangaluru"
+        },
+        {
+          kicker: "Your Presence",
+          title: "Blessings & Duas",
+          description: "Your presence and heartfelt duas are the most precious gift we could ask for.",
+          location: ""
+        }
+      ]
+    }
+  },
   kitten_wish: {
     id: "kitten_wish",
     name: "Kitten Wish",
@@ -1165,6 +1234,8 @@ TEMPLATES.wedding = TEMPLATES.wedding_invite;
 TEMPLATES.shubh_weds = TEMPLATES.wedding_invite;
 TEMPLATES.nikah = TEMPLATES.nikah_invite;
 TEMPLATES.royal_nikah = TEMPLATES.nikah_invite;
+TEMPLATES['nikah-envelope'] = TEMPLATES.nikah_envelope;
+TEMPLATES.navy_nikah = TEMPLATES.nikah_envelope;
 TEMPLATES.paigaam = TEMPLATES.birthday_paigaam;
 TEMPLATES['real-3d-museum'] = TEMPLATES.real_3d_museum;
 
