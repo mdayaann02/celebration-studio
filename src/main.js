@@ -242,7 +242,7 @@ async function initApp() {
         onOpenEditor: async () => {
           window.history.pushState({}, '', '/?edit=true');
           const { renderStudioApp } = await import('./studio/builderApp.js');
-          renderStudioApp(root, { onNavigate: navigateTo });
+          renderStudioApp(root, { onNavigate: navigateTo, openOccasionPicker: true });
         }
       });
       if (isLaunchLocked() && hasOwnerLaunchBypass()) {
@@ -263,7 +263,11 @@ async function initApp() {
           const url = tid ? `/?template=${encodeURIComponent(tid)}&edit=true` : '/?edit=true';
           window.history.pushState({}, '', url);
           const { renderStudioApp } = await import('./studio/builderApp.js');
-          renderStudioApp(root, { onNavigate: navigateTo });
+          renderStudioApp(root, {
+            onNavigate: navigateTo,
+            openOccasionPicker: !tid,
+            initialTemplateId: tid || null
+          });
         },
         onNavigate: navigateTo
       });
@@ -294,9 +298,18 @@ async function initApp() {
       renderStudioApp(root, { onNavigate: navigateTo });
     } else {
       const { renderLandingPage } = await import('./studio/components/landingPage.js');
-      renderLandingPage(root, async () => {
+      renderLandingPage(root, async (tid, editorOpts = {}) => {
+        const nextUrl = tid
+          ? `/?template=${encodeURIComponent(tid)}&edit=true`
+          : '/?edit=true';
+        window.history.pushState({}, '', nextUrl);
         const { renderStudioApp } = await import('./studio/builderApp.js');
-        renderStudioApp(root, { onNavigate: navigateTo });
+        renderStudioApp(root, {
+          onNavigate: navigateTo,
+          openOccasionPicker: Boolean(editorOpts?.openOccasionPicker ?? !tid),
+          initialTemplateId: tid || null,
+          initialRecipientName: editorOpts?.recipientName || null
+        });
       }, navigateTo);
     }
     if (isLaunchLocked() && hasOwnerLaunchBypass()) {

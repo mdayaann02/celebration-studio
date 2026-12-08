@@ -414,7 +414,7 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
               </div>
 
               <div class="ms-worlds__actions">
-                <a class="ms-pill-btn ms-pill-btn--light" href="/studio" data-spa-nav="/studio" id="btnBuilderOpen">
+                <a class="ms-pill-btn ms-pill-btn--light" href="/studio" id="btnBuilderOpen">
                   <span>Open editor for ${esc(heroRecipient)}</span>
                   ${ARROW_SVG}
                 </a>
@@ -626,15 +626,21 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
     root.classList.add('is-loaded');
   });
 
-  const startEditor = async (tid = studioStore.getState().activeTemplateId || 'real_3d_museum') => {
+  const startEditor = async (tid = null, { openOccasionPicker = !tid } = {}) => {
     const { requireUserAuth } = await import('../authModal.js');
+    const customRecipient = root.querySelector('#heroNameInput')?.value?.trim() || '';
     requireUserAuth({
       reason: 'Sign in or create a free account to customize this celebration and keep your photos & songs safely on your account.',
       onSuccess: () => {
         cleanupRuntime();
-        studioStore.selectTemplate(tid);
-        studioStore.updateCelebrationData({ recipientName: heroRecipient || 'Someone Special' });
-        onOpenEditor(tid);
+        if (tid) {
+          studioStore.selectTemplate(tid);
+          studioStore.updateCelebrationData({ recipientName: heroRecipient || 'Someone Special' });
+        }
+        onOpenEditor(tid, {
+          openOccasionPicker,
+          recipientName: customRecipient || null
+        });
       }
     });
   };

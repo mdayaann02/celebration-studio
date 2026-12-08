@@ -31,32 +31,53 @@ import { setTasteStorefrontMode } from './tasteMode.js';
  * Mounts the Celebration Studio application into `root`.
  * @param {HTMLElement} root
  */
-export function renderStudioApp(root, { onNavigate } = {}) {
+export function renderStudioApp(root, {
+  onNavigate,
+  openOccasionPicker = false,
+  initialTemplateId = null,
+  initialRecipientName = null
+} = {}) {
   setEditorModeFlag(true);
 
   const searchParams = new URLSearchParams(window.location.search);
   const hash = window.location.hash.replace(/^#/, '');
   const rawUrlTid =
+    initialTemplateId ||
     searchParams.get('template') ||
     (hash.startsWith('template=') ? hash.substring(9) : null) ||
     (TEMPLATES[hash] ? hash : null);
   const urlTid = rawUrlTid ? resolveTemplateId(rawUrlTid, rawUrlTid) : null;
-  const isExplicitEdit = searchParams.get('edit') === 'true';
+  const isStudioRoute = window.location.pathname.replace(/\/+$/, '') === '/studio';
+  const isExplicitEdit = searchParams.get('edit') === 'true' || isStudioRoute || openOccasionPicker;
 
   if (urlTid && TEMPLATES[urlTid]) {
     studioStore.selectTemplate(urlTid);
-  } else {
+  } else if (!studioStore.getState().activeTemplateId) {
     studioStore.selectTemplate('wedding_invite');
   }
 
+  const shouldOpenOccasionPicker = Boolean(openOccasionPicker || (isExplicitEdit && !urlTid));
+  let pendingRecipientName = initialRecipientName || null;
+
   if (!urlTid && !isExplicitEdit) {
-    renderLandingPage(root, () => renderEditorWorkspace(), onNavigate);
+    renderLandingPage(root, (tid, opts = {}) => {
+      const pickedTid = tid ? resolveTemplateId(tid, tid) : null;
+      if (opts?.recipientName) {
+        pendingRecipientName = opts.recipientName;
+      }
+      if (pickedTid && TEMPLATES[pickedTid]) {
+        studioStore.selectTemplate(pickedTid);
+        renderEditorWorkspace({ openOccasionPicker: Boolean(opts?.openOccasionPicker) });
+      } else {
+        renderEditorWorkspace({ openOccasionPicker: true });
+      }
+    }, onNavigate);
     return;
   }
 
-  renderEditorWorkspace();
+  renderEditorWorkspace({ openOccasionPicker: shouldOpenOccasionPicker });
 
-  async function renderEditorWorkspace() {
+  async function renderEditorWorkspace({ openOccasionPicker: shouldShowOccasionModal = false } = {}) {
     setEditorModeFlag(true);
     setTasteStorefrontMode(false);
 
@@ -86,7 +107,7 @@ export function renderStudioApp(root, { onNavigate } = {}) {
       `;
       const promptLogin = () => requireUserAuth({
         reason: 'Please sign in before editing so your photos, songs & website drafts stay stored securely on your account.',
-        onSuccess: () => renderEditorWorkspace()
+        onSuccess: () => renderEditorWorkspace({ openOccasionPicker: shouldShowOccasionModal })
       });
       root.querySelector('#btnGateSignIn')?.addEventListener('click', promptLogin);
       promptLogin();
@@ -401,7 +422,7 @@ export function renderStudioApp(root, { onNavigate } = {}) {
       renderStudioIcons(occasionModalOverlay);
       document.addEventListener('keydown', onOccasionKeyDown);
       requestAnimationFrame(() => {
-        const preferred = occasionModalOverlay.querySelector('.tmpl-filter-chip.is-active, .tmpl-filter-chip, .btn-close-modal');
+        const preferred = occasionModalOverlay.querySelector('.tmpl-filter-chip.active, .tmpl-filter-chip, .btn-close-modal');
         preferred?.focus?.();
         occasionModalOverlay.querySelector('.neu-modal-body')?.scrollTo?.({ top: 0 });
       });
@@ -534,8 +555,18 @@ export function renderStudioApp(root, { onNavigate } = {}) {
       refreshEditorPricingUI();
     });
 
+    let hasPickedOccasion = !shouldShowOccasionModal;
+
     function selectAndMountTemplate(newTid, action = 'customize') {
+      hasPickedOccasion = true;
       studioStore.selectTemplate(newTid);
+      if (pendingRecipientName) {
+        studioStore.updateCelebrationData({ recipientName: pendingRecipientName });
+        pendingRecipientName = null;
+      }
+      if (window.location.search.includes('edit=true') || window.location.pathname.replace(/\/+$/, '') === '/studio') {
+        window.history.replaceState({}, '', `/?template=${encodeURIComponent(newTid)}&edit=true`);
+      }
       closeOccasionModal();
       resetScrollPositions();
       occasionStrip.refresh();
@@ -558,7 +589,7 @@ export function renderStudioApp(root, { onNavigate } = {}) {
 
     function mountTemplateSelector() {
       const { activeTemplateId: curId } = studioStore.getState();
-      renderTemplateSelector(selectorMount, curId, (newTid, action) => {
+      renderTemplateSelector(selectorMount, hasPickedOccasion ? curId : null, (newTid, action) => {
         selectAndMountTemplate(newTid, action);
       });
     }
@@ -666,7 +697,7 @@ export function renderStudioApp(root, { onNavigate } = {}) {
       }
       if (!authState.token || !authState.user) {
         unsubEditorAuth();
-        renderEditorWorkspace();
+        renderEditorWorkspace({ openOccasionPicker: shouldShowOccasionModal });
         return;
       }
       const lbl = root.querySelector('#editorAuthLabel');
@@ -680,5 +711,8 @@ export function renderStudioApp(root, { onNavigate } = {}) {
     mountTemplateSelector();
     mountEditor();
     previewController.scheduleUpdate(true);
+    if (shouldShowOccasionModal) {
+      openOccasionModal();
+    }
   }
 }
