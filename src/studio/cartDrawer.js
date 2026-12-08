@@ -51,6 +51,7 @@ export async function openCartDrawer(options = {}) {
   let publishedResults = null;
   let statusMsg = '';
   let statusErr = false;
+  let stopUpiPoll = null;
 
   const overlay = document.createElement('div');
   overlay.id = 'csCartDrawerOverlay';
@@ -58,6 +59,8 @@ export async function openCartDrawer(options = {}) {
   document.body.appendChild(overlay);
 
   const closeDrawer = () => {
+    stopUpiPoll?.();
+    stopUpiPoll = null;
     document.removeEventListener('keydown', onKeyDown);
     overlay.remove();
   };
@@ -122,7 +125,7 @@ export async function openCartDrawer(options = {}) {
                   <a href="https://wa.me/?text=${encodeURIComponent(res.whatsappMsg)}" target="_blank" rel="noopener noreferrer" class="cs-btn-card-primary" style="text-decoration:none; background:#25D366; border-color:#25D366; color:#fff;">
                     <i data-lucide="share-2"></i><span>WhatsApp</span>
                   </a>
-                  <a href="${esc(res.url)}" target="_blank" class="cs-btn-card-ghost" style="text-decoration:none;">
+                  <a href="${esc(res.url)}" target="_blank" rel="noopener noreferrer" class="cs-btn-card-ghost" style="text-decoration:none;">
                     <i data-lucide="external-link"></i><span>Open</span>
                   </a>
                 </div>
@@ -403,7 +406,7 @@ export async function openCartDrawer(options = {}) {
           statusErr = false;
           render();
 
-          startUpiGatewayPolling(orderRes.order.id, {
+          const poller = startUpiGatewayPolling(orderRes.order.id, {
             onPaid: async (verified) => {
               trackFunnelEvent('payment_success', { itemsCount: items.length, orderId: orderRes.order.id });
               await finalizeCartPublish(verified.unlockToken);
@@ -414,6 +417,7 @@ export async function openCartDrawer(options = {}) {
               render();
             }
           });
+          stopUpiPoll = poller.stop;
           return;
         }
 

@@ -42,9 +42,10 @@ siteRouter.post('/api/sites', writeLimiter, asyncHandler(async (req, res) => {
     paymentStatus: 'free',
     paymentOrderId: null
   };
+  let reservedToken = null;
 
   if (config.paywallEnabled && !pricing.isFree) {
-    const verifiedToken = paymentService.verifyUnlockToken(unlockToken, canonicalId, authUser.id);
+    const verifiedToken = paymentService.verifyAndReserveUnlockToken(unlockToken, canonicalId, authUser.id);
     if (!verifiedToken) {
       return res.status(402).json({
         success: false,
@@ -52,35 +53,66 @@ siteRouter.post('/api/sites', writeLimiter, asyncHandler(async (req, res) => {
         error: 'Valid unused payment verification is required before publishing this celebration link.'
       });
     }
+    reservedToken = verifiedToken;
     paymentMeta = {
       paymentStatus: verifiedToken.mode === 'free' ? 'free' : 'paid',
       paymentOrderId: verifiedToken.orderId || null
     };
   }
 
-  const cleanData = stripPrivateMediaQueryTokens(data);
-  const record = await siteRepository.saveSite({
-    templateId: canonicalId,
-    data: cleanData,
-    customSlug
-  });
+  let record;
+  try {
+    const cleanData = stripPrivateMediaQueryTokens(data);
+    record = await siteRepository.saveSite({
+      templateId: canonicalId,
+      data: cleanData,
+      customSlug
+    });
 
-  await siteRepository.updateSiteMeta(record.slug, {
-    ...paymentMeta,
-    ownerUserId: authUser.id,
-    ownerEmail: authUser.email
-  });
-  if (paymentMeta.paymentOrderId) {
-    await paymentService.attachSlugToOrder(paymentMeta.paymentOrderId, record.slug);
+    await siteRepository.updateSiteMeta(record.slug, {
+      ...paymentMeta,
+      ownerUserId: authUser.id,
+      ownerEmail: authUser.email
+    });
+    if (paymentMeta.paymentOrderId) {
+      await paymentService.commitUnlockReservation(
+        paymentMeta.paymentOrderId,
+        reservedToken?.reservationId,
+        record.slug,
+        canonicalId
+      );
+    }
+  } catch (err) {
+    if (paymentMeta.paymentOrderId && reservedToken?.reservationId) {
+      paymentService.releaseUnlockReservation(paymentMeta.paymentOrderId, reservedToken.reservationId);
+    }
+    throw err;
   }
 
-  const fwdHost = req.get('x-forwarded-host') || '';
-  const rawHost = fwdHost || req.get('host') || '';
-  const cloudHost = SERVER_ENV.publicCloudOrigin.replace(/^https?:\/\//, '');
-  const cleanHost = rawHost.includes(cloudHost)
-    ? cloudHost
-    : rawHost.replace(/:3000$/, '');
-  const proto = req.get('x-forwarded-proto') || (cleanHost.includes('pages.dev') ? 'https' : req.protocol || 'http');
+  const remainingSlots = paymentMeta.paymentOrderId
+    ? (() => {
+        const order = paymentService.db?.orders?.find((o) => o.orderId === paymentMeta.paymentOrderId);
+        if (!order) return 0;
+        const used = Array.isArray(order.publishedSlugs) ? order.publishedSlugs.length : (order.slug ? 1 : 0);
+        return Math.max(0, Number(order.itemsCount || 1) - used);
+      })()
+    : 0;
+
+  const trustedHost = (() => {
+    try {
+      return new URL(SERVER_ENV.publicVercelUrl).host;
+    } catch {
+      return 'celebration-studio.pages.dev';
+    }
+  })();
+  const cloudHost = SERVER_ENV.publicCloudOrigin.replace(/^https?:\/\//, '').split('/')[0];
+  const rawCandidate = String(req.get('x-forwarded-host') || req.get('host') || '').split(',')[0].trim();
+  const allowedHosts = new Set([trustedHost, cloudHost, 'celebration-studio-02.vercel.app', 'celebration-studio.pages.dev', '155.248.255.29.sslip.io']);
+  const hostNoPort = rawCandidate.replace(/:3000$/, '');
+  const cleanHost = (allowedHosts.has(hostNoPort) || /^[a-z0-9-]+\.celebration-studio\.pages\.dev$/i.test(hostNoPort))
+    ? hostNoPort
+    : trustedHost;
+  const proto = cleanHost === cloudHost ? 'http' : 'https';
 
   const fullUrl = `${proto}://${cleanHost}/s/${record.slug}`;
   const directIpUrl = `${SERVER_ENV.publicCloudOrigin}/s/${record.slug}`;
@@ -93,7 +125,8 @@ siteRouter.post('/api/sites', writeLimiter, asyncHandler(async (req, res) => {
     fullUrl,
     directIpUrl,
     vercelUrl,
-    paymentStatus: paymentMeta.paymentStatus
+    paymentStatus: paymentMeta.paymentStatus,
+    remainingSlots
   });
 }));
 
@@ -116,8 +149,10 @@ siteRouter.get('/api/sites/:slug', (req, res) => {
     return `${rawUrl}${sep}st=${encodeURIComponent(site.slug)}&sig=${encodeURIComponent(sig)}`;
   });
 
-  // Do not expose creator passcode or internal owner PII while countdown lock is active / to public viewers
+  // Never expose creator passcode to public viewers; signal server verification when countdown lock is active
   const publicData = { ...signedData };
+  const hasPasscode = Boolean(String(publicData.passcode || '').trim());
+  delete publicData.passcode;
   const isCountdownActive = Boolean(
     publicData.enableCountdownLock &&
     publicData.eventDate &&
@@ -125,8 +160,7 @@ siteRouter.get('/api/sites/:slug', (req, res) => {
     Date.now() < new Date(publicData.eventDate).getTime()
   );
   if (isCountdownActive) {
-    delete publicData.passcode;
-    publicData.passcodeServerVerified = true;
+    publicData.passcodeServerVerified = hasPasscode;
   }
 
   return res.json({
@@ -151,7 +185,10 @@ siteRouter.post('/api/sites/:slug/verify-passcode', passcodeLimiter, (req, res) 
     return res.status(403).json({ success: false, error: 'This celebration link has been paused.' });
   }
   const entered = String(req.body?.passcode || '').trim();
-  const expected = String(site.data?.passcode || '1234').trim();
+  const expected = String(site.data?.passcode || '').trim();
+  if (!expected) {
+    return res.status(403).json({ success: false, valid: false, error: 'Creator passcode is not configured for this link' });
+  }
   if (!entered) {
     return res.status(400).json({ success: false, error: 'Passcode is required' });
   }
@@ -186,6 +223,7 @@ siteRouter.get(['/api/default-site', '/api/published'], (_req, res) => {
 });
 
 siteRouter.get('/s/:slug', (req, res) => {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   const distIndex = path.join(SERVER_ENV.paths.distDir, 'index.html');
   if (fs.existsSync(distIndex)) {
     return res.sendFile(distIndex);

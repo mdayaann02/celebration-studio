@@ -176,13 +176,38 @@ function cleanupContainer(container) {
     try { container._cleanup(); } catch { /* ignore */ }
     container._cleanup = null;
   }
+  if (container._hbCleanup) {
+    try { container._hbCleanup(); } catch { /* ignore */ }
+    container._hbCleanup = null;
+  }
   if (container._museumCleanup) {
     try { container._museumCleanup(); } catch { /* ignore */ }
     container._museumCleanup = null;
   }
+  if (container._swipeCleanup) {
+    try { container._swipeCleanup(); } catch { /* ignore */ }
+    container._swipeCleanup = null;
+  }
+  container.querySelectorAll('audio, video').forEach((media) => {
+    try {
+      media.pause();
+      media.removeAttribute('src');
+      media.load?.();
+    } catch { /* ignore */ }
+  });
   const existingDock = document.getElementById('playfulReactionDock');
-  if (existingDock) existingDock.remove();
+  if (existingDock) {
+    try { existingDock._cleanup?.(); } catch { /* ignore */ }
+    existingDock.remove();
+  }
 }
+
+const escViewer = (v) => String(v ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
 
 function renderTemplateErrorFallback(container, templateId, err) {
   if (!container) return;
@@ -191,7 +216,7 @@ function renderTemplateErrorFallback(container, templateId, err) {
       <div style="font-size:44px; margin-bottom:12px;">✨</div>
       <h2 style="margin:0 0 8px; font-size:20px; font-weight:800;">Unable to load this celebration theme</h2>
       <p style="margin:0 0 18px; max-width:360px; font-size:13.5px; color:#cbd5e1; line-height:1.5;">
-        Theme "${templateId}" encountered a loading issue (${err?.message || 'Unknown error'}).
+        Theme "${escViewer(templateId)}" encountered a loading issue (${escViewer(err?.message || 'Unknown error')}).
       </p>
       <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
         <button type="button" id="btnRetryViewer" style="padding:10px 18px; border-radius:10px; border:none; background:#f43f5e; color:#fff; font-weight:700; cursor:pointer;">Retry</button>
@@ -212,7 +237,8 @@ function renderTemplateErrorFallback(container, templateId, err) {
 export async function renderViewerApp(container, templateId, data, isMakerReviewParam = false) {
   if (!container) return;
 
-  const canonicalId = resolveTemplateId(templateId, 'birthday');
+  const resolvedId = resolveTemplateId(templateId, 'birthday');
+  const canonicalId = TEMPLATE_LOADERS[resolvedId] ? resolvedId : 'birthday';
 
   if (data?.primaryColor) {
     container.style.setProperty('--primary', data.primaryColor);
@@ -254,10 +280,13 @@ export async function renderViewerApp(container, templateId, data, isMakerReview
 async function renderUnlockedWebsite(container, templateId, data, isMakerReview) {
   cleanupContainer(container);
 
+  const resolvedId = resolveTemplateId(templateId, 'birthday');
+  const canonicalId = TEMPLATE_LOADERS[resolvedId] ? resolvedId : 'birthday';
+
   const renderNonce = `${Date.now()}_${Math.random()}`;
   container._activeRenderNonce = renderNonce;
 
-  const editHref = `/?template=${encodeURIComponent(templateId)}&edit=true`;
+  const editHref = `/?template=${encodeURIComponent(canonicalId)}&edit=true`;
   const renderReviewBanner = (label = 'You are viewing the unlocked website.', extraStyle = '') =>
     isMakerReview
       ? `
@@ -270,7 +299,7 @@ async function renderUnlockedWebsite(container, templateId, data, isMakerReview)
       `
       : '';
 
-  const loader = TEMPLATE_LOADERS[templateId] || TEMPLATE_LOADERS.birthday;
+  const loader = TEMPLATE_LOADERS[canonicalId];
 
   try {
     const descriptor = await loader();
@@ -293,11 +322,14 @@ async function renderUnlockedWebsite(container, templateId, data, isMakerReview)
     if (descriptor.museumCleanup) {
       container._museumCleanup = () => {
         if (root?._museumCleanup) root._museumCleanup();
+        if (root?._cleanup) root._cleanup();
       };
     } else {
       container._cleanup = () => {
         if (typeof returnedCleanup === 'function') returnedCleanup();
         if (root?._cleanup) root._cleanup();
+        if (root?._hbCleanup) root._hbCleanup();
+        if (root?._swipeCleanup) root._swipeCleanup();
       };
     }
 
@@ -305,12 +337,12 @@ async function renderUnlockedWebsite(container, templateId, data, isMakerReview)
       try {
         initPlayfulDock(container, data);
         initCardTilt(root);
-        initSwipeNavigation(root);
+        container._swipeCleanup = initSwipeNavigation(root);
         initDoubleTapHearts(root);
       } catch (suiteErr) {
         reportError(suiteErr, 'viewerApp.playfulSuite', { silent: true });
       }
-    } else if (!['our_museum', 'ever_tide', 'real_3d_museum'].includes(templateId)) {
+    } else if (!['our_museum', 'ever_tide', 'real_3d_museum'].includes(canonicalId)) {
       try {
         initPlayfulDock(container, data);
       } catch (dockErr) {

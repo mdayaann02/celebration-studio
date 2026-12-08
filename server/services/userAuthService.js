@@ -15,15 +15,24 @@ function timingSafeStrEqual(a, b) {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
-function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
-  const derived = crypto.scryptSync(String(password), salt, 64).toString('hex');
+function scryptAsync(password, salt, keylen = 64) {
+  return new Promise((resolve, reject) => {
+    crypto.scrypt(String(password), salt, keylen, (err, derivedKey) => {
+      if (err) reject(err);
+      else resolve(derivedKey);
+    });
+  });
+}
+
+async function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
+  const derived = (await scryptAsync(password, salt, 64)).toString('hex');
   return `${salt}:${derived}`;
 }
 
-function verifyPassword(password, storedHash) {
+async function verifyPassword(password, storedHash) {
   if (!storedHash || !storedHash.includes(':')) return false;
   const [salt, hex] = storedHash.split(':');
-  const derived = crypto.scryptSync(String(password), salt, 64).toString('hex');
+  const derived = (await scryptAsync(password, salt, 64)).toString('hex');
   return timingSafeStrEqual(derived, hex);
 }
 
@@ -86,15 +95,24 @@ class UserAuthService {
   }
 
   async persist() {
-    const tmpPath = `${SERVER_ENV.paths.usersDbFile}.${process.pid}.${Date.now()}.tmp`;
+    const tmpPath = `${SERVER_ENV.paths.usersDbFile}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
     const payload = JSON.stringify(this.state, null, 2);
-    this.writeQueue = this.writeQueue.then(async () => {
-      await fsp.writeFile(tmpPath, payload, 'utf-8');
-      await fsp.rename(tmpPath, SERVER_ENV.paths.usersDbFile);
-    }).catch((err) => {
-      console.error('[UserAuthService] Persist failed:', err);
+    const op = this.writeQueue.then(async () => {
+      try {
+        await fsp.writeFile(tmpPath, payload, 'utf-8');
+        await fsp.rename(tmpPath, SERVER_ENV.paths.usersDbFile);
+      } catch (err) {
+        await fsp.rm(tmpPath, { force: true }).catch(() => {});
+        console.error('[UserAuthService] Persist failed:', err);
+        throw err;
+      }
     });
-    return this.writeQueue;
+    this.writeQueue = op.catch(() => {});
+    return op;
+  }
+
+  async flush() {
+    await this.writeQueue;
   }
 
   getSigningSecret() {
@@ -264,7 +282,7 @@ class UserAuthService {
       name: cleanName,
       avatarUrl: '',
       provider: 'email',
-      passwordHash: hashPassword(rawPass),
+      passwordHash: await hashPassword(rawPass),
       googleSub: null,
       createdAt: now,
       lastLoginAt: now
@@ -289,7 +307,7 @@ class UserAuthService {
     if (!user.passwordHash) {
       throw Object.assign(new Error('This account uses Google Sign-In. Please click Continue with Google.'), { statusCode: 400 });
     }
-    if (!verifyPassword(rawPass, user.passwordHash)) {
+    if (!(await verifyPassword(rawPass, user.passwordHash))) {
       throw Object.assign(new Error('Invalid email or password.'), { statusCode: 401 });
     }
     user.lastLoginAt = new Date().toISOString();

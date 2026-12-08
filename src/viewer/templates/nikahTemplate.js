@@ -12,6 +12,12 @@ function esc(value) {
     .replace(/'/g, '&#39;');
 }
 
+function safeExternalUrl(raw) {
+  const s = String(raw || '').trim();
+  if (/^https?:\/\//i.test(s)) return esc(s);
+  return '#';
+}
+
 function getCeremonySvg(id) {
   const key = String(id || '').toLowerCase();
   if (key.includes('dholki') || key.includes('manjha') || key.includes('haldi')) {
@@ -453,7 +459,7 @@ export function renderNikahTemplate(container, data = {}, isMakerReview = false)
                   ${fn.dressCode ? `<p class="nk-fn-card__dress">Attire: ${esc(fn.dressCode)}</p>` : ''}
 
                   <div>
-                    <a class="nk-fn-btn" href="${esc(fn.mapUrl || mapUrl)}" target="_blank" rel="noopener noreferrer">
+                    <a class="nk-fn-btn" href="${safeExternalUrl(fn.mapUrl || mapUrl)}" target="_blank" rel="noopener noreferrer">
                       <svg class="nk-fn-icon" viewBox="0 0 24 24"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4Z"/><path d="M9 4v13.5M15 6.5V20"/></svg>
                       <span>View on Map</span>
                     </a>

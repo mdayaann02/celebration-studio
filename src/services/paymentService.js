@@ -21,19 +21,56 @@ export function loadRazorpayCheckoutScript() {
 
   razorpayScriptPromise = new Promise((resolve, reject) => {
     const existing = document.querySelector('script[src*="checkout.razorpay.com/v1/checkout.js"]');
-    if (existing) {
-      existing.addEventListener('load', () => resolve(window.Razorpay));
-      existing.addEventListener('error', () => reject(new Error('Failed to load Razorpay Checkout')));
+    if (existing && existing.dataset.csFailed !== '1') {
+      const cleanup = () => {
+        existing.removeEventListener('load', onLoad);
+        existing.removeEventListener('error', onErr);
+      };
+      const onLoad = () => {
+        cleanup();
+        if (window.Razorpay) resolve(window.Razorpay);
+        else {
+          razorpayScriptPromise = null;
+          reject(new Error('Razorpay SDK unavailable after load'));
+        }
+      };
+      const onErr = () => {
+        cleanup();
+        existing.dataset.csFailed = '1';
+        razorpayScriptPromise = null;
+        reject(new Error('Failed to load Razorpay Checkout'));
+      };
+      existing.addEventListener('load', onLoad);
+      existing.addEventListener('error', onErr);
+      // Fallback if preloaded script already finished failing or loading before listener attached
+      setTimeout(() => {
+        if (window.Razorpay) {
+          onLoad();
+        } else if (!existing.async || document.readyState === 'complete') {
+          existing.dataset.csFailed = '1';
+          existing.remove();
+          razorpayScriptPromise = null;
+          loadRazorpayCheckoutScript().then(resolve, reject);
+        }
+      }, 1200);
       return;
     }
+    if (existing) existing.remove();
     const script = document.createElement('script');
     script.src = 'https://checkout.razorpay.com/v1/checkout.js';
     script.async = true;
     script.onload = () => {
       if (window.Razorpay) resolve(window.Razorpay);
-      else reject(new Error('Razorpay SDK unavailable after load'));
+      else {
+        razorpayScriptPromise = null;
+        reject(new Error('Razorpay SDK unavailable after load'));
+      }
     };
-    script.onerror = () => reject(new Error('Failed to load Razorpay Checkout SDK'));
+    script.onerror = () => {
+      script.dataset.csFailed = '1';
+      razorpayScriptPromise = null;
+      reject(new Error('Failed to load Razorpay Checkout SDK'));
+    };
     document.head.appendChild(script);
   });
 
@@ -188,16 +225,22 @@ export async function fetchPaymentQuote(templateId, couponCode = '', extra = {})
 }
 
 export async function fetchCartQuote(items = [], couponCode = '') {
+  const plusToken = getSavedPlusToken();
   const res = await fetch(buildApiUrl('/api/payments/quote'), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      ...getAuthHeaders(),
+      ...(plusToken ? { 'x-plus-token': plusToken } : {})
+    },
     body: JSON.stringify({
       items: items.map((i) => ({
         cartItemId: i.cartItemId,
         templateId: i.templateId,
         recipientName: i.recipientName
       })),
-      couponCode
+      couponCode,
+      plusToken
     })
   });
   const json = await res.json();
@@ -265,7 +308,10 @@ export async function createPaymentOrder(payload) {
 export async function verifyPaymentOrder(payload) {
   const res = await fetch(buildApiUrl('/api/payments/verify'), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      ...getAuthHeaders()
+    },
     body: JSON.stringify(payload)
   });
   const json = await res.json();
@@ -278,6 +324,9 @@ export async function verifyPaymentOrder(payload) {
 
 export async function checkUpiOrderStatus(orderId) {
   const res = await fetch(buildApiUrl(`/api/payments/upi-status/${encodeURIComponent(orderId)}`), {
+    headers: {
+      ...getAuthHeaders()
+    },
     cache: 'no-store'
   });
   const json = await res.json();
@@ -344,7 +393,10 @@ export function startUpiGatewayPolling(orderId, { onPaid, onStatus, onError } = 
 export function reportPaymentFailure(payload) {
   fetch(buildApiUrl('/api/payments/failed'), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      ...getAuthHeaders()
+    },
     body: JSON.stringify(payload)
   }).catch(() => {});
 }

@@ -26,7 +26,7 @@ export async function proxyJsonToBackend(req, res, {
 
   try {
     const forwardHeaders = { 'Content-Type': 'application/json' };
-    for (const h of ['x-admin-token', 'authorization', 'x-razorpay-signature', 'x-signature', 'x-event', 'x-event-id']) {
+    for (const h of ['x-admin-token', 'x-plus-token', 'authorization', 'x-razorpay-signature', 'x-signature', 'x-event', 'x-event-id']) {
       if (req.headers?.[h]) forwardHeaders[h] = req.headers[h];
     }
 
@@ -63,16 +63,21 @@ export async function proxyJsonToBackend(req, res, {
  * @param {string} errorMessage
  */
 export async function proxyStreamToBackend(req, res, targetPath, errorMessage = 'Failed to upload to backend server') {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), SERVER_ENV.timeouts.siteWriteMs || 25000);
   try {
     const cleanPath = targetPath.startsWith('/') ? targetPath : `/${targetPath}`;
+    const headers = {
+      'content-type': req.headers['content-type'] || '',
+      ...(req.headers['content-length'] ? { 'content-length': req.headers['content-length'] } : {}),
+      ...(req.headers['authorization'] ? { authorization: req.headers['authorization'] } : {})
+    };
     const upstreamRes = await fetch(`${SERVER_ENV.backendOrigin}${cleanPath}`, {
       method: 'POST',
-      headers: {
-        'content-type': req.headers['content-type'] || '',
-        ...(req.headers['content-length'] ? { 'content-length': req.headers['content-length'] } : {})
-      },
+      headers,
       body: req,
-      duplex: 'half'
+      duplex: 'half',
+      signal: controller.signal
     });
 
     const data = await upstreamRes.json().catch(() => ({}));
@@ -82,5 +87,7 @@ export async function proxyStreamToBackend(req, res, targetPath, errorMessage = 
       error: errorMessage,
       details: err instanceof Error ? err.message : String(err)
     });
+  } finally {
+    clearTimeout(timeout);
   }
 }

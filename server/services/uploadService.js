@@ -7,9 +7,12 @@
 import fs from 'fs';
 import fsp from 'fs/promises';
 import path from 'path';
+import crypto from 'crypto';
 import multer from 'multer';
 import { SERVER_ENV } from '../../config/serverEnv.js';
 import { ensurePrivateUserDir } from './mediaVaultService.js';
+
+const assemblingUploads = new Set();
 
 export function ensureUploadDirectories() {
   const { uploadsDir, imagesDir, audioDir, videosDir, tempUploadsDir, privateUploadsDir } = SERVER_ENV.paths;
@@ -50,12 +53,16 @@ export function validateMediaMagicBytes(buffer, ext = '') {
   const b3 = buffer[3];
 
   // Block disguised HTML/SVG/XML/script payloads regardless of extension
-  const headText = buffer.subarray(0, Math.min(256, buffer.length)).toString('utf8').trimStart().toLowerCase();
+  const headText = buffer.subarray(0, Math.min(512, buffer.length)).toString('utf8').trimStart().toLowerCase();
   if (
     headText.startsWith('<!doctype') ||
     headText.startsWith('<html') ||
     headText.startsWith('<svg') ||
     headText.startsWith('<?xml') ||
+    headText.startsWith('<?php') ||
+    headText.startsWith('<!--') ||
+    headText.startsWith('<body') ||
+    headText.startsWith('<iframe') ||
     headText.startsWith('<script')
   ) {
     return false;
@@ -87,7 +94,8 @@ export function buildUniqueFilename(originalName, fallbackExt = '.jpg') {
   const rawExt = path.extname(originalName || '').toLowerCase();
   const ext = SAFE_MEDIA_EXTENSIONS.has(rawExt) ? rawExt : fallbackExt;
   const cleanBase = path.basename(originalName || 'media', rawExt).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48) || 'media';
-  return `${Date.now()}_${cleanBase}${ext}`;
+  const rand = crypto.randomBytes(3).toString('hex');
+  return `${Date.now()}_${rand}_${cleanBase}${ext}`;
 }
 
 ensureUploadDirectories();
@@ -156,12 +164,13 @@ export async function processUploadChunk({ buffer, body, ownerUserId }) {
     throw err;
   }
 
-  const chunkDir = path.join(SERVER_ENV.paths.tempUploadsDir, `${ownerUserId || 'anon'}_${uploadId}`);
+  const uploadKey = `${ownerUserId || 'anon'}_${uploadId}`;
+  const chunkDir = path.join(SERVER_ENV.paths.tempUploadsDir, uploadKey);
   await fsp.mkdir(chunkDir, { recursive: true });
   await fsp.writeFile(path.join(chunkDir, `part_${chunkIndex}`), buffer);
 
-  const parts = (await fsp.readdir(chunkDir)).filter((f) => f.startsWith('part_'));
-  if (parts.length < totalChunks) {
+  const parts = (await fsp.readdir(chunkDir)).filter((f) => /^part_\d+$/.test(f));
+  if (parts.length < totalChunks || assemblingUploads.has(uploadKey)) {
     return {
       success: true,
       complete: false,
@@ -171,6 +180,8 @@ export async function processUploadChunk({ buffer, body, ownerUserId }) {
     };
   }
 
+  assemblingUploads.add(uploadKey);
+
   const { kind, targetDir, urlPrefix, defaultExt } = classifyMedia(mimetype, originalName);
   const uniqueFilename = buildUniqueFilename(originalName, defaultExt);
   const finalExt = path.extname(uniqueFilename).toLowerCase();
@@ -178,9 +189,14 @@ export async function processUploadChunk({ buffer, body, ownerUserId }) {
   const finalDestPath = path.join(finalDestDir, uniqueFilename);
 
   const writeStream = fs.createWriteStream(finalDestPath);
+  let streamErr = null;
+  writeStream.on('error', (err) => {
+    streamErr = err;
+  });
   let totalAssembledBytes = 0;
   try {
     for (let i = 0; i < totalChunks; i += 1) {
+      if (streamErr) throw streamErr;
       const partPath = path.join(chunkDir, `part_${i}`);
       if (!fs.existsSync(partPath)) {
         const missingErr = new Error(`Missing chunk ${i} during reassembly`);
@@ -200,12 +216,28 @@ export async function processUploadChunk({ buffer, body, ownerUserId }) {
         throw sizeErr;
       }
       if (!writeStream.write(chunkData)) {
-        await new Promise((resolve) => writeStream.once('drain', resolve));
+        await new Promise((resolve, reject) => {
+          const onDrain = () => {
+            cleanupListeners();
+            resolve();
+          };
+          const onErr = (e) => {
+            cleanupListeners();
+            reject(e);
+          };
+          const cleanupListeners = () => {
+            writeStream.off('drain', onDrain);
+            writeStream.off('error', onErr);
+          };
+          writeStream.once('drain', onDrain);
+          writeStream.once('error', onErr);
+        });
       }
     }
+    if (streamErr) throw streamErr;
     await new Promise((resolve, reject) => {
-      writeStream.on('finish', resolve);
-      writeStream.on('error', reject);
+      writeStream.once('finish', resolve);
+      writeStream.once('error', reject);
       writeStream.end();
     });
   } catch (err) {
@@ -213,6 +245,7 @@ export async function processUploadChunk({ buffer, body, ownerUserId }) {
     await fsp.rm(finalDestPath, { force: true }).catch(() => {});
     throw err;
   } finally {
+    assemblingUploads.delete(uploadKey);
     fsp.rm(chunkDir, { recursive: true, force: true }).catch(() => {});
   }
 

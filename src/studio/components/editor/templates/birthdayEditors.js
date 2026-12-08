@@ -302,7 +302,7 @@ export const birthdayEditor = {
       emitChange();
     });
 
-    container.addEventListener('click', (e) => {
+    specificBox.addEventListener('click', (e) => {
       const rmBtn = e.target.closest('.btn-remove-bday-row');
       if (rmBtn) {
         rmBtn.closest('.sub-card-editor')?.remove();
@@ -764,8 +764,13 @@ export const handmadeBirthdayEditor = {
     `;
   },
 
-  bind(container, _data, extractAndEmit) {
-    bindSingleFileUpload(container, 'hbHeroUpload', 'edHbHeroImage', 'hbHeroThumb', extractAndEmit);
+  bind(container, _specificBox, { data, emitChange }) {
+    bindSingleFileUpload(container.querySelector('#hbHeroUpload'), {
+      getTargetInput: () => container.querySelector('#edHbHeroImage'),
+      getThumbImg: () => container.querySelector('#hbHeroThumb'),
+      fallbackValue: data?.heroImage || '',
+      onSuccess: () => emitChange()
+    });
   },
 
   extract(container, updated) {

@@ -105,15 +105,20 @@ class MediaVaultService {
   }
 
   async persist() {
-    const tmpPath = `${SERVER_ENV.paths.mediaVaultFile}.${process.pid}.${Date.now()}.tmp`;
+    const tmpPath = `${SERVER_ENV.paths.mediaVaultFile}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
     const payload = JSON.stringify({ items: this.items }, null, 2);
-    this.writeQueue = this.writeQueue.then(async () => {
-      await fsp.writeFile(tmpPath, payload, 'utf-8');
-      await fsp.rename(tmpPath, SERVER_ENV.paths.mediaVaultFile);
-    }).catch((err) => {
-      console.error('[MediaVaultService] Persist failed:', err);
+    const op = this.writeQueue.then(async () => {
+      try {
+        await fsp.writeFile(tmpPath, payload, 'utf-8');
+        await fsp.rename(tmpPath, SERVER_ENV.paths.mediaVaultFile);
+      } catch (err) {
+        await fsp.rm(tmpPath, { force: true }).catch(() => {});
+        console.error('[MediaVaultService] Persist failed:', err);
+        throw err;
+      }
     });
-    return this.writeQueue;
+    this.writeQueue = op.catch(() => {});
+    return op;
   }
 
   async registerUpload({ ownerUserId, ownerEmail, filename, kind, mimetype, size, originalName }) {
@@ -172,6 +177,10 @@ class MediaVaultService {
     await fsp.rm(filePath, { force: true }).catch(() => {});
     await this.persist();
     return item;
+  }
+
+  async flush() {
+    await this.writeQueue;
   }
 }
 

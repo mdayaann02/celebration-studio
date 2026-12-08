@@ -9,17 +9,24 @@ import { fetchYoutubeMetadata } from '../server/services/youtubeService.js';
 export default async function handler(req, res) {
   if (handleCorsAndMethod(req, res, { methods: ['GET', 'OPTIONS'] })) return;
 
-  const result = await fetchYoutubeMetadata(req.query?.url);
-  if (!result.success) {
-    return res.status(result.status || 404).json({
+  try {
+    const result = await fetchYoutubeMetadata(req.query?.url);
+    if (!result.success) {
+      return res.status(result.status || 404).json({
+        success: false,
+        error: result.error || 'Could not fetch YouTube songs from the provided URL'
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      playlistTitle: result.playlistTitle,
+      tracks: result.tracks
+    });
+  } catch (err) {
+    return res.status(502).json({
       success: false,
-      error: result.error || 'Could not fetch YouTube songs from the provided URL'
+      error: err?.message || 'Failed to fetch YouTube playlist metadata'
     });
   }
-
-  return res.status(200).json({
-    success: true,
-    playlistTitle: result.playlistTitle,
-    tracks: result.tracks
-  });
 }

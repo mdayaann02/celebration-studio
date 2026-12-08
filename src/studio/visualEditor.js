@@ -8,7 +8,7 @@ import Sortable from 'sortablejs';
 import { resolveTemplateId } from '../../shared/templateAliases.js';
 import { renderStudioIcons } from './icons.js';
 import { renderBasicDetailsSections, bindBasicDetailsEvents } from './components/editor/basicDetailsSection.js';
-import { renderAudioSection, bindAudioSectionEvents } from './components/editor/audioSection.js';
+import { renderAudioSection, bindAudioSectionEvents, stopAudioPreview } from './components/editor/audioSection.js';
 import { bindGenPolaroidsEvents } from './components/editor/photoListField.js';
 import { getTemplateEditor } from './components/editor/templateFieldsRegistry.js';
 
@@ -21,6 +21,13 @@ import { getTemplateEditor } from './components/editor/templateFieldsRegistry.js
  */
 export function renderVisualEditor(container, templateId, data, onChange) {
   if (!container) return;
+
+  if (container._veCleanup) {
+    try { container._veCleanup(); } catch { /* ignore */ }
+    container._veCleanup = null;
+  }
+  const abortController = new AbortController();
+  const { signal } = abortController;
 
   const canonicalId = resolveTemplateId(templateId, templateId);
   const isWedding = canonicalId === 'wedding_invite' || canonicalId === 'nikah_invite';
@@ -107,7 +114,10 @@ export function renderVisualEditor(container, templateId, data, onChange) {
     }
   }
 
-  const rerender = () => renderVisualEditor(container, canonicalId, data, onChange);
+  const rerender = () => {
+    stopAudioPreview();
+    renderVisualEditor(container, canonicalId, data, onChange);
+  };
 
   if (templateEditor?.render && specificBox) {
     templateEditor.render(specificBox, data, canonicalId);
@@ -131,12 +141,20 @@ export function renderVisualEditor(container, templateId, data, onChange) {
     if (e.target?.matches('input:not([type="file"]), textarea, select')) {
       debouncedEmit();
     }
-  });
+  }, { signal });
   container.addEventListener('change', (e) => {
     if (e.target?.matches('input:not([type="file"]), textarea, select')) {
       extractAndEmit();
     }
-  });
+  }, { signal });
+
+  container._veCleanup = () => {
+    abortController.abort();
+    if (inputDebounceTimer) {
+      clearTimeout(inputDebounceTimer);
+      inputDebounceTimer = null;
+    }
+  };
 
   const sortableLists = container.querySelectorAll(
     '#blossomCardsList, #treePolaroidsList, #polaroidCardsList, #cdPhotosGrid, #museumArtworksList, [id$="PolaroidsList"]'

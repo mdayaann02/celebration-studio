@@ -4,6 +4,13 @@
 import confetti from 'canvas-confetti';
 import { soundFx } from './audioSynth.js';
 
+const escDockHtml = (v) => String(v ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
+
 export function initPlayfulDock(container = document.body, data = {}) {
   // Only mount celebration reaction dock in viewer celebration mode, not builder editor mode
   if (window.isCelebrationEditorMode) return;
@@ -70,7 +77,7 @@ export function initPlayfulDock(container = document.body, data = {}) {
           </div>
         </div>
         <h3 class="surge-card-title">Charging Celebration Energy...</h3>
-        <p class="surge-card-desc">Press and hold to power up 100% love for <strong>${recipientName}</strong>!</p>
+        <p class="surge-card-desc">Press and hold to power up 100% love for <strong>${escDockHtml(recipientName)}</strong>!</p>
         <button type="button" class="btn-surge-hold" id="btnSurgeHold">
           ⚡ HOLD TO CHARGE ⚡
         </button>
@@ -222,13 +229,16 @@ export function initPlayfulDock(container = document.body, data = {}) {
   });
 
   btnSurgeClose.addEventListener('click', () => {
+    stopCharging();
     surgeOverlay.style.display = 'none';
   });
 
   let chargeProgress = 0;
   let chargeInterval = null;
+  let closeSurgeTimer = null;
 
   function startCharging() {
+    stopCharging();
     chargeProgress = 0;
     surgeOrb.classList.add('charging');
     soundFx.pop(400);
@@ -272,7 +282,8 @@ export function initPlayfulDock(container = document.body, data = {}) {
 
     surgePercentText.textContent = 'MAX! 💖';
 
-    setTimeout(() => {
+    if (closeSurgeTimer) clearTimeout(closeSurgeTimer);
+    closeSurgeTimer = setTimeout(() => {
       surgeOverlay.style.display = 'none';
     }, 1800);
   }
@@ -280,6 +291,12 @@ export function initPlayfulDock(container = document.body, data = {}) {
   btnSurgeHold.addEventListener('pointerdown', startCharging);
   btnSurgeHold.addEventListener('pointerup', stopCharging);
   btnSurgeHold.addEventListener('pointerleave', stopCharging);
+  btnSurgeHold.addEventListener('pointercancel', stopCharging);
+
+  dockEl._cleanup = () => {
+    stopCharging();
+    if (closeSurgeTimer) clearTimeout(closeSurgeTimer);
+  };
 
   btnReply?.addEventListener('click', () => {
     soundFx.pop(780);

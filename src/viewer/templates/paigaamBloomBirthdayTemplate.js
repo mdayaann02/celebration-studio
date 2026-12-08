@@ -877,7 +877,8 @@ export function renderPaigaamBloomBirthdayTemplate(container, rawData = {}, isMa
       });
     });
 
-    stageEl.querySelector('[data-action="shuffle-reason"]').addEventListener('click', () => {
+    stageEl.querySelector('[data-action="shuffle-reason"]')?.addEventListener('click', () => {
+      if (reasons.length === 0) return;
       activeReasonIdx = (activeReasonIdx + 1) % reasons.length;
       engine.triggerBurst(0, 0.5, 0.4, 14, 0xf47296);
       renderAct6();
@@ -1271,7 +1272,8 @@ export function renderPaigaamBloomBirthdayTemplate(container, rawData = {}, isMa
     if (!treatySigned) {
       const canvas = stageEl.querySelector('[data-role="sigCanvas"]');
       const hint = stageEl.querySelector('[data-role="sigHint"]');
-      const ctx = canvas.getContext('2d');
+      const ctx = canvas ? canvas.getContext('2d') : null;
+      if (!canvas || !ctx) return;
 
       function resizeSigCanvas() {
         const rect = canvas.getBoundingClientRect();

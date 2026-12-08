@@ -13,6 +13,6 @@ export const config = {
 };
 
 export default async function handler(req, res) {
-  if (handleCorsAndMethod(req, res, { methods: ['POST', 'OPTIONS'] })) return;
+  if (handleCorsAndMethod(req, res, { methods: ['POST', 'OPTIONS'], extraHeaders: ['Authorization'] })) return;
   return proxyStreamToBackend(req, res, '/api/upload', 'Failed to upload to backend server');
 }

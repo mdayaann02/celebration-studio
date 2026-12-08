@@ -204,6 +204,7 @@ export async function registerWithEmail({ name, email, password }) {
     throw new Error(json.error || 'Unable to create account');
   }
   saveSession(json.token, json.user, json.mediaToken || '');
+  await fetchMyAccount();
   return json.user;
 }
 

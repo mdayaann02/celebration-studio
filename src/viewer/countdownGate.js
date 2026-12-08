@@ -1,6 +1,7 @@
 // src/viewer/countdownGate.js - Romantic Countdown Gate Lock Screen with Background Photo Slideshow & Maker Review
 
 import confetti from 'canvas-confetti';
+import { buildApiUrl } from '../config/env.js';
 
 const escHtml = (v) => String(v ?? '')
   .replace(/&/g, '&amp;')
@@ -13,7 +14,7 @@ const safeBgUrl = (raw) => {
   const s = String(raw || '').trim();
   if (!s) return '';
   if (s.startsWith('/') || /^https?:\/\//i.test(s) || /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(s)) {
-    return s.replace(/["'()<>\\\r\n]/g, '');
+    return escHtml(s.replace(/["'()<>\\\r\n;]/g, ''));
   }
   return '';
 };
@@ -167,9 +168,10 @@ export function renderCountdownGate(container, data, onUnlock) {
   const slides = container.querySelectorAll('.gate-bg-slide');
   const dots = container.querySelectorAll('.gate-dot');
   let currentSlide = 0;
+  let slideshowInterval = null;
 
   if (slides.length > 1) {
-    setInterval(() => {
+    slideshowInterval = setInterval(() => {
       slides[currentSlide].classList.remove('active');
       if (dots[currentSlide]) dots[currentSlide].classList.remove('active');
 
@@ -264,6 +266,16 @@ export function renderCountdownGate(container, data, onUnlock) {
   updateClock();
   const timerInterval = setInterval(updateClock, 1000);
 
+  function clearAllTimers() {
+    clearInterval(timerInterval);
+    if (slideshowInterval) {
+      clearInterval(slideshowInterval);
+      slideshowInterval = null;
+    }
+  }
+
+  container._cleanup = clearAllTimers;
+
   // Secure Maker Review Authentication Modal Handlers
   const authModal = document.getElementById("makerAuthModal");
   const inpPass = document.getElementById("inpReviewPasscode");
@@ -292,7 +304,7 @@ export function renderCountdownGate(container, data, onUnlock) {
         const slug = window.location.pathname.split('/s/')[1]?.replace(/\/$/, '');
         if (slug) {
           try {
-            const res = await fetch(`/api/sites/${encodeURIComponent(slug)}/verify-passcode`, {
+            const res = await fetch(buildApiUrl(`/api/sites/${encodeURIComponent(slug)}/verify-passcode`), {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ passcode: entered })

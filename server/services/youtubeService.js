@@ -37,8 +37,8 @@ function extractTracksFromYtData(data) {
     });
   }
 
-  function walk(node) {
-    if (!node || typeof node !== 'object') return;
+  function walk(node, depth = 0) {
+    if (!node || typeof node !== 'object' || depth > 24 || tracks.length >= 50) return;
 
     if (node.lockupViewModel && node.lockupViewModel.contentType === 'LOCKUP_CONTENT_TYPE_VIDEO') {
       const vm = node.lockupViewModel;
@@ -56,7 +56,7 @@ function extractTracksFromYtData(data) {
     }
 
     for (const key of Object.keys(node)) {
-      walk(node[key]);
+      walk(node[key], depth + 1);
     }
   }
 
@@ -121,15 +121,20 @@ export async function fetchYoutubeMetadata(rawUrl) {
       });
 
       if (response.ok) {
-        const html = await response.text();
-        const match =
-          html.match(/var ytInitialData\s*=\s*({.+?});<\/script>/s) ||
-          html.match(/ytInitialData\s*=\s*({.+?});/);
-        if (match) {
-          const data = JSON.parse(match[1]);
-          const { playlistTitle, tracks } = extractTracksFromYtData(data);
-          if (tracks.length > 0) {
-            return { success: true, status: 200, playlistTitle, tracks };
+        const rawText = await response.text();
+        const html = rawText.slice(0, 2_000_000);
+        const markerIdx = html.indexOf('ytInitialData');
+        if (markerIdx !== -1) {
+          const braceStart = html.indexOf('{', markerIdx);
+          const scriptEnd = html.indexOf('</script>', braceStart);
+          if (braceStart !== -1 && scriptEnd !== -1) {
+            let candidate = html.slice(braceStart, scriptEnd).trim();
+            if (candidate.endsWith(';')) candidate = candidate.slice(0, -1).trim();
+            const data = JSON.parse(candidate);
+            const { playlistTitle, tracks } = extractTracksFromYtData(data);
+            if (tracks.length > 0) {
+              return { success: true, status: 200, playlistTitle, tracks };
+            }
           }
         }
       }
@@ -141,7 +146,7 @@ export async function fetchYoutubeMetadata(rawUrl) {
   }
 
   // 2. Fallback to single video oEmbed
-  if (videoId || cleanUrl) {
+  if (videoId || !isBarePlaylistId) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), SERVER_ENV.timeouts.youtubeMs);
     try {

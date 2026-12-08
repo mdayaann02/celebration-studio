@@ -42,15 +42,19 @@ class MuseumRealtimeService {
     pruneTimer.unref();
   }
 
+  sanitizeClientState(obj) {
+    return sanitizeRealtimeObj(obj);
+  }
+
   joinSocket(room, userId, ws) {
     const roomId = String(room || 'default').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) || 'default';
     const cleanUserId = String(userId || 'guest').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) || 'guest';
     if (!this.rooms.has(roomId) && this.rooms.size >= 500) {
-      return roomId;
+      return null;
     }
     const existingSet = this.rooms.get(roomId);
     if (existingSet && existingSet.size >= 40) {
-      return roomId;
+      return null;
     }
     ws.userId = cleanUserId;
     ws.userRoom = roomId;
@@ -98,8 +102,9 @@ class MuseumRealtimeService {
     if (!this.actions.has(roomId)) this.actions.set(roomId, []);
     const list = this.actions.get(roomId);
 
+    const actionId = this.nextActionId++;
     list.push({
-      id: this.nextActionId++,
+      id: actionId,
       senderId,
       data: cleanAction,
       timestamp: Date.now()
@@ -112,7 +117,7 @@ class MuseumRealtimeService {
 
     const clients = this.rooms.get(roomId);
     if (clients) {
-      const payloadStr = JSON.stringify(cleanAction);
+      const payloadStr = JSON.stringify({ ...cleanAction, _actionId: actionId });
       for (const client of clients) {
         if (client.readyState === 1 && client.userId !== senderId) {
           try { client.send(payloadStr); } catch { /* ignore */ }

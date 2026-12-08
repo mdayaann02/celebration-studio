@@ -66,17 +66,17 @@ export function createAdaptiveFpsScaler(renderer, tier, onDowngrade) {
 export function disposeThreeScene(scene, renderer) {
   if (scene) {
     scene.traverse((obj) => {
-      if (obj.geometry) {
+      if (obj.geometry && !obj.geometry.userData?.sharedAsset && !obj.geometry._isSharedAsset) {
         obj.geometry.dispose();
       }
       if (obj.material) {
         const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
         for (let i = 0; i < mats.length; i++) {
           const m = mats[i];
-          if (!m) continue;
-          if (m.map && !m.map._isSharedAsset) m.map.dispose();
-          if (m.bumpMap && !m.bumpMap._isSharedAsset) m.bumpMap.dispose();
-          if (m.roughnessMap && !m.roughnessMap._isSharedAsset) m.roughnessMap.dispose();
+          if (!m || m.userData?.sharedAsset || m._isSharedAsset) continue;
+          if (m.map && !m.map._isSharedAsset && !m.map.userData?.sharedAsset) m.map.dispose();
+          if (m.bumpMap && !m.bumpMap._isSharedAsset && !m.bumpMap.userData?.sharedAsset) m.bumpMap.dispose();
+          if (m.roughnessMap && !m.roughnessMap._isSharedAsset && !m.roughnessMap.userData?.sharedAsset) m.roughnessMap.dispose();
           m.dispose();
         }
       }

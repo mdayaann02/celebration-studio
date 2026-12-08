@@ -25,7 +25,7 @@ function noindexFallback(assetRes) {
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);
   const slug = url.pathname.replace(/^\/s\//, '').split('/')[0]?.trim();
-  const assetRes = await context.env.ASSETS.fetch(new Request(new URL('/', url.origin), context.request));
+  const assetRes = await context.env.ASSETS.fetch(new URL('/', url.origin));
   if (!slug || !assetRes.ok) return assetRes.ok ? noindexFallback(assetRes) : assetRes;
 
   const backendOrigin = (context.env?.BACKEND_ORIGIN || 'https://155.248.255.29.sslip.io').replace(/\/+$/, '');

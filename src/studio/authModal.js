@@ -40,8 +40,18 @@ function loadGoogleGsiScript() {
     s.src = 'https://accounts.google.com/gsi/client';
     s.async = true;
     s.defer = true;
-    s.onload = () => (window.google?.accounts?.id ? resolve(window.google.accounts.id) : reject(new Error('Google Sign-In failed to load')));
-    s.onerror = () => reject(new Error('Failed to load Google Sign-In SDK'));
+    s.onload = () => {
+      if (window.google?.accounts?.id) resolve(window.google.accounts.id);
+      else {
+        gsiPromise = null;
+        reject(new Error('Google Sign-In failed to load'));
+      }
+    };
+    s.onerror = () => {
+      gsiPromise = null;
+      s.remove();
+      reject(new Error('Failed to load Google Sign-In SDK'));
+    };
     document.head.appendChild(s);
   });
   return gsiPromise;

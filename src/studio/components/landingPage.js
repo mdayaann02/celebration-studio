@@ -619,7 +619,10 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
     </footer>
   `;
 
-  bindSpaLinks(root, onNavigate);
+  bindSpaLinks(root, (path) => {
+    cleanupRuntime();
+    onNavigate(path);
+  });
 
   // Trigger entrance choreography cleanly on next frame
   requestAnimationFrame(() => {
@@ -635,7 +638,8 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
         cleanupRuntime();
         if (tid) {
           studioStore.selectTemplate(tid);
-          studioStore.updateCelebrationData({ recipientName: heroRecipient || 'Someone Special' });
+          const curData = studioStore.getState().activeData || {};
+          studioStore.updateCelebrationData({ ...curData, recipientName: heroRecipient || 'Someone Special' });
         }
         onOpenEditor(tid, {
           openOccasionPicker,
@@ -1041,6 +1045,7 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
     unsubAuth();
     unsubCart();
   }
+  root.__csCleanup = cleanupRuntime;
 
   updateManifestoAndNav();
   layoutArc(performance.now());

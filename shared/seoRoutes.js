@@ -496,46 +496,46 @@ export function renderSsrHtmlDocument(templateHtml, route) {
   const pageTitle = locked ? LAUNCH_PAGE_TITLE : route.title;
 
   return String(templateHtml)
-    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(pageTitle)}</title>`)
+    .replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeHtml(pageTitle)}</title>`)
     .replace(
       /<meta\s+name=["']description["']\s+content=["'][^"']*["']\s*\/?>/i,
-      `<meta name="description" content="${escapeHtml(route.description)}" />`
+      () => `<meta name="description" content="${escapeHtml(route.description)}" />`
     )
     .replace(
       /<meta\s+name=["']robots["']\s+content=["'][^"']*["']\s*\/?>/i,
-      '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />'
+      () => '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />'
     )
     .replace(
       /<link\s+rel=["']canonical["']\s+href=["'][^"']*["']\s*\/?>/i,
-      `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`
+      () => `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`
     )
     .replace(
       /<meta\s+property=["']og:url["']\s+content=["'][^"']*["']\s*\/?>/i,
-      `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`
+      () => `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`
     )
     .replace(
       /<meta\s+property=["']og:title["']\s+content=["'][^"']*["']\s*\/?>/i,
-      `<meta property="og:title" content="${escapeHtml(route.title)}" />`
+      () => `<meta property="og:title" content="${escapeHtml(route.title)}" />`
     )
     .replace(
       /<meta\s+property=["']og:description["']\s+content=["'][^"']*["']\s*\/?>/i,
-      `<meta property="og:description" content="${escapeHtml(route.description)}" />`
+      () => `<meta property="og:description" content="${escapeHtml(route.description)}" />`
     )
     .replace(
       /<meta\s+name=["']twitter:title["']\s+content=["'][^"']*["']\s*\/?>/i,
-      `<meta name="twitter:title" content="${escapeHtml(route.title)}" />`
+      () => `<meta name="twitter:title" content="${escapeHtml(route.title)}" />`
     )
     .replace(
       /<meta\s+name=["']twitter:description["']\s+content=["'][^"']*["']\s*\/?>/i,
-      `<meta name="twitter:description" content="${escapeHtml(route.description)}" />`
+      () => `<meta name="twitter:description" content="${escapeHtml(route.description)}" />`
     )
     .replace(
       /<script\s+type=["']application\/ld\+json["']\s+id=["']cs-jsonld["']>[\s\S]*?<\/script>/i,
-      `<script type="application/ld+json" id="cs-jsonld">${jsonLd}</script>`
+      () => `<script type="application/ld+json" id="cs-jsonld">${jsonLd}</script>`
     )
     .replace(
       /<div\s+id=["']app["']>(?:<!--CS_SSR_APP_START-->[\s\S]*?<!--CS_SSR_APP_END-->)?<\/div>/i,
-      `<div id="app"><!--CS_SSR_APP_START-->${ssrBody}<!--CS_SSR_APP_END--></div>`
+      () => `<div id="app"><!--CS_SSR_APP_START-->${ssrBody}<!--CS_SSR_APP_END--></div>`
     );
 }
 

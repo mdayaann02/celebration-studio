@@ -118,7 +118,7 @@ export function openShareModal(templateId, data) {
               <i data-lucide="copy"></i>
               <span>Copy Message</span>
             </button>
-            <a href="#" target="_blank" class="btn-open-preview" id="linkOpenPreview" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:12px 18px; border-radius:14px; font-size:13px; font-weight:700; background:linear-gradient(145deg, #f43f5e, #e11d48); color:#fff; text-decoration:none; min-height:46px; box-shadow: 4px 4px 14px rgba(244, 63, 94, 0.35), -2px -2px 8px rgba(255, 255, 255, 0.15);">
+            <a href="#" target="_blank" rel="noopener noreferrer" class="btn-open-preview" id="linkOpenPreview" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:12px 18px; border-radius:14px; font-size:13px; font-weight:700; background:linear-gradient(145deg, #f43f5e, #e11d48); color:#fff; text-decoration:none; min-height:46px; box-shadow: 4px 4px 14px rgba(244, 63, 94, 0.35), -2px -2px 8px rgba(255, 255, 255, 0.15);">
               <i data-lucide="external-link"></i>
               <span>Test Website</span>
             </a>
@@ -131,7 +131,7 @@ export function openShareModal(templateId, data) {
               <i data-lucide="lock" style="width:12px; height:12px;"></i>
               <span>Creator Early Review (Bypasses Countdown)</span>
             </label>
-            <a href="#" target="_blank" id="linkTestCreator" style="color:var(--primary-accent); font-size:11.5px; font-weight:700; text-decoration:none;">
+            <a href="#" target="_blank" rel="noopener noreferrer" id="linkTestCreator" style="color:var(--primary-accent); font-size:11.5px; font-weight:700; text-decoration:none;">
               Open Creator View →
             </a>
           </div>
@@ -145,7 +145,7 @@ export function openShareModal(templateId, data) {
           <div class="share-sub-hint" style="margin-top:8px; font-size:11.5px; color:var(--text-dim); display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
             <span>Use this link to review your site before the countdown ends.</span>
             <button type="button" id="btnGenRandomPin" style="background:transparent; border:1px solid var(--border-subtle, rgba(255,255,255,0.2)); color:inherit; border-radius:8px; padding:3px 9px; font-size:11px; font-weight:600; cursor:pointer;">
-              ${data?.passcode ? `PIN: ${data.passcode}` : 'Generate Optional PIN'}
+              ${data?.passcode ? `PIN: ${escHtml(data.passcode)}` : 'Generate Optional PIN'}
             </button>
           </div>
         </div>
@@ -160,7 +160,20 @@ export function openShareModal(templateId, data) {
   btnGenPin?.addEventListener('click', () => {
     const pin = String(Math.floor(1000 + Math.random() * 9000));
     data.passcode = pin;
+    const curState = studioStore.getState();
+    if (curState?.activeData) {
+      studioStore.updateCelebrationData({ ...curState.activeData, passcode: pin });
+    }
     btnGenPin.textContent = `PIN: ${pin}`;
+    const pinEl = document.getElementById('edPasscode');
+    if (pinEl) pinEl.value = pin;
+    if (vercelDirectUrl || cloudDirectUrl) {
+      studioStore.notify({
+        type: 'info',
+        title: `New PIN: ${pin}`,
+        subtitle: 'Saved to editor. Publish again if you want this new PIN on a fresh link.'
+      });
+    }
     try { navigator.clipboard?.writeText(pin)?.catch?.(() => {}); } catch { /* ignore */ }
   });
 
@@ -203,10 +216,25 @@ export function openShareModal(templateId, data) {
   publishSiteToServer(templateId, data, undefined, unlockToken).then((res) => {
     if (res?.paymentRequired) {
       clearUnlockToken(canonicalId);
-      if (lblType) lblType.innerHTML = '(Payment required to generate permanent short link)';
+      if (lblType) lblType.innerHTML = '(Payment required for permanent short link)';
+      if (inpRecipient) inpRecipient.value = 'Unlock required — click below to complete checkout';
+      if (linkPreview) {
+        linkPreview.href = '#';
+        linkPreview.textContent = 'Unlock & Pay';
+        linkPreview.removeAttribute('target');
+        linkPreview.onclick = async (ev) => {
+          ev.preventDefault();
+          closeModal();
+          const { ensurePaidAndOpenShare } = await import('./paymentModal.js');
+          ensurePaidAndOpenShare(templateId, data, (tid, siteData) => openShareModal(tid, siteData));
+        };
+      }
       return;
     }
     if (res?.slug) {
+      if (Number(res.remainingSlots || 0) <= 0) {
+        clearUnlockToken(canonicalId);
+      }
       cloudDirectUrl = `${cloudBase}/s/${res.slug}`;
       vercelDirectUrl = `${vercelBase}/s/${res.slug}`;
       updateActiveUrls(vercelDirectUrl, `${vercelDirectUrl}?review=true`);

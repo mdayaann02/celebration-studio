@@ -51,6 +51,9 @@ const FAQS = [
 ];
 
 export async function renderPlusPage(root, { onNavigate = (p) => { window.location.href = p; }, onOpenEditor } = {}) {
+  let disposed = false;
+  root.__csCleanup = () => { disposed = true; };
+
   let plansRes = null;
   let plusStatus = { active: false };
   let giftCount = 6;
@@ -62,6 +65,7 @@ export async function renderPlusPage(root, { onNavigate = (p) => { window.locati
       fetchPlusStatus()
     ]);
   } catch {}
+  if (disposed || !document.contains(root)) return;
 
   const plans = plansRes?.plans || [
     { id: 'plus', name: 'Celebration Plus', priceInr: 99, monthlyEquivInr: 8.25, badge: 'Most people pick this', tagline: 'Half price on your gifts, all year.' },
@@ -313,11 +317,23 @@ export async function renderPlusPage(root, { onNavigate = (p) => { window.locati
       </div>
     `;
     document.body.appendChild(ov);
-    ov.querySelector('#btnClosePlusLookup')?.addEventListener('click', () => ov.remove());
-    ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
+    const closeLookup = () => {
+      document.removeEventListener('keydown', onLookupEsc);
+      ov.remove();
+    };
+    const onLookupEsc = (e) => { if (e.key === 'Escape') closeLookup(); };
+    document.addEventListener('keydown', onLookupEsc);
+    ov.querySelector('#btnClosePlusLookup')?.addEventListener('click', closeLookup);
+    ov.addEventListener('click', (e) => { if (e.target === ov) closeLookup(); });
     ov.querySelector('#btnCheckPlusPass')?.addEventListener('click', async () => {
       const val = ov.querySelector('#inpPlusLookup')?.value?.trim() || '';
       const msg = ov.querySelector('#plusLookupMsg');
+      if (!val) {
+        msg.classList.add('is-error');
+        msg.textContent = 'Please enter the email or WhatsApp number used for Plus.';
+        return;
+      }
+      msg.classList.remove('is-error');
       msg.textContent = 'Searching active memberships...';
       const st = await fetchPlusStatus(val.includes('@') ? { email: val } : { phone: val });
       if (st?.active) {
@@ -325,7 +341,7 @@ export async function renderPlusPage(root, { onNavigate = (p) => { window.locati
         root.querySelector('#csPlusActiveHost').innerHTML = renderActivePassHtml(st);
         root.querySelector('.js-plus-lookup').textContent = `✦ ${st.shortName} Active`;
         msg.textContent = `✓ Found ${st.planName}! Ready to use at checkout.`;
-        setTimeout(() => ov.remove(), 900);
+        setTimeout(() => closeLookup(), 900);
       } else {
         msg.classList.add('is-error');
         msg.textContent = 'No active Plus pass found for that email or phone number.';
@@ -472,6 +488,11 @@ export async function renderPlusPage(root, { onNavigate = (p) => { window.locati
           modal: {
             ondismiss: () => { payBtn.disabled = false; statusEl.textContent = 'Payment cancelled.'; }
           }
+        });
+        rzp.on?.('payment.failed', (errResp) => {
+          payBtn.disabled = false;
+          statusEl.classList.add('is-error');
+          statusEl.textContent = errResp?.error?.description || 'Payment failed. Please try again.';
         });
         rzp.open();
       } catch (err) {

@@ -24,6 +24,15 @@ const escHtml = (v) => String(v ?? '')
   .replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;')
   .replace(/'/g, '&#39;');
+
+const safeMediaUrl = (raw, fallback = '/images/couple/couple-01.webp') => {
+  const s = String(raw || '').trim();
+  if (!s) return fallback;
+  if (s.startsWith('/') || /^https?:\/\//i.test(s) || /^data:image\//i.test(s) || /^blob:/i.test(s)) {
+    return escHtml(s);
+  }
+  return fallback;
+};
 import {
   detectDeviceTier,
   getOptimalPixelRatio,
@@ -396,8 +405,8 @@ export function renderMuseumTemplate(container, data, isMakerReview = false) {
         <div class="museum-brand">
           <span class="museum-monogram">🏛️</span>
           <div class="museum-brand-text">
-            <h1 class="museum-brand-title">${museumTitle}</h1>
-            <span class="museum-brand-sub">${museumSubtitle}</span>
+            <h1 class="museum-brand-title">${escHtml(museumTitle)}</h1>
+            <span class="museum-brand-sub">${escHtml(museumSubtitle)}</span>
           </div>
         </div>
 
@@ -487,7 +496,7 @@ export function renderMuseumTemplate(container, data, isMakerReview = false) {
           <span class="rotate-badge">CINEMATIC WIDESCREEN EXPERIENCE</span>
           <h2 class="rotate-title">Please Rotate Your Device</h2>
           <p class="rotate-sub">
-            <strong>${museumTitle}</strong> is built to be experienced in landscape mode. Rotate your phone horizontally and go fullscreen for the true 3D walk.
+            <strong>${escHtml(museumTitle)}</strong> is built to be experienced in landscape mode. Rotate your phone horizontally and go fullscreen for the true 3D walk.
           </p>
           <div class="rotate-action-col">
             <button type="button" class="btn-rotate-fullscreen" id="btnRotateFullscreen">
@@ -543,7 +552,7 @@ export function renderMuseumTemplate(container, data, isMakerReview = false) {
 
           <div class="tour-caption-box" id="tourCaptionBox">
             <span class="tour-step-badge" id="tourStepBadge">ENTRANCE</span>
-            <h3 class="tour-caption-title" id="tourCaptionTitle">${museumTitle}</h3>
+            <h3 class="tour-caption-title" id="tourCaptionTitle">${escHtml(museumTitle)}</h3>
             <p class="tour-caption-sub" id="tourCaptionSub">Begin your journey through the halls of our love.</p>
           </div>
 
@@ -652,10 +661,10 @@ export function renderMuseumTemplate(container, data, isMakerReview = false) {
           <div class="proposal-banner-seal">💍 ✨</div>
           <span class="proposal-banner-eyebrow" id="realtimeBannerEyebrow">REAL-TIME 3D PROPOSAL</span>
           <h3 class="proposal-banner-title" id="realtimeBannerTitle">On Bended Knee For You</h3>
-          <p class="proposal-banner-question" id="realtimeBannerQuestion">${proposalQuestion}</p>
+          <p class="proposal-banner-question" id="realtimeBannerQuestion">${escHtml(proposalQuestion)}</p>
           <div class="proposal-banner-actions" id="realtimeBannerActions">
             <button type="button" class="btn-banner-accept" id="btnAcceptRealtimeProposal">
-              <span>${proposalYesBtn}</span>
+              <span>${escHtml(proposalYesBtn)}</span>
             </button>
             <button type="button" class="btn-banner-runaway-no" id="btnRunawayNoProposal">
               <span>No 💔</span>
@@ -667,8 +676,8 @@ export function renderMuseumTemplate(container, data, isMakerReview = false) {
           <!-- Real-Time Celebration Box -->
           <div class="realtime-celebrate-box" id="realtimeCelebrateBox" style="display:none;">
             <div class="celebrate-sparkles">✨ 💍 🥂 💖 🕊️ ✨</div>
-            <h3 class="celebrate-title">${proposalCelebrateTitle}</h3>
-            <p class="celebrate-text">${proposalCelebrateMsg}</p>
+            <h3 class="celebrate-title">${escHtml(proposalCelebrateTitle)}</h3>
+            <p class="celebrate-text">${escHtml(proposalCelebrateMsg)}</p>
             <div class="celebrate-badge">ACCEPTED IN REAL-TIME • FOREVER & ALWAYS</div>
             <button type="button" class="btn-banner-done" id="btnDoneRealtimeProposal">
               <span>Continue Exploring 🏛️</span>
@@ -728,17 +737,17 @@ export function renderMuseumTemplate(container, data, isMakerReview = false) {
           <button type="button" class="btn-close-proposal" id="btnCloseProposal" title="Return to Gallery">✕</button>
           <div class="proposal-gold-seal">🏛️ 💍</div>
           <span class="proposal-eyebrow">THE GRAND EXHIBIT</span>
-          <h2 class="proposal-title" id="proposalTitle">${proposalQuestion}</h2>
-          <p class="proposal-subtitle" id="proposalSub">${proposalSubtitle}</p>
+          <h2 class="proposal-title" id="proposalTitle">${escHtml(proposalQuestion)}</h2>
+          <p class="proposal-subtitle" id="proposalSub">${escHtml(proposalSubtitle)}</p>
           
           <div class="proposal-centerpiece-preview">
-            <img src="${centerpieceImage}" id="proposalCenterpieceImg" alt="${centerpieceTitle}" />
-            <div class="preview-caption">${centerpieceTitle}</div>
+            <img src="${safeMediaUrl(centerpieceImage)}" id="proposalCenterpieceImg" alt="${escHtml(centerpieceTitle)}" />
+            <div class="preview-caption">${escHtml(centerpieceTitle)}</div>
           </div>
 
           <div class="proposal-action-row" id="proposalActionRow">
             <button type="button" class="btn-proposal-yes" id="btnProposalYes">
-              <span>${proposalYesBtn}</span>
+              <span>${escHtml(proposalYesBtn)}</span>
             </button>
             <button type="button" class="btn-proposal-no" id="btnProposalNo">
               <span>Let me think... 🤔</span>
@@ -797,13 +806,13 @@ export function renderMuseumTemplate(container, data, isMakerReview = false) {
 
   const camera = new THREE.PerspectiveCamera(
     60,
-    canvasContainer.clientWidth / canvasContainer.clientHeight,
+    Math.max(1, canvasContainer.clientWidth) / Math.max(1, canvasContainer.clientHeight),
     0.1,
     250
   );
 
   const renderer = new THREE.WebGLRenderer({ antialias: !lowDetail, powerPreference: 'high-performance' });
-  renderer.setSize(canvasContainer.clientWidth, canvasContainer.clientHeight);
+  renderer.setSize(Math.max(1, canvasContainer.clientWidth), Math.max(1, canvasContainer.clientHeight));
   renderer.setPixelRatio(getOptimalPixelRatio(tier));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
@@ -1252,10 +1261,12 @@ export function renderMuseumTemplate(container, data, isMakerReview = false) {
   document.body.appendChild(cinemaVideoElem);
 
   // If running in browser and user uploaded a local video cached in IndexedDB
+  let cachedObjectUrl = null;
   if (typeof window !== 'undefined' && (!data.centerpieceVideo || data.centerpieceVideo.startsWith('blob:'))) {
     getMediaFromIndexedDB('custom_museum_video').then((cachedBlob) => {
       if (cachedBlob && cinemaVideoElem) {
-        cinemaVideoElem.src = URL.createObjectURL(cachedBlob);
+        cachedObjectUrl = URL.createObjectURL(cachedBlob);
+        cinemaVideoElem.src = cachedObjectUrl;
         cinemaVideoElem.load();
       }
     }).catch((e) => {
@@ -3092,7 +3103,7 @@ export function renderMuseumTemplate(container, data, isMakerReview = false) {
       if (nearArt && !isSeatedOnBench) {
         if (artPromptBadge) {
           artPromptBadge.style.display = 'block';
-          artPromptBadge.innerHTML = `<span>🔍 Tap to view Exhibit #${nearArt.index + 1}: ${nearArt.data.title}</span>`;
+          artPromptBadge.innerHTML = `<span>🔍 Tap to view Exhibit #${nearArt.index + 1}: ${escHtml(nearArt.data.title)}</span>`;
         }
       } else {
         if (artPromptBadge) artPromptBadge.style.display = 'none';
@@ -3130,9 +3141,11 @@ export function renderMuseumTemplate(container, data, isMakerReview = false) {
   // Resize handler
   function onWindowResize() {
     if (!canvasContainer) return;
-    camera.aspect = canvasContainer.clientWidth / canvasContainer.clientHeight;
+    const cw = Math.max(1, canvasContainer.clientWidth);
+    const ch = Math.max(1, canvasContainer.clientHeight);
+    camera.aspect = cw / ch;
     camera.updateProjectionMatrix();
-    renderer.setSize(canvasContainer.clientWidth, canvasContainer.clientHeight);
+    renderer.setSize(cw, ch);
     checkOrientationPrompt();
   }
   window.addEventListener('resize', onWindowResize);
@@ -3256,6 +3269,10 @@ export function renderMuseumTemplate(container, data, isMakerReview = false) {
   container._museumCleanup = () => {
     cancelAnimationFrame(animationFrameId);
     clearTimeout(tourAdvanceTimeout);
+    if (typeof audioPlayerInstance === 'function') {
+      try { audioPlayerInstance(); } catch {}
+    }
+    musicMount?._musicCleanup?.();
     window.removeEventListener('resize', onWindowResize);
     window.removeEventListener('orientationchange', onOrientationChange);
     window.removeEventListener('keydown', onMuseumKeyDown);
@@ -3289,6 +3306,10 @@ export function renderMuseumTemplate(container, data, isMakerReview = false) {
       cinemaVideoElem.pause();
       cinemaVideoElem.src = '';
       cinemaVideoElem.remove();
+    }
+    if (cachedObjectUrl) {
+      try { URL.revokeObjectURL(cachedObjectUrl); } catch {}
+      cachedObjectUrl = null;
     }
     if (cinemaVideoTexture) {
       cinemaVideoTexture.dispose();

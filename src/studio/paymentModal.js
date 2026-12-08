@@ -278,7 +278,9 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
     }
   }
 
+  let quoteSeq = 0;
   async function refreshQuote(rawCode = activeCouponCode) {
+    const mySeq = ++quoteSeq;
     const code = (rawCode || '').trim().toUpperCase();
     const contactRaw = inpPhone?.value?.trim() || '';
     const isEmail = contactRaw.includes('@');
@@ -288,6 +290,7 @@ export function openRazorpayCheckoutModal(templateId, data, initialCfg, onUnlock
         customerEmail: isEmail ? contactRaw : '',
         customerPhone: !isEmail ? contactRaw : ''
       });
+      if (mySeq !== quoteSeq || !document.contains(overlay)) return;
       activeQuote = q;
       if (q.couponError && !q.appliedPlus) {
         activeCouponCode = '';

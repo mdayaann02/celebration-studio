@@ -15,8 +15,8 @@ function resolvePlusContext(req, body = {}) {
   const user = userAuthService.extractUserFromRequest(req);
   return {
     userId: user?.id || '',
-    email: user?.email || body.customerEmail || body.email || '',
-    phone: user ? (body.customerPhone || body.phone || '') : '',
+    email: user?.email || '',
+    phone: '',
     plusToken: body.plusToken || req.get('x-plus-token') || '',
     includePlusPlan: body.includePlusPlan || '',
     isAuthenticated: Boolean(user)
@@ -34,13 +34,22 @@ paymentRouter.get('/api/plus/plans', (_req, res) => {
 paymentRouter.post('/api/plus/status', paymentLimiter, (req, res) => {
   const user = userAuthService.extractUserFromRequest(req);
   const body = req.body || {};
+  const plusToken = body.plusToken || req.get('x-plus-token') || '';
+  if (!user && !plusToken) {
+    return res.json({ success: true, active: false });
+  }
   const ctx = user
-    ? resolvePlusContext(req, body)
+    ? {
+        userId: user.id,
+        email: user.email,
+        phone: '',
+        plusToken
+      }
     : {
         userId: '',
-        email: body.customerEmail || body.email || '',
-        phone: body.customerPhone || body.phone || '',
-        plusToken: body.plusToken || req.get('x-plus-token') || ''
+        email: '',
+        phone: '',
+        plusToken
       };
   const membership = paymentService.getActiveMembership(ctx);
   const canExposeFull = Boolean(
@@ -136,12 +145,15 @@ paymentRouter.post(['/api/payments/create-order', '/api/create-order'], paymentL
 
 paymentRouter.post(['/api/payments/verify', '/api/verify-payment'], paymentLimiter, asyncHandler(async (req, res) => {
   const user = userAuthService.extractUserFromRequest(req);
+  if (!user) {
+    return res.status(401).json({ success: false, error: 'Sign in required' });
+  }
   const { razorpay_order_id, razorpay_payment_id, razorpay_signature, sandbox } = req.body || {};
   if (!razorpay_order_id) {
     return res.status(400).json({ success: false, error: 'razorpay_order_id is required' });
   }
   const existingOrder = (paymentService.db?.orders || []).find((o) => o.orderId === razorpay_order_id);
-  if (existingOrder?.ownerUserId && (!user || existingOrder.ownerUserId !== user.id)) {
+  if (existingOrder?.ownerUserId && existingOrder.ownerUserId !== user.id) {
     return res.status(403).json({ success: false, error: 'Forbidden: order belongs to another account' });
   }
   const result = await paymentService.verifyPayment({

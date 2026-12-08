@@ -18,7 +18,7 @@ function esc(str) {
 
 function buildReplyHref(data) {
   const rawLink = (data.replyLink || '').trim();
-  if (rawLink) return rawLink;
+  if (rawLink && /^(?:https?:\/\/|mailto:|tel:)/i.test(rawLink)) return rawLink;
   const wa = (data.whatsappNumber || '').replace(/[^\d]/g, '');
   if (wa) {
     const msg = encodeURIComponent(`Hey ${data.senderName || ''}, I read your note. I'm ready to talk.`);

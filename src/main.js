@@ -49,13 +49,13 @@ function applyClientSeoHead(route) {
   }
 }
 
-function navigateTo(path) {
+async function navigateTo(path) {
   const normalized = normalizeRoutePath(path);
   if (window.location.pathname !== normalized) {
     window.history.pushState({}, '', normalized);
   }
   window.scrollTo({ top: 0, behavior: 'auto' });
-  initApp();
+  await initApp();
   const route = getSeoRoute(normalized);
   trackPageView(normalized, route?.title || document.title);
 }
@@ -95,6 +95,11 @@ async function initApp() {
   const root = document.getElementById('app');
   if (!root) return;
 
+  try {
+    root.__csCleanup?.();
+  } catch { /* ignore */ }
+  root.__csCleanup = null;
+
   clearLaunchLockTimer();
   removeOwnerPreviewBanner();
 
@@ -123,6 +128,7 @@ async function initApp() {
         if (embeddedToken || window.location.hash.includes('site=')) {
           const decodedSite = decodeSiteFromUrl();
           if (decodedSite?.data) {
+            const { renderViewerApp } = await import('./viewer/viewerApp.js');
             await renderViewerApp(root, decodedSite.templateId, decodedSite.data, isMakerReview);
             return;
           }
@@ -362,13 +368,15 @@ export function requestAutoFullscreen() {
     document.querySelector('.studio-layout') ||
     document.querySelector('.studio-container') ||
     document.getElementById('landingPreviewMount') ||
-    document.querySelector('.gz-preview-bar')
+    document.querySelector('.gz-preview-bar') ||
+    document.querySelector('.cs-legal-page') ||
+    document.querySelector('.site-loading-screen')
   ) {
     return;
   }
 
   const activeEl = document.activeElement;
-  if (activeEl && ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(activeEl.tagName)) {
+  if (activeEl && ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(activeEl.tagName)) {
     return;
   }
 
@@ -384,7 +392,7 @@ export function requestAutoFullscreen() {
 window.addEventListener('click', (e) => {
   if (window.isCelebrationEditorMode) return;
   if (document.body.classList.contains('gz-preview-open')) return;
-  if (e.target?.closest?.('.studio-layout')) return;
+  if (e.target?.closest?.('.studio-layout, .cs-legal-page, .site-loading-screen')) return;
   requestAutoFullscreen();
 }, { passive: true });
 

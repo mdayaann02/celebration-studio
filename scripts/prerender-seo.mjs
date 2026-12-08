@@ -30,5 +30,5 @@ for (const route of Object.values(SEO_ROUTES)) {
 }
 
 // Write true HTTP 404 fallback page with noindex
-fs.writeFileSync(path.join(distDir, '404.html'), buildNotFoundHtml(), 'utf8');
+fs.writeFileSync(path.join(distDir, '404.html'), buildNotFoundHtml('/404'), 'utf8');
 console.log(`Pre-rendered ${Object.keys(SEO_ROUTES).length} SEO routes + 404.html into dist/`);

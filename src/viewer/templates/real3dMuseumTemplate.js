@@ -231,12 +231,14 @@ function createWallWashTexture() {
   c.width = 256;
   c.height = 256;
   const ctx = c.getContext('2d');
-  const grad = ctx.createRadialGradient(128, 30, 8, 128, 130, 155);
-  grad.addColorStop(0, 'rgba(255, 248, 232, 0.55)');
-  grad.addColorStop(0.55, 'rgba(255, 244, 220, 0.16)');
-  grad.addColorStop(1, 'rgba(255, 244, 220, 0)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 256, 256);
+  if (ctx) {
+    const grad = ctx.createRadialGradient(128, 30, 8, 128, 130, 155);
+    grad.addColorStop(0, 'rgba(255, 248, 232, 0.55)');
+    grad.addColorStop(0.55, 'rgba(255, 244, 220, 0.16)');
+    grad.addColorStop(1, 'rgba(255, 244, 220, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 256, 256);
+  }
   return new THREE.CanvasTexture(c);
 }
 
@@ -935,28 +937,36 @@ export function renderReal3DMuseumTemplate(root, data) {
   galleryScene.add(screenMesh);
 
   let videoStarted = false;
+  let cinemaTex = null;
   resolveMediaSource(data?.centerpieceVideo || '/video/couple_memories.mp4', (vUrl) => {
-    if (vUrl && cinemaEl) {
-      cinemaEl.src = vUrl;
-      const vTex = new THREE.VideoTexture(cinemaEl);
-      vTex.colorSpace = THREE.SRGBColorSpace;
-      cinemaEl.addEventListener('loadeddata', () => {
-        cinemaMat.map = vTex;
-        cinemaMat.emissive = new THREE.Color(0xffffff);
-        cinemaMat.emissiveMap = vTex;
-        cinemaMat.emissiveIntensity = 0.88;
-        cinemaMat.needsUpdate = true;
-      }, { once: true });
-    }
+    if (disposed || !vUrl || !cinemaEl) return;
+    cinemaEl.src = vUrl;
+    const vTex = new THREE.VideoTexture(cinemaEl);
+    vTex.colorSpace = THREE.SRGBColorSpace;
+    cinemaTex = vTex;
+    cinemaEl.addEventListener('loadeddata', () => {
+      if (disposed) return;
+      cinemaMat.map = vTex;
+      cinemaMat.emissive = new THREE.Color(0xffffff);
+      cinemaMat.emissiveMap = vTex;
+      cinemaMat.emissiveIntensity = 0.88;
+      cinemaMat.needsUpdate = true;
+    }, { once: true });
   });
   resolveMediaSource(data?.centerpieceImage || '/images/couple/couple-01.webp', (imgUrl) => {
-    if (!imgUrl) return;
+    if (disposed || !imgUrl) return;
     texLoader.load(imgUrl, (tex) => {
+      if (disposed) {
+        tex.dispose();
+        return;
+      }
       if (!cinemaMat.map) {
         tex.colorSpace = THREE.SRGBColorSpace;
         cinemaMat.map = tex;
         cinemaMat.color.setHex(0xffffff);
         cinemaMat.needsUpdate = true;
+      } else {
+        tex.dispose();
       }
     });
   });
@@ -1040,13 +1050,7 @@ export function renderReal3DMuseumTemplate(root, data) {
     joyY = 0;
     joyKnob.style.transform = 'translate(0px, 0px)';
   }
-  joyBase.addEventListener('touchstart', (e) => {
-    e.stopPropagation();
-    const t = e.changedTouches[0];
-    joyTouchId = t.identifier;
-    updateJoystick(t.clientX, t.clientY);
-  }, { passive: true });
-  window.addEventListener('touchmove', (e) => {
+  const onJoyTouchMove = (e) => {
     if (joyTouchId === null) return;
     for (const t of e.changedTouches) {
       if (t.identifier === joyTouchId) {
@@ -1054,20 +1058,30 @@ export function renderReal3DMuseumTemplate(root, data) {
         break;
       }
     }
-  }, { passive: true });
-  window.addEventListener('touchend', (e) => {
+  };
+  const onJoyTouchEnd = (e) => {
     for (const t of e.changedTouches) {
       if (t.identifier === joyTouchId) resetJoystick();
     }
-  });
+  };
+  joyBase.addEventListener('touchstart', (e) => {
+    e.stopPropagation();
+    const t = e.changedTouches[0];
+    joyTouchId = t.identifier;
+    updateJoystick(t.clientX, t.clientY);
+  }, { passive: true });
+  window.addEventListener('touchmove', onJoyTouchMove, { passive: true });
+  window.addEventListener('touchend', onJoyTouchEnd);
   let mouseJoy = false;
+  const onJoyMouseMove = (e) => { if (mouseJoy) updateJoystick(e.clientX, e.clientY); };
+  const onJoyMouseUp = () => { if (mouseJoy) { mouseJoy = false; resetJoystick(); } };
   joyBase.addEventListener('mousedown', (e) => {
     e.stopPropagation();
     mouseJoy = true;
     updateJoystick(e.clientX, e.clientY);
   });
-  window.addEventListener('mousemove', (e) => { if (mouseJoy) updateJoystick(e.clientX, e.clientY); });
-  window.addEventListener('mouseup', () => { if (mouseJoy) { mouseJoy = false; resetJoystick(); } });
+  window.addEventListener('mousemove', onJoyMouseMove);
+  window.addEventListener('mouseup', onJoyMouseUp);
 
   function triggerJump() {
     if (!playerAvatar) return;
@@ -1272,13 +1286,20 @@ export function renderReal3DMuseumTemplate(root, data) {
     const subEl = root.querySelector('#r3mLoadingSub');
     let pct = 8;
     const steps = ['Adjusting the picture', 'Warming gallery spotlights', 'Framing your memories', 'Opening oak doors'];
+    if (root._loadIv) clearInterval(root._loadIv);
     const loadIv = setInterval(() => {
+      if (disposed) {
+        clearInterval(loadIv);
+        return;
+      }
       pct = Math.min(100, pct + 23);
       fill.style.width = `${pct}%`;
       pctEl.textContent = `${pct}%`;
       subEl.textContent = steps[Math.min(steps.length - 1, Math.floor(pct / 26))];
       if (pct >= 100) {
         clearInterval(loadIv);
+        root._loadIv = null;
+        if (disposed) return;
         loadingEl.classList.remove('is-open');
         hudEl.classList.add('is-visible');
         phase = 'gallery';
@@ -1356,6 +1377,7 @@ export function renderReal3DMuseumTemplate(root, data) {
         );
       }
     }, 180);
+    root._loadIv = loadIv;
   });
 
   // Main Animation Loop
@@ -1514,8 +1536,8 @@ export function renderReal3DMuseumTemplate(root, data) {
   rafId = requestAnimationFrame(animate);
 
   const onResize = () => {
-    const w = host.clientWidth || window.innerWidth;
-    const h = host.clientHeight || window.innerHeight;
+    const w = Math.max(1, host.clientWidth || window.innerWidth);
+    const h = Math.max(1, host.clientHeight || window.innerHeight);
     renderer.setSize(w, h);
     lobbyCam.aspect = w / h;
     lobbyCam.updateProjectionMatrix();
@@ -1527,6 +1549,10 @@ export function renderReal3DMuseumTemplate(root, data) {
   root._museumCleanup = () => {
     disposed = true;
     if (rafId) cancelAnimationFrame(rafId);
+    if (root._loadIv) {
+      clearInterval(root._loadIv);
+      root._loadIv = null;
+    }
     clearTimeout(toastTimer);
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);
@@ -1535,7 +1561,22 @@ export function renderReal3DMuseumTemplate(root, data) {
     window.removeEventListener('mouseup', onCamUp);
     window.removeEventListener('touchmove', onCamMove);
     window.removeEventListener('touchend', onCamUp);
+    window.removeEventListener('touchmove', onJoyTouchMove);
+    window.removeEventListener('touchend', onJoyTouchEnd);
+    window.removeEventListener('mousemove', onJoyMouseMove);
+    window.removeEventListener('mouseup', onJoyMouseUp);
     if (mp) mp.destroy();
+    if (cinemaEl) {
+      try {
+        cinemaEl.pause();
+        cinemaEl.removeAttribute('src');
+        cinemaEl.load();
+      } catch {}
+    }
+    if (cinemaTex) {
+      try { cinemaTex.dispose(); } catch {}
+      cinemaTex = null;
+    }
     if (bgAudioEl) {
       bgAudioEl.pause();
       bgAudioEl.src = '';

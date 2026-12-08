@@ -31,8 +31,37 @@ const POLAROID_IMAGES = [
 
 const POLAROID_TILTS = [-4, 3, -2, 5, -3, 2, -5, 4, -1, 3];
 
+const escBloom = (v) => String(v ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
+
+const safeBloomImg = (raw, fallback = '/images/couple/couple-01.webp') => {
+  const s = String(raw || '').trim();
+  if (!s) return fallback;
+  if (s.startsWith('/') || /^https?:\/\//i.test(s) || /^data:image\//i.test(s) || /^blob:/i.test(s)) {
+    return escBloom(s);
+  }
+  return fallback;
+};
+
+const safeSpotifyId = (raw) => {
+  const m = String(raw || '').match(/([a-zA-Z0-9]{10,40})/);
+  return m ? m[1] : '3n3Ppam7vgaVa1iaRUc9Lp';
+};
+
 export function renderBloomRevealTemplate(container, data = {}, isMakerReview = false) {
   const targetPin = (data.bloomPin || '0000').trim();
+  const cleanupTimers = [];
+  const safeTimeout = (fn, ms) => {
+    const id = setTimeout(fn, ms);
+    cleanupTimers.push(id);
+    return id;
+  };
+  const cleanupIntervals = [];
+  const cleanupObservers = [];
   const reasons = (data.reasonsList && data.reasonsList.length > 0) ? data.reasonsList : [
     {
       title: "Your Virtual Good Morning Smiles",
@@ -238,13 +267,13 @@ export function renderBloomRevealTemplate(container, data = {}, isMakerReview = 
                 <button type="button" class="bloom-accordion-toggle flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-white/40"
                   style="color: #360f5a; background: transparent; border: none; cursor: pointer; outline: none;">
                   <span class="text-lg md:text-xl" style="font-family: 'Dancing Script', cursive; font-weight: 600;">
-                    ${idx + 1}. ${item.title}
+                    ${idx + 1}. ${escBloom(item.title)}
                   </span>
                   <span class="bloom-plus-icon text-2xl leading-none" style="display: inline-block; transition: transform 0.3s ease;">+</span>
                 </button>
                 <div class="bloom-accordion-panel" style="max-height: 0; opacity: 0; overflow: hidden; transition: max-height 0.4s cubic-bezier(0.22,0.61,0.36,1), opacity 0.4s ease;">
                   <p class="px-5 pb-5 pt-1 text-base md:text-lg" style="font-family: 'Caveat', cursive; color: #360f5a; line-height: 1.5; margin: 0;">
-                    ${item.body}
+                    ${escBloom(item.body)}
                   </p>
                 </div>
               </div>
@@ -262,7 +291,7 @@ export function renderBloomRevealTemplate(container, data = {}, isMakerReview = 
               return `
                 <figure class="bloom-polaroid-item mx-auto" data-idx="${idx}"
                   style="padding: 12px 12px 42px 12px; background: #fff; box-shadow: 0 14px 32px -10px rgba(54,15,90,0.4), 0 6px 12px rgba(0,0,0,0.18); border-radius: 3px; --tilt: ${tilt}deg; --delay: ${delay}s;">
-                  <img src="${imgSrc}" alt="" draggable="false" class="block h-40 w-40 object-cover sm:h-44 sm:w-44 md:h-48 md:w-48" loading="lazy" />
+                  <img src="${safeBloomImg(imgSrc)}" alt="" draggable="false" class="block h-40 w-40 object-cover sm:h-44 sm:w-44 md:h-48 md:w-48" loading="lazy" />
                 </figure>
               `;
             }).join('')}
@@ -277,7 +306,7 @@ export function renderBloomRevealTemplate(container, data = {}, isMakerReview = 
                 style="background: linear-gradient(180deg, #fdfaf3 0%, #f8f1e4 100%); padding: clamp(2rem, 5vw, 4rem) clamp(1.5rem, 5vw, 3.5rem); box-shadow: 0 30px 60px -20px rgba(54,15,90,0.35), 0 12px 24px -12px rgba(54,15,90,0.25), inset 0 0 40px rgba(180,150,90,0.08); border: 1px solid rgba(180,150,90,0.18);">
                 <p class="text-center" style="font-family: 'Caveat', cursive; color: #360f5a; font-size: clamp(1.2rem, 2.4vw, 1.9rem); line-height: 1.7; letter-spacing: 0.01em;">
                   ${words.map((word, i) => `
-                    <span class="bloom-letter-word" data-w="${i}" style="opacity: 0.42; display: inline-block; margin-right: 0.35em; transition: opacity 0.25s ease;">${word}</span>
+                    <span class="bloom-letter-word" data-w="${i}" style="opacity: 0.42; display: inline-block; margin-right: 0.35em; transition: opacity 0.25s ease;">${escBloom(word)}</span>
                   `).join('')}
                 </p>
               </div>
@@ -293,11 +322,14 @@ export function renderBloomRevealTemplate(container, data = {}, isMakerReview = 
               Our Top Songs
             </h2>
             <div class="mx-auto mt-12 grid w-full max-w-6xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              ${spotifyTracks.map(id => `
+              ${spotifyTracks.map(id => {
+                const safeId = safeSpotifyId(id);
+                return `
                 <div class="overflow-hidden rounded-3xl" style="background: rgba(255,255,255,0.25); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); border: 1px solid rgba(255,255,255,0.5); box-shadow: 0 10px 30px -12px rgba(54,15,90,0.35), inset 0 1px 0 rgba(255,255,255,0.6);">
-                  <iframe title="spotify-${id}" src="https://open.spotify.com/embed/track/${id}?utm_source=generator&theme=0" width="100%" height="152" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" style="border: 0; display: block; border-radius: 24px; width: 100%;"></iframe>
+                  <iframe title="spotify-${safeId}" src="https://open.spotify.com/embed/track/${safeId}?utm_source=generator&theme=0" width="100%" height="152" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" style="border: 0; display: block; border-radius: 24px; width: 100%;"></iframe>
                 </div>
-              `).join('')}
+              `;
+              }).join('')}
             </div>
           </div>
         </section>
@@ -409,13 +441,13 @@ export function renderBloomRevealTemplate(container, data = {}, isMakerReview = 
     if (enteredPin.length === 4) {
       if (enteredPin === targetPin) {
         // Correct password -> trigger spiral transition after 180ms
-        setTimeout(() => {
+        safeTimeout(() => {
           transitionToSpiral();
         }, 180);
       } else {
         // Wrong password -> shake and clear after 500ms
         gateShakeBox.style.animation = 'shake 0.5s ease-in-out';
-        setTimeout(() => {
+        safeTimeout(() => {
           gateShakeBox.style.animation = '';
           enteredPin = '';
           updateDots();
@@ -460,7 +492,7 @@ export function renderBloomRevealTemplate(container, data = {}, isMakerReview = 
     curtainLayer.style.display = 'block';
 
     // After Md = 4200ms, transition to parting
-    setTimeout(() => {
+    safeTimeout(() => {
       transitionToParting();
     }, Md);
   }
@@ -480,7 +512,7 @@ export function renderBloomRevealTemplate(container, data = {}, isMakerReview = 
     rootWrap.style.overflowX = 'clip';
 
     // After Nd = 2600ms, reveal is complete
-    setTimeout(() => {
+    safeTimeout(() => {
       stage = 'revealed';
       curtainLayer.style.display = 'none';
       initRevealedEffects();
@@ -490,7 +522,7 @@ export function renderBloomRevealTemplate(container, data = {}, isMakerReview = 
   // RESTART: Smooth scroll to top and reset to gate
   function resetToGate() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    setTimeout(() => {
+    safeTimeout(() => {
       enteredPin = '';
       updateDots();
       stage = 'gate';
@@ -529,6 +561,10 @@ export function renderBloomRevealTemplate(container, data = {}, isMakerReview = 
 
   // INITIALIZE INTERACTIVE REVEALED FEATURES
   function initRevealedEffects() {
+    if (cleanupRevealed) {
+      cleanupRevealed();
+      cleanupRevealed = null;
+    }
     // Ensure overflow is visible on rootWrap so sticky works seamlessly
     if (rootWrap) {
       rootWrap.classList.remove('overflow-hidden');
@@ -592,6 +628,7 @@ export function renderBloomRevealTemplate(container, data = {}, isMakerReview = 
       });
     }, { threshold: 0.15, root: isWindowScroll ? null : scrollParent });
     animSections.forEach(sec => secObserver.observe(sec));
+    cleanupObservers.push(secObserver);
 
     // 3. Polaroids / Memories Cascading Entrance (Cd from Lovable)
     const polaroidsGrid = container.querySelector('.bloom-polaroids-grid');
@@ -606,6 +643,7 @@ export function renderBloomRevealTemplate(container, data = {}, isMakerReview = 
         });
       }, { threshold: 0.1, root: isWindowScroll ? null : scrollParent });
       polObserver.observe(polaroidsGrid);
+      cleanupObservers.push(polObserver);
     }
 
     // 4. Scroll-Illuminated Letter (Td from Lovable - Native Sticky Card with Word-by-Word Reveal)
@@ -671,11 +709,13 @@ export function renderBloomRevealTemplate(container, data = {}, isMakerReview = 
                 clearInterval(timer);
               }
             }, 60);
+            cleanupIntervals.push(timer);
           }
         });
       }, { threshold: 0.35, root: isWindowScroll ? null : scrollParent });
 
       observer.observe(secEnding);
+      cleanupObservers.push(observer);
     }
 
     cleanupRevealed = () => {
@@ -683,13 +723,18 @@ export function renderBloomRevealTemplate(container, data = {}, isMakerReview = 
       if (!isWindowScroll) {
         window.removeEventListener('scroll', handleLetterScroll);
       }
-      secObserver.disconnect();
+      cleanupObservers.forEach((ob) => { try { ob.disconnect(); } catch {} });
+      cleanupObservers.length = 0;
+      cleanupIntervals.forEach((iv) => clearInterval(iv));
+      cleanupIntervals.length = 0;
     };
   }
 
   // Cleanup
   return () => {
     window.removeEventListener('keydown', handleKeyDown);
+    cleanupTimers.forEach((t) => clearTimeout(t));
+    cleanupTimers.length = 0;
     if (cleanupRevealed) cleanupRevealed();
   };
 }

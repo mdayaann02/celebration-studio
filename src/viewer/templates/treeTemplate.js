@@ -719,6 +719,7 @@ export function renderTreeTemplate(container, data = {}) {
   const cleanup = () => {
     clearInterval(typeTimer);
     scrollTarget.removeEventListener('scroll', onScroll);
+    musicMount?._musicCleanup?.();
     backdrop3d.destroy();
   };
   container._cleanup = cleanup;

@@ -25,6 +25,7 @@ import { renderLandingPage } from './components/landingPage.js';
 import { mountPreviewPane } from './components/previewPane.js';
 import { mountOccasionStrip } from './components/occasionStrip.js';
 import { mountToastBanner } from './components/toastBanner.js';
+import { stopAudioPreview } from './components/editor/audioSection.js';
 import { setTasteStorefrontMode } from './tasteMode.js';
 
 /**
@@ -354,7 +355,7 @@ export function renderStudioApp(root, {
 
     if (sidebarEl) sidebarEl.style.scrollBehavior = 'smooth';
 
-    mountToastBanner(root.querySelector('#studioFloatingToast'));
+    const unsubToast = mountToastBanner(root.querySelector('#studioFloatingToast'));
     const previewController = mountPreviewPane(root);
 
     function applyThemeClass(theme) {
@@ -561,7 +562,8 @@ export function renderStudioApp(root, {
       hasPickedOccasion = true;
       studioStore.selectTemplate(newTid);
       if (pendingRecipientName) {
-        studioStore.updateCelebrationData({ recipientName: pendingRecipientName });
+        const curData = studioStore.getState().activeData || {};
+        studioStore.updateCelebrationData({ ...curData, recipientName: pendingRecipientName });
         pendingRecipientName = null;
       }
       if (window.location.search.includes('edit=true') || window.location.pathname.replace(/\/+$/, '') === '/studio') {
@@ -690,8 +692,9 @@ export function renderStudioApp(root, {
     root.querySelector('#btnEditorAuth')?.addEventListener('click', () => openAuthModal('login'));
 
     initAuth();
+    let disposed = false;
     const unsubEditorAuth = subscribeAuth((authState) => {
-      if (!document.contains(root)) {
+      if (disposed || !root.querySelector('.studio-layout')) {
         unsubEditorAuth();
         return;
       }
@@ -703,6 +706,25 @@ export function renderStudioApp(root, {
       const lbl = root.querySelector('#editorAuthLabel');
       if (lbl) lbl.textContent = formatAuthNavLabel(authState.user);
     });
+
+    root.__csCleanup = () => {
+      disposed = true;
+      unsubEditorAuth();
+      unsubEditorCart();
+      unsubToast?.();
+      stopAudioPreview();
+      if (window.__studioKeyHandler) {
+        document.removeEventListener('keydown', window.__studioKeyHandler);
+        window.__studioKeyHandler = null;
+      }
+      if (window.__studioResizeHandler) {
+        window.removeEventListener('resize', window.__studioResizeHandler);
+        window.__studioResizeHandler = null;
+      }
+      document.removeEventListener('keydown', onOccasionKeyDown);
+      document.body.classList.remove('studio-modal-open');
+      occasionModalOverlay?.remove();
+    };
     root.querySelector('#btnSharePublish')?.addEventListener('click', triggerShare);
     root.querySelector('#btnDockPublish')?.addEventListener('click', triggerShare);
     root.querySelector('#btnMobilePreviewShare')?.addEventListener('click', triggerShare);

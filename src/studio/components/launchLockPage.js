@@ -14,6 +14,7 @@ import {
   adminLogin,
   getAdminSessionToken
 } from '../../services/paymentService.js';
+import { buildApiUrl } from '../../config/env.js';
 
 const RELOCKED_STORAGE_KEY = 'cs_launch_relocked';
 const WAITLIST_JOINED_KEY = 'cs_waitlist_joined';
@@ -294,7 +295,7 @@ export function renderLaunchLockPage(root, { onUnlock, onNavigate } = {}) {
     // ignore storage errors
   }
 
-  fetch('/api/waitlist', { headers: { Accept: 'application/json' } })
+  fetch(buildApiUrl('/api/waitlist'), { headers: { Accept: 'application/json' } })
     .then((r) => (r.ok ? r.json() : null))
     .then((data) => {
       if (data?.success && countEl) {
@@ -320,7 +321,7 @@ export function renderLaunchLockPage(root, { onUnlock, onNavigate } = {}) {
     }
 
     try {
-      const res = await fetch('/api/waitlist', {
+      const res = await fetch(buildApiUrl('/api/waitlist'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ contact, note: 'launch-lock-page' })

@@ -1165,4 +1165,6 @@ TEMPLATES.wedding = TEMPLATES.wedding_invite;
 TEMPLATES.shubh_weds = TEMPLATES.wedding_invite;
 TEMPLATES.nikah = TEMPLATES.nikah_invite;
 TEMPLATES.royal_nikah = TEMPLATES.nikah_invite;
+TEMPLATES.paigaam = TEMPLATES.birthday_paigaam;
+TEMPLATES['real-3d-museum'] = TEMPLATES.real_3d_museum;
 

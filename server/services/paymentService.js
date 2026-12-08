@@ -60,13 +60,15 @@ const currentMonthKey = () => {
 const GATEWAY_DEFINITIONS = [
   { id: 'upi_gateway', label: 'UPI Gateway (Self-Hosted)' },
   { id: 'razorpay', label: 'Razorpay Official' },
-  { id: 'sandbox', label: 'Sandbox Simulator' }
+  { id: 'sandbox', label: 'Sandbox Simulator' },
+  { id: 'free', label: 'Free / Coupon / Plus' }
 ];
 
 function normalizeGatewayFamily(mode) {
   const m = String(mode || '').toLowerCase();
   if (m.startsWith('upi_gateway')) return 'upi_gateway';
   if (m.startsWith('razorpay')) return 'razorpay';
+  if (m === 'free' || m === 'coupon_free' || m.startsWith('plus_')) return 'free';
   return 'sandbox';
 }
 
@@ -92,7 +94,7 @@ function createDefaultConfig() {
   return {
     paywallEnabled: true,
     mode: hasUpiEnv ? 'upi_gateway' : (hasEnvKeys ? 'razorpay' : 'sandbox'), // 'upi_gateway' | 'razorpay' | 'sandbox'
-    allowSandboxFallback: true,
+    allowSandboxFallback: !SERVER_ENV.isProduction,
     currency: 'INR',
     defaultPriceInr: 99,
     mrpMultiplier: 2.5,
@@ -148,7 +150,10 @@ function createDefaultConfig() {
       apiSecret: '',
       webhookSecret: ''
     },
-    adminPasscodeHash: sha256Hex(SERVER_ENV.devAdminKey),
+    adminPasscodeHash: (SERVER_ENV.isProduction && !SERVER_ENV.hasExplicitDevAdminKey)
+      ? ''
+      : sha256Hex(SERVER_ENV.devAdminKey),
+    adminPasscodeRotated: false,
     adminTokenSecret: crypto.randomBytes(32).toString('hex'),
     unlockTokenSecret: crypto.randomBytes(32).toString('hex'),
     updatedAt: new Date().toISOString()
@@ -210,14 +215,19 @@ class PaymentService {
 
   enqueueWrite(targetPath, dataObj) {
     const payload = JSON.stringify(dataObj, null, 2);
-    const tmpPath = `${targetPath}.${process.pid}.${Date.now()}.tmp`;
-    this.writeQueue = this.writeQueue.then(async () => {
-      await fsp.writeFile(tmpPath, payload, 'utf-8');
-      await fsp.rename(tmpPath, targetPath);
-    }).catch((err) => {
-      console.error(`[PaymentService] Atomic write failed (${targetPath}):`, err);
+    const tmpPath = `${targetPath}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
+    const op = this.writeQueue.then(async () => {
+      try {
+        await fsp.writeFile(tmpPath, payload, 'utf-8');
+        await fsp.rename(tmpPath, targetPath);
+      } catch (err) {
+        await fsp.rm(tmpPath, { force: true }).catch(() => {});
+        console.error(`[PaymentService] Atomic write failed (${targetPath}):`, err);
+        throw err;
+      }
     });
-    return this.writeQueue;
+    this.writeQueue = op.catch(() => {});
+    return op;
   }
 
   async persistConfig() {
@@ -269,16 +279,18 @@ class PaymentService {
   getEffectiveMode() {
     this.init();
     if (!this.config.paywallEnabled) return 'free';
+    const allowFallback = !SERVER_ENV.isProduction && Boolean(this.config.allowSandboxFallback);
     const { baseUrl, apiKey, apiSecret } = this.getActiveUpiGatewayCredentials();
     if (this.config.mode === 'upi_gateway') {
       if (baseUrl && apiKey && apiSecret) return 'upi_gateway';
-      return this.config.allowSandboxFallback ? 'sandbox' : 'upi_gateway_unconfigured';
+      return allowFallback ? 'sandbox' : 'upi_gateway_unconfigured';
     }
     const { keyId, keySecret } = this.getActiveRazorpayCredentials();
-    if (this.config.mode === 'razorpay' && keyId && keySecret) {
-      return 'razorpay';
+    if (this.config.mode === 'razorpay') {
+      if (keyId && keySecret) return 'razorpay';
+      return allowFallback ? 'sandbox' : 'razorpay_unconfigured';
     }
-    return this.config.allowSandboxFallback ? 'sandbox' : 'razorpay_unconfigured';
+    return 'sandbox';
   }
 
   getPublicConfig() {
@@ -458,13 +470,25 @@ class PaymentService {
     };
   }
 
-  computeMembershipBenefitForAmount(membership, baseAmountInr) {
+  computeMembershipBenefitForAmount(membership, baseAmountInr, { excludeOrderId = '' } = {}) {
     if (!membership || baseAmountInr <= 0) return { discountInr: 0, benefitType: null };
     const status = this.formatMembershipStatus(membership);
-    if (status.freeRemainingThisMonth > 0) {
+    const plan = PLUS_PLANS[membership.planId] || PLUS_PLANS.plus;
+    const recentCutoff = Date.now() - 30 * 60 * 1000;
+    const pendingOrders = (this.db.orders || []).filter((o) =>
+      o.orderId !== excludeOrderId &&
+      o.plusMembershipId === membership.membershipId &&
+      !o.plusUsageRecorded &&
+      (o.status === 'created' || o.status === 'authorized') &&
+      Date.parse(o.createdAt || '') >= recentCutoff
+    );
+    const pendingFree = pendingOrders.filter((o) => o.plusBenefitType === 'free_credit').length;
+    const pendingHalf = pendingOrders.filter((o) => o.plusBenefitType === 'half_off').length;
+
+    if (status.freeRemainingThisMonth - pendingFree > 0) {
       return { discountInr: baseAmountInr, benefitType: 'free_credit' };
     }
-    if (status.halfOffRemaining > 0) {
+    if (status.halfOffRemaining - pendingHalf > 0) {
       return { discountInr: Math.min(100, Math.round(baseAmountInr * 0.5)), benefitType: 'half_off' };
     }
     return { discountInr: 0, benefitType: null };
@@ -629,6 +653,7 @@ class PaymentService {
       const now = new Date();
       const expires = new Date(now.getTime() + 365 * 86400000);
       const isFreeCred = PLUS_PLANS[planId].freeGiftsPerMonth > 0;
+      const consumedGift = Number(order.baseAmountInr || 0) > 0;
       const membership = {
         membershipId: `plus_${crypto.randomBytes(6).toString('hex')}`,
         planId,
@@ -641,8 +666,8 @@ class PaymentService {
         purchasedAt: now.toISOString(),
         expiresAt: expires.toISOString(),
         status: 'active',
-        freeCreditsByMonth: isFreeCred ? { [month]: 1 } : {},
-        discountedGiftsUsed: isFreeCred ? 0 : 1
+        freeCreditsByMonth: (consumedGift && isFreeCred) ? { [month]: 1 } : {},
+        discountedGiftsUsed: (consumedGift && !isFreeCred) ? 1 : 0
       };
       this.db.plusMemberships = this.db.plusMemberships || [];
       this.db.plusMemberships.unshift(membership);
@@ -655,13 +680,21 @@ class PaymentService {
     if (order.plusMembershipId && order.plusBenefitType && !order.plusUsageRecorded) {
       const m = (this.db.plusMemberships || []).find((item) => item.membershipId === order.plusMembershipId);
       if (m) {
+        const plan = PLUS_PLANS[m.planId] || PLUS_PLANS.plus;
         if (order.plusBenefitType === 'free_credit') {
           m.freeCreditsByMonth = m.freeCreditsByMonth || {};
-          m.freeCreditsByMonth[month] = Number(m.freeCreditsByMonth[month] || 0) + 1;
+          const used = Number(m.freeCreditsByMonth[month] || 0);
+          if (used < Number(plan.freeGiftsPerMonth || 0)) {
+            m.freeCreditsByMonth[month] = used + 1;
+            order.plusUsageRecorded = true;
+          }
         } else if (order.plusBenefitType === 'half_off') {
-          m.discountedGiftsUsed = Number(m.discountedGiftsUsed || 0) + 1;
+          const used = Number(m.discountedGiftsUsed || 0);
+          if (used < Number(plan.totalDiscountedGifts || 12)) {
+            m.discountedGiftsUsed = used + 1;
+            order.plusUsageRecorded = true;
+          }
         }
-        order.plusUsageRecorded = true;
         return { membership: m, plusToken: this.signPlusToken(m) };
       }
     }
@@ -696,9 +729,15 @@ class PaymentService {
     const finalAmountInr = Math.max(0, afterBundleInr - couponDiscountInr);
     const totalDiscountInr = bundleDiscountInr + couponDiscountInr;
 
+    const templateCounts = {};
+    for (const item of pricedItems) {
+      templateCounts[item.templateId] = (templateCounts[item.templateId] || 0) + 1;
+    }
+
     return {
       items: pricedItems,
       templateIds: [...new Set(pricedItems.map((i) => i.templateId))],
+      templateCounts,
       mrpTotalInr,
       baseAmountInr,
       bundleDiscountPercent: bundlePct,
@@ -734,6 +773,13 @@ class PaymentService {
     if (!timingSafeHexEqual(sig, expectedSig)) return null;
     try {
       const parsed = JSON.parse(Buffer.from(data, 'base64url').toString('utf8'));
+      if (
+        parsed.purchaseType === 'plus_plan' ||
+        parsed.templateId === 'plus_plan' ||
+        parsed.templateId === 'plus_unlimited_plan'
+      ) {
+        return null;
+      }
       if (requesterUserId && parsed.ownerUserId && parsed.ownerUserId !== requesterUserId) {
         return null;
       }
@@ -743,6 +789,23 @@ class PaymentService {
       if (parsed.orderId && !order) {
         return null;
       }
+
+      const canonicalReq = requiredTemplateId
+        ? resolveTemplateId(requiredTemplateId, requiredTemplateId)
+        : null;
+      if (canonicalReq === 'plus_plan' || canonicalReq === 'plus_unlimited_plan') {
+        return null;
+      }
+
+      if (canonicalReq) {
+        const allowed = Array.isArray(parsed.templateIds)
+          ? parsed.templateIds
+          : [parsed.templateId].filter(Boolean);
+        if (!allowed.includes(canonicalReq)) {
+          return null;
+        }
+      }
+
       if (order) {
         if (order.status === 'revoked' || order.status === 'refunded' || order.status !== 'captured') {
           return null;
@@ -753,24 +816,58 @@ class PaymentService {
         const usedSlugs = Array.isArray(order.publishedSlugs)
           ? order.publishedSlugs
           : (order.slug ? [order.slug] : []);
+        const pendingList = Array.isArray(order._pendingReservations) ? order._pendingReservations : [];
         const maxSlots = Math.max(1, Number(order.itemsCount || 1));
-        if (usedSlugs.length >= maxSlots) {
+        if (usedSlugs.length + pendingList.length >= maxSlots) {
           return null;
         }
-      }
-      if (requiredTemplateId) {
-        const canonicalReq = resolveTemplateId(requiredTemplateId, requiredTemplateId);
-        const allowed = Array.isArray(parsed.templateIds)
-          ? parsed.templateIds
-          : [parsed.templateId].filter(Boolean);
-        if (!allowed.includes(canonicalReq)) {
-          return null;
+        if (canonicalReq) {
+          const allowedCounts = order.templateCounts
+            || (Array.isArray(order.items) && order.items.length
+              ? order.items.reduce((acc, it) => {
+                  const tid = resolveTemplateId(it.templateId, it.templateId);
+                  acc[tid] = (acc[tid] || 0) + 1;
+                  return acc;
+                }, {})
+              : { [resolveTemplateId(order.templateId, order.templateId)]: maxSlots });
+          const paidForTemplate = Number(allowedCounts[canonicalReq] || 0);
+          const usedForTemplate = Number(order.publishedByTemplate?.[canonicalReq] || 0)
+            + pendingList.filter((r) => r.templateId === canonicalReq).length;
+          if (paidForTemplate <= 0 || usedForTemplate >= paidForTemplate) {
+            return null;
+          }
         }
       }
       return parsed;
     } catch {
       return null;
     }
+  }
+
+  verifyAndReserveUnlockToken(token, requiredTemplateId, requesterUserId) {
+    const parsed = this.verifyUnlockToken(token, requiredTemplateId, requesterUserId);
+    if (!parsed) return null;
+    const canonicalReq = resolveTemplateId(requiredTemplateId, requiredTemplateId);
+    const reservationId = crypto.randomBytes(8).toString('hex');
+    if (parsed.orderId) {
+      const order = this.db.orders.find((o) => o.orderId === parsed.orderId);
+      if (!order) return null;
+      order._pendingReservations = Array.isArray(order._pendingReservations) ? order._pendingReservations : [];
+      order._pendingReservations.push({ id: reservationId, templateId: canonicalReq });
+    }
+    return { ...parsed, reservationId };
+  }
+
+  releaseUnlockReservation(orderId, reservationId) {
+    if (!orderId || !reservationId) return;
+    const order = this.db.orders.find((o) => o.orderId === orderId);
+    if (!order || !Array.isArray(order._pendingReservations)) return;
+    order._pendingReservations = order._pendingReservations.filter((r) => r.id !== reservationId);
+  }
+
+  async commitUnlockReservation(orderId, reservationId, slug, templateId) {
+    this.releaseUnlockReservation(orderId, reservationId);
+    await this.attachSlugToOrder(orderId, slug, templateId);
   }
 
   async createOrder({
@@ -827,19 +924,16 @@ class PaymentService {
     if (pricing.isFree) {
       const orderId = `order_free_${crypto.randomBytes(6).toString('hex')}`;
       const paymentId = `pay_free_${crypto.randomBytes(6).toString('hex')}`;
-      if (pricing.appliedCoupon) {
-        const c = this.config.coupons.find((item) => item.code === pricing.appliedCoupon.code);
-        if (c) {
-          c.uses = (c.uses || 0) + 1;
-          await this.persistConfig();
-        }
-      }
+      const templateCounts = isCartOrder
+        ? pricing.templateCounts
+        : { [primaryTemplateId]: 1 };
       const unlockToken = this.signUnlockToken({
         orderId,
         paymentId,
         ownerUserId,
         templateId: primaryTemplateId,
         templateIds: coveredTemplates,
+        templateCounts,
         mode: 'free',
         issuedAt: now
       });
@@ -850,6 +944,8 @@ class PaymentService {
         receipt,
         mode: pricing.plusBenefitType ? `plus_${pricing.plusBenefitType}` : (pricing.appliedCoupon ? 'coupon_free' : 'free'),
         templateId: primaryTemplateId,
+        templateIds: coveredTemplates,
+        templateCounts,
         itemsCount: isCartOrder ? items.length : 1,
         items: isCartOrder ? pricing.items : undefined,
         recipientName: summaryRecipient,
@@ -864,10 +960,12 @@ class PaymentService {
         refundedPaise: 0,
         currency: this.config.currency || 'INR',
         couponCode: pricing.appliedCoupon?.code || null,
+        couponRecorded: false,
         status: 'captured',
         createdAt: now,
         paidAt: now
       };
+      await this.incrementCouponUseIfNeeded(orderRecord);
       const plusFulfilled = await this.fulfillPlusForOrder(orderRecord);
       this.db.orders.unshift(orderRecord);
       this.addLog('order_free_unlock', `Free unlock issued for ${primaryTemplateId}`, { orderId, couponCode: orderRecord.couponCode });
@@ -912,7 +1010,8 @@ class PaymentService {
             amount: amountRupees,
             client_order_id: clientOrderId,
             redirect_url: redirectUrl
-          })
+          }),
+          signal: AbortSignal.timeout(12000)
         });
         gwJson = await gwRes.json().catch(() => ({}));
         if (!gwRes.ok || gwJson?.success === false) {
@@ -933,6 +1032,7 @@ class PaymentService {
       const upiIntent = gwData.upi_intent || '';
       const isTest = Boolean(gwData.test || gwData.environment === 'sandbox');
 
+      const templateCounts = isCartOrder ? pricing.templateCounts : { [primaryTemplateId]: 1 };
       const orderRecord = {
         orderId: clientOrderId,
         gatewayOrderId,
@@ -943,6 +1043,7 @@ class PaymentService {
         mode: isTest ? 'upi_gateway_sandbox' : 'upi_gateway',
         templateId: primaryTemplateId,
         templateIds: coveredTemplates,
+        templateCounts,
         itemsCount: isCartOrder ? items.length : 1,
         items: isCartOrder ? pricing.items : undefined,
         recipientName: summaryRecipient,
@@ -1016,6 +1117,7 @@ class PaymentService {
         throw Object.assign(new Error(msg), { statusCode: status });
       }
 
+      const templateCounts = isCartOrder ? pricing.templateCounts : { [primaryTemplateId]: 1 };
       const orderRecord = {
         orderId: rzpOrder.id,
         paymentId: null,
@@ -1023,6 +1125,7 @@ class PaymentService {
         mode: keyId.startsWith('rzp_live_') ? 'razorpay_live' : 'razorpay_test',
         templateId: primaryTemplateId,
         templateIds: coveredTemplates,
+        templateCounts,
         itemsCount: isCartOrder ? items.length : 1,
         items: isCartOrder ? pricing.items : undefined,
         recipientName: summaryRecipient,
@@ -1065,6 +1168,7 @@ class PaymentService {
 
     // Sandbox order
     const sbxOrderId = `order_sbx_${crypto.randomBytes(6).toString('hex')}`;
+    const templateCounts = isCartOrder ? pricing.templateCounts : { [primaryTemplateId]: 1 };
     const orderRecord = {
       orderId: sbxOrderId,
       paymentId: null,
@@ -1072,6 +1176,7 @@ class PaymentService {
       mode: 'sandbox',
       templateId: primaryTemplateId,
       templateIds: coveredTemplates,
+      templateCounts,
       itemsCount: isCartOrder ? items.length : 1,
       items: isCartOrder ? pricing.items : undefined,
       recipientName: summaryRecipient,
@@ -1115,6 +1220,27 @@ class PaymentService {
       record: orderRecord,
       pricing
     };
+  }
+
+  async incrementCouponUseIfNeeded(order) {
+    if (!order?.couponCode || order.couponRecorded) return;
+    const c = (this.config.coupons || []).find((item) => item.code === order.couponCode);
+    if (c) {
+      c.uses = (c.uses || 0) + 1;
+      order.couponRecorded = true;
+      await this.persistConfig();
+    }
+  }
+
+  async updateOrderSitesMeta(order, patch) {
+    if (!order) return;
+    const slugs = new Set([
+      ...(Array.isArray(order.publishedSlugs) ? order.publishedSlugs : []),
+      ...(order.slug ? [order.slug] : [])
+    ]);
+    for (const slug of slugs) {
+      await siteRepository.updateSiteMeta(slug, patch);
+    }
   }
 
   async verifyPayment({ razorpay_order_id, razorpay_payment_id, razorpay_signature, sandbox = false }) {
@@ -1214,13 +1340,7 @@ class PaymentService {
       order.paidAt = now;
     }
 
-    if (order.couponCode) {
-      const c = this.config.coupons.find((item) => item.code === order.couponCode);
-      if (c) {
-        c.uses = (c.uses || 0) + 1;
-        await this.persistConfig();
-      }
-    }
+    await this.incrementCouponUseIfNeeded(order);
 
     const plusFulfilled = await this.fulfillPlusForOrder(order);
 
@@ -1297,7 +1417,8 @@ class PaymentService {
         Accept: 'application/json',
         'X-Api-Key': apiKey,
         'X-Api-Secret': apiSecret
-      }
+      },
+      signal: AbortSignal.timeout(12000)
     });
     const gwJson = await gwRes.json().catch(() => ({}));
     if (!gwRes.ok || gwJson?.success === false) {
@@ -1315,13 +1436,7 @@ class PaymentService {
       order.method = 'upi';
       order.paidAt = now;
 
-      if (order.couponCode) {
-        const c = this.config.coupons.find((item) => item.code === order.couponCode);
-        if (c) {
-          c.uses = (c.uses || 0) + 1;
-          await this.persistConfig();
-        }
-      }
+      await this.incrementCouponUseIfNeeded(order);
 
       const plusFulfilled = await this.fulfillPlusForOrder(order);
 
@@ -1386,7 +1501,12 @@ class PaymentService {
         throw Object.assign(new Error('Invalid webhook signature'), { statusCode: 400 });
       }
 
-      const event = JSON.parse(rawBodyString || '{}');
+      let event;
+      try {
+        event = JSON.parse(rawBodyString || '{}');
+      } catch {
+        throw Object.assign(new Error('Invalid webhook JSON payload'), { statusCode: 400 });
+      }
       const eventId = String(meta.eventId || event.event_id || '');
       const eventName = String(meta.eventName || event.event || 'unknown');
       this.db.processedWebhookEvents = Array.isArray(this.db.processedWebhookEvents) ? this.db.processedWebhookEvents : [];
@@ -1412,6 +1532,7 @@ class PaymentService {
           order.paymentId = payloadData.utr || payloadData.txn_id || order.gatewayOrderId || order.orderId;
           order.method = 'upi';
           order.paidAt = order.paidAt || new Date().toISOString();
+          await this.incrementCouponUseIfNeeded(order);
           await this.fulfillPlusForOrder(order);
         } else if ((eventName === 'order.expired' || eventName === 'order.failed') && order.status !== 'captured') {
           order.status = 'failed';
@@ -1438,10 +1559,28 @@ class PaymentService {
       throw Object.assign(new Error('Invalid webhook signature'), { statusCode: 400 });
     }
 
-    const event = JSON.parse(rawBodyString);
+    let event;
+    try {
+      event = JSON.parse(rawBodyString || '{}');
+    } catch {
+      throw Object.assign(new Error('Invalid webhook JSON payload'), { statusCode: 400 });
+    }
     const eventName = event.event || 'unknown';
     const paymentEntity = event.payload?.payment?.entity;
     const refundEntity = event.payload?.refund?.entity;
+    const rzpEventKey = String(
+      meta.eventId ||
+      event.id ||
+      `rzp:${eventName}:${refundEntity?.id || paymentEntity?.id || ''}:${event.created_at || ''}`
+    );
+    this.db.processedWebhookEvents = Array.isArray(this.db.processedWebhookEvents) ? this.db.processedWebhookEvents : [];
+    if (rzpEventKey && this.db.processedWebhookEvents.includes(rzpEventKey)) {
+      return { ok: true, duplicate: true, event: eventName };
+    }
+    if (rzpEventKey) {
+      this.db.processedWebhookEvents.unshift(rzpEventKey);
+      if (this.db.processedWebhookEvents.length > 500) this.db.processedWebhookEvents.length = 500;
+    }
 
     if (paymentEntity?.order_id) {
       const order = this.db.orders.find((o) => o.orderId === paymentEntity.order_id);
@@ -1451,6 +1590,7 @@ class PaymentService {
         if (eventName === 'payment.captured') {
           order.status = 'captured';
           order.paidAt = order.paidAt || new Date().toISOString();
+          await this.incrementCouponUseIfNeeded(order);
           await this.fulfillPlusForOrder(order);
         } else if (eventName === 'payment.failed') {
           order.status = 'failed';
@@ -1464,6 +1604,9 @@ class PaymentService {
       if (order) {
         order.refundedPaise = (order.refundedPaise || 0) + Number(refundEntity.amount || 0);
         order.status = order.refundedPaise >= order.amountPaise ? 'refunded' : 'partial_refund';
+        if (order.status === 'refunded') {
+          await this.updateOrderSitesMeta(order, { paymentStatus: 'refunded', accessRevoked: true });
+        }
       }
     }
 
@@ -1493,7 +1636,7 @@ class PaymentService {
     return { recorded: true };
   }
 
-  async attachSlugToOrder(orderId, slug) {
+  async attachSlugToOrder(orderId, slug, templateId = null) {
     this.init();
     if (!orderId || !slug) return;
     const order = this.db.orders.find((o) => o.orderId === orderId);
@@ -1502,6 +1645,11 @@ class PaymentService {
       order.publishedSlugs = Array.isArray(order.publishedSlugs) ? order.publishedSlugs : [];
       if (!order.publishedSlugs.includes(slug)) {
         order.publishedSlugs.push(slug);
+        if (templateId) {
+          const canonical = resolveTemplateId(templateId, templateId);
+          order.publishedByTemplate = order.publishedByTemplate || {};
+          order.publishedByTemplate[canonical] = Number(order.publishedByTemplate[canonical] || 0) + 1;
+        }
       }
       await this.persistDb();
     }
@@ -1516,8 +1664,10 @@ class PaymentService {
     const rawPasscode = String(passcode ?? '');
     if (!rawPasscode.trim()) return null;
     const candidateHash = sha256Hex(rawPasscode);
-    const validStored = timingSafeHexEqual(candidateHash, this.config.adminPasscodeHash);
-    const validEnv = SERVER_ENV.hasExplicitDevAdminKey
+    const validStored = this.config.adminPasscodeHash
+      ? timingSafeHexEqual(candidateHash, this.config.adminPasscodeHash)
+      : false;
+    const validEnv = (!this.config.adminPasscodeRotated && SERVER_ENV.hasExplicitDevAdminKey)
       ? timingSafeHexEqual(candidateHash, sha256Hex(SERVER_ENV.devAdminKey))
       : false;
     if (!validStored && !validEnv) {
@@ -1682,6 +1832,7 @@ class PaymentService {
     }
     if (typeof patch.newAdminPasscode === 'string' && patch.newAdminPasscode.trim().length >= 6) {
       this.config.adminPasscodeHash = sha256Hex(patch.newAdminPasscode.trim());
+      this.config.adminPasscodeRotated = true;
     }
     if (patch.auth && typeof patch.auth === 'object' && typeof patch.auth.googleClientId === 'string') {
       await userAuthService.setGoogleClientId(patch.auth.googleClientId);
@@ -1700,7 +1851,7 @@ class PaymentService {
   async upsertCoupon(couponInput) {
     this.init();
     const code = String(couponInput?.code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
-    if (!code) throw new Error('Coupon code is required');
+    if (!code) throw Object.assign(new Error('Coupon code is required'), { statusCode: 400 });
     const type = couponInput.type === 'flat' ? 'flat' : 'percent';
     const value = Math.max(1, Number(couponInput.value || 0));
     const maxUses = Math.max(0, Number(couponInput.maxUses ?? 100));
@@ -1748,7 +1899,8 @@ class PaymentService {
     const configuredMap = {
       upi_gateway: Boolean(upiCreds.baseUrl && upiCreds.apiKey && upiCreds.apiSecret),
       razorpay: Boolean(rzpCreds.keyId && rzpCreds.keySecret),
-      sandbox: true
+      sandbox: true,
+      free: true
     };
 
     const gatewayMap = new Map();
@@ -1799,7 +1951,8 @@ class PaymentService {
         byGateway: {
           upi_gateway: { orders: 0, captured: 0, revenueInr: 0 },
           razorpay: { orders: 0, captured: 0, revenueInr: 0 },
-          sandbox: { orders: 0, captured: 0, revenueInr: 0 }
+          sandbox: { orders: 0, captured: 0, revenueInr: 0 },
+          free: { orders: 0, captured: 0, revenueInr: 0 }
         }
       });
     }
@@ -2094,19 +2247,26 @@ class PaymentService {
   async syncPaymentWithRazorpay(orderId) {
     this.init();
     const order = this.db.orders.find((o) => o.orderId === orderId);
-    if (!order) throw new Error('Order not found');
+    if (!order) throw Object.assign(new Error('Order not found'), { statusCode: 404 });
     if (String(order.mode || '').startsWith('upi_gateway')) {
       const checked = await this.checkUpiGatewayOrderStatus(orderId);
       return checked.order;
     }
     const rzp = this.getRazorpayClient();
-    if (!rzp) throw new Error('Razorpay credentials are not configured');
+    if (!rzp) throw Object.assign(new Error('Razorpay credentials are not configured'), { statusCode: 400 });
 
     if (order.paymentId && order.paymentId.startsWith('pay_') && !order.paymentId.startsWith('pay_sbx_')) {
       const p = await rzp.payments.fetch(order.paymentId);
       order.status = p.status === 'refunded' ? 'refunded' : (p.status === 'captured' ? 'captured' : p.status);
       order.method = p.method || order.method;
       order.refundedPaise = p.amount_refunded || order.refundedPaise;
+      if (order.status === 'captured') {
+        order.paidAt = order.paidAt || new Date().toISOString();
+        await this.incrementCouponUseIfNeeded(order);
+        await this.fulfillPlusForOrder(order);
+      } else if (order.status === 'refunded') {
+        await this.updateOrderSitesMeta(order, { paymentStatus: 'refunded', accessRevoked: true });
+      }
       this.addLog('razorpay_sync', `Synced payment ${order.paymentId} -> ${p.status}`);
       await this.persistDb();
       return order;
@@ -2120,8 +2280,10 @@ class PaymentService {
       order.status = latest.status;
       order.method = latest.method || order.method;
       order.refundedPaise = latest.amount_refunded || 0;
-      if (latest.status === 'captured' && !order.paidAt) {
-        order.paidAt = new Date().toISOString();
+      if (latest.status === 'captured') {
+        order.paidAt = order.paidAt || new Date().toISOString();
+        await this.incrementCouponUseIfNeeded(order);
+        await this.fulfillPlusForOrder(order);
       }
       this.addLog('razorpay_sync', `Synced order ${order.orderId} -> ${latest.status}`);
       await this.persistDb();
@@ -2132,20 +2294,24 @@ class PaymentService {
   async capturePayment(orderId) {
     this.init();
     const order = this.db.orders.find((o) => o.orderId === orderId);
-    if (!order) throw new Error('Order not found');
+    if (!order) throw Object.assign(new Error('Order not found'), { statusCode: 404 });
     if (order.mode === 'sandbox') {
       order.status = 'captured';
       order.paidAt = order.paidAt || new Date().toISOString();
       order.paymentId = order.paymentId || `pay_sbx_${crypto.randomBytes(6).toString('hex')}`;
+      await this.incrementCouponUseIfNeeded(order);
+      await this.fulfillPlusForOrder(order);
       this.addLog('admin_capture', `Sandbox payment captured for ${orderId}`);
       await this.persistDb();
       return order;
     }
     const rzp = this.getRazorpayClient();
-    if (!rzp || !order.paymentId) throw new Error('Razorpay client or paymentId unavailable');
+    if (!rzp || !order.paymentId) throw Object.assign(new Error('Razorpay client or paymentId unavailable'), { statusCode: 400 });
     const captured = await rzp.payments.capture(order.paymentId, order.amountPaise, order.currency || 'INR');
     order.status = captured.status || 'captured';
     order.paidAt = order.paidAt || new Date().toISOString();
+    await this.incrementCouponUseIfNeeded(order);
+    await this.fulfillPlusForOrder(order);
     this.addLog('razorpay_capture', `Captured ${order.paymentId} via Razorpay API`);
     await this.persistDb();
     return order;
@@ -2154,28 +2320,35 @@ class PaymentService {
   async refundPayment(orderId, amountInr = null, reason = 'Developer dashboard refund') {
     this.init();
     const order = this.db.orders.find((o) => o.orderId === orderId);
-    if (!order) throw new Error('Order not found');
+    if (!order) throw Object.assign(new Error('Order not found'), { statusCode: 404 });
     const remainingPaise = Math.max(0, Number(order.amountPaise || 0) - Number(order.refundedPaise || 0));
-    if (remainingPaise <= 0) throw new Error('Nothing left to refund');
+    if (remainingPaise <= 0) throw Object.assign(new Error('Nothing left to refund'), { statusCode: 400 });
 
     const refundPaise = amountInr !== null && Number(amountInr) > 0
       ? Math.min(remainingPaise, Math.round(Number(amountInr) * 100))
       : remainingPaise;
 
-    if (order.mode === 'sandbox' || order.mode === 'free' || order.mode === 'coupon_free') {
+    if (order.mode === 'sandbox' || order.mode === 'free' || order.mode === 'coupon_free' || String(order.mode || '').startsWith('plus_')) {
       order.refundedPaise = (order.refundedPaise || 0) + refundPaise;
       order.status = order.refundedPaise >= order.amountPaise ? 'refunded' : 'partial_refund';
       order.refundNote = reason;
-      if (order.slug && order.status === 'refunded') {
-        await siteRepository.updateSiteMeta(order.slug, { paymentStatus: 'refunded', accessRevoked: true });
+      if (order.status === 'refunded') {
+        await this.updateOrderSitesMeta(order, { paymentStatus: 'refunded', accessRevoked: true });
       }
       this.addLog('admin_refund', `Refunded ₹${Math.round(refundPaise / 100)} for ${orderId} (${order.mode})`, { reason });
       await this.persistDb();
       return order;
     }
 
+    if (String(order.mode || '').startsWith('upi_gateway')) {
+      throw Object.assign(
+        new Error('UPI Gateway does not support automated refunds via API. Use Manual Override -> Revoke after refunding manually.'),
+        { statusCode: 400 }
+      );
+    }
+
     const rzp = this.getRazorpayClient();
-    if (!rzp || !order.paymentId) throw new Error('Razorpay client or paymentId unavailable');
+    if (!rzp || !order.paymentId) throw Object.assign(new Error('Razorpay client or paymentId unavailable'), { statusCode: 400 });
     const refundRes = await rzp.payments.refund(order.paymentId, {
       amount: refundPaise,
       notes: { reason }
@@ -2184,8 +2357,8 @@ class PaymentService {
     order.status = order.refundedPaise >= order.amountPaise ? 'refunded' : 'partial_refund';
     order.refundId = refundRes.id;
     order.refundNote = reason;
-    if (order.slug && order.status === 'refunded') {
-      await siteRepository.updateSiteMeta(order.slug, { paymentStatus: 'refunded', accessRevoked: true });
+    if (order.status === 'refunded') {
+      await this.updateOrderSitesMeta(order, { paymentStatus: 'refunded', accessRevoked: true });
     }
     this.addLog('razorpay_refund', `Razorpay refund ${refundRes.id} (₹${Math.round(refundPaise / 100)}) for ${order.paymentId}`, { reason });
     await this.persistDb();
@@ -2195,16 +2368,18 @@ class PaymentService {
   async manualOverrideOrder(orderId, action) {
     this.init();
     const order = this.db.orders.find((o) => o.orderId === orderId);
-    if (!order) throw new Error('Order not found');
+    if (!order) throw Object.assign(new Error('Order not found'), { statusCode: 404 });
     if (action === 'mark_paid') {
       order.status = 'captured';
       order.paidAt = order.paidAt || new Date().toISOString();
-      if (order.slug) await siteRepository.updateSiteMeta(order.slug, { paymentStatus: 'paid', accessRevoked: false });
+      await this.incrementCouponUseIfNeeded(order);
+      await this.fulfillPlusForOrder(order);
+      await this.updateOrderSitesMeta(order, { paymentStatus: 'paid', accessRevoked: false });
     } else if (action === 'revoke') {
       order.status = 'revoked';
-      if (order.slug) await siteRepository.updateSiteMeta(order.slug, { paymentStatus: 'revoked', accessRevoked: true });
+      await this.updateOrderSitesMeta(order, { paymentStatus: 'revoked', accessRevoked: true });
     } else {
-      throw new Error('Unknown override action');
+      throw Object.assign(new Error('Unknown override action'), { statusCode: 400 });
     }
     this.addLog('admin_override', `Manual override ${action} on ${orderId}`);
     await this.persistDb();

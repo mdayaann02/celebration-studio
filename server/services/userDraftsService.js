@@ -6,6 +6,7 @@
 
 import fs from 'fs';
 import fsp from 'fs/promises';
+import crypto from 'crypto';
 import { SERVER_ENV } from '../../config/serverEnv.js';
 import { stripPrivateMediaQueryTokens } from './mediaVaultService.js';
 import { sanitizeSitePayload } from './siteRepository.js';
@@ -37,46 +38,83 @@ class UserDraftsService {
   }
 
   async persist() {
-    const tmpPath = `${SERVER_ENV.paths.userDraftsFile}.${process.pid}.${Date.now()}.tmp`;
+    const tmpPath = `${SERVER_ENV.paths.userDraftsFile}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
     const payload = JSON.stringify(this.draftsByUser, null, 2);
-    this.writeQueue = this.writeQueue.then(async () => {
-      await fsp.writeFile(tmpPath, payload, 'utf-8');
-      await fsp.rename(tmpPath, SERVER_ENV.paths.userDraftsFile);
-    }).catch((err) => {
-      console.error('[UserDraftsService] Persist failed:', err);
+    const op = this.writeQueue.then(async () => {
+      try {
+        await fsp.writeFile(tmpPath, payload, 'utf-8');
+        await fsp.rename(tmpPath, SERVER_ENV.paths.userDraftsFile);
+      } catch (err) {
+        await fsp.rm(tmpPath, { force: true }).catch(() => {});
+        console.error('[UserDraftsService] Persist failed:', err);
+        throw err;
+      }
     });
-    return this.writeQueue;
+    this.writeQueue = op.catch(() => {});
+    return op;
   }
 
   listDrafts(userId) {
     this.init();
-    return this.draftsByUser[userId] || {};
+    if (!userId || userId === '__proto__' || userId === 'constructor' || userId === 'prototype') {
+      return {};
+    }
+    return Object.prototype.hasOwnProperty.call(this.draftsByUser, userId)
+      ? (this.draftsByUser[userId] || {})
+      : {};
   }
 
   async saveDraft(userId, templateId, data) {
     this.init();
-    if (!userId || !templateId || !data || typeof data !== 'object') {
-      throw new Error('Invalid user draft payload');
+    const safeUserId = String(userId || '').trim();
+    const safeTemplateId = String(templateId || '').trim();
+    if (
+      !safeUserId ||
+      !safeTemplateId ||
+      ['__proto__', 'constructor', 'prototype'].includes(safeUserId) ||
+      ['__proto__', 'constructor', 'prototype'].includes(safeTemplateId) ||
+      !/^[a-zA-Z0-9_-]{1,64}$/.test(safeTemplateId) ||
+      !data ||
+      typeof data !== 'object'
+    ) {
+      throw Object.assign(new Error('Invalid user draft payload'), { statusCode: 400 });
     }
-    if (!this.draftsByUser[userId]) {
-      this.draftsByUser[userId] = {};
+    if (!Object.prototype.hasOwnProperty.call(this.draftsByUser, safeUserId)) {
+      this.draftsByUser[safeUserId] = {};
+    }
+    const userBucket = this.draftsByUser[safeUserId];
+    if (!Object.prototype.hasOwnProperty.call(userBucket, safeTemplateId) && Object.keys(userBucket).length >= 30) {
+      throw Object.assign(new Error('Maximum number of saved drafts reached'), { statusCode: 400 });
     }
     const sanitizedData = sanitizeSitePayload(stripPrivateMediaQueryTokens(data));
-    this.draftsByUser[userId][templateId] = {
-      templateId,
+    userBucket[safeTemplateId] = {
+      templateId: safeTemplateId,
       data: sanitizedData,
       updatedAt: new Date().toISOString()
     };
     await this.persist();
-    return this.draftsByUser[userId][templateId];
+    return userBucket[safeTemplateId];
   }
 
   async deleteDraft(userId, templateId) {
     this.init();
-    if (!this.draftsByUser[userId] || !this.draftsByUser[userId][templateId]) return false;
-    delete this.draftsByUser[userId][templateId];
+    const safeUserId = String(userId || '').trim();
+    const safeTemplateId = String(templateId || '').trim();
+    if (
+      ['__proto__', 'constructor', 'prototype'].includes(safeUserId) ||
+      ['__proto__', 'constructor', 'prototype'].includes(safeTemplateId) ||
+      !Object.prototype.hasOwnProperty.call(this.draftsByUser, safeUserId) ||
+      !Object.prototype.hasOwnProperty.call(this.draftsByUser[safeUserId], safeTemplateId)
+    ) {
+      return false;
+    }
+    delete this.draftsByUser[safeUserId][safeTemplateId];
     await this.persist();
     return true;
+  }
+
+  async flush() {
+    await this.writeQueue;
   }
 }
 

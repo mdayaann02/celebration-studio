@@ -1271,7 +1271,7 @@ export function renderHandmadeBirthdayTemplate(container, rawData = {}, isMakerR
     }, inPreview || calm() ? 250 : 1500);
   }
 
-  container._hbCleanup = () => {
+  const cleanup = () => {
     timers.forEach((id) => clearTimeout(id));
     timers.clear();
     if (raf) cancelAnimationFrame(raf);
@@ -1283,4 +1283,7 @@ export function renderHandmadeBirthdayTemplate(container, rawData = {}, isMakerR
       try { AC.close(); } catch {}
     }
   };
+  container._hbCleanup = cleanup;
+  container._cleanup = cleanup;
+  return cleanup;
 }

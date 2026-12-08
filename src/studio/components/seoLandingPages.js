@@ -57,7 +57,8 @@ export function renderSeoLandingPage(root, route, { onOpenEditor, onNavigate }) 
       onSuccess: () => {
         trackFunnelEvent('seo_page_cta', { path: route.path, templateId: tid });
         studioStore.selectTemplate(tid);
-        studioStore.updateCelebrationData({ recipientName: recipientName || 'Someone Special' });
+        const curData = studioStore.getState().activeData || {};
+        studioStore.updateCelebrationData({ ...curData, recipientName: recipientName || 'Someone Special' });
         onOpenEditor(tid);
       }
     });
@@ -284,6 +285,11 @@ export function renderSeoLandingPage(root, route, { onOpenEditor, onNavigate }) 
     if (badge) badge.textContent = String(cartStore.getCount());
     paintGrid();
   });
+
+  root.__csCleanup = () => {
+    unsubAuth();
+    unsubCart();
+  };
 
   paintGrid();
 

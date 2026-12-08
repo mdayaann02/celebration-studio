@@ -15,6 +15,13 @@ import {
   disposeThreeScene,
 } from './threePerf.js';
 
+const escHtml = (v) => String(v ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
+
 const STYLE_ID = 'ever-tide-scoped-styles';
 
 function ensureStyles() {
@@ -1221,7 +1228,7 @@ export function renderEverTideTemplate(container, data = {}, isMakerReview = fal
       <div class="et-hud-top">
         <span class="et-pill" id="etPeerBadge">
           <span class="et-live-dot"></span>
-          <span>🌅 ${islandTitle} • <span id="etPeerCount">1</span> online</span>
+          <span>🌅 ${escHtml(islandTitle)} • <span id="etPeerCount">1</span> online</span>
         </span>
         <div class="et-top-right">
           <button type="button" class="et-pill accent" id="etBtnModeToggle" title="Switch Tour / Free Walk">
@@ -1250,8 +1257,8 @@ export function renderEverTideTemplate(container, data = {}, isMakerReview = fal
         <button type="button" class="et-act-btn" id="etTourNext">❯</button>
         <div class="et-tour-caption">
           <span class="et-tour-badge" id="etTourBadge">ISLAND ARRIVAL</span>
-          <div class="et-tour-title" id="etTourTitle">${islandTitle}</div>
-          <p class="et-tour-sub" id="etTourSub">${islandSubtitle}</p>
+          <div class="et-tour-title" id="etTourTitle">${escHtml(islandTitle)}</div>
+          <p class="et-tour-sub" id="etTourSub">${escHtml(islandSubtitle)}</p>
         </div>
         <button type="button" class="et-act-btn" id="etBtnBottleBeacon" title="Read Message in a Bottle">🍾 Bottle</button>
         <button type="button" class="et-act-btn" id="etBtnCampfireBeacon" title="Read Campfire Note">🔥 Fire</button>
@@ -1343,18 +1350,18 @@ export function renderEverTideTemplate(container, data = {}, isMakerReview = fal
           <div id="etProposalAskView">
             <div style="font-size:38px;margin-bottom:8px;">💍🌅</div>
             <div id="etProposalEyebrow" style="font-size:11px;letter-spacing:1.2px;font-weight:800;color:#fda4af;text-transform:uppercase;margin-bottom:6px;">SUNSET COVE PROPOSAL</div>
-            <h2 style="font-size:21px;font-weight:800;margin:0 0 8px;">${proposalQuestion}</h2>
-            <p style="font-size:13px;color:rgba(255,255,255,0.76);line-height:1.5;margin:0 0 18px;">${proposalSubtitle}</p>
+            <h2 style="font-size:21px;font-weight:800;margin:0 0 8px;">${escHtml(proposalQuestion)}</h2>
+            <p style="font-size:13px;color:rgba(255,255,255,0.76);line-height:1.5;margin:0 0 18px;">${escHtml(proposalSubtitle)}</p>
             <div id="etProposalBtnRow" style="display:flex;flex-direction:column;gap:10px;">
-              <button type="button" id="etProposalYesBtn" style="width:100%;padding:12px 16px;border-radius:999px;border:none;background:linear-gradient(135deg,#f43f5e,#fb923c);color:#fff;font-weight:800;font-size:14px;cursor:pointer;">${proposalYesBtn}</button>
+              <button type="button" id="etProposalYesBtn" style="width:100%;padding:12px 16px;border-radius:999px;border:none;background:linear-gradient(135deg,#f43f5e,#fb923c);color:#fff;font-weight:800;font-size:14px;cursor:pointer;">${escHtml(proposalYesBtn)}</button>
               <button type="button" class="et-act-btn" id="etProposalNoBtn" style="padding:9px 14px;">Let me think... 🤔</button>
               <button type="button" class="et-act-btn" id="etProposalStandBtn" style="display:none;padding:9px 14px;">Stand Up</button>
             </div>
           </div>
           <div id="etProposalCelebrateView" style="display:none;">
             <div style="font-size:42px;margin-bottom:8px;">🥂💖🎆</div>
-            <h2 id="etCelebrateTitle" style="font-size:22px;font-weight:800;margin:0 0 8px;color:#fde68a;">${proposalCelebrateTitle}</h2>
-            <p id="etCelebrateMsg" style="font-size:13px;color:rgba(255,255,255,0.82);line-height:1.5;margin:0 0 16px;">${proposalCelebrateMsg}</p>
+            <h2 id="etCelebrateTitle" style="font-size:22px;font-weight:800;margin:0 0 8px;color:#fde68a;">${escHtml(proposalCelebrateTitle)}</h2>
+            <p id="etCelebrateMsg" style="font-size:13px;color:rgba(255,255,255,0.82);line-height:1.5;margin:0 0 16px;">${escHtml(proposalCelebrateMsg)}</p>
             <button type="button" class="et-act-btn active" id="etProposalDoneBtn">Back to Our Island 🌅</button>
           </div>
         </div>
@@ -1364,12 +1371,12 @@ export function renderEverTideTemplate(container, data = {}, isMakerReview = fal
       <div class="et-join-modal" id="etJoinModal">
         <div class="et-join-card">
           <div style="font-size:32px;margin-bottom:6px;">🌅✈️</div>
-          <h2 style="font-size:22px;font-weight:800;margin:0 0 6px;">${islandTitle}</h2>
-          <p style="font-size:13px;color:rgba(255,255,255,0.72);margin:0 0 16px;">${islandSubtitle}</p>
+          <h2 style="font-size:22px;font-weight:800;margin:0 0 6px;">${escHtml(islandTitle)}</h2>
+          <p style="font-size:13px;color:rgba(255,255,255,0.72);margin:0 0 16px;">${escHtml(islandSubtitle)}</p>
           <input
             type="text"
             id="etNameInput"
-            value="${recipient}"
+            value="${escHtml(recipient)}"
             placeholder="Your name"
             maxlength="20"
             style="width:100%;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.08);color:#fff;font-size:14px;margin-bottom:12px;outline:none;box-sizing:border-box;"
@@ -1410,7 +1417,7 @@ export function renderEverTideTemplate(container, data = {}, isMakerReview = fal
           <span class="rotate-badge">CINEMATIC WIDESCREEN EXPERIENCE</span>
           <h2 class="rotate-title">Please Rotate Your Device</h2>
           <p class="rotate-sub">
-            <strong>${islandTitle}</strong> is built to be experienced in landscape mode. Rotate your phone horizontally and go fullscreen for the true 3D sunset walk.
+            <strong>${escHtml(islandTitle)}</strong> is built to be experienced in landscape mode. Rotate your phone horizontally and go fullscreen for the true 3D sunset walk.
           </p>
           <div class="rotate-action-col">
             <button type="button" class="btn-rotate-fullscreen" id="etBtnRotateFullscreen">
@@ -2938,8 +2945,8 @@ export function renderEverTideTemplate(container, data = {}, isMakerReview = fal
   animate();
 
   const onResize = () => {
-    const nw = canvasWrap.clientWidth || window.innerWidth;
-    const nh = canvasWrap.clientHeight || window.innerHeight;
+    const nw = Math.max(1, canvasWrap.clientWidth || window.innerWidth);
+    const nh = Math.max(1, canvasWrap.clientHeight || window.innerHeight);
     camera.aspect = nw / nh;
     camera.updateProjectionMatrix();
     renderer.setSize(nw, nh);
@@ -2957,6 +2964,7 @@ export function renderEverTideTemplate(container, data = {}, isMakerReview = fal
   container._cleanup = () => {
     cancelAnimationFrame(frameId);
     clearTimeout(tourTimer);
+    musicMount?._musicCleanup?.();
     window.removeEventListener('resize', onResize);
     window.removeEventListener('orientationchange', onOrientationChange);
     window.removeEventListener('keydown', onKeyDown);

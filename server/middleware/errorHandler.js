@@ -45,7 +45,10 @@ export function createRateLimiter({
   cleanup.unref();
 
   return (req, res, next) => {
-    const ip = String(req.ip || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
+    const cfIp = req.get?.('cf-connecting-ip');
+    const xff = req.get?.('x-forwarded-for');
+    const rawIp = cfIp || (xff ? String(xff).split(',')[0] : '') || req.ip || req.socket?.remoteAddress || 'unknown';
+    const ip = String(rawIp).split(',')[0].trim();
     const now = Date.now();
     let entry = hits.get(ip);
 

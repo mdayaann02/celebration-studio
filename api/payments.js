@@ -10,16 +10,18 @@ import { proxyJsonToBackend } from './_lib/proxy.js';
 export default async function handler(req, res) {
   if (handleCorsAndMethod(req, res, {
     methods: ['GET', 'POST', 'OPTIONS'],
-    extraHeaders: ['x-razorpay-signature', 'x-signature', 'x-event', 'x-event-id'],
+    extraHeaders: ['Authorization', 'x-plus-token', 'x-razorpay-signature', 'x-signature', 'x-event', 'x-event-id'],
     noStore: true
   })) return;
 
   const routeParam = Array.isArray(req.query?.route) ? req.query.route.join('/') : (req.query?.route || '');
   const cleanRoute = String(routeParam).replace(/^\/+/, '');
-  const rawPath = String(req.url || '').split('?')[0];
-  const targetPath = cleanRoute
+  const rawUrl = String(req.url || '');
+  const [rawPath, rawQuery = ''] = rawUrl.split('?');
+  const baseTarget = cleanRoute
     ? `/api/payments/${cleanRoute}`
     : (rawPath.startsWith('/api/payments/') ? rawPath : '/api/payments');
+  const targetPath = rawQuery ? `${baseTarget}?${rawQuery}` : baseTarget;
 
   return proxyJsonToBackend(req, res, {
     targetPath,

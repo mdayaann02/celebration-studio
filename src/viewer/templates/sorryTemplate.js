@@ -1447,8 +1447,7 @@ export function renderSorryTemplate(container, rawData = {}) {
     window.removeEventListener('pointerup', stopHold);
     window.removeEventListener('pointercancel', stopHold);
     window.removeEventListener('resize', onSigResize);
-    // The shared music player has no teardown API; stopping the audio here
-    // prevents a previous track from surviving a replay or template switch.
+    musicMount?._musicCleanup?.();
     container.querySelectorAll('audio').forEach((a) => {
       try {
         a.pause();

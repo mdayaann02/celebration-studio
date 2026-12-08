@@ -56,10 +56,12 @@ const ALLOWED_CORS_ORIGINS = new Set([
   'https://155.248.255.29.sslip.io',
   'http://155.248.255.29',
   'http://155.248.255.29:3000',
-  'http://localhost:3000',
-  'http://localhost:5173',
-  'http://127.0.0.1:3000',
-  'http://127.0.0.1:5173'
+  ...(!SERVER_ENV.isProduction ? [
+    'http://localhost:3000',
+    'http://localhost:5173',
+    'http://127.0.0.1:3000',
+    'http://127.0.0.1:5173'
+  ] : [])
 ]);
 
 app.use(cors({
@@ -138,8 +140,11 @@ if (fs.existsSync(SERVER_ENV.paths.distDir)) {
     }
 
     if (req.path.startsWith('/s/') || normPath === '/dev-dashboard' || normPath === '/admin' || normPath === '/studio') {
-      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-      return res.sendFile(indexHtmlPath);
+      if (fs.existsSync(indexHtmlPath)) {
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        return res.sendFile(indexHtmlPath);
+      }
+      return next();
     }
 
     if (/\.[a-z0-9]{1,8}$/i.test(req.path)) {
@@ -169,7 +174,14 @@ async function shutdown(signal) {
   console.log(`[Server] Received ${signal}, shutting down gracefully...`);
   try {
     wss.close();
-    await siteRepository.flush();
+    await Promise.allSettled([
+      siteRepository.flush(),
+      paymentService.flush(),
+      userAuthService.flush(),
+      mediaVaultService.flush(),
+      userDraftsService.flush(),
+      waitlistService.flush()
+    ]);
   } catch (err) {
     console.error('[Server] Flush error during shutdown:', err);
   }

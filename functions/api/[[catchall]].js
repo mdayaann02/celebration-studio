@@ -16,7 +16,8 @@ export async function onRequest(context) {
   const requestInit = {
     method: context.request.method,
     headers,
-    redirect: 'follow'
+    redirect: 'follow',
+    signal: AbortSignal.timeout(25000)
   };
 
   if (!['GET', 'HEAD'].includes(context.request.method)) {

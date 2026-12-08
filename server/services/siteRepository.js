@@ -15,22 +15,29 @@ const RESERVED_SLUGS = new Set([
   's', 'ai', 'ws', 'robots', 'sitemap', 'llms', 'feed'
 ]);
 
-export function sanitizeSitePayload(value) {
+export function sanitizeSitePayload(value, depth = 0) {
+  if (depth > 16) return undefined;
   if (typeof value === 'string') {
-    return value
-      .replace(/<\s*\/?\s*(script|iframe|object|embed|svg|style|meta|link|base)\b[^>]*>/gi, '')
-      .replace(/\b(on[a-z]{2,18})\s*=/gi, 'data-$1=')
-      .replace(/javascript\s*:/gi, '')
-      .replace(/vbscript\s*:/gi, '');
+    let prev;
+    let clean = value;
+    do {
+      prev = clean;
+      clean = clean
+        .replace(/<\s*\/?\s*(script|iframe|object|embed|svg|style|meta|link|base)\b[^>]*>?/gi, '')
+        .replace(/\b(on[a-z0-9_-]{1,32})\s*=/gi, 'data-$1=')
+        .replace(/(?:javascript|vbscript)\s*:/gi, '')
+        .replace(/data\s*:\s*(?:text\/html|image\/svg\+xml|application\/x?html)/gi, 'data:text/plain');
+    } while (clean !== prev);
+    return clean;
   }
   if (Array.isArray(value)) {
-    return value.map((item) => sanitizeSitePayload(item));
+    return value.map((item) => sanitizeSitePayload(item, depth + 1));
   }
   if (value && typeof value === 'object') {
     const out = {};
     for (const [k, v] of Object.entries(value)) {
       if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
-      out[k] = sanitizeSitePayload(v);
+      out[k] = sanitizeSitePayload(v, depth + 1);
     }
     return out;
   }
@@ -88,14 +95,19 @@ class SiteRepository {
    * @returns {Promise<void>}
    */
   enqueueAtomicWrite(targetPath, payload) {
-    const tmpPath = `${targetPath}.${process.pid}.${Date.now()}.tmp`;
-    this.writeQueue = this.writeQueue.then(async () => {
-      await fsp.writeFile(tmpPath, payload, 'utf-8');
-      await fsp.rename(tmpPath, targetPath);
-    }).catch((err) => {
-      console.error(`[SiteRepository] Atomic write error (${targetPath}):`, err);
+    const tmpPath = `${targetPath}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
+    const op = this.writeQueue.then(async () => {
+      try {
+        await fsp.writeFile(tmpPath, payload, 'utf-8');
+        await fsp.rename(tmpPath, targetPath);
+      } catch (err) {
+        await fsp.rm(tmpPath, { force: true }).catch(() => {});
+        console.error(`[SiteRepository] Atomic write error (${targetPath}):`, err);
+        throw err;
+      }
     });
-    return this.writeQueue;
+    this.writeQueue = op.catch(() => {});
+    return op;
   }
 
   /**

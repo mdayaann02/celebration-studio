@@ -233,4 +233,13 @@ export function initSwipeNavigation(container = document) {
   container.addEventListener('touchend', handleTouchEnd, { passive: true });
   container.addEventListener('wheel', handleWheel, { passive: true });
   window.addEventListener('keydown', handleKeyDown);
+
+  const cleanup = () => {
+    container.removeEventListener('touchstart', handleTouchStart);
+    container.removeEventListener('touchend', handleTouchEnd);
+    container.removeEventListener('wheel', handleWheel);
+    window.removeEventListener('keydown', handleKeyDown);
+  };
+  container._swipeCleanup = cleanup;
+  return cleanup;
 }

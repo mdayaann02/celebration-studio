@@ -92,6 +92,7 @@ export class MuseumMultiplayer {
   }
 
   connectWebSocket() {
+    if (this.isDestroyed) return;
     try {
       const isHttps = window.location.protocol === 'https:';
       const isDirectOracleOrLocal = CLIENT_ENV.directHosts.some(
@@ -133,7 +134,8 @@ export class MuseumMultiplayer {
 
       this.ws.onclose = () => {
         if (!this.isDestroyed) {
-          setTimeout(() => this.connectWebSocket(), 3000);
+          clearTimeout(this.wsReconnectTimer);
+          this.wsReconnectTimer = setTimeout(() => this.connectWebSocket(), 3000);
         }
       };
     } catch (e) {
@@ -180,7 +182,13 @@ export class MuseumMultiplayer {
     } else if (data.type === 'chat') {
       const chatKey = data._actionId || (data.userId + '_chat_' + (data.timestamp || ''));
       if (data.timestamp && this.seenActionIds.has(chatKey)) return;
-      if (data.timestamp) this.seenActionIds.add(chatKey);
+      if (data.timestamp) {
+        this.seenActionIds.add(chatKey);
+        if (this.seenActionIds.size > 200) {
+          const first = this.seenActionIds.values().next().value;
+          this.seenActionIds.delete(first);
+        }
+      }
       this.onPeerChat(data);
     } else if (data.type === 'leave') {
       if (this.peers.has(data.userId)) {
@@ -350,6 +358,7 @@ export class MuseumMultiplayer {
   destroy() {
     this.isDestroyed = true;
     clearTimeout(this.pollTimeout);
+    clearTimeout(this.wsReconnectTimer);
     if (typeof window !== 'undefined') {
       window.removeEventListener('pagehide', this._onUnload);
       window.removeEventListener('beforeunload', this._onUnload);

@@ -16,10 +16,12 @@ export default async function handler(req, res) {
 
   const routeParam = Array.isArray(req.query?.route) ? req.query.route.join('/') : (req.query?.route || '');
   const cleanRoute = String(routeParam).replace(/^\/+/, '');
-  const rawPath = String(req.url || '').split('?')[0];
-  const targetPath = cleanRoute
+  const rawUrl = String(req.url || '');
+  const [rawPath, rawQuery = ''] = rawUrl.split('?');
+  const baseTarget = cleanRoute
     ? `/api/admin/${cleanRoute}`
     : (rawPath.startsWith('/api/admin/') ? rawPath : '/api/admin');
+  const targetPath = rawQuery ? `${baseTarget}?${rawQuery}` : baseTarget;
 
   return proxyJsonToBackend(req, res, {
     targetPath,

@@ -158,7 +158,8 @@ export function mountTemplatePreview(root, tid, recipientName, onExit, onCustomi
   customizeBtn?.addEventListener('click', () => {
     cleanup();
     studioStore.selectTemplate(tid);
-    studioStore.updateCelebrationData({ recipientName: recipientName || 'Someone Special' });
+    const curData = studioStore.getState().activeData || {};
+    studioStore.updateCelebrationData({ ...curData, recipientName: recipientName || 'Someone Special' });
     onCustomize(tid);
   });
 

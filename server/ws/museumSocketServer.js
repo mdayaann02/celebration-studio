@@ -54,17 +54,27 @@ export function attachMuseumWebSocket(server) {
         }
 
         if (data.type === 'join') {
-          museumRealtimeService.joinSocket(data.room, data.userId, ws);
+          const joinedRoom = museumRealtimeService.joinSocket(data.room, data.userId, ws);
+          if (!joinedRoom) {
+            try { ws.close(1008, 'Room or server capacity reached'); } catch { /* ignore */ }
+          }
           return;
         }
 
-        const roomId = ws.userRoom || data.room || 'default';
-        const userId = ws.userId || data.userId || null;
+        if (!ws.userRoom || !ws.userId) {
+          return;
+        }
+
+        const roomId = ws.userRoom;
+        const userId = ws.userId;
 
         if (data.type === 'action' || data.type === 'chat') {
-          museumRealtimeService.pushRoomAction(roomId, userId, data);
+          museumRealtimeService.pushRoomAction(roomId, userId, { ...data, userId });
         } else {
-          museumRealtimeService.broadcastRaw(roomId, ws, messageStr);
+          const cleanPayload = museumRealtimeService.sanitizeClientState(data);
+          if (cleanPayload) {
+            museumRealtimeService.broadcastRaw(roomId, ws, JSON.stringify({ ...cleanPayload, userId }));
+          }
         }
       } catch (err) {
         console.warn('[WS] Invalid message:', err.message);

@@ -10,6 +10,22 @@ import { escapeAttr, bindSingleFileUpload } from './mediaFieldHelpers.js';
 let activePreviewAudio = null;
 let activePreviewBtn = null;
 
+export function stopAudioPreview() {
+  if (activePreviewAudio) {
+    try {
+      activePreviewAudio.pause();
+      activePreviewAudio.currentTime = 0;
+    } catch { /* ignore */ }
+    activePreviewAudio = null;
+  }
+  if (activePreviewBtn) {
+    activePreviewBtn.innerHTML = '<i data-lucide="play"></i>';
+    activePreviewBtn.classList.remove('playing');
+    renderStudioIcons(activePreviewBtn);
+    activePreviewBtn = null;
+  }
+}
+
 function toggleSongPreview(src, btn) {
   if (activePreviewAudio && !activePreviewAudio.paused) {
     activePreviewAudio.pause();

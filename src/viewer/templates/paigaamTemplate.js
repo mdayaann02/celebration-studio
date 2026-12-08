@@ -28,6 +28,15 @@ const safeMediaUrl = (raw) => {
   return '/images/couple/couple-01.webp';
 };
 
+const safeAudioUrl = (raw, fallback = '') => {
+  const s = String(raw || '').trim();
+  if (!s) return fallback;
+  if (s.startsWith('/') || /^https?:\/\//i.test(s) || /^data:audio\//i.test(s) || /^blob:/i.test(s)) {
+    return escHtml(s);
+  }
+  return fallback;
+};
+
 function createTyper(els, opts = {}) {
   const items = Array.from(els).map(el => ({
     el,
@@ -228,7 +237,7 @@ export function renderPaigaamTemplate(container, data = {}, isMakerReview = fals
       ${isMakerReview ? `
         <div class="maker-review-banner" id="makerReviewBanner" style="position:fixed; top:0; left:0; width:100%; z-index:999999;">
           <div class="maker-banner-content" style="display:flex; align-items:center; justify-content:space-between; padding:8px 16px; background:rgba(194,24,91,0.92); color:#fff; font-family:var(--font-ui, sans-serif); font-size:13px; font-weight:700;">
-            <span>💌 <strong>Birthday Paigaam Review:</strong> PIN is <code>${passcode}</code></span>
+            <span>💌 <strong>Birthday Paigaam Review:</strong> PIN is <code>${escHtml(passcode)}</code></span>
             <div style="display:flex; gap:8px;">
               <button type="button" id="btnBypassUnlock" style="background:#fff; color:#C2185B; border:none; padding:4px 10px; border-radius:6px; font-weight:800; cursor:pointer;">Skip Lock ⚡</button>
               <a href="?edit=true" class="btn-banner-edit" style="color:#fff; text-decoration:underline; padding:4px;">✏️ Studio Editor</a>
@@ -347,7 +356,7 @@ export function renderPaigaamTemplate(container, data = {}, isMakerReview = fals
                 <button type="button" class="bp-key bp-key--soft" data-key="back" aria-label="Delete last digit">⌫</button>
               </div>
               <button type="button" class="bp-pill bp-enter">ENTER</button>
-              <p class="bp-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f-acc" d="M12 21.2s-7.6-4.6-10-9.4C0.3 8.2 2.2 3.8 6.4 3.8c2.5 0 4.1 1.4 5.6 3.4 1.5-2 3.1-3.4 5.6-3.4 4.2 0 6.1 4.4 4.4 8-2.4 4.8-10 9.4-10 9.4z"/></svg> <span>${passcodeHint}</span></p>
+              <p class="bp-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f-acc" d="M12 21.2s-7.6-4.6-10-9.4C0.3 8.2 2.2 3.8 6.4 3.8c2.5 0 4.1 1.4 5.6 3.4 1.5-2 3.1-3.4 5.6-3.4 4.2 0 6.1 4.4 4.4 8-2.4 4.8-10 9.4-10 9.4z"/></svg> <span>${escHtml(passcodeHint)}</span></p>
             </div>
           </div>
         </section>
@@ -385,7 +394,7 @@ export function renderPaigaamTemplate(container, data = {}, isMakerReview = fals
                   </svg>
                 </div>
                 <div class="bp-card bp-wavy bp-q__card">
-                  <p id="bpQuestion" class="bp-q__text">${questionPrompt}</p>
+                  <p id="bpQuestion" class="bp-q__text">${escHtml(questionPrompt)}</p>
                 </div>
               </div>
               <p class="bp-q__nudge" aria-live="polite"></p>
@@ -478,11 +487,11 @@ export function renderPaigaamTemplate(container, data = {}, isMakerReview = fals
                   </svg>
                 </div>
               </div>
-              <div class="bp-seal"><svg viewBox="0 0 100 100" class="bp-seal__art"><circle cx="50" cy="50" r="32" fill="${accent}"/><text x="50" y="60" text-anchor="middle" class="bp-seal__initial" fill="#fff" font-family="var(--font-script)" font-size="28">${senderName.charAt(0) || '♡'}</text></svg></div>
+              <div class="bp-seal"><svg viewBox="0 0 100 100" class="bp-seal__art"><circle cx="50" cy="50" r="32" fill="${escHtml(accent)}"/><text x="50" y="60" text-anchor="middle" class="bp-seal__initial" fill="#fff" font-family="var(--font-script)" font-size="28">${escHtml(senderName.charAt(0) || '♡')}</text></svg></div>
             </div>
             <p class="bp-env__hint">tap to open <span aria-hidden="true">✉</span></p>
 
-            <article class="bp-letter" aria-label="Letter from ${senderName}">
+            <article class="bp-letter" aria-label="Letter from ${escHtml(senderName)}">
               <div class="bp-letter__folds" aria-hidden="true"><span class="bp-fold bp-fold--a"></span><span class="bp-fold bp-fold--b"></span><span class="bp-fold bp-fold--c"></span></div>
               <div class="bp-letter__body">
                 <span class="bp-letter__tape" aria-hidden="true"></span>
@@ -491,12 +500,12 @@ export function renderPaigaamTemplate(container, data = {}, isMakerReview = fals
                     <path d="M12 21.2s-7.6-4.6-10-9.4C0.3 8.2 2.2 3.8 6.4 3.8c2.5 0 4.1 1.4 5.6 3.4 1.5-2 3.1-3.4 5.6-3.4 4.2 0 6.1 4.4 4.4 8-2.4 4.8-10 9.4-10 9.4z" class="f-acc s-ink" stroke-width=".9"/>
                   </svg>
                 </span>
-                <p class="bp-letter__greet" data-type>${letterSalutation}</p>
+                <p class="bp-letter__greet" data-type>${escHtml(letterSalutation)}</p>
                 <div class="bp-letter__text">
-                  ${letterParagraphs.map(p => `<p data-type>${p}</p>`).join('')}
+                  ${letterParagraphs.map(p => `<p data-type>${escHtml(p)}</p>`).join('')}
                 </div>
-                <p class="bp-letter__signoff" data-type>${letterSignoff}</p>
-                <p class="bp-letter__sig"><span>${senderName}</span></p>
+                <p class="bp-letter__signoff" data-type>${escHtml(letterSignoff)}</p>
+                <p class="bp-letter__sig"><span>${escHtml(senderName)}</span></p>
               </div>
             </article>
             <div class="bp-actions bp-letter__actions">
@@ -509,8 +518,8 @@ export function renderPaigaamTemplate(container, data = {}, isMakerReview = fals
         <!-- 4. VOICE NOTE SCREEN -->
         <section class="bp-screen bp-voicescreen" data-screen="voice" aria-labelledby="bpVoiceTitle">
           <div class="bp-card bp-wavy bp-voice">
-            <p class="bp-eyebrow">${voiceSubtitle}</p>
-            <h2 id="bpVoiceTitle" class="bp-h2">${voiceTitle}</h2>
+            <p class="bp-eyebrow">${escHtml(voiceSubtitle)}</p>
+            <h2 id="bpVoiceTitle" class="bp-h2">${escHtml(voiceTitle)}</h2>
             <div class="bp-cassette-wrap">
               <svg class="bp-cassette" viewBox="0 0 320 206" aria-hidden="true">
                 <rect class="f-lav s-ink" stroke-width="3.5" x="6" y="6" width="308" height="194" rx="20"/>
@@ -526,7 +535,7 @@ export function renderPaigaamTemplate(container, data = {}, isMakerReview = fals
                   <circle class="f-ink" cx="192" cy="128" r="7"/>
                 </g>
               </svg>
-              <span class="bp-cassette__label">${voiceLabel}</span>
+              <span class="bp-cassette__label">${escHtml(voiceLabel)}</span>
             </div>
             <div class="bp-wave" aria-hidden="true">
               ${Array.from({ length: 28 }).map(() => '<i></i>').join('')}
@@ -566,8 +575,8 @@ export function renderPaigaamTemplate(container, data = {}, isMakerReview = fals
               </svg>
               <div class="bp-notes-fly" aria-hidden="true"></div>
             </div>
-            <h2 id="bpSongTitle" class="bp-song__title">${songTitle}</h2>
-            <p class="bp-song__artist">${songArtist}</p>
+            <h2 id="bpSongTitle" class="bp-song__title">${escHtml(songTitle)}</h2>
+            <p class="bp-song__artist">${escHtml(songArtist)}</p>
             <div class="bp-ctrl" data-player="song">
               <button type="button" class="bp-play" aria-label="Play our song">
                 <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
@@ -639,7 +648,7 @@ export function renderPaigaamTemplate(container, data = {}, isMakerReview = fals
                     const tilts = ['3deg', '-3.5deg', '1.5deg', '2.8deg', '-2deg', '-2.8deg'];
                     return `
                       <li class="bp-note bp-note--${col}" style="--tilt:${tilts[idx % tilts.length]}; --i:${idx}">
-                        <button type="button" class="bp-note__btn"><span class="bp-note__pin" aria-hidden="true"></span>${note}</button>
+                        <button type="button" class="bp-note__btn"><span class="bp-note__pin" aria-hidden="true"></span>${escHtml(note)}</button>
                       </li>
                     `;
                   }).join('')}
@@ -657,7 +666,7 @@ export function renderPaigaamTemplate(container, data = {}, isMakerReview = fals
                           <svg viewBox="0 0 24 24" aria-hidden="true"><path class="f-acc" d="M12 21.2s-7.6-4.6-10-9.4C0.3 8.2 2.2 3.8 6.4 3.8c2.5 0 4.1 1.4 5.6 3.4 1.5-2 3.1-3.4 5.6-3.4 4.2 0 6.1 4.4 4.4 8-2.4 4.8-10 9.4-10 9.4z"/></svg>
                           <b>${idx + 1}</b>
                         </span>
-                        <span>${typeof r === 'object' ? (r.title || r.body) : r}</span>
+                        <span>${escHtml(typeof r === 'object' ? (r.title || r.body) : r)}</span>
                       </li>
                     `).join('')}
                   </ol>
@@ -671,11 +680,11 @@ export function renderPaigaamTemplate(container, data = {}, isMakerReview = fals
         <!-- 7. FINALE SCREEN -->
         <section class="bp-screen bp-finale" data-screen="finale" aria-labelledby="bpFinaleTitle">
           <div class="bp-finale__inner">
-            <h2 id="bpFinaleTitle" class="bp-finale__title" data-type>${finaleTitle}</h2>
-            <p class="bp-finale__line">${finaleLine}</p>
+            <h2 id="bpFinaleTitle" class="bp-finale__title" data-type>${escHtml(finaleTitle)}</h2>
+            <p class="bp-finale__line">${escHtml(finaleLine)}</p>
 
             <div class="bp-cakewrap">
-              <p class="bp-cake__hint">${cakeHint}</p>
+              <p class="bp-cake__hint">${escHtml(cakeHint)}</p>
               <svg class="bp-cake" viewBox="0 0 300 286" aria-label="A birthday cake with 5 candles" focusable="false">
                 <defs>
                   <radialGradient id="bpFlameGlow"><stop offset="0" stop-color="#FFE7A8" stop-opacity=".95"/><stop offset="1" stop-color="#FFE7A8" stop-opacity="0"/></radialGradient>
@@ -732,8 +741,8 @@ export function renderPaigaamTemplate(container, data = {}, isMakerReview = fals
         <p class="bp-lightbox__count"></p>
       </div>
 
-      <audio class="bp-audio-voice" preload="metadata" src="${voiceUrl}"></audio>
-      <audio class="bp-audio-song" preload="none" loop ${songUrl ? `src="${songUrl}"` : ''}></audio>
+      <audio class="bp-audio-voice" preload="metadata" src="${safeAudioUrl(voiceUrl)}"></audio>
+      <audio class="bp-audio-song" preload="none" loop ${safeAudioUrl(songUrl) ? `src="${safeAudioUrl(songUrl)}"` : ''}></audio>
     </div>
   `;
 

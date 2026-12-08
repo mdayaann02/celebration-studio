@@ -17,6 +17,12 @@ function esc(str) {
     .replace(/'/g, '&#39;');
 }
 
+function safeExternalUrl(raw) {
+  const s = String(raw || '').trim();
+  if (/^https?:\/\//i.test(s)) return esc(s);
+  return '';
+}
+
 function findScrollParent(el) {
   let cur = el ? el.parentElement : null;
   while (cur && cur !== document.body && cur !== document.documentElement) {
@@ -249,9 +255,9 @@ export function renderBirthdayTemplate(container, rawData = {}) {
         --bd-wash-1: ${esc(world.wash1 || 'rgba(244, 114, 182, 0.26)')};
         --bd-wash-2: ${esc(world.wash2 || 'rgba(245, 194, 107, 0.26)')};
         --bd-wash-3: ${esc(world.wash3 || 'rgba(167, 139, 250, 0.22)')};
-        --bd-font-display: ${fontDisplay};
-        --bd-font-body: ${world.fontBody};
-        --bd-font-script: ${world.fontScript};
+        --bd-font-display: ${esc(fontDisplay)};
+        --bd-font-body: ${esc(world.fontBody)};
+        --bd-font-script: ${esc(world.fontScript)};
       ">
       <div class="bd-aurora-layer" aria-hidden="true">
         <span class="bd-aurora-orb bd-aurora-orb--1"></span>
@@ -430,8 +436,8 @@ export function renderBirthdayTemplate(container, rawData = {}) {
                   <strong style="font-family:var(--bd-font-display); font-size:1.2rem;">${esc(theme.acts.act4Title)}</strong>
                 </div>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  ${hasSpotify ? `<a href="${esc(rawData.spotifyUrl)}" target="_blank" rel="noopener noreferrer" class="bd-btn-secondary" style="text-decoration:none;">Spotify ↗</a>` : ''}
-                  ${hasYoutube ? `<a href="${esc(rawData.youtubeUrl)}" target="_blank" rel="noopener noreferrer" class="bd-btn-secondary" style="text-decoration:none;">YouTube ↗</a>` : ''}
+                  ${hasSpotify && safeExternalUrl(rawData.spotifyUrl) ? `<a href="${safeExternalUrl(rawData.spotifyUrl)}" target="_blank" rel="noopener noreferrer" class="bd-btn-secondary" style="text-decoration:none;">Spotify ↗</a>` : ''}
+                  ${hasYoutube && safeExternalUrl(rawData.youtubeUrl) ? `<a href="${safeExternalUrl(rawData.youtubeUrl)}" target="_blank" rel="noopener noreferrer" class="bd-btn-secondary" style="text-decoration:none;">YouTube ↗</a>` : ''}
                 </div>
               </div>
               <div class="bd-cassette-window">

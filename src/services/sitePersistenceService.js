@@ -26,7 +26,7 @@ function getUserPublishedStorageKey() {
   return uid ? `${STORAGE_KEYS.published}_${uid}` : STORAGE_KEYS.published;
 }
 
-let cloudSyncTimer = null;
+const cloudSyncTimers = new Map();
 
 const NON_EMPTY_ARRAY_KEYS = ['polaroids', 'cards', 'functions', 'gallery', 'photos'];
 const FALLBACK_STRING_KEYS = ['centerpieceImage', 'centerpieceVideo'];
@@ -243,10 +243,13 @@ export function saveActiveCelebration(templateId, data) {
   saveLocalDraft(canonicalId, cleanData);
 
   if (getAuthState().token) {
-    if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
-    cloudSyncTimer = setTimeout(() => {
+    const prevTimer = cloudSyncTimers.get(canonicalId);
+    if (prevTimer) clearTimeout(prevTimer);
+    const nextTimer = setTimeout(() => {
+      cloudSyncTimers.delete(canonicalId);
       saveUserDraftToCloud(canonicalId, cleanData).catch(() => {});
     }, 650);
+    cloudSyncTimers.set(canonicalId, nextTimer);
   }
 
   return true;

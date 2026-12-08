@@ -5,11 +5,37 @@ import gsap from 'gsap';
 import './wedding.css';
 import { mountContinuous3DBackdrop } from '../shared/continuousBackdrop.js';
 
+const esc = (v) => String(v ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
+
+const safeUrl = (raw, fallback = '') => {
+  const s = String(raw || '').trim();
+  if (!s) return fallback;
+  if (s.startsWith('/') || /^https?:\/\//i.test(s) || /^data:(?:image|audio|video)\//i.test(s) || /^blob:/i.test(s)) {
+    return esc(s);
+  }
+  return fallback;
+};
+
+const safeExternalUrl = (raw, fallback = 'https://maps.google.com/') => {
+  const s = String(raw || '').trim();
+  if (/^https?:\/\//i.test(s)) return esc(s);
+  return esc(fallback);
+};
+
 export function renderWeddingTemplate(container, data = {}, isMakerReview = false) {
   // Teardown previous instance if any
   if (container._cleanup) {
     try { container._cleanup(); } catch (e) {}
   }
+
+  let filmFallbackTimer = null;
+  let onScratchMouseMove = null;
+  let onScratchMouseUp = null;
 
   const isEditorMode = Boolean(
     isMakerReview ||
@@ -182,15 +208,15 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
         <div class="film" id="weddingFilm">
           <div class="film__scene">
             <video class="film__video" id="filmVideo"
-                   data-src="${videoSrc}"
-                   poster="${posterSrc}"
+                   data-src="${safeUrl(videoSrc)}"
+                   poster="${safeUrl(posterSrc)}"
                    muted playsinline preload="auto"
                    disablepictureinpicture disableremoteplayback
                    aria-hidden="true">
             </video>
 
-            <img class="film__cover" id="filmCover" src="${posterSrc}" width="1080" height="1920" alt="" aria-hidden="true" fetchpriority="high">
-            <img class="film__end" id="filmEnd" data-src="${endPosterSrc}" ${isEditorMode ? `src="${endPosterSrc}"` : ''} width="1080" height="1920" alt="" aria-hidden="true">
+            <img class="film__cover" id="filmCover" src="${safeUrl(posterSrc)}" width="1080" height="1920" alt="" aria-hidden="true" fetchpriority="high">
+            <img class="film__end" id="filmEnd" data-src="${safeUrl(endPosterSrc)}" ${isEditorMode ? `src="${safeUrl(endPosterSrc)}"` : ''} width="1080" height="1920" alt="" aria-hidden="true">
           </div>
 
           <button class="film__play" id="filmPlayBtn" type="button" aria-label="Open the invitation">
@@ -204,12 +230,12 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
           <div class="hero" id="weddingHero">
             <p class="hero__lead" style="--d: .2s">Together with their families</p>
             <h1 class="hero__names">
-              <span class="hero__name" style="--d: .6s">${groomName}</span>
+              <span class="hero__name" style="--d: .6s">${esc(groomName)}</span>
               <span class="hero__amp" style="--d: 1.35s">&amp;</span>
-              <span class="hero__name" style="--d: 1.6s">${brideName}</span>
+              <span class="hero__name" style="--d: 1.6s">${esc(brideName)}</span>
             </h1>
             <svg class="hero__vine" style="--d: 2.5s" aria-hidden="true"><use href="#vine" /></svg>
-            <p class="hero__tag" style="--d: 2.8s">${hashtag || 'are getting married'}</p>
+            <p class="hero__tag" style="--d: 2.8s">${esc(hashtag || 'are getting married')}</p>
           </div>
 
           <div class="motes" aria-hidden="true">
@@ -226,7 +252,7 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
       </header>
 
       <!-- Background audio & toggle button -->
-      <audio class="music" id="weddingMusic" src="${audioSrc}" loop preload="none"></audio>
+      <audio class="music" id="weddingMusic" src="${safeUrl(audioSrc)}" loop preload="none"></audio>
 
       <button class="music-toggle is-muted" id="musicToggleBtn" type="button" aria-pressed="false" aria-label="Turn music on">
         <span class="music-toggle__ring" aria-hidden="true"></span>
@@ -251,36 +277,36 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
             <img class="jhumar jhumar--3" src="https://media.shubhweds.in/template-6/invite-jhumar.webp" width="366" height="1464" alt="" aria-hidden="true" decoding="async">
 
             <div class="arch reveal is-visible">
-              <p class="invocation" lang="hi" style="--i: 0">${invocation}</p>
+              <p class="invocation" lang="hi" style="--i: 0">${esc(invocation)}</p>
 
               <p class="shloka" lang="sa" style="--i: 1">
-                <span>${shlokaLine1}</span>
-                <span>${shlokaLine2}</span>
+                <span>${esc(shlokaLine1)}</span>
+                <span>${esc(shlokaLine2)}</span>
               </p>
 
-              <p class="blessing" style="--i: 2">${blessingIntro}</p>
-              <p class="kicker" style="--i: 3">${invitationKicker}</p>
+              <p class="blessing" style="--i: 2">${esc(blessingIntro)}</p>
+              <p class="kicker" style="--i: 3">${esc(invitationKicker)}</p>
 
               <img class="arch__divider" src="https://media.shubhweds.in/template-6/divider-pearl-rose.webp" width="1000" height="132" alt="" aria-hidden="true" decoding="async" style="--i: 4">
 
               <h2 class="couple" style="--i: 5">
                 <span class="person">
-                  <span class="person__name">${groomName}</span>
-                  <span class="person__parents">${groomParents}</span>
+                  <span class="person__name">${esc(groomName)}</span>
+                  <span class="person__parents">${esc(groomParents)}</span>
                 </span>
                 <span class="couple__and" aria-hidden="true">&amp;</span>
                 <span class="person">
-                  <span class="person__name">${brideName}</span>
-                  <span class="person__parents">${brideParents}</span>
+                  <span class="person__name">${esc(brideName)}</span>
+                  <span class="person__parents">${esc(brideParents)}</span>
                 </span>
               </h2>
 
               <img class="arch__divider" src="https://media.shubhweds.in/template-6/divider-pearl-rose.webp" width="1000" height="132" alt="" aria-hidden="true" decoding="async" style="--i: 6">
 
               <div class="details" style="--i: 7">
-                <p class="details__date">${weddingDateDisplay}</p>
-                <p class="details__ceremony">${ceremonyTitle}</p>
-                <p class="details__venue">${venueName}, ${venueCity}</p>
+                <p class="details__date">${esc(weddingDateDisplay)}</p>
+                <p class="details__ceremony">${esc(ceremonyTitle)}</p>
+                <p class="details__venue">${esc(venueName)}, ${esc(venueCity)}</p>
               </div>
             </div>
           </div>
@@ -299,10 +325,10 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
 
             <div class="heart__face">
               <p class="heart__prize">
-                <span class="heart__day">${saveDateDay}</span>
-                <span class="heart__num">${saveDateNum}</span>
-                <span class="heart__month">${saveDateMonth}</span>
-                <span class="heart__year">${saveDateYear}</span>
+                <span class="heart__day">${esc(saveDateDay)}</span>
+                <span class="heart__num">${esc(saveDateNum)}</span>
+                <span class="heart__month">${esc(saveDateMonth)}</span>
+                <span class="heart__year">${esc(saveDateYear)}</span>
               </p>
               <canvas class="heart__foil" id="scratchCanvas" width="360" height="324" aria-hidden="true"></canvas>
             </div>
@@ -325,7 +351,7 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
 
           <p class="save-date__hint" id="scratchHint" aria-live="polite">Scratch the heart to reveal our date</p>
 
-          <a class="save-btn" id="saveCalBtn" href="#" download="${groomName.toLowerCase().replace(/\s+/g, '-')}-${brideName.toLowerCase().replace(/\s+/g, '-')}-wedding.ics">
+          <a class="save-btn" id="saveCalBtn" href="#" download="${esc(groomName.toLowerCase().replace(/[^a-z0-9]+/g, '-'))}-${esc(brideName.toLowerCase().replace(/[^a-z0-9]+/g, '-'))}-wedding.ics">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <rect x="3" y="4.5" width="18" height="16.5" rx="2.5" />
               <path d="M3 9.5h18M8 2.5v4M16 2.5v4M9.5 15l2 2 3.5-3.5" />
@@ -351,25 +377,25 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
             <span class="functions__string" aria-hidden="true"></span>
 
             ${functionsList.map((fn, idx) => `
-              <article class="fn-card reveal is-visible is-in" style="--accent: ${fn.accent || '#a8485e'};" aria-labelledby="fn-${fn.id}-name">
+              <article class="fn-card reveal is-visible is-in" style="--accent: ${esc(fn.accent || '#a8485e')};" aria-labelledby="fn-${esc(fn.id)}-name">
                 <span class="fn-card__ring" aria-hidden="true"></span>
                 <div class="fn-card__art">
-                  <img src="${fn.image}" width="320" height="320" alt="${fn.name} ceremony illustration" loading="lazy" decoding="async">
+                  <img src="${safeUrl(fn.image)}" width="320" height="320" alt="${esc(fn.name)} ceremony illustration" loading="lazy" decoding="async">
                 </div>
 
                 <div class="fn-card__body">
-                  <h3 class="fn-card__name" id="fn-${fn.id}-name" style="--k: 0">${fn.name}</h3>
-                  ${fn.subtitle ? `<p class="fn-card__subtitle" style="--k: 1">${fn.subtitle}</p>` : ''}
+                  <h3 class="fn-card__name" id="fn-${esc(fn.id)}-name" style="--k: 0">${esc(fn.name)}</h3>
+                  ${fn.subtitle ? `<p class="fn-card__subtitle" style="--k: 1">${esc(fn.subtitle)}</p>` : ''}
                   <span class="fn-card__divider" style="--k: 2" aria-hidden="true"></span>
 
                   <p class="fn-card__line fn-card__date" style="--k: 3">
                     <time>
-                      <span class="fn-card__weekday">${fn.weekday || ''}</span>
+                      <span class="fn-card__weekday">${esc(fn.weekday || '')}</span>
                       <svg class="fn-icon" viewBox="0 0 24 24" aria-hidden="true">
                         <rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/>
                         <path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>
                       </svg>
-                      ${fn.date}
+                      ${esc(fn.date)}
                     </time>
                   </p>
 
@@ -378,7 +404,7 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
                       <circle cx="12" cy="12" r="9"/>
                       <path d="M12 7v5l3 2"/>
                     </svg>
-                    <span>${fn.time}</span>
+                    <span>${esc(fn.time)}</span>
                   </p>
 
                   <div class="fn-card__venue" style="--k: 5">
@@ -387,9 +413,9 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
                         <path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/>
                         <circle cx="12" cy="10" r="3"/>
                       </svg>
-                      <span>${fn.venueName}</span>
+                      <span>${esc(fn.venueName)}</span>
                     </p>
-                    <p class="fn-card__address">${fn.venueAddress}</p>
+                    <p class="fn-card__address">${esc(fn.venueAddress)}</p>
                   </div>
 
                   ${fn.dressCode ? `
@@ -400,12 +426,12 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
                         </svg>
                         <span>Dress code</span>
                       </p>
-                      <p class="fn-card__dress-text">${fn.dressCode}</p>
+                      <p class="fn-card__dress-text">${esc(fn.dressCode)}</p>
                     </div>
                   ` : ''}
 
                   <div class="fn-card__actions" style="--k: 7">
-                    <a class="fn-btn fn-btn--map" href="${fn.mapUrl || mapUrl}" target="_blank" rel="noopener noreferrer">
+                    <a class="fn-btn fn-btn--map" href="${safeExternalUrl(fn.mapUrl || mapUrl)}" target="_blank" rel="noopener noreferrer">
                       <svg class="fn-icon" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4Z"/>
                         <path d="M9 4v13.5M15 6.5V20"/>
@@ -479,7 +505,7 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
             <div class="album__viewer reveal is-visible">
               <div class="album__stage" id="albumStage" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View photo full screen">
                 <div class="album__window">
-                  <img class="album__photo is-on" id="albumCurrentPhoto" src="${gallery[0]?.src || ''}" alt="${gallery[0]?.caption || ''}" style="object-position: ${gallery[0]?.focus || '50% 30%'};" onerror="this.src='/images/couple/couple-01.webp'">
+                  <img class="album__photo is-on" id="albumCurrentPhoto" src="${safeUrl(gallery[0]?.src || '')}" alt="${esc(gallery[0]?.caption || '')}" style="object-position: ${esc(gallery[0]?.focus || '50% 30%')};" onerror="this.src='/images/couple/couple-01.webp'">
                 </div>
                 <img class="album__art" src="https://media.shubhweds.in/template-6/gallery-frame-rect.webp" width="900" height="1180" alt="" aria-hidden="true">
               </div>
@@ -492,7 +518,7 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
             </div>
 
             <p class="album__caption" id="albumCaption" aria-live="polite">
-              <span class="is-on" id="albumCaptionText">${gallery[0]?.caption || ''}</span>
+              <span class="is-on" id="albumCaptionText">${esc(gallery[0]?.caption || '')}</span>
               <span></span>
             </p>
 
@@ -504,7 +530,7 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
               ${gallery.map((item, i) => `
                 <button class="thumb ${i===0 ? 'is-on' : ''}" data-idx="${i}" type="button" aria-label="Photo ${i+1}">
                   <span class="thumb__window">
-                    <img src="${item.src}" alt="${item.caption || ''}" style="object-position: ${item.focus || '50% 30%'};" onerror="this.src='/images/couple/couple-01.webp'">
+                    <img src="${safeUrl(item.src)}" alt="${esc(item.caption || '')}" style="object-position: ${esc(item.focus || '50% 30%')};" onerror="this.src='/images/couple/couple-01.webp'">
                   </span>
                   <img class="thumb__art" src="https://media.shubhweds.in/template-6/gallery-frame-arch.webp" width="270" height="381" alt="" aria-hidden="true">
                 </button>
@@ -522,7 +548,7 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
         <!-- 7. RSVP ========================================================== -->
         <section class="rsvp" id="rsvp" aria-labelledby="rsvp-title">
           <header class="rsvp__head reveal is-visible">
-            <p class="rsvp__kicker">${rsvpDeadline}</p>
+            <p class="rsvp__kicker">${esc(rsvpDeadline)}</p>
             <h2 class="rsvp__title" id="rsvp-title">Will You Join Us?</h2>
           </header>
 
@@ -570,7 +596,7 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
             <div class="rsvp__done" id="rsvp-thanks" tabindex="-1" hidden>
               <svg class="rsvp__heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.6 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.4 0 5.6 3.4 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>
               <h3 class="rsvp__done-title">Thank you, <span id="rsvpGuestName">friend</span>!</h3>
-              <p class="rsvp__done-note">Your seat is saved. We cannot wait to celebrate with you on ${saveDateNum} ${saveDateMonth}.</p>
+              <p class="rsvp__done-note">Your seat is saved. We cannot wait to celebrate with you on ${esc(saveDateNum)} ${esc(saveDateMonth)}.</p>
               <button class="rsvp__again" id="rsvpAgainBtn" type="button">Change my reply</button>
             </div>
 
@@ -603,15 +629,15 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
             <h2 class="thanks__title" id="thanks-title">Thank You</h2>
             <span class="functions__divider" aria-hidden="true"><i></i><i></i><i></i></span>
 
-            <p class="thanks__message">${thanksMessage}</p>
+            <p class="thanks__message">${esc(thanksMessage)}</p>
 
             <p class="thanks__sign">
               <span class="thanks__with">With love,</span>
-              <span class="thanks__names">${groomName} &amp; ${brideName}</span>
-              <span class="thanks__families">&amp; ${familiesLine}</span>
+              <span class="thanks__names">${esc(groomName)} &amp; ${esc(brideName)}</span>
+              <span class="thanks__families">&amp; ${esc(familiesLine)}</span>
             </p>
 
-            <p class="thanks__tag">${hashtag}</p>
+            <p class="thanks__tag">${esc(hashtag)}</p>
           </div>
 
           <div class="thanks__petals" aria-hidden="true">
@@ -644,7 +670,7 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
 
           <span class="functions__divider" aria-hidden="true"><i></i><i></i><i></i></span>
 
-          <p class="foot__when">${weddingDateDisplay}<span aria-hidden="true"> · </span><br class="foot__br">${venueName}, ${venueCity}</p>
+          <p class="foot__when">${esc(weddingDateDisplay)}<span aria-hidden="true"> · </span><br class="foot__br">${esc(venueName)}, ${esc(venueCity)}</p>
           <p class="foot__made">
             Made with <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.6 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.4 0 5.6 3.4 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg> for our people
           </p>
@@ -870,7 +896,8 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
     }
 
     // Fallback if video stalls or cannot finish
-    setTimeout(() => {
+    clearTimeout(filmFallbackTimer);
+    filmFallbackTimer = setTimeout(() => {
       if (filmState !== 'ended') {
         onFilmEnded();
       }
@@ -1080,8 +1107,8 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
     saveCalBtn.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(icsContent);
   }
 
-  if (scratchCanvas) {
-    const ctx = scratchCanvas.getContext('2d', { willReadFrequently: true });
+  const ctx = scratchCanvas ? scratchCanvas.getContext('2d', { willReadFrequently: true }) : null;
+  if (scratchCanvas && ctx) {
     const width = scratchCanvas.width;
     const height = scratchCanvas.height;
     const heartSvgPath = 'M50 87C22 67 2 50 2 27 2 12 13 2 26 2c11 0 19 6 24 15C55 8 63 2 74 2c13 0 24 10 24 25 0 23-20 40-48 60Z';
@@ -1215,12 +1242,14 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
       const c = getCoords(e);
       scratchAt(c.x, c.y);
     });
-    window.addEventListener('mousemove', (e) => {
+    onScratchMouseMove = (e) => {
       if (!isScratching) return;
       const c = getCoords(e);
       scratchAt(c.x, c.y);
-    });
-    window.addEventListener('mouseup', () => { isScratching = false; });
+    };
+    onScratchMouseUp = () => { isScratching = false; };
+    window.addEventListener('mousemove', onScratchMouseMove);
+    window.addEventListener('mouseup', onScratchMouseUp);
 
     scratchCanvas.addEventListener('touchstart', (e) => {
       isScratching = true;
@@ -1241,11 +1270,12 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
   const cdMins = root.querySelector('#cdMins');
   const cdSecs = root.querySelector('#cdSecs');
   const cdNote = root.querySelector('#countdownNote');
-  const targetDate = new Date(weddingDateStr).getTime();
+  const parsedTarget = new Date(weddingDateStr).getTime();
+  const targetDate = Number.isFinite(parsedTarget) ? parsedTarget : Date.now();
 
   function updateCountdown() {
     const diff = targetDate - Date.now();
-    if (diff <= 0) {
+    if (!Number.isFinite(diff) || diff <= 0) {
       if (cdDays) cdDays.textContent = '00';
       if (cdHours) cdHours.textContent = '00';
       if (cdMins) cdMins.textContent = '00';
@@ -1553,8 +1583,12 @@ export function renderWeddingTemplate(container, data = {}, isMakerReview = fals
   // Teardown cleanup
   container._cleanup = () => {
     clearInterval(cdInterval);
+    clearTimeout(filmFallbackTimer);
     if (galleryTimer) clearInterval(galleryTimer);
     if (blessingTimer) clearTimeout(blessingTimer);
+    gsap.killTweensOf(root.querySelectorAll('.wd-page, #weddingIntro'));
+    if (onScratchMouseMove) window.removeEventListener('mousemove', onScratchMouseMove);
+    if (onScratchMouseUp) window.removeEventListener('mouseup', onScratchMouseUp);
     weddingScrollTarget.removeEventListener('scroll', onWeddingBackdropScroll);
     weddingBackdrop?.destroy();
     if (musicAudio) {

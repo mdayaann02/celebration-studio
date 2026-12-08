@@ -616,7 +616,7 @@ export function renderDevDashboard(root) {
                   <td>
                     <div style="font-weight:700;">${esc(o.templateId)}</div>
                     <div style="font-size:12px; color:rgba(246,241,230,0.65);">For: ${esc(o.recipientName || '—')}</div>
-                    ${o.slug ? `<a href="/s/${esc(o.slug)}" target="_blank" style="font-size:11px; color:#d9ff4a;">/s/${esc(o.slug)} ↗</a>` : ''}
+                    ${o.slug ? `<a href="/s/${esc(o.slug)}" target="_blank" rel="noopener noreferrer" style="font-size:11px; color:#d9ff4a;">/s/${esc(o.slug)} ↗</a>` : ''}
                   </td>
                   <td>
                     <strong>₹${o.amountInr}</strong>
@@ -1004,7 +1004,7 @@ export function renderDevDashboard(root) {
             <tbody>
               ${sites.map((s) => `
                 <tr>
-                  <td><a href="/s/${esc(s.slug)}" target="_blank" style="color:#d9ff4a; font-weight:700;">/s/${esc(s.slug)} ↗</a></td>
+                  <td><a href="/s/${esc(s.slug)}" target="_blank" rel="noopener noreferrer" style="color:#d9ff4a; font-weight:700;">/s/${esc(s.slug)} ↗</a></td>
                   <td>${esc(s.templateId)}</td>
                   <td>${esc(s.recipientName)}</td>
                   <td>

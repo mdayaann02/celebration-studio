@@ -1926,6 +1926,7 @@ export class GentleBirthdaySynth {
   }
 
   playTone(freq, dur = 0.5, vol = 0.08, type = 'sine') {
+    if (this.destroyed) return;
     const ctx = this._ensureCtx();
     if (!ctx) return;
     try {
@@ -1958,14 +1959,16 @@ export class GentleBirthdaySynth {
   }
 
   playChime() {
+    if (this.destroyed) return;
     [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
-      setTimeout(() => this.playTone(f, 0.55, 0.09, 'triangle'), idx * 75);
+      setTimeout(() => { if (!this.destroyed) this.playTone(f, 0.55, 0.09, 'triangle'); }, idx * 75);
     });
   }
 
   playSpark() {
+    if (this.destroyed) return;
     this.playTone(880, 0.18, 0.07, 'sine');
-    setTimeout(() => this.playTone(1318.5, 0.25, 0.06, 'triangle'), 60);
+    setTimeout(() => { if (!this.destroyed) this.playTone(1318.5, 0.25, 0.06, 'triangle'); }, 60);
   }
 
   startLoop() {
@@ -1990,6 +1993,7 @@ export class GentleBirthdaySynth {
   }
 
   destroy() {
+    this.destroyed = true;
     this.stopLoop();
     if (this.ctx) {
       try { this.ctx.close(); } catch {}

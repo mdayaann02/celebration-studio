@@ -8,7 +8,7 @@ import { handleCorsAndMethod } from './_lib/cors.js';
 import { proxyJsonToBackend } from './_lib/proxy.js';
 
 export default async function handler(req, res) {
-  if (handleCorsAndMethod(req, res, { methods: ['GET', 'POST', 'OPTIONS'] })) return;
+  if (handleCorsAndMethod(req, res, { methods: ['GET', 'POST', 'OPTIONS'], extraHeaders: ['x-admin-token', 'Authorization'] })) return;
 
   return proxyJsonToBackend(req, res, {
     targetPath: '/api/default-site',

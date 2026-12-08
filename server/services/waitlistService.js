@@ -28,19 +28,26 @@ function loadWaitlistFromDisk() {
 }
 
 async function persistWaitlist() {
-  writeChain = writeChain.then(async () => {
+  const payload = JSON.stringify({
+    updatedAt: new Date().toISOString(),
+    count: entries.length,
+    entries
+  }, null, 2);
+  const op = writeChain.then(async () => {
     const dir = path.dirname(SERVER_ENV.paths.waitlistFile);
     await fs.promises.mkdir(dir, { recursive: true });
-    const tmpPath = `${SERVER_ENV.paths.waitlistFile}.${process.pid}.tmp`;
-    const payload = JSON.stringify({
-      updatedAt: new Date().toISOString(),
-      count: entries.length,
-      entries
-    }, null, 2);
-    await fs.promises.writeFile(tmpPath, payload, 'utf8');
-    await fs.promises.rename(tmpPath, SERVER_ENV.paths.waitlistFile);
+    const tmpPath = `${SERVER_ENV.paths.waitlistFile}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
+    try {
+      await fs.promises.writeFile(tmpPath, payload, 'utf8');
+      await fs.promises.rename(tmpPath, SERVER_ENV.paths.waitlistFile);
+    } catch (err) {
+      await fs.promises.rm(tmpPath, { force: true }).catch(() => {});
+      console.error('[WaitlistService] Atomic write failed:', err);
+      throw err;
+    }
   });
-  return writeChain;
+  writeChain = op.catch(() => {});
+  return op;
 }
 
 /**
@@ -120,5 +127,9 @@ export const waitlistService = {
       note,
       createdAt
     }));
+  },
+
+  async flush() {
+    await writeChain;
   }
 };

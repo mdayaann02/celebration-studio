@@ -606,6 +606,7 @@ export function renderBlossomReelTemplate(container, data = {}, isMakerReview = 
   });
 
   const cleanup = () => {
+    musicMount?._musicCleanup?.();
     backdrop3d.destroy();
   };
   container._cleanup = cleanup;

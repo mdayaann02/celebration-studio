@@ -48,20 +48,25 @@ const clamp = (v, min, max) => (v < min ? min : v > max ? max : v);
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const lerp = (a, b, t) => a + (b - a) * t;
 
+function safeHttpUrl(url) {
+  const s = String(url || '').trim();
+  return /^https?:\/\//i.test(s) ? s : '';
+}
+
 function formatSpotifyEmbedUrl(url) {
   if (!url) return '';
   try {
     let clean = String(url).trim();
     const iframeMatch = clean.match(/src=["']([^"']+)["']/i);
     if (iframeMatch) clean = iframeMatch[1];
-    if (clean.includes('/embed/')) return clean;
+    if (clean.includes('/embed/') && /^https:\/\/open\.spotify\.com\//i.test(clean)) return clean;
     const match = clean.match(/open\.spotify\.com(?:\/intl-[a-z]{2})?\/(track|playlist|album|artist|show|episode)\/([a-zA-Z0-9]+)/);
     if (match) return `https://open.spotify.com/embed/${match[1]}/${match[2]}?utm_source=generator&theme=0`;
     const uriMatch = clean.match(/spotify:(playlist|track|album|artist):([a-zA-Z0-9]+)/);
     if (uriMatch) return `https://open.spotify.com/embed/${uriMatch[1]}/${uriMatch[2]}?utm_source=generator&theme=0`;
-    return clean;
+    return safeHttpUrl(clean);
   } catch {
-    return String(url || '');
+    return '';
   }
 }
 
@@ -71,16 +76,16 @@ function formatYouTubeEmbedUrl(url) {
     let clean = String(url).trim();
     const iframeMatch = clean.match(/src=["']([^"']+)["']/i);
     if (iframeMatch) clean = iframeMatch[1];
-    if (clean.includes('youtube.com/embed/')) return clean;
+    if (/^https:\/\/(?:www\.)?youtube\.com\/embed\//i.test(clean)) return clean;
     const listMatch = clean.match(/[?&]list=([a-zA-Z0-9_-]+)/);
     if (listMatch) return `https://www.youtube.com/embed/videoseries?list=${listMatch[1]}`;
     const vMatch = clean.match(/[?&]v=([a-zA-Z0-9_-]+)/);
     if (vMatch) return `https://www.youtube.com/embed/${vMatch[1]}?autoplay=0&rel=0`;
     const shortMatch = clean.match(/youtu\.be\/([a-zA-Z0-9_-]+)/);
     if (shortMatch) return `https://www.youtube.com/embed/${shortMatch[1]}?autoplay=0&rel=0`;
-    return clean;
+    return safeHttpUrl(clean);
   } catch {
-    return String(url || '');
+    return '';
   }
 }
 
@@ -530,7 +535,7 @@ export function renderBlossomTemplate(container, initialData = {}, isMakerReview
         <div class="oml-arrival-kicker js-arr-0">It's officially</div>
         <div class="oml-arrival-big js-arr-1">${esc(data.arrivalBig)}</div>
         <div class="oml-arrival-name js-arr-2">${esc(data.arrivalName)}</div>
-        <div class="oml-arrival-age js-arr-3">${esc(data.arrivalAge)}</div>
+        <div class="oml-arrival-age js-arr-3">${data.arrivalAge}</div>
         <div class="oml-arrival-tap js-arr-4">tap anywhere to continue</div>
       </div>
     </div>
@@ -687,7 +692,7 @@ export function renderBlossomTemplate(container, initialData = {}, isMakerReview
     <!-- Scene 7: Celestial Starburst Finale & Eternal Treaty -->
     <div class="oml-scene" data-scene="finale">
       <div class="oml-scene-inner">
-        <div class="oml-finale-big">${esc(data.finaleBig)}</div>
+        <div class="oml-finale-big">${data.finaleBig}</div>
         <div class="oml-finale-name">${esc(data.recipient)}!</div>
         <svg class="oml-finale-emblem" viewBox="0 0 120 110" aria-hidden="true">
           <defs>
@@ -1665,7 +1670,7 @@ export function renderBlossomTemplate(container, initialData = {}, isMakerReview
             <div style="font-size:13.5px;font-weight:700;color:#fbefe0;">${esc(tr.title)}</div>
             <div style="font-size:11.5px;color:#d8c2b2;">${esc(tr.artist || 'Romantic Track')}</div>
           </div>
-          <span style="font-size:11px;font-weight:800;color:#f6c453;">${i === trackIdx ? (bgmPlaying ? 'PLAYING' : 'PAUSED') : tr.duration || '▶'}</span>
+          <span style="font-size:11px;font-weight:800;color:#f6c453;">${i === trackIdx ? (bgmPlaying ? 'PLAYING' : 'PAUSED') : esc(tr.duration || '▶')}</span>
         </div>
       `).join('');
       list.querySelectorAll('.oml-mix-row').forEach((row) => {
