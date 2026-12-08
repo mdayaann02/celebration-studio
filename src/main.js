@@ -27,6 +27,7 @@ import {
   removeOwnerPreviewBanner,
   renderLaunchLockPage
 } from './studio/components/launchLockPage.js';
+import { scrollToTopInstant } from './studio/components/landingShared.js';
 
 installGlobalErrorHandlers();
 initGoogleAnalytics();
@@ -54,7 +55,7 @@ async function navigateTo(path) {
   if (window.location.pathname !== normalized) {
     window.history.pushState({}, '', normalized);
   }
-  window.scrollTo({ top: 0, behavior: 'auto' });
+  scrollToTopInstant();
   await initApp();
   const route = getSeoRoute(normalized);
   trackPageView(normalized, route?.title || document.title);
@@ -102,6 +103,11 @@ async function initApp() {
 
   clearLaunchLockTimer();
   removeOwnerPreviewBanner();
+
+  const handleOwnerReset = () => {
+    scrollToTopInstant();
+    initApp();
+  };
 
   try {
     const searchParams = new URLSearchParams(window.location.search);
@@ -208,7 +214,7 @@ async function initApp() {
       setEditorModeFlag(true);
       setTasteStorefrontMode(false);
       renderLaunchLockPage(root, {
-        onUnlock: () => initApp(),
+        onUnlock: handleOwnerReset,
         onNavigate: navigateTo
       });
       return;
@@ -227,7 +233,7 @@ async function initApp() {
       const { renderViewerApp } = await import('./viewer/viewerApp.js');
       await renderViewerApp(root, activeTemplateId, celebrationData, isMakerReview);
       if (isLaunchLocked() && hasOwnerLaunchBypass()) {
-        mountOwnerPreviewBanner(() => initApp());
+        mountOwnerPreviewBanner(handleOwnerReset);
       }
       return;
     }
@@ -252,7 +258,7 @@ async function initApp() {
         }
       });
       if (isLaunchLocked() && hasOwnerLaunchBypass()) {
-        mountOwnerPreviewBanner(() => initApp());
+        mountOwnerPreviewBanner(handleOwnerReset);
       }
       return;
     }
@@ -278,7 +284,7 @@ async function initApp() {
         onNavigate: navigateTo
       });
       if (isLaunchLocked() && hasOwnerLaunchBypass()) {
-        mountOwnerPreviewBanner(() => initApp());
+        mountOwnerPreviewBanner(handleOwnerReset);
       }
       return;
     }

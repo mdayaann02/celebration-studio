@@ -15,6 +15,7 @@ import {
   getAdminSessionToken
 } from '../../services/paymentService.js';
 import { buildApiUrl } from '../../config/env.js';
+import { scrollToTopInstant } from './landingShared.js';
 
 const RELOCKED_STORAGE_KEY = 'cs_launch_relocked';
 const WAITLIST_JOINED_KEY = 'cs_waitlist_joined';
@@ -94,6 +95,7 @@ function computeRemaining(targetMs) {
 export function renderLaunchLockPage(root, { onUnlock, onNavigate } = {}) {
   clearLaunchLockTimer();
   removeOwnerPreviewBanner();
+  scrollToTopInstant();
   document.title = LAUNCH_PAGE_TITLE;
 
   const initial = computeRemaining(LAUNCH_TARGET_MS);

@@ -38,6 +38,20 @@ export function uniqueTemplates() {
   return Array.from(new Map(Object.values(TEMPLATES).map((t) => [t.id, t])).values());
 }
 
+export function scrollToYInstant(top = 0) {
+  if (typeof window === 'undefined') return;
+  const y = Math.max(0, Number(top) || 0);
+  try {
+    window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+  } catch {
+    window.scrollTo(0, y);
+  }
+}
+
+export function scrollToTopInstant() {
+  scrollToYInstant(0);
+}
+
 export function clearPreviewArtifacts() {
   document.body.classList.remove('gz-preview-open');
   document.body.style.overflow = '';
@@ -99,9 +113,7 @@ export function mountTemplatePreview(root, tid, recipientName, onExit, onCustomi
   setEditorModeFlag(false);
   setTasteStorefrontMode(false);
   document.body.classList.add('gz-preview-open');
-  if (typeof window !== 'undefined') {
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }
+  scrollToTopInstant();
 
   root.innerHTML = `
     <div class="gz-preview-shell">
@@ -147,7 +159,7 @@ export function mountTemplatePreview(root, tid, recipientName, onExit, onCustomi
     setTasteStorefrontMode(true);
     onExit();
     if (typeof window !== 'undefined' && prevScrollY > 0) {
-      requestAnimationFrame(() => window.scrollTo({ top: prevScrollY, behavior: 'auto' }));
+      requestAnimationFrame(() => scrollToYInstant(prevScrollY));
     }
   };
 

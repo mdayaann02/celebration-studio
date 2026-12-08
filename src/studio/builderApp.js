@@ -27,6 +27,7 @@ import { mountOccasionStrip } from './components/occasionStrip.js';
 import { mountToastBanner } from './components/toastBanner.js';
 import { stopAudioPreview } from './components/editor/audioSection.js';
 import { setTasteStorefrontMode } from './tasteMode.js';
+import { scrollToTopInstant } from './components/landingShared.js';
 
 /**
  * Mounts the Celebration Studio application into `root`.
@@ -81,6 +82,7 @@ export function renderStudioApp(root, {
   async function renderEditorWorkspace({ openOccasionPicker: shouldShowOccasionModal = false } = {}) {
     setEditorModeFlag(true);
     setTasteStorefrontMode(false);
+    scrollToTopInstant();
 
     if (getAuthState().token && !getAuthState().user) {
       await initAuth();

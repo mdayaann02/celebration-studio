@@ -18,7 +18,8 @@ import {
   uniqueTemplates,
   clearPreviewArtifacts,
   mountTemplatePreview,
-  bindSpaLinks
+  bindSpaLinks,
+  scrollToTopInstant
 } from './landingShared.js';
 
 const FILTERS = [
@@ -148,7 +149,7 @@ function sanitizeQuadPath(w, hL, hR, r) {
     + `Q 0 ${yTL.toFixed(1)} ${txTop.toFixed(1)} ${(yTL + tyTop).toFixed(1)} Z')`;
 }
 
-export function renderLandingPage(root, onOpenEditor, onNavigate) {
+export function renderLandingPage(root, onOpenEditor, onNavigate, { preserveScroll = false } = {}) {
   const templates = uniqueTemplates();
   const templateById = new Map(templates.map((t) => [t.id, t]));
   const carouselTemplates = HERO_CAROUSEL_IDS
@@ -169,7 +170,7 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
       root,
       tid,
       heroRecipient,
-      () => renderLandingPage(root, onOpenEditor, onNavigate),
+      () => renderLandingPage(root, onOpenEditor, onNavigate, { preserveScroll: true }),
       onOpenEditor
     );
   }
@@ -1047,6 +1048,9 @@ export function renderLandingPage(root, onOpenEditor, onNavigate) {
   }
   root.__csCleanup = cleanupRuntime;
 
+  if (!preserveScroll && !window.location.hash) {
+    scrollToTopInstant();
+  }
   updateManifestoAndNav();
   layoutArc(performance.now());
 }
