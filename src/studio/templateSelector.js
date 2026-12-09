@@ -36,6 +36,7 @@ export function renderTemplateSelector(container, activeTemplateId, onSelectTemp
     handmade_birthday: [{ icon: 'gift', label: '9-Step Scrapbook' }, { icon: 'cake', label: 'Cake + Mini-Game' }],
     kitten_wish: [{ icon: 'mail', label: '3D Kitten Letter' }, { icon: 'sparkles', label: 'Yes/No Story' }],
     kitten_sorry: [{ icon: 'heart-crack', label: 'Comedy Sorry' }, { icon: 'sparkles', label: 'Peach 3D Kitten' }],
+    chai_sorry: [{ icon: 'mail', label: 'Wax-Seal + Chai' }, { icon: 'heart-crack', label: 'Gussa Meter' }],
     ever_tide: [{ icon: 'globe', label: '3D Island' }, { icon: 'sparkles', label: 'Sky Banner' }],
     'paigaam-bloom-birthday': [{ icon: 'sparkles', label: '12-Act WebGL' }, { icon: 'flower-2', label: 'Paigaam Bloom' }]
   };
@@ -47,7 +48,7 @@ export function renderTemplateSelector(container, activeTemplateId, onSelectTemp
     if (['our_museum', 'real_3d_museum'].includes(tid)) return ['3d'];
     if (['long_romance', 'tree', 'blossom', 'bloom_reveal', 'kitten_wish'].includes(tid)) return ['romance'];
     if (['birthday', 'handmade_birthday', 'handmade-birthday', 'birthday_paigaam', 'paigaam'].includes(tid)) return ['birthday'];
-    if (['sorry', 'kintsugi_apology', 'kitten_sorry'].includes(tid)) return ['sorry'];
+    if (['sorry', 'kintsugi_apology', 'kitten_sorry', 'chai_sorry'].includes(tid)) return ['sorry'];
     return ['all'];
   }
 

@@ -54,6 +54,18 @@ export function renderStudioApp(root, {
 
   if (urlTid && TEMPLATES[urlTid]) {
     studioStore.selectTemplate(urlTid);
+    const qTo = searchParams.get('to');
+    const qFrom = searchParams.get('from');
+    const qRole = searchParams.get('s');
+    if (qTo || qFrom || qRole) {
+      const curData = studioStore.getState().activeData || {};
+      studioStore.updateCelebrationData({
+        ...curData,
+        ...(qTo ? { recipientName: qTo } : {}),
+        ...(qFrom ? { senderName: qFrom } : {}),
+        ...(qRole === 'g' || qRole === 'b' ? { senderRole: qRole } : {})
+      });
+    }
   } else if (!studioStore.getState().activeTemplateId) {
     studioStore.selectTemplate('wedding_invite');
   }

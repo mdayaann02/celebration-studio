@@ -1,10 +1,11 @@
 /**
  * @file src/studio/components/editor/templates/apologyEditors.js
- * @description Modular editor sections for apology and kitten templates: sorry, kintsugi_apology, kitten_wish, kitten_sorry.
+ * @description Modular editor sections for apology and kitten templates: sorry, kintsugi_apology, kitten_wish, kitten_sorry, chai_sorry.
  */
 
 import { escapeAttr, escapeText, bindSingleFileUpload } from '../mediaFieldHelpers.js';
 import { renderGenPolaroidsBlock, extractGenPols } from '../photoListField.js';
+import { CHAI_SORRY_DEFAULTS } from '../../../../viewer/templates/chaiSorryTemplate.js';
 
 export const sorryEditor = {
   render(specificBox, data) {
@@ -384,5 +385,290 @@ export const kittenEditor = {
       const el = container.querySelector(sel);
       if (el) updated[key] = el.value;
     });
+  }
+};
+
+const CHAI_GIFT_IMAGE_OPTIONS = [
+  { value: '/images/chai-sorry/choco.webp', label: '🍫 Dairy Milk Chocolate' },
+  { value: '/images/chai-sorry/golgappe.webp', label: '🥣 Golgappe' },
+  { value: '/images/chai-sorry/song.webp', label: '🎶 Sorry Song / Guitar' },
+  { value: '/images/chai-sorry/icecream.webp', label: '🍦 Ice Cream' },
+  { value: '/images/chai-sorry/cup.webp', label: '☕ Chai Cup' }
+];
+
+export const chaiSorryEditor = {
+  render(specificBox, data) {
+    const D = { ...CHAI_SORRY_DEFAULTS, ...(data || {}) };
+    const choices = CHAI_SORRY_DEFAULTS.angerChoices.map((def, i) => ({
+      ...def,
+      ...((Array.isArray(D.angerChoices) && D.angerChoices[i]) || {})
+    }));
+    const gifts = CHAI_SORRY_DEFAULTS.gifts.map((def, i) => ({
+      ...def,
+      ...((Array.isArray(D.gifts) && D.gifts[i]) || {})
+    }));
+    const noTexts = (Array.isArray(D.noTexts) && D.noTexts.length >= 4 ? D.noTexts : CHAI_SORRY_DEFAULTS.noTexts).slice(0, 4);
+    const sadLeads = (Array.isArray(D.sadLeads) && D.sadLeads.length >= 3 ? D.sadLeads : CHAI_SORRY_DEFAULTS.sadLeads).slice(0, 3);
+    const optPhotos = Array.isArray(D.polaroids)
+      ? D.polaroids.map((p) => ({ image: p.image || p.src || '', title: p.caption || p.title || '', note: '' }))
+      : [];
+
+    specificBox.innerHTML = `
+      <div style="background:rgba(217,98,122,0.08); border:1px solid rgba(217,98,122,0.28); border-radius:12px; padding:16px; margin-bottom:16px;">
+        <h4 style="color:#c2405c; font-size:14px; font-weight:700; margin-bottom:8px;">☕💌 Chai &amp; Seal Apology — Character &amp; Envelope</h4>
+        <div class="editor-help-text" style="margin-bottom:10px;">
+          Tip: Wrap any word in <code>*asterisks*</code> for rose highlight (e.g. <code>Kuch *aaya* hai</code>). Use <code>{{SENDER}}</code> and <code>{{RECIPIENT}}</code> anywhere to stay synced with Basic Details.
+        </div>
+        <div class="editor-grid-2">
+          <div class="form-group">
+            <label class="form-label">Who Is Sending? (Character Style)</label>
+            <select class="form-select" id="edCsSenderRole">
+              <option value="b" ${D.senderRole !== 'g' ? 'selected' : ''}>👦 Boy → Girl (e.g. Babu → Jaan)</option>
+              <option value="g" ${D.senderRole === 'g' ? 'selected' : ''}>👧 Girl → Boy</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Top "For" Line</label>
+            <input type="text" class="form-input" id="edCsForLine" value="${escapeAttr(D.forLine)}" />
+          </div>
+        </div>
+        <div class="editor-grid-2">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Envelope Pull-out Text</label>
+            <input type="text" class="form-input" id="edCsEnvText" value="${escapeAttr(D.envelopeSealText)}" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Seal Tap Prompt</label>
+            <input type="text" class="form-input" id="edCsTapHint" value="${escapeAttr(D.tapHintText)}" />
+          </div>
+        </div>
+      </div>
+
+      <div style="background:rgba(240,163,94,0.08); border:1px solid rgba(240,163,94,0.28); border-radius:12px; padding:16px; margin-bottom:16px;">
+        <h4 style="color:#c26a2a; font-size:14px; font-weight:700; margin-bottom:10px;">😤 Screen 2 · Gussa Level Question</h4>
+        <div class="form-group">
+          <label class="form-label">Question Heading</label>
+          <input type="text" class="form-input" id="edCsS2Title" value="${escapeAttr(D.screen2Title)}" />
+        </div>
+        ${choices.map((c, i) => `
+          <div class="sub-card-editor cs-choice-row" data-i="${i}" style="margin-bottom:8px;">
+            <div class="editor-grid-2" style="margin-bottom:6px;">
+              <input type="text" class="form-input cs-choice-emoji" value="${escapeAttr(c.emoji)}" placeholder="Emoji (e.g. 😤)" />
+              <input type="number" class="form-input cs-choice-gussa" min="10" max="100" value="${escapeAttr(c.gussa)}" placeholder="Meter %" />
+            </div>
+            <input type="text" class="form-input cs-choice-label" value="${escapeAttr(c.label)}" placeholder="Option text" style="margin-bottom:6px;" />
+            <input type="text" class="form-input cs-choice-reply" value="${escapeAttr(c.reply)}" placeholder="Cheeky reply after picking" />
+          </div>
+        `).join('')}
+      </div>
+
+      <div style="background:rgba(217,98,122,0.06); border:1px solid rgba(217,98,122,0.22); border-radius:12px; padding:16px; margin-bottom:16px;">
+        <h4 style="color:#c2405c; font-size:14px; font-weight:700; margin-bottom:10px;">🎁 Screen 3 · Manao Mission &amp; 4 Flip Gifts</h4>
+        <div class="editor-grid-2">
+          <div class="form-group">
+            <label class="form-label">Mission Heading</label>
+            <input type="text" class="form-input" id="edCsS3Title" value="${escapeAttr(D.screen3Title)}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Meter Label</label>
+            <input type="text" class="form-input" id="edCsMeterLbl" value="${escapeAttr(D.meterLabel)}" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mission Subtitle</label>
+          <input type="text" class="form-input" id="edCsS3Lead" value="${escapeAttr(D.screen3Lead)}" />
+        </div>
+        ${gifts.map((g, i) => `
+          <div class="sub-card-editor cs-gift-row" data-i="${i}" style="margin-bottom:8px;">
+            <div class="editor-grid-2" style="margin-bottom:6px;">
+              <input type="text" class="form-input cs-gift-label" value="${escapeAttr(g.label)}" placeholder="Gift label (e.g. Dairy Milk)" />
+              <select class="form-select cs-gift-img">
+                ${CHAI_GIFT_IMAGE_OPTIONS.map((opt) => `<option value="${escapeAttr(opt.value)}" ${g.image === opt.value ? 'selected' : ''}>${escapeText(opt.label)}</option>`).join('')}
+              </select>
+            </div>
+            <input type="text" class="form-input cs-gift-reply" value="${escapeAttr(g.reply)}" placeholder="Reaction line when opened" />
+          </div>
+        `).join('')}
+      </div>
+
+      <div style="background:rgba(194,64,92,0.07); border:1px solid rgba(194,64,92,0.24); border-radius:12px; padding:16px; margin-bottom:16px;">
+        <h4 style="color:#c2405c; font-size:14px; font-weight:700; margin-bottom:10px;">☕ Screen 4 · Chai Cup &amp; Secret Typed Note</h4>
+        <div class="editor-grid-2">
+          <div class="form-group">
+            <label class="form-label">Heading</label>
+            <input type="text" class="form-input" id="edCsS4Title" value="${escapeAttr(D.screen4Title)}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Peek Note Teaser</label>
+            <input type="text" class="form-input" id="edCsCupTeaser" value="${escapeAttr(D.cupNoteTeaser)}" />
+          </div>
+        </div>
+        <div class="editor-grid-2">
+          <div class="form-group">
+            <label class="form-label">Before Lift Subtitle</label>
+            <input type="text" class="form-input" id="edCsCupLead" value="${escapeAttr(D.cupLead)}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">After Lift Subtitle</label>
+            <input type="text" class="form-input" id="edCsCupRevLead" value="${escapeAttr(D.cupRevealedLead)}" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Typed Apology Message (appears under the cup)</label>
+          <textarea rows="4" class="form-textarea" id="edCsMsg">${escapeText(D.apologyMessage)}</textarea>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Next Button Text</label>
+          <input type="text" class="form-input" id="edCsNextBtn" value="${escapeAttr(D.nextButtonText)}" />
+        </div>
+      </div>
+
+      <div style="background:rgba(217,98,122,0.08); border:1px solid rgba(217,98,122,0.28); border-radius:12px; padding:16px; margin-bottom:16px;">
+        <h4 style="color:#c2405c; font-size:14px; font-weight:700; margin-bottom:10px;">🤍 Screen 5 · Maaf Kiya &amp; Maafi Certificate</h4>
+        <div class="editor-grid-2">
+          <div class="form-group">
+            <label class="form-label">Final Question</label>
+            <input type="text" class="form-input" id="edCsS5Title" value="${escapeAttr(D.screen5Title)}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Waiting Subtitle</label>
+            <input type="text" class="form-input" id="edCsAskLead" value="${escapeAttr(D.askLead)}" />
+          </div>
+        </div>
+        <div class="editor-grid-2">
+          <div class="form-group">
+            <label class="form-label">"Yes" Button Text</label>
+            <input type="text" class="form-input" id="edCsYesBtn" value="${escapeAttr(D.yesBtnLabel)}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Certificate Stamp</label>
+            <input type="text" class="form-input" id="edCsCertStamp" value="${escapeAttr(D.certStamp)}" />
+          </div>
+        </div>
+        <div class="editor-grid-2">
+          <div class="form-group">
+            <label class="form-label">"No" Button Progression (4 lines)</label>
+            <textarea rows="4" class="form-textarea" id="edCsNoTexts">${escapeText(noTexts.join('\n'))}</textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Sad Lead Lines (3 lines)</label>
+            <textarea rows="4" class="form-textarea" id="edCsSadLeads">${escapeText(sadLeads.join('\n'))}</textarea>
+          </div>
+        </div>
+        <div class="editor-grid-2">
+          <div class="form-group">
+            <label class="form-label">Certificate Badge</label>
+            <input type="text" class="form-input" id="edCsCertBadge" value="${escapeAttr(D.certBadge)}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Certificate Headline</label>
+            <input type="text" class="form-input" id="edCsCertTitle" value="${escapeAttr(D.certTitle)}" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Certificate Joke / Subtitle</label>
+          <input type="text" class="form-input" id="edCsCertSub" value="${escapeAttr(D.certSubtitle)}" />
+        </div>
+        <div class="editor-grid-2">
+          <div class="form-group">
+            <label class="form-label">Reply Button Label</label>
+            <input type="text" class="form-input" id="edCsReplyBtn" value="${escapeAttr(D.replyBtnLabel)}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Create Own Button Label</label>
+            <input type="text" class="form-input" id="edCsOwnBtn" value="${escapeAttr(D.ownBtnLabel)}" />
+          </div>
+        </div>
+        <div class="editor-grid-2">
+          <div class="form-group">
+            <label class="form-label">Optional WhatsApp # (for Reply)</label>
+            <input type="text" class="form-input" id="edCsWa" value="${escapeAttr(D.whatsappNumber || '')}" placeholder="e.g. 919876543210" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Optional Custom Reply URL</label>
+            <input type="text" class="form-input" id="edCsReplyLink" value="${escapeAttr(D.replyLink || '')}" placeholder="https://..." />
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Footer Note</label>
+          <input type="text" class="form-input" id="edCsFooter" value="${escapeAttr(D.footerText)}" />
+        </div>
+      </div>
+
+      ${renderGenPolaroidsBlock('cs', 'Optional Hanging Polaroids on Maafi Screen (up to 3, leave empty for cute sticker)', optPhotos)}
+    `;
+  },
+
+  bind() {},
+
+  extract(container, updated) {
+    const simpleMap = [
+      ['#edCsSenderRole', 'senderRole'],
+      ['#edCsForLine', 'forLine'],
+      ['#edCsEnvText', 'envelopeSealText'],
+      ['#edCsTapHint', 'tapHintText'],
+      ['#edCsS2Title', 'screen2Title'],
+      ['#edCsS3Title', 'screen3Title'],
+      ['#edCsS3Lead', 'screen3Lead'],
+      ['#edCsMeterLbl', 'meterLabel'],
+      ['#edCsS4Title', 'screen4Title'],
+      ['#edCsCupTeaser', 'cupNoteTeaser'],
+      ['#edCsCupLead', 'cupLead'],
+      ['#edCsCupRevLead', 'cupRevealedLead'],
+      ['#edCsMsg', 'apologyMessage'],
+      ['#edCsNextBtn', 'nextButtonText'],
+      ['#edCsS5Title', 'screen5Title'],
+      ['#edCsAskLead', 'askLead'],
+      ['#edCsYesBtn', 'yesBtnLabel'],
+      ['#edCsCertStamp', 'certStamp'],
+      ['#edCsCertBadge', 'certBadge'],
+      ['#edCsCertTitle', 'certTitle'],
+      ['#edCsCertSub', 'certSubtitle'],
+      ['#edCsReplyBtn', 'replyBtnLabel'],
+      ['#edCsOwnBtn', 'ownBtnLabel'],
+      ['#edCsWa', 'whatsappNumber'],
+      ['#edCsReplyLink', 'replyLink'],
+      ['#edCsFooter', 'footerText']
+    ];
+    simpleMap.forEach(([sel, key]) => {
+      const el = container.querySelector(sel);
+      if (el) updated[key] = el.value;
+    });
+
+    const choices = [];
+    container.querySelectorAll('.cs-choice-row').forEach((row) => {
+      const emoji = row.querySelector('.cs-choice-emoji')?.value.trim() || '😤';
+      const label = row.querySelector('.cs-choice-label')?.value.trim() || '';
+      const gussa = Number(row.querySelector('.cs-choice-gussa')?.value || 100);
+      const reply = row.querySelector('.cs-choice-reply')?.value.trim() || '';
+      choices.push({ emoji, label, gussa: Number.isFinite(gussa) ? gussa : 100, reply });
+    });
+    if (choices.length === 3) updated.angerChoices = choices;
+
+    const gifts = [];
+    container.querySelectorAll('.cs-gift-row').forEach((row) => {
+      const label = row.querySelector('.cs-gift-label')?.value.trim() || '';
+      const image = row.querySelector('.cs-gift-img')?.value || '/images/chai-sorry/choco.webp';
+      const reply = row.querySelector('.cs-gift-reply')?.value.trim() || '';
+      gifts.push({ label, image, reply });
+    });
+    if (gifts.length === 4) updated.gifts = gifts;
+
+    const noEl = container.querySelector('#edCsNoTexts');
+    if (noEl) {
+      const lines = noEl.value.split('\n').map((s) => s.trim()).filter(Boolean);
+      if (lines.length >= 4) updated.noTexts = lines.slice(0, 4);
+    }
+    const sadEl = container.querySelector('#edCsSadLeads');
+    if (sadEl) {
+      const lines = sadEl.value.split('\n').map((s) => s.trim()).filter(Boolean);
+      if (lines.length >= 3) updated.sadLeads = lines.slice(0, 3);
+    }
+
+    const csPols = extractGenPols(container, 'cs');
+    updated.polaroids = csPols
+      .filter((p) => p && p.image)
+      .slice(0, 3)
+      .map((p) => ({ image: p.image, caption: p.title || '' }));
   }
 };

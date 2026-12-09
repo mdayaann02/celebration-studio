@@ -12,7 +12,10 @@ export const TEMPLATE_ALIASES = Object.freeze({
   navy_nikah: 'nikah_envelope',
   paigaam: 'birthday_paigaam',
   'handmade-birthday': 'handmade_birthday',
-  'real-3d-museum': 'real_3d_museum'
+  'real-3d-museum': 'real_3d_museum',
+  'chai-sorry': 'chai_sorry',
+  maafi_chai: 'chai_sorry',
+  sorry_chai: 'chai_sorry'
 });
 
 export const DEFAULT_TEMPLATE_ID = 'wedding_invite';

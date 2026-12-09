@@ -1225,10 +1225,73 @@ I love you darlzzzz please be with mee chelloo 🥺 🤌`
       ],
       audioSrc: "/audio/song.mp3"
     }
+  },
+
+  chai_sorry: {
+    id: "chai_sorry",
+    name: "Chai & Seal Sorry",
+    badge: "Interactive Maafi ☕💌",
+    icon: "☕🥺",
+    description: "5-step interactive Hinglish apology: crack the kraft wax seal, rate the gussa level, melt the Gussa-meter with 4 flip treats, lift the steaming chai cup to reveal a typed secret note, dodge the 'Nahi' button, and unlock an official Maafi Certificate.",
+    defaultTheme: {
+      primary: "#D9627A",
+      bgGradient: "linear-gradient(155deg, #FBF6EE 0%, #F7D7DC 52%, #F1E2CB 100%)",
+      accent: "#C2405C"
+    },
+    defaultData: {
+      recipientName: "Jaan",
+      senderName: "Babu",
+      senderRole: "b",
+      forLine: "{{RECIPIENT}} ke liye",
+      heroTitle: "Kuch *aaya* hai",
+      heroSubtitle: "{{SENDER}} ne bheja hai. Seal todo aur dekho.",
+      envelopeSealText: "sorry 🥺",
+      tapHintText: "👆 Seal pe tap karo",
+      screen2Title: "Sach batao, kitna *gussa* ho?",
+      angerChoices: [
+        { emoji: "😤", label: "Bahut zyada", gussa: 100, reply: "Uff 😬 Mission mushkil hai, par chalo." },
+        { emoji: "😒", label: "Thoda sa", gussa: 70, reply: "Thoda sa? Ye to ho jayega 😌" },
+        { emoji: "🙈", label: "Bas acting kar rahe hain", gussa: 40, reply: "Pata tha 🙈 Phir bhi manana banta hai." }
+      ],
+      screen3Title: "Manao *mission*",
+      screen3Lead: "{{SENDER}} ne manane ke liye ye bheja hai. Ek ek kholo.",
+      meterLabel: "Gussa-meter",
+      gifts: [
+        { label: "Dairy Milk", reply: "Chocolate! Thoda pighle 😌", image: "/images/chai-sorry/choco.webp" },
+        { label: "Golgappe", reply: "Golgappe 🤤 Ab to haso", image: "/images/chai-sorry/golgappe.webp" },
+        { label: "Sorry wala gaana", reply: "Besura hai, par dil se 🎶", image: "/images/chai-sorry/song.webp" },
+        { label: "Ice cream", reply: "Ice cream… game over 🍦", image: "/images/chai-sorry/icecream.webp" }
+      ],
+      screen4Title: "Ek cheez *aur*…",
+      cupLead: "Chai ka cup utha ke dekho ☕",
+      cupRevealedLead: "Kuch likha hai… 👀",
+      cupNoteTeaser: "psst… 💌",
+      apologyMessage: "Sorry. Tumhe hurt karna kabhi intention nahi tha, bas sab pehle jaisa ho jaye.",
+      nextButtonText: "Aage chalo →",
+      screen5Title: "To… *maaf* kiya?",
+      askLead: "{{SENDER}} ko jawab ka intezaar hai 🥺",
+      yesBtnLabel: "Haan 🤍",
+      noTexts: ["Nahi 😤", "Pakka? 🥺", "Dil toot gaya 💔", "Achha theek hai, haan 🙈"],
+      sadLeads: ["{{SENDER}} ka mood off 🥺", "{{SENDER}} aur udaas 😢", "Ab aansu aane wale hain 😭"],
+      certBadge: "Maafi certificate",
+      certTitle: "{{SENDER}} ko *maaf* kiya gaya",
+      certSubtitle: "…is baar 😌 Agli baar double chocolate lagegi.",
+      certStamp: "MAAF ✓",
+      replyBtnLabel: "Reply bhejo",
+      ownBtnLabel: "Apna banao",
+      footerText: "Made with love · {{SENDER}} & {{RECIPIENT}}",
+      whatsappNumber: "",
+      replyLink: "",
+      polaroids: [],
+      audioSrc: ""
+    }
   }
 };
 
 // Aliases for seamless routing and backward compatibility
+TEMPLATES['chai-sorry'] = TEMPLATES.chai_sorry;
+TEMPLATES.maafi_chai = TEMPLATES.chai_sorry;
+TEMPLATES.sorry_chai = TEMPLATES.chai_sorry;
 TEMPLATES['handmade-birthday'] = TEMPLATES.handmade_birthday;
 TEMPLATES.wedding = TEMPLATES.wedding_invite;
 TEMPLATES.shubh_weds = TEMPLATES.wedding_invite;

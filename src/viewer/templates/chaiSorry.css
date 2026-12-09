@@ -1,0 +1,1008 @@
+/* Scoped styles for Chai & Seal Sorry Apology template (exact interactive 5-screen experience) */
+
+.chai-sorry-root {
+  --paper: #FBF6EE;
+  --ink: #2A2624;
+  --mute: #5E5650;
+  --rose: #D9627A;
+  --rose-text: #C2405C;
+  --blush: #F7D7DC;
+  --lav: #E3DCF3;
+  --butter: #F7E7B4;
+  --kraft: #F1E2CB;
+  --line: #E6DACB;
+  --room: url('/images/chai-sorry/room.webp');
+
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  min-height: 100dvh;
+  font-family: "Poppins", system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+  background: #F6EEE4 var(--room) center / cover no-repeat;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+}
+
+.studio-preview-pane .chai-sorry-root,
+#landingPreviewMount .chai-sorry-root {
+  height: 100%;
+  min-height: 100%;
+}
+
+.chai-sorry-root::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(251, 246, 238, 0.84) 0%,
+    rgba(251, 246, 238, 0.7) 45%,
+    rgba(251, 246, 238, 0.86) 100%
+  );
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.chai-sorry-root *,
+.chai-sorry-root *::before,
+.chai-sorry-root *::after {
+  box-sizing: border-box;
+}
+
+.chai-sorry-root img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.chai-sorry-root .stage {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.chai-sorry-root .screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 22px 22px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s, transform 0.5s;
+  transform: translateY(12px);
+}
+
+.chai-sorry-root .screen.on {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.chai-sorry-root .small {
+  font-size: 14px;
+  color: var(--mute);
+}
+
+.chai-sorry-root h1,
+.chai-sorry-root h2 {
+  font-family: "Baloo 2", system-ui, sans-serif;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: var(--ink);
+}
+
+.chai-sorry-root h1 {
+  font-size: clamp(36px, 11vw, 48px);
+}
+
+.chai-sorry-root h2 {
+  font-size: clamp(27px, 8.2vw, 34px);
+}
+
+.chai-sorry-root em {
+  font-style: normal;
+  color: var(--rose-text);
+}
+
+.chai-sorry-root .lead {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--mute);
+  margin: 8px 0 0;
+}
+
+.chai-sorry-root .btn {
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 15px 22px;
+  cursor: pointer;
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+  transition: transform 0.15s;
+  line-height: 1.2;
+}
+
+.chai-sorry-root .btn:active {
+  transform: scale(0.95);
+}
+
+.chai-sorry-root .btn.out {
+  background: transparent;
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+
+.chai-sorry-root .btn.rose {
+  background: var(--rose);
+  color: #fff;
+}
+
+.chai-sorry-root .bottom {
+  margin-top: auto;
+  display: grid;
+  gap: 10px;
+}
+
+.chai-sorry-root .steps {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.chai-sorry-root .steps i {
+  display: block;
+  width: 22px;
+  height: 4px;
+  border-radius: 9px;
+  background: #E9DFD2;
+}
+
+.chai-sorry-root .steps i.done {
+  background: var(--rose);
+}
+
+.chai-sorry-root .char {
+  margin: auto;
+  max-height: 30dvh;
+  width: auto;
+  filter: drop-shadow(0 8px 14px rgb(42 38 36 / 0.12));
+}
+
+.chai-sorry-root .pop {
+  animation: cs-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes cs-pop {
+  from {
+    transform: scale(0.85);
+    opacity: 0.4;
+  }
+}
+
+.chai-sorry-root .say {
+  min-height: 30px;
+  margin-top: 10px;
+  font-family: "Baloo 2", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 19px;
+  color: var(--rose-text);
+  text-align: center;
+}
+
+/* Envelope */
+.chai-sorry-root .env-host {
+  margin: auto 0;
+}
+
+.chai-sorry-root .env-wrap {
+  position: relative;
+  width: min(86%, 320px);
+  aspect-ratio: 1.45;
+  margin: auto;
+  cursor: pointer;
+  filter: drop-shadow(0 16px 22px rgba(60, 30, 10, 0.28));
+}
+
+.chai-sorry-root .env-wrap svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.chai-sorry-root .env-body {
+  z-index: 0;
+}
+
+.chai-sorry-root .env-front {
+  z-index: 3;
+}
+
+.chai-sorry-root .flapsvg {
+  z-index: 4;
+  transition: z-index 0s linear 0.3s;
+}
+
+.chai-sorry-root .open .flapsvg {
+  z-index: 1;
+}
+
+.chai-sorry-root .env-body rect {
+  fill: url(#csKraftP);
+  stroke: rgba(92, 58, 28, 0.5);
+  stroke-width: 1.2;
+}
+
+.chai-sorry-root .env-front path {
+  fill: url(#csKraftP) !important;
+  stroke: rgba(92, 58, 28, 0.5);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.chai-sorry-root .env-wrap .letter {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  top: 12%;
+  height: 78%;
+  background: #fffdf8 url('/images/chai-sorry/paper.webp') center / cover;
+  border: 0;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(60, 30, 10, 0.25);
+  transition: transform 0.9s cubic-bezier(0.3, 1.2, 0.5, 1) 0.35s;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  text-align: center;
+  font-family: "Baloo 2", system-ui, sans-serif;
+  font-weight: 700;
+  color: var(--rose-text);
+  font-size: 20px;
+  z-index: 2;
+  opacity: 0;
+}
+
+.chai-sorry-root .open .letter {
+  opacity: 1;
+  transform: translateY(-58%);
+}
+
+.chai-sorry-root .flap {
+  transform-origin: 50% 0;
+  transition: transform 0.55s cubic-bezier(0.5, 0, 0.3, 1);
+}
+
+.chai-sorry-root .flap path {
+  fill: url(#csKraftP) !important;
+  filter: brightness(1.08);
+  stroke: rgba(92, 58, 28, 0.5);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.chai-sorry-root .open .flap {
+  transform: scaleY(-1);
+}
+
+.chai-sorry-root .seal {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  z-index: 5;
+}
+
+.chai-sorry-root .seal .half {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px rgba(80, 0, 10, 0.35));
+  transition: transform 0.6s cubic-bezier(0.3, 1.2, 0.5, 1), opacity 0.6s;
+}
+
+.chai-sorry-root .seal .l {
+  clip-path: inset(0 50% 0 0);
+}
+
+.chai-sorry-root .seal .r {
+  clip-path: inset(0 0 0 50%);
+}
+
+.chai-sorry-root .open .seal .l {
+  transform: translate(-26px, 40px) rotate(-40deg);
+  opacity: 0;
+}
+
+.chai-sorry-root .open .seal .r {
+  transform: translate(26px, 44px) rotate(36deg);
+  opacity: 0;
+}
+
+.chai-sorry-root .tapme {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 14px;
+  color: #4a3f3a;
+  animation: cs-nudge 1.6s ease-in-out infinite;
+}
+
+@keyframes cs-nudge {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.chai-sorry-root .wiggle {
+  animation: cs-wig 2.4s ease-in-out infinite;
+}
+
+@keyframes cs-wig {
+  0%, 80%, 100% {
+    transform: rotate(0);
+  }
+  85% {
+    transform: rotate(-3deg);
+  }
+  90% {
+    transform: rotate(3deg);
+  }
+  95% {
+    transform: rotate(-2deg);
+  }
+}
+
+/* Choices */
+.chai-sorry-root .choices {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.chai-sorry-root .choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1.5px solid var(--line);
+  background: rgba(255, 255, 255, 0.94);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.chai-sorry-root .choice:active {
+  transform: scale(0.97);
+}
+
+.chai-sorry-root .choice b {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.chai-sorry-root .choice.picked {
+  border-color: var(--rose);
+  background: var(--blush);
+}
+
+/* Gussa Meter & Flip Gifts */
+.chai-sorry-root .meter {
+  margin: 6px 0 4px;
+}
+
+.chai-sorry-root .meter .bar {
+  height: 10px;
+  border-radius: 9px;
+  background: #EDE3D6;
+  overflow: hidden;
+}
+
+.chai-sorry-root .meter .bar i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #F0A35E, var(--rose));
+  border-radius: 9px;
+  transition: width 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.chai-sorry-root .meter .lbl {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #4a3f3a;
+  margin-bottom: 6px;
+}
+
+.chai-sorry-root .mood {
+  height: 22dvh;
+  margin: 8px auto 0;
+}
+
+.chai-sorry-root .mood img {
+  height: 100%;
+  width: auto;
+  margin: 0 auto;
+  filter: drop-shadow(0 8px 14px rgb(42 38 36 / 0.12));
+}
+
+.chai-sorry-root .gifts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.chai-sorry-root .gift {
+  position: relative;
+  aspect-ratio: 1.25;
+  border-radius: 18px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+  perspective: 600px;
+  padding: 0;
+}
+
+.chai-sorry-root .gift .face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  border-radius: 17px;
+  backface-visibility: hidden;
+  transition: transform 0.6s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.chai-sorry-root .gift .face img {
+  width: 74%;
+  height: 68%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 10px rgba(60, 30, 20, 0.22));
+}
+
+.chai-sorry-root .gift .front {
+  background: linear-gradient(160deg, #fff, #FBEFEA);
+  font-size: 30px;
+}
+
+.chai-sorry-root .gift .front small {
+  font-size: 12px;
+  color: var(--mute);
+  font-weight: 500;
+}
+
+.chai-sorry-root .gift .back {
+  transform: rotateY(180deg);
+  background: linear-gradient(160deg, #FFF8E8, #FCEBD2);
+  font-size: 30px;
+}
+
+.chai-sorry-root .gift .back small {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.chai-sorry-root .gift.flip .front {
+  transform: rotateY(-180deg);
+}
+
+.chai-sorry-root .gift.flip .back {
+  transform: none;
+}
+
+/* Chai Cup & Typed Note */
+.chai-sorry-root .table {
+  position: relative;
+  width: min(80%, 280px);
+  aspect-ratio: 1;
+  margin: auto;
+  background: url('/images/chai-sorry/wood.webp') center / cover;
+  border-radius: 50%;
+  box-shadow: inset 0 0 40px rgba(40, 20, 10, 0.35), 0 18px 40px -18px rgba(40, 20, 10, 0.5);
+}
+
+.chai-sorry-root .note {
+  position: absolute;
+  left: 24%;
+  right: 24%;
+  top: 46%;
+  height: 22%;
+  background: #fffdf8 url('/images/chai-sorry/paper.webp') center / cover;
+  border: 0;
+  border-radius: 6px;
+  box-shadow: 0 6px 14px rgba(40, 20, 10, 0.3);
+  transform: rotate(-4deg);
+  display: grid;
+  place-items: center;
+  font-family: "Baloo 2", system-ui, sans-serif;
+  font-weight: 700;
+  color: var(--rose-text);
+  font-size: 15px;
+}
+
+.chai-sorry-root .cup {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 8%;
+  cursor: grab;
+  transition: transform 0.8s cubic-bezier(0.3, 1.3, 0.5, 1);
+  touch-action: none;
+}
+
+.chai-sorry-root .cup img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 14px 14px rgba(30, 15, 5, 0.35));
+}
+
+.chai-sorry-root .cup .steamsvg {
+  position: absolute;
+  left: 30%;
+  width: 40%;
+  top: -14%;
+  height: auto;
+  overflow: visible;
+}
+
+.chai-sorry-root .lifted .cup {
+  transform: translate(28%, -58%) rotate(14deg);
+}
+
+.chai-sorry-root .steam path {
+  fill: none;
+  stroke: #BFB3A6;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  animation: cs-steam 2.4s ease-in-out infinite;
+}
+
+.chai-sorry-root .steam path:nth-child(2) {
+  animation-delay: 0.6s;
+}
+
+@keyframes cs-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+.chai-sorry-root .card {
+  position: absolute;
+  inset: 0;
+  background: #fffdf8 url('/images/chai-sorry/paper.webp') center / cover;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 14px 30px -8px rgba(60, 30, 10, 0.38);
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transform: scale(0.6) rotate(-4deg);
+  transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1), opacity 0.4s;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.chai-sorry-root .read .card {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.chai-sorry-root .card .msg {
+  font-weight: 500;
+  font-size: 19px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  color: var(--ink);
+}
+
+.chai-sorry-root .sig {
+  font-family: "Baloo 2", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--rose-text);
+  text-align: right;
+  margin-top: auto;
+  padding-top: 8px;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.chai-sorry-root .sig.show {
+  opacity: 1;
+}
+
+.chai-sorry-root .caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: var(--rose);
+  vertical-align: -3px;
+  margin-left: 2px;
+  animation: cs-bl 1s steps(1) infinite;
+}
+
+@keyframes cs-bl {
+  50% {
+    opacity: 0;
+  }
+}
+
+.chai-sorry-root .next {
+  visibility: hidden;
+}
+
+/* Yes / No & Certificate */
+.chai-sorry-root .ask {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.chai-sorry-root .ask .char {
+  max-height: 28dvh;
+}
+
+.chai-sorry-root .yesno {
+  position: relative;
+  height: 160px;
+  margin-top: 6px;
+}
+
+.chai-sorry-root .yesno .btn {
+  position: absolute;
+  top: 20px;
+  min-width: 128px;
+  white-space: nowrap;
+  padding: 15px 18px;
+}
+
+.chai-sorry-root .yesno .yes {
+  left: calc(50% - 138px);
+}
+
+.chai-sorry-root .yesno .no {
+  left: calc(50% + 10px);
+  transition: left 0.35s cubic-bezier(0.3, 1.4, 0.5, 1),
+    top 0.35s cubic-bezier(0.3, 1.4, 0.5, 1),
+    transform 0.15s;
+}
+
+.chai-sorry-root div.done {
+  display: none;
+  flex-direction: column;
+  flex: 1;
+}
+
+.chai-sorry-root .cert {
+  margin: auto 0;
+  background: #fffdf8 url('/images/chai-sorry/paper.webp') center / cover;
+  border: 0;
+  border-radius: 18px;
+  box-shadow: 0 14px 30px -8px rgba(60, 30, 10, 0.38);
+  padding: 18px;
+  text-align: center;
+  position: relative;
+}
+
+.chai-sorry-root .cert::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1.5px dashed var(--rose);
+  border-radius: 13px;
+  pointer-events: none;
+}
+
+.chai-sorry-root .cert small {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.chai-sorry-root .cert h2 {
+  margin: 6px 0;
+}
+
+.chai-sorry-root .cert p {
+  font-size: 15px;
+  color: var(--mute);
+  margin: 0;
+}
+
+.chai-sorry-root .cert .by {
+  margin-top: 8px;
+  font-family: "Baloo 2", system-ui, sans-serif;
+  font-weight: 700;
+  color: var(--rose-text);
+  font-size: 18px;
+}
+
+.chai-sorry-root .stamp {
+  position: absolute;
+  right: 12px;
+  bottom: -14px;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--rose);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  transform: rotate(-14deg);
+  box-shadow: 0 6px 14px rgb(217 98 122 / 0.35);
+  text-align: center;
+  line-height: 1.1;
+}
+
+/* Photos on a string */
+.chai-sorry-root .pline {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding-top: 14px;
+  flex: none;
+  margin: 0 auto 4px;
+  width: 100%;
+}
+
+.chai-sorry-root .pline::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  top: 10px;
+  height: 22px;
+  border-top: 1.5px solid rgba(110, 80, 60, 0.6);
+  border-radius: 50% / 100% 100% 0 0;
+  transform: scaleY(-1);
+}
+
+.chai-sorry-root .pline .pol {
+  width: min(30%, 128px);
+  margin-top: 0;
+  padding: 6px 6px 22px;
+  border: 0;
+  background: #fff;
+  position: relative;
+  flex: none;
+  box-shadow: 0 10px 18px -8px rgba(60, 30, 10, 0.4);
+  animation: cs-swing 3.4s ease-in-out infinite, cs-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  transform-origin: 50% -8px;
+}
+
+.chai-sorry-root .pline .pol img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  display: block;
+  border: 0;
+}
+
+.chai-sorry-root .pline .pol .cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3px;
+  text-align: center;
+  font-family: "Baloo 2", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--rose-text);
+}
+
+.chai-sorry-root .pline .pol::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 12px;
+  height: 22px;
+  margin-left: -6px;
+  top: -14px;
+  background: #C9A27A;
+  border-radius: 3px;
+}
+
+.chai-sorry-root .pline .pol:nth-child(1) {
+  --a: -6deg;
+  z-index: 2;
+}
+
+.chai-sorry-root .pline .pol:nth-child(2) {
+  --a: 3deg;
+  margin-top: 14px;
+}
+
+.chai-sorry-root .pline .pol:nth-child(3) {
+  --a: -2deg;
+}
+
+.chai-sorry-root .pline .pol.one {
+  width: min(42%, 170px);
+  --a: -3deg;
+}
+
+@keyframes cs-swing {
+  0%, 100% {
+    transform: rotate(var(--a));
+  }
+  50% {
+    transform: rotate(calc(var(--a) * -0.4));
+  }
+}
+
+/* Text legibility halos */
+.chai-sorry-root h1,
+.chai-sorry-root h2,
+.chai-sorry-root .lead,
+.chai-sorry-root .small,
+.chai-sorry-root .say,
+.chai-sorry-root .tapme,
+.chai-sorry-root .meter .lbl,
+.chai-sorry-root .foot {
+  text-shadow: 0 0 14px rgba(255, 251, 245, 0.95), 0 0 3px rgba(255, 251, 245, 0.9);
+}
+
+.chai-sorry-root .lead,
+.chai-sorry-root .small,
+.chai-sorry-root .tapme,
+.chai-sorry-root .meter .lbl,
+.chai-sorry-root .foot {
+  color: #4a3f3a;
+}
+
+.chai-sorry-root .fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 20;
+}
+
+.chai-sorry-root .fx i {
+  position: absolute;
+  top: -30px;
+  font-style: normal;
+  animation: cs-fall linear forwards;
+}
+
+@keyframes cs-fall {
+  to {
+    transform: translateY(110vh) rotate(var(--r));
+  }
+}
+
+.chai-sorry-root .foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.chai-sorry-root .foot .foot-heart {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--blush);
+  color: var(--rose-text);
+  font-size: 13px;
+}
+
+.chai-sorry-root .cs-audio-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 15;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(42, 38, 36, 0.14);
+  background: rgba(251, 246, 238, 0.86);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+
+@media (max-height: 600px) {
+  .chai-sorry-root .screen {
+    padding-top: 16px;
+  }
+  .chai-sorry-root .char {
+    max-height: 24dvh;
+  }
+  .chai-sorry-root .mood {
+    height: 17dvh;
+  }
+  .chai-sorry-root .gift {
+    aspect-ratio: 1.7;
+  }
+  .chai-sorry-root div.done .char {
+    max-height: 17dvh !important;
+  }
+  .chai-sorry-root .pline .pol {
+    width: min(26%, 108px);
+  }
+  .chai-sorry-root .cert {
+    padding: 12px;
+  }
+  .chai-sorry-root .cert h2 {
+    font-size: 26px;
+  }
+  .chai-sorry-root div.done .bottom {
+    margin-top: 14px !important;
+    gap: 8px;
+  }
+  .chai-sorry-root div.done .btn {
+    padding: 12px 20px;
+  }
+  .chai-sorry-root .yesno {
+    height: 150px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chai-sorry-root * {
+    animation: none !important;
+    transition-duration: 0.01s !important;
+  }
+}

@@ -318,6 +318,10 @@ export function getOccasionWhatsAppMessage(templateId, data, safeUrl) {
     return `Hey ${recipientName},\n\nI messed up, and you deserve more than a quick text. I put together something quiet and honest for you — no pressure, take all the time you need:\n${safeUrl}`;
   }
 
+  if (tid === 'chai_sorry') {
+    return `${recipientName} ke liye kuch aaya hai 🥺💌\n\nSeal todo, gussa-meter pighlao, aur chai ka cup utha ke dekho:\n${safeUrl}`;
+  }
+
   if (tid === 'our_museum') {
     return `To my beloved ${recipientName}... 🏛️✨\n\nI built a 3D virtual art museum dedicated to our love. Stroll down the quiet marble and oak halls hung with our framed memories under golden spotlights, take a seat on the gallery bench, and experience the grand centerpiece cinema waiting at the end for you.\n\nStep into our museum here:\n${safeUrl}\n\nDedicated to you, forever & always! 💍💖`;
   }

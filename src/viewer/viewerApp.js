@@ -127,6 +127,14 @@ const TEMPLATE_LOADERS = {
       skipPlayfulSuite: true
     };
   },
+  chai_sorry: async () => {
+    const mod = await import('./templates/chaiSorryTemplate.js');
+    return {
+      render: mod.renderChaiSorryTemplate,
+      containerStyle: 'width:100%; height:100dvh; overflow:hidden;',
+      skipPlayfulSuite: true
+    };
+  },
   birthday: async () => {
     const mod = await import('./templates/birthdayTemplate.js');
     return {
@@ -350,7 +358,7 @@ async function renderUnlockedWebsite(container, templateId, data, isMakerReview)
       } catch (suiteErr) {
         reportError(suiteErr, 'viewerApp.playfulSuite', { silent: true });
       }
-    } else if (!['our_museum', 'ever_tide', 'real_3d_museum'].includes(canonicalId)) {
+    } else if (!['our_museum', 'ever_tide', 'real_3d_museum', 'chai_sorry'].includes(canonicalId)) {
       try {
         initPlayfulDock(container, data);
       } catch (dockErr) {

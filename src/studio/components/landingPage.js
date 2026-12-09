@@ -42,7 +42,8 @@ const HERO_CAROUSEL_IDS = [
   'birthday_paigaam',
   'our_museum',
   'handmade_birthday',
-  'kintsugi_apology'
+  'kintsugi_apology',
+  'chai_sorry'
 ];
 
 const MANIFESTO_WORDS = [
@@ -64,7 +65,7 @@ function getTemplateCategories(tid) {
   if (['our_museum', 'real_3d_museum'].includes(tid)) cats.push('3d', 'romance');
   if (['long_romance', 'tree', 'blossom', 'bloom_reveal', 'kitten_wish'].includes(tid)) cats.push('romance');
   if (['birthday', 'handmade_birthday', 'handmade-birthday', 'birthday_paigaam', 'paigaam'].includes(tid)) cats.push('birthday');
-  if (['sorry', 'kintsugi_apology', 'kitten_sorry'].includes(tid)) cats.push('sorry');
+  if (['sorry', 'kintsugi_apology', 'kitten_sorry', 'chai_sorry'].includes(tid)) cats.push('sorry');
   return cats.length ? cats : ['all'];
 }
 

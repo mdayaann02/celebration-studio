@@ -273,6 +273,7 @@ export function getTemplatePricingDisplay(templateId, paymentConfig) {
     handmade_birthday: 99,
     bloom_reveal: 79,
     sorry: 79,
+    chai_sorry: 19,
     kitten_wish: 49,
     kitten_sorry: 49
   };

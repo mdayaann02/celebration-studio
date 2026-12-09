@@ -11,7 +11,7 @@ import {
   bloomRevealEditor
 } from './templates/romanceEditors.js';
 import { birthdayEditor, paigaamEditor, paigaamBloomEditor, handmadeBirthdayEditor } from './templates/birthdayEditors.js';
-import { sorryEditor, kintsugiEditor, kittenEditor } from './templates/apologyEditors.js';
+import { sorryEditor, kintsugiEditor, kittenEditor, chaiSorryEditor } from './templates/apologyEditors.js';
 import { museumEditor, everTideEditor, weddingEditor, nikahEditor, nikahEnvelopeEditor } from './templates/worldAndWeddingEditors.js';
 
 const TEMPLATE_EDITORS = {
@@ -27,6 +27,7 @@ const TEMPLATE_EDITORS = {
   kintsugi_apology: kintsugiEditor,
   kitten_wish: kittenEditor,
   kitten_sorry: kittenEditor,
+  chai_sorry: chaiSorryEditor,
   real_3d_museum: museumEditor,
   our_museum: museumEditor,
   ever_tide: everTideEditor,
