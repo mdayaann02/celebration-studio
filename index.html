@@ -63,6 +63,8 @@
           !window.location.search.includes('view=') &&
           !window.location.pathname.startsWith('/s/') &&
           window.location.pathname.replace(/\/+$/, '') !== '/studio' &&
+          window.location.pathname.replace(/\/+$/, '') !== '/login' &&
+          window.location.pathname.replace(/\/+$/, '') !== '/signin' &&
           window.location.pathname !== '/plus' &&
           window.location.pathname !== '/dev-dashboard' &&
           window.location.pathname !== '/admin';

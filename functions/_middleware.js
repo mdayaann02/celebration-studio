@@ -48,7 +48,7 @@ const STATIC_EXACT = new Set([
   '/google686fa5d1633649b9.html'
 ]);
 
-const NOINDEX_APP_PATHS = new Set(['/dev-dashboard', '/admin', '/studio']);
+const NOINDEX_APP_PATHS = new Set(['/dev-dashboard', '/admin', '/studio', '/login', '/signin']);
 
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);

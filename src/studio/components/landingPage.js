@@ -750,6 +750,15 @@ export function renderLandingPage(root, onOpenEditor, onNavigate, { preserveScro
   };
   root.querySelector('#btnNavCart')?.addEventListener('click', openCart);
   const openAuth = async () => {
+    if (!getAuthState().user) {
+      cleanupRuntime();
+      if (typeof onNavigate === 'function') {
+        onNavigate('/login');
+      } else {
+        window.location.href = '/login';
+      }
+      return;
+    }
     const { openAuthModal } = await import('../authModal.js');
     openAuthModal('login');
   };

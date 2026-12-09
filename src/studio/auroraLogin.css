@@ -1,0 +1,683 @@
+/**
+ * @file src/studio/auroraLogin.css
+ * @description Full-screen Aurora Login experience — frosted glass card,
+ * aurora glow borders, red storm shake/vignette, and responsive layout.
+ */
+
+.aurora-login-shell {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(64px, 9vh, 88px) 16px 56px;
+  background: radial-gradient(ellipse at 50% 34%, #0d2240 0%, #050b18 58%, #02050d 100%);
+  color: #f8fafc;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  box-sizing: border-box;
+  isolation: isolate;
+}
+
+.aurora-login-shell *,
+.aurora-login-shell *::before,
+.aurora-login-shell *::after {
+  box-sizing: border-box;
+}
+
+.aurora-canvas-bg,
+.aurora-canvas-fx {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.aurora-canvas-bg {
+  z-index: 0;
+  cursor: crosshair;
+  background: transparent;
+}
+
+.aurora-canvas-fx {
+  z-index: 2;
+  pointer-events: none;
+  cursor: crosshair;
+}
+
+/* Fallback static aurora shimmer if WebGL is unavailable */
+.aurora-fallback-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 75% 42% at 28% 28%, rgba(34, 243, 181, 0.28), transparent 70%),
+    radial-gradient(ellipse 68% 44% at 72% 24%, rgba(168, 85, 247, 0.28), transparent 70%),
+    linear-gradient(180deg, #030714 0%, #09182e 52%, #040a16 100%);
+  transition: opacity 0.4s ease;
+}
+
+.aurora-login-shell.is-no-webgl .aurora-fallback-glow {
+  opacity: 1;
+}
+
+.aurora-storm-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.06) 28%, rgba(220, 38, 38, 0.46) 100%);
+}
+
+/* Top bar */
+.aurora-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(16px, env(safe-area-inset-top)) clamp(16px, 3vw, 28px) 12px;
+  pointer-events: none;
+}
+
+.aurora-topbar > * {
+  pointer-events: auto;
+}
+
+.aurora-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: rgba(248, 250, 252, 0.86);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(8, 15, 30, 0.42);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.aurora-brand-link:hover {
+  color: #ffffff;
+  border-color: rgba(125, 211, 252, 0.45);
+  background: rgba(12, 22, 42, 0.65);
+}
+
+.aurora-brand-link img {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.aurora-topbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.aurora-icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(8, 15, 30, 0.48);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: rgba(241, 245, 249, 0.85);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.aurora-icon-btn:hover {
+  color: #ffffff;
+  border-color: rgba(94, 234, 212, 0.55);
+  background: rgba(15, 28, 52, 0.72);
+  transform: translateY(-1px);
+}
+
+.aurora-icon-btn:focus-visible,
+.aurora-pill-link:focus-visible,
+.aurora-tab-btn:focus-visible,
+.aurora-input:focus-visible,
+.aurora-eye-btn:focus-visible,
+.aurora-submit-btn:focus-visible,
+.aurora-text-btn:focus-visible {
+  outline: 2px solid #5eead4;
+  outline-offset: 2px;
+}
+
+.aurora-pill-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(8, 15, 30, 0.48);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: rgba(241, 245, 249, 0.9);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.aurora-pill-link:hover {
+  color: #ffffff;
+  border-color: rgba(125, 211, 252, 0.52);
+  background: rgba(15, 28, 52, 0.75);
+}
+
+/* Main frosted card */
+.aurora-stage {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 416px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.aurora-card {
+  position: relative;
+  width: 100%;
+  padding: 28px 26px 24px;
+  border-radius: 24px;
+  background: linear-gradient(
+    145deg,
+    rgba(17, 29, 51, 0.62) 0%,
+    rgba(9, 17, 32, 0.68) 55%,
+    rgba(7, 13, 25, 0.76) 100%
+  );
+  border: 1px solid rgba(165, 243, 252, 0.22);
+  box-shadow:
+    0 26px 70px rgba(2, 6, 18, 0.72),
+    0 0 42px rgba(45, 212, 191, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  overflow: hidden;
+  will-change: transform, opacity, filter;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Diagonal glass sheen */
+.aurora-card::before {
+  content: '';
+  position: absolute;
+  inset: -40% -20%;
+  background: linear-gradient(
+    118deg,
+    transparent 34%,
+    rgba(165, 243, 252, 0.08) 46%,
+    rgba(255, 255, 255, 0.12) 50%,
+    rgba(167, 139, 250, 0.06) 54%,
+    transparent 66%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.aurora-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.aurora-card.is-storm {
+  border-color: rgba(248, 113, 113, 0.85);
+  box-shadow:
+    0 26px 70px rgba(2, 6, 18, 0.78),
+    0 0 48px rgba(239, 68, 68, 0.45),
+    inset 0 1px 0 rgba(254, 202, 202, 0.35);
+}
+
+.aurora-card-emblem {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #2dd4bf 0%, #38bdf8 52%, #8b5cf6 100%);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 22px rgba(56, 189, 248, 0.36);
+  margin-bottom: 16px;
+}
+
+.aurora-card-emblem svg {
+  width: 21px;
+  height: 21px;
+  color: #04101d;
+}
+
+.aurora-title {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.aurora-subtitle {
+  margin: 0 0 18px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(203, 213, 225, 0.78);
+}
+
+/* Mode switch pill */
+.aurora-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(5, 10, 22, 0.56);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  margin-bottom: 16px;
+}
+
+.aurora-tab-btn {
+  border: 0;
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  color: rgba(203, 213, 225, 0.74);
+  background: transparent;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.aurora-tab-btn.is-active {
+  color: #061221;
+  background: linear-gradient(105deg, #5eead4 0%, #7dd3fc 55%, #a78bfa 100%);
+  box-shadow: 0 4px 14px rgba(94, 234, 212, 0.25);
+}
+
+/* Google sign in container */
+.aurora-google-wrap {
+  width: 100%;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: center;
+  min-height: 40px;
+  overflow: hidden;
+}
+
+#auroraGoogleSlot,
+#auroraGoogleSlot > div {
+  max-width: 100% !important;
+}
+
+.aurora-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 14px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(148, 163, 184, 0.72);
+}
+
+.aurora-divider::before,
+.aurora-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(148, 163, 184, 0.2);
+}
+
+/* Fields */
+.aurora-field {
+  margin-bottom: 13px;
+}
+
+.aurora-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba(226, 232, 240, 0.78);
+}
+
+.aurora-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.aurora-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(5, 10, 22, 0.62);
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.aurora-input.has-eye {
+  padding-right: 42px;
+}
+
+.aurora-input::placeholder {
+  color: rgba(148, 163, 184, 0.52);
+}
+
+.aurora-input:focus {
+  border-color: rgba(94, 234, 212, 0.78);
+  background: rgba(6, 13, 28, 0.78);
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.16), 0 0 18px rgba(56, 189, 248, 0.18);
+}
+
+.aurora-input.is-invalid {
+  border-color: rgba(248, 113, 113, 0.85);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
+}
+
+.aurora-eye-btn {
+  position: absolute;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(203, 213, 225, 0.68);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.aurora-eye-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.aurora-error-text {
+  min-height: 18px;
+  margin: 4px 0 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #fda4af;
+  line-height: 1.4;
+}
+
+.aurora-error-text:empty {
+  display: none;
+}
+
+/* Utility row */
+.aurora-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 4px 0 16px;
+  font-size: 12px;
+}
+
+.aurora-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(226, 232, 240, 0.78);
+  cursor: pointer;
+  user-select: none;
+}
+
+.aurora-check input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  background: rgba(6, 12, 24, 0.7);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  margin: 0;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.aurora-check input:checked {
+  border-color: #5eead4;
+  background: linear-gradient(135deg, #2dd4bf, #38bdf8);
+}
+
+.aurora-check input:checked::after {
+  content: '';
+  width: 8px;
+  height: 4.5px;
+  border-left: 2px solid #04101d;
+  border-bottom: 2px solid #04101d;
+  transform: rotate(-45deg) translate(0.5px, -0.5px);
+}
+
+.aurora-text-btn {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #7dd3fc;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.aurora-text-btn:hover {
+  color: #a5f3fc;
+  text-decoration: underline;
+}
+
+/* Primary submit button */
+.aurora-submit-btn {
+  width: 100%;
+  height: 46px;
+  border: 0;
+  border-radius: 13px;
+  background: linear-gradient(105deg, #5eead4 0%, #67e8f9 44%, #a78bfa 100%);
+  color: #051120;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow:
+    0 12px 28px rgba(45, 212, 191, 0.28),
+    0 0 22px rgba(167, 139, 250, 0.24);
+  transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.aurora-submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+  box-shadow:
+    0 16px 34px rgba(45, 212, 191, 0.36),
+    0 0 28px rgba(167, 139, 250, 0.34);
+}
+
+.aurora-submit-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.aurora-submit-btn:disabled {
+  opacity: 0.72;
+  cursor: wait;
+}
+
+.aurora-spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 2px solid rgba(5, 17, 32, 0.25);
+  border-top-color: #051120;
+  animation: auroraSpin 0.75s linear infinite;
+}
+
+@keyframes auroraSpin {
+  to { transform: rotate(360deg); }
+}
+
+.aurora-card-foot {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 11.5px;
+  color: rgba(148, 163, 184, 0.76);
+}
+
+/* Flood welcome screen */
+.aurora-welcome {
+  position: relative;
+  z-index: 6;
+  text-align: center;
+  max-width: 520px;
+  padding: 20px;
+}
+
+.aurora-welcome-title {
+  margin: 0 0 10px;
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  text-shadow: 0 6px 32px rgba(6, 182, 212, 0.48), 0 2px 12px rgba(0, 0, 0, 0.55);
+}
+
+.aurora-welcome-sub {
+  margin: 0 0 22px;
+  font-size: 14.5px;
+  color: rgba(226, 232, 240, 0.88);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+.aurora-welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.aurora-welcome-pill {
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 0;
+  background: linear-gradient(105deg, #5eead4 0%, #7dd3fc 60%, #a78bfa 100%);
+  color: #051120;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+  box-shadow: 0 12px 30px rgba(45, 212, 191, 0.34);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.aurora-welcome-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 36px rgba(45, 212, 191, 0.44);
+}
+
+.aurora-welcome-ghost {
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 232, 240, 0.32);
+  background: rgba(8, 15, 30, 0.52);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.aurora-welcome-ghost:hover {
+  border-color: rgba(125, 211, 252, 0.6);
+  background: rgba(15, 28, 52, 0.72);
+}
+
+/* Bottom subtle hint */
+.aurora-hint {
+  position: fixed;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  margin: 0;
+  padding: 0 16px;
+  width: 100%;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: rgba(203, 213, 225, 0.52);
+  pointer-events: none;
+}
+
+@media (max-width: 480px) {
+  .aurora-card {
+    padding: 24px 18px 20px;
+    border-radius: 20px;
+  }
+
+  .aurora-brand-link span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-card,
+  .aurora-submit-btn,
+  .aurora-welcome-pill {
+    transition: none;
+  }
+}

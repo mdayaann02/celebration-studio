@@ -172,6 +172,27 @@ async function initApp() {
       return;
     }
 
+    // 3.55 Aurora Login & Sign-Up Page (/login, /signin, #login, #signin)
+    const cleanAuthPath = normalizeRoutePath(pathname);
+    const isAuthPage =
+      cleanAuthPath === '/login' ||
+      cleanAuthPath === '/signin' ||
+      hash === 'login' ||
+      hash === 'signin';
+
+    if (isAuthPage) {
+      setEditorModeFlag(true);
+      setTasteStorefrontMode(false);
+      document.querySelector('meta[name="robots"]')?.setAttribute('content', 'noindex, nofollow');
+      const { renderAuroraLoginPage } = await import('./studio/auroraLoginPage.js');
+      renderAuroraLoginPage(root, {
+        initialMode: searchParams.get('mode') === 'register' ? 'register' : 'login',
+        onNavigate: navigateTo,
+        onSuccess: () => navigateTo('/studio')
+      });
+      return;
+    }
+
     // 3.6 Legal / Compliance / About pages (/about, /terms, /privacy, /refunds, /contact)
     const legalKey = pathname.replace(/^\//, '').replace(/\/+$/, '');
     const legalTarget = ['about', 'terms', 'privacy', 'refunds', 'contact'].includes(legalKey)
@@ -347,6 +368,8 @@ window.addEventListener('hashchange', () => {
   const isRouteHash =
     h === 'dev-dashboard' ||
     h === 'admin' ||
+    h === 'login' ||
+    h === 'signin' ||
     h === 'terms' ||
     h === 'privacy' ||
     h === 'refunds' ||
@@ -376,6 +399,7 @@ export function requestAutoFullscreen() {
     document.getElementById('landingPreviewMount') ||
     document.querySelector('.gz-preview-bar') ||
     document.querySelector('.cs-legal-page') ||
+    document.querySelector('.aurora-login-shell') ||
     document.querySelector('.site-loading-screen')
   ) {
     return;
@@ -398,7 +422,7 @@ export function requestAutoFullscreen() {
 window.addEventListener('click', (e) => {
   if (window.isCelebrationEditorMode) return;
   if (document.body.classList.contains('gz-preview-open')) return;
-  if (e.target?.closest?.('.studio-layout, .cs-legal-page, .site-loading-screen')) return;
+  if (e.target?.closest?.('.studio-layout, .cs-legal-page, .aurora-login-shell, .site-loading-screen')) return;
   requestAutoFullscreen();
 }, { passive: true });
 

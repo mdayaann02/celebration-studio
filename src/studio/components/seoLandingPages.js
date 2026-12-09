@@ -256,7 +256,17 @@ export function renderSeoLandingPage(root, route, { onOpenEditor, onNavigate }) 
 
   root.querySelector('#btnSeoNavStart')?.addEventListener('click', () => startEditor());
   root.querySelector('#btnSeoHeroStart')?.addEventListener('click', () => startEditor());
-  root.querySelector('#btnSeoAuth')?.addEventListener('click', () => openAuthModal('login'));
+  root.querySelector('#btnSeoAuth')?.addEventListener('click', () => {
+    if (!getAuthState().user) {
+      if (typeof onNavigate === 'function') {
+        onNavigate('/login');
+      } else {
+        window.location.href = '/login';
+      }
+      return;
+    }
+    openAuthModal('login');
+  });
   root.querySelector('#btnSeoCart')?.addEventListener('click', () => {
     openCartDrawer({
       onEditItem: (item) => {
